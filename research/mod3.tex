@@ -1,0 +1,505 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{526873}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Bipartite perfect matchings modulo three and two forbidden group sums}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 14 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Bipartite perfect matchings modulo three}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{accent}\fontsize{15}{17}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\pic}[3]{\par\nobreak\IfFileExists{tmp/pdfs/#1.pdf}{\centerline{\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}}}{}\nobreak
+{\small\color{muted}#3\par}}
+\newcommand{\G}{\Gamma}
+\newcommand{\ks}{K_{3,3}}
+\newcommand{\wt}{w}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\RR}{\mathbf R}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{11}{15.4}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+{\fontsize{23}{25}\selectfont\bfseries Bipartite perfect matchings modulo three\\
+and two forbidden group sums\par}
+\vspace{3pt}
+\claim{Abstract}
+We give a deterministic algorithm that finds the set of attainable edge-label sums
+modulo three in a bipartite perfect matching instance. It uses $O(n^4)$ operations
+on a graph with $n$ vertices per side after parallel copies with identical labels are
+merged. The key is a structural statement about bipartite braces. On a brace with at least
+four vertices per side, a missing residue forces the sum to depend only on the
+edge chosen at a single vertex. We also treat two forbidden sums in an arbitrary abelian group.
+Together with a decomposition theorem of Nägele, Nöbel, Santiago and Zenklusen,
+this gives a deterministic strongly polynomial algorithm for strictly $3$-modular
+integer programming feasibility.
+
+\sect{1 \enspace Results and the exceptional example}
+
+Let $G=(U,V,E)$ be a bipartite multigraph with $|U|=|V|=n$. Call the vertices
+in $U$ rows and those in $V$ columns. A label function $w:E\to\G$ takes values
+in an additive abelian group. Write $w(F)$ for the sum of the labels on $F$.
+Throughout, $M$ denotes a perfect matching.
+
+\claim{Theorem 1}
+For $\G=\ZZ/3\ZZ$, all attainable $w(M)$ can be found deterministically in
+$O(|E|+n^4)$ time. A matching of any specified attainable sum can be found
+in deterministic polynomial time.
+
+This covers modulus three in Nöbel's question [1] by giving red edges label one
+and blue edges label zero. The exact integer problem [2] remains distinct. An
+alternately colored eight-cycle attains $0$ and $4$, so residue one is attainable
+although exactly one red edge is impossible.
+
+\claim{Theorem 2}
+Given a set $B\subseteq\G$ of at most two forbidden sums, we can decide
+deterministically whether some $w(M)$ lies outside $B$, and construct such an
+$M$, using polynomially many graph and group operations. This allows a cyclic
+modulus given in binary. The algorithm uses only addition, negation and equality
+in the group.
+
+Call the graph \emph{matching covered} if it is connected, has a perfect matching,
+and every edge occurs in one. A bipartite \emph{brace} is a matching covered graph
+in which $|N(X)|\ge |X|+2$ for all row sets with $1\le |X|\le n-2$.
+The same inequality holds on the column side by taking complements.
+Hall's theorem after deleting four endpoints shows that every two disjoint edges
+in a brace extend to a common perfect matching.
+
+\claim{Theorem 3}
+Suppose $G$ is a brace with $n\ge4$, $d\in\G$ with $2d\ne0$, and all sums
+$w(M)$ belong to $\{a,a+d\}$. There are a vertex $z$ and potentials
+$\pi:U\cup V\to\G$ such that
+\[
+       w(uv)=\pi(u)+\pi(v)
+       \qquad\text{whenever } z\notin\{u,v\}.
+\]
+For $n=3$, index each side of $\ks$ by $\ZZ/3\ZZ$ and give $ij$ label $1$
+if $j-i=1$ and $0$ otherwise. The three even permutations have sum $0$ modulo
+three and the three odd permutations have sum $1$. Every edge lies in a matching
+of each kind, so no vertex determines the sum.
+
+\claim{Proof outline}
+First we lift the two possible sums to the integers $0$ and $1$.
+If the resulting function is not affine on matching vectors, the example above
+must occur on an odd subdivision. We rule out such a subdivision in a larger
+brace by constructing a path that forces a third sum. Affinity then yields a star
+of exceptional edges. The algorithm uses this conclusion without searching for
+subdivisions.
+
+\newpage
+\sect{2 \enspace A binary function on perfect matchings}
+
+Assume $w(M)\in\{a,a+d\}$ and $2d\ne0$. Define $f(M)\in\{0,1\}$ by
+$w(M)=a+d f(M)$. We regard $f$ as real valued. Write $x(M)$ for the incidence
+vector of $M$ and call $f$ \emph{affine} if it is the restriction of a real affine
+function of $x$. A basic observation is
+\[
+ x(A)+x(B)=x(C)+x(D)\ \Longrightarrow\
+ f(A)+f(B)=f(C)+f(D).
+\]
+Indeed, the integer sums are in $\{0,1,2\}$ and multiplication by $d$ is injective
+on this set. This will allow us to separate independent choices.
+
+Replace each edge of $\ks$ by a path of odd length with all interiors disjoint.
+Fix a perfect matching on the vertices outside this subdivision. Each permutation
+gives a perfect matching by using odd-position edges on the three selected paths
+and even-position edges on the other six. Call such a configuration \emph{alternating
+in sign} if the three even permutations have the same $f$-value and all three odd
+permutations have the opposite value.
+
+\claim{Lemma 4}
+If $f$ is not affine on a bipartite graph, then $3d=0$ and the graph contains
+a subdivision alternating in sign.
+
+\claim{Proof}
+Induct on the total number of vertices and edges. Discard unused edges.
+On distinct components the displayed identity splits $f$ as a sum of restrictions
+with all other components fixed, up to a constant. A nonaffine restriction suffices.
+Parallel edges can be reduced to one representative per endpoint pair. Replacing
+a representative by a copy changes $f$ by an integer in $\{-1,0,1\}$ determined
+uniquely by the label difference. An affine representation on the representatives
+would therefore extend to all copies.
+
+In a connected matching covered graph every nonempty proper row set $X$
+satisfies $|N(X)|\ge |X|+1$, called strict Hall here. Equality $|N(X)|=|X|$
+would preclude the use of any edge from outside $X$ to $N(X)$, contrary to
+connectivity. Conversely, for $n\ge2$, strict Hall implies connectivity and extension
+of every edge, by applying Hall after deleting its endpoints.
+
+\claim{Splitting a tight cut}
+Suppose $1\le |X|\le n-2$ and $T=N(X)$ has $|X|+1$ vertices.
+Every matching uses exactly one edge from $U\setminus X$ to $T$. Contracting
+$X\cup T$, or its complement, gives two smaller bipartite graphs. Keep distinct
+copies of all cut edges. A matching is a pair $(M_1,M_2)$ of matchings in the
+two graphs using the same cut edge $e$. Fix a completion $L_i(e)$ in graph $i$
+for each $e$. By the basic observation,
+\[
+ f(M_1,M_2)=f(M_1,L_2(e))+f(L_1(e),M_2)-f(L_1(e),L_2(e)).
+\]
+The last term depends only on $e$. Each restriction in the first two terms still
+comes from group labels, by adding the sum of the fixed completion off the cut to
+the label of $e$. At least one restriction is nonaffine, since otherwise this formula
+would give an affine representation on $G$. Apply induction to that restriction.
+
+\claim{Why the subdivision lifts}
+At the contracted vertex the six matchings use one, two or three distinct edges.
+Every such edge occurs with both signs. It is either fixed, or selected precisely
+when a particular permutation position is used or avoided. Hence for each such
+edge, every completion inside the contracted shore has the same sum. A nonzero
+translation cannot preserve $\{a,a+d\}$ since $2d\ne0$. We may thus choose the
+completions so as to preserve the shape of the subdivision.
+
+\newpage
+The contracted shore has one extra vertex on one side. The ends, or \emph{ports},
+of the relevant cut edges lie on this majority side. For one port simply fix an
+internal matching leaving it exposed. For two ports, compare two matchings
+exposing the respective ports. Their symmetric difference contains an even
+alternating path between the ports. Keep the rest of the first matching fixed.
+Coincident ports require a path of length zero.
+
+For three ports $t_1,t_2,t_3$, fix an internal matching $J$ exposing $t_1$.
+On the majority side draw an arc $u\to v$ whenever a neighbor of $u$ is matched
+to $v$ by $J$. By comparison with matchings exposing the other ports, $t_1$ can
+reach both of them. Take a directed out-tree rooted at $t_1$ and retain the union
+of its paths to the other ports. Subdivide each tree edge by the $J$-mate of its
+child. These mates are distinct. The resulting tree has three internally disjoint
+even arms from the median of the ports to the ports, allowing zero-length arms.
+For each chosen port, reroot the original tree there and match each subdivision
+vertex to the child of its edge. Keep $J$ off this tree. This replaces the former
+branch vertex by the median, extends the incident paths by even lengths and
+gives exactly the required six matchings. Their signs are preserved.
+
+\sect{3 \enspace Completing the affine argument on a brace}
+
+We are left with a simple brace. For $n\le2$ the assertion is immediate.
+For $n\ge3$ the minimum degree is at least three. At $n=3$ the graph is $\ks$.
+Its matching polytope has dimension $9-6+1=4$. The only independent affine
+relation on its six vertices equates the sum of the even permutations with the
+sum of the odd ones. If $f$ violates this relation, the difference of the two integer
+sums is nonzero and annihilates $d$. As $2d\ne0$, the only possibility is
+$3d=0$ and sums $0$ and $3$. This gives the claimed configuration.
+
+Let $n\ge4$ and suppose there is no configuration as in Lemma 4.
+All single-edge deletions have affine restrictions by induction. Write $P_e$ for
+the face of matchings avoiding edge $e$. A graph satisfying strict Hall has
+matching polytope dimension $|E|-2n+1$. Indeed its degree equations have rank
+$2n-1$ and the average of all matchings is strictly positive, so the usual bipartite
+matching polytope description gives the dimension. Deleting any one edge
+preserves strict Hall by the brace inequality and the column degree bound for
+sets of size $n-1$.
+
+Fix $e$ and subtract an affine extension from $P_e$ to obtain a function $g$
+vanishing on $P_e$. Call $p\ne e$ good if deleting $e,p$ preserves strict Hall.
+Then $P_e\cap P_p$ has codimension one in $P_p$. On $P_p$ the function $g$
+is affine and vanishes on this intersection. Therefore
+\[
+               g(x)=c_p x_e\qquad\text{on the vertices of }P_p .
+\]
+It suffices to make $g$ constant on matchings using $e$.
+
+If a vertex has degree at least four, make it a row and take two incident edges
+$e,p$. Then $p$ is good. The row alone keeps at least two neighbors. From any
+larger proper set containing it, discard this row and apply the brace inequality
+to the remaining set. All matchings containing $e$ avoid $p$, as needed.
+
+\newpage
+\claim{The cubic case}
+Write $e=uv$ with $u$ a row. Choose a row $b$ nonadjacent to $v$.
+At least two edges at $b$ are good. Otherwise take two bad edges $p_1,p_2$.
+Deleting $e,p_i$ leaves a row set $X_i$ with neighborhood $T_i$ of size $|X_i|$.
+In fact $n-1$ rows still see every column, and a smaller set must lose exactly two
+neighbors to violate strict Hall. Thus $u,b\in X_i$ and $v\notin T_i$.
+
+In $G-e$ the neighbors of $X_1\cup X_2$ lie in $T_1\cup T_2$, since each
+$p_i$ survives in the other deletion at the common row $b$. The union of the row
+sets is proper as it misses all remaining neighbors of $v$. Strict Hall in $G-e$
+and inclusion-exclusion give
+\[
+          |T_1\cap T_2|\le |X_1\cap X_2|-1.
+\]
+If the intersection of the row sets contains more than $u,b$, apply the brace
+inequality to $(X_1\cap X_2)\setminus\{u,b\}$ in $G$ for a contradiction.
+Otherwise the two neighbors of $u$ other than $v$ both lie in $T_1\cap T_2$,
+again a contradiction.
+
+Choose two good edges $p,q$ at $b$, and let $t$ be its third edge.
+A matching using $e,t$ exists by the brace property, so $c_p=c_q$. Any matching
+using $e$ avoids at least one of $p,q$. Thus $g=c_p x_e$ everywhere.
+This proves Lemma 4. \finish
+
+\sect{4 \enspace Why a larger brace cannot contain the obstruction}
+
+\claim{Lemma 5}
+Under the assumptions of Theorem 3, no subdivision alternating in sign exists.
+
+\claim{Proof}
+Assume one exists. The relation equating the two triples shows that $3d=0$.
+Let the branch rows be $u_i$ and the branch columns $v_j$. Form $J$ from the
+fixed matching outside the subdivision and the even-position edges on all nine
+paths. Contract its edges and direct all remaining edges from row to column.
+The six uncovered vertices become sources $u_i$ and sinks $v_j$. Call the
+contracted vertices internal. Subtract from each arc label the label of the edge
+of $J$ at its tail, if any. Three internally disjoint paths pairing all sources with
+the sinks, together with disjoint directed cycles away from the paths, now specify
+a matching with sum $w(J)$ plus the total arc label of the paths and cycles.
+
+The nine directed paths $P_{ij}$ of the subdivision form the \emph{core}.
+Write $L_{ij}$ for their respective label sums. Each internal core vertex has a
+tag $(i,j)$ given by its unique path. A directed cycle meeting the core only in the
+interior of a single path, or of two paths in distinct rows and distinct columns,
+has sum zero. Indeed there are permutations of both signs avoiding these one or
+two positions. Both can take the cycle, and no nonzero translation preserves
+$\{a,a+d\}$. The same holds for cycles disjoint from the core.
+
+\claim{Connector identity}
+Consider a segment from core vertex $A$ to core vertex $B$ with no core vertex
+inside it. Let $A$ belong to row $k$ and $B$ to column $l$, allowing $A=u_k$
+or $B=v_l$. Prepend the core prefix to $A$ and append the core suffix from $B$.
+The resulting walk has sum $L_{kl}$. Any repetitions can be removed at zero cost,
+since the prefix and suffix can meet internally only on the same core path.
+Both completions of position $(k,l)$ are disjoint from the resulting path, as its
+core parts use row $k$ or column $l$. They have opposite signs, so any change in
+the sum is impossible. This proves the identity, including for single core arcs.
+
+\newpage
+\claim{A forbidden order of changes}
+Read the tags of the internal core vertices along a source-to-sink walk, with
+the initial source providing just a row and the final sink just a column. We claim
+that a change of row on entry to a tagged vertex cannot be followed by a change
+of column on exit from that vertex or a later tagged vertex.
+
+Otherwise choose such an entry and exit as close as possible. The intervening
+tags, including the arrival and departure vertices, all equal some $(i,j)$, since
+an intervening change in either coordinate would give a closer pair. Let $A$ be
+the preceding core vertex of row $k\ne i$ and $B$ the next one of column $l\ne j$.
+Join the core prefix to $A$, the walk from $A$ to $B$, and the core suffix from $B$.
+
+\pic{hybrid}{0.95}{Here $A,B$ both lie on $P_{kl}$. The detour from $u_k$ to $v_l$ visits $P_{ij}$.
+The first and last contacts with $P_{ij}$ have prefix sums $s,t$. The argument
+also allows the two contacts to coincide or to occur in reverse order.}
+
+By the connector identity its sum is
+\[
+    [L_{kj}-(L_{ij}-s)]+(t-s)+[L_{il}-t]=L_{kj}+L_{il}-L_{ij}.
+\]
+The middle term telescopes over consecutive contacts with $P_{ij}$. Repetitions
+in the middle involve only $P_{ij}$ and vertices outside the core. If the prefix
+and suffix overlap internally, both lie on $P_{kl}$. Thus all loops can be erased
+at zero cost, using the cycle observation for $(i,j),(k,l)$.
+
+Use the resulting path in place of $P_{kl}$ in the permutation containing
+$(k,l)$ and avoiding $(i,j)$. Its other two paths are disjoint from the detour.
+Let $h\in\{0,1\}$ be the value of $f$ on the permutation containing both
+$(k,l)$ and $(i,j)$. Swapping the two positions gives value $1-h$, so
+$L_{kj}+L_{il}-L_{ij}-L_{kl}=d(1-2h)$. The permutation in which we made
+the replacement also had value $1-h$. The new sum is consequently
+\[
+             a+d(1-h)+d(1-2h)=a+2d ,
+\]
+since $3d=0$. This is forbidden, proving the claim.
+
+\claim{Using expansion}
+Every internal vertex $z$ is reachable from two distinct sources and can reach
+two distinct sinks. For the first assertion take all internal vertices reaching $z$,
+including $z$ itself. Their corresponding columns have neighbors only among
+their own rows and the sources reaching $z$. The set has size at most $n-3$,
+so expansion proves the assertion. Reverse the argument for the sinks.
+
+If $z$ lies inside $P_{ij}$, a walk through $z$ can start at a source other
+than $u_i$ and end at a sink other than $v_j$. This gives the forbidden order of
+changes. If there are no internal core vertices, take any internal $z$, which exists
+since $n\ge4$. Fix paths from two sources to $z$ and from $z$ to two sinks.
+Their four concatenations have sums $L_{kl}$ by the connector identity and
+zero-cost loop erasure. The two diagonal sums of this $2$ by $2$ submatrix agree,
+contradicting the opposite signs of the corresponding permutations. \finish
+
+\newpage
+\sect{5 \enspace From an affine function to one vertex}
+
+Lemmas 4 and 5 make $f$ affine. If $f$ is constant, take all auxiliary lengths
+below to be zero and go directly to the potential argument. Otherwise choose a
+matching $M_0$ with $f(M_0)=0$. Contract $M_0$, orient other edges from row
+to column, and assign each arc its real affine coefficient minus that of its row's
+edge in $M_0$. The resulting digraph is strongly connected. Each arc occurs in
+a matching, hence in a directed cycle, and the graph is connected.
+
+Every simple directed cycle has length zero or one, since switching it from
+$M_0$ gives a matching. Every closed walk therefore has nonnegative integral
+length. Take shortest distances $D$ from a root. The reduced lengths
+$c_{ij}+D(i)-D(j)$ are nonnegative integers. Indeed the walk to $i$ followed by
+$ij$ and the shortest path to $j$ can each be closed by the same return path,
+so the difference of their lengths is integral. Assign the edges of $M_0$ length
+zero. The new length of any matching is exactly $f(M)$.
+
+Every edge occurs in a matching, so each reduced length is zero or one.
+Two disjoint edges of length one would extend to a matching of length at least
+two. Thus the edges of length one pairwise meet, and in a bipartite multigraph
+they have a common endpoint $z$, chosen arbitrarily if the set is empty.
+
+Subtract $d$ times the auxiliary lengths from $w$. All matching sums now agree.
+For any labeling with constant matching sum, subtract the label of each row's
+reference edge from that row and contract the reference matching. All directed
+cycles sum to zero. By strong connectivity, summing along a path from a fixed
+root gives a well-defined group potential, since any two such paths can share
+a return path. Each arc label is a potential difference. Restoring the row terms
+gives a sum of row and column potentials. This proves Theorem 3. \finish
+
+\sect{6 \enspace The algorithm}
+
+If no matching exists, stop. The empty matching has sum zero. First dispose of
+$|B|\le1$ or $B=\{a,a+d\}$ with $2d=0$. An empty $B$ accepts every matching. Otherwise $B$ is a coset
+of $H=\{0\}$ or $H=\{0,d\}$. Test a reference matching. If its sum lies in $B$,
+test constancy of matching sums modulo $H$ by the potential argument above,
+on the components described next. Arithmetic modulo $H$ only requires testing
+whether a difference belongs to $H$. Failure of constancy gives a sum outside $B$.
+
+In the remaining case set $D=\{0,d\}$ with $2d\ne0$. Call a set \emph{small}
+if contained in a translate of $D$. A set failing this test still fails after translation,
+or after adding any nonempty set. For modulus three, small just means proper.
+
+Contract a reference matching as above. Arcs crossing strong components are
+unused, and every arc inside a strong component is usable by a cycle switch.
+The components thus give independent matching covered graphs. Combine their
+sets of sums by set addition, stopping if the accumulated set is not small.
+
+In a component mark a row $r$. For each neighboring column $v$ we seek
+\[
+       S_v=\{w(M\setminus\{e\}): e\in M,\ e\text{ joins }r\text{ to }v\}.
+\]
+Our procedure either returns the exact small sets $S_v$ or reports that at least
+one is not small. The latter certifies a sum outside $B$ because an incident edge
+can be fixed. Otherwise restore the labels at $r$ and take the union over $v$.
+\newpage
+\claim{Brace case}
+For $n\le3$ enumerate the permutations, combining parallel choices by set
+addition. Otherwise enumerate a vertex $z$, which may equal $r$, and test for
+a potential representation of $w$ on $G-\{r,z\}$ by graph search.
+If all trials fail, some $S_v$ is not small. In fact, if all were small, one could
+independently relabel each edge $rv$ so that $S_v$ plus this label lies in $D$.
+Theorem 3 would then guarantee a successful trial.
+
+For a successful trial fix $rv$. If $z$ is covered by this edge, the remaining
+contribution is the sum of potentials of the uncovered vertices. Otherwise try
+every edge at $z$ disjoint from $rv$. Add its label to the sum of potentials on
+the still uncovered vertices. Each choice extends by the brace property, so this
+computes exactly $S_v$. Test each resulting set for smallness.
+
+\claim{Tight cuts}
+To find a split, delete one vertex at a time in the contracted digraph. If strong
+connectivity fails, take a nonempty proper set $X$ of the remaining vertices
+with no outgoing arc among them. Its rows have only their own matched columns
+and the deleted vertex's column as possible neighbors. Strict Hall gives
+$|N(X)|=|X|+1$. Conversely, for any split of Section 2, deleting the matched pair
+of the unique extra column of $N(X)$ makes $X$ closed.
+
+Process the shore without $r$ first, contracting its complement to an artificial
+marker and transposing if necessary. The table gives all internal sums for each
+port of this shore. A report of a nonsmall entry propagates to the parent, since
+one can fix a compatible matching on the other side including its marked edge.
+Otherwise contract the processed shore. For every cut edge, provide all labels
+obtained by adding its port's internal sums to its old label. Recurse once with
+the original marker. All contracted supports remain matching covered.
+
+For an original marked edge not in the cut the new entry is already correct.
+For a marked cut edge the second recursion omitted its entire augmented label.
+Add back the first shore's entry for its actual port, leaving just the original
+edge label omitted. This is valid even when several original edges were merged,
+since the opposite shore only sees the contracted vertex. If the second recursion
+reports a nonsmall entry, any fixed compatible realization of a marked cut edge
+also preserves nonsmallness. These rules prove the recursive specification.
+
+\claim{Cost and witnesses}
+At every step sets can be tested as they are formed, retaining at most two
+elements per entry. Discard redundant parallel labels, or stop if any usable pair
+of endpoints has a nonsmall set of labels, except at the marker where labels are
+ignored. For a multigraph one may first discard unused edges and test parallel
+sets before choosing a marker. Each split has $n_1+n_2=n+1$, $n_i\ge2$,
+so there are $O(n)$ calls. Each costs $O(n^3)$ operations for matching, searches
+and table construction. For general groups this bound counts group operations
+after reading the input. A witness follows by fixing one edge at a time, removing
+its endpoints and translating $B$ by the negative of its label. For modulus three
+a nonsmall set is the whole group, so the algorithm also recovers the entire
+attainable set. This proves Theorems 1 and 2. \finish
+
+\newpage
+\sect{7 \enspace Consequences for integer programming}
+
+\claim{Corollary 6}
+Fix a finite abelian group $\G$ and a forbidden set $B\subseteq\G$ with
+$|B|\le2$. Given a totally unimodular matrix $T$, an integral vector $b$ and
+group labels $\gamma$ on the variables, one can find a solution of
+\[
+          Tx\le b,\qquad x\in\ZZ^n,\qquad \gamma^\top x\notin B
+\]
+or certify infeasibility deterministically in strongly polynomial time.
+In particular, feasibility of strictly $3$-modular integer programs is solvable
+deterministically in strongly polynomial time.
+
+\claim{Proof}
+First consider a nonnegative integral circulation with upper capacities and
+group labels on its arcs. To preserve every attainable sum we may cap capacities
+at $|\G|-1$. Decompose a circulation into unit directed cycles and take a shortest
+sublist having its sum. If it has at least $|\G|$ cycles, two of its prefix sums,
+including the empty prefix, coincide. Removing the intervening cycles is a
+contradiction. Thus each arc is used at most $|\G|-1$ times.
+
+Make a row and a column for each unit copy of each arc. A diagonal edge of
+label zero leaves a copy unused. Add a transition from row $i$ to column $j$
+of label $\gamma_i$ if the head of copy $i$ equals the tail of copy $j$, allowing
+a parallel diagonal for a loop. In a perfect matching the used copies form cycles
+of transitions, giving an integral circulation with the same sum. Conversely pair
+incoming and outgoing used copies at each original vertex to recover a matching.
+Theorem 2 therefore solves this circulation problem.
+
+We use the base block reduction in [3, Theorem 16] for target sets of size at
+least $|\G|-2$, taking all nonempty target sets if the group has size at most two.
+The empty target is trivial. The transposed network and constant core cases
+are deterministic by [3, Theorem 7 and Corollary 36], trying each allowed sum
+separately. For a network matrix apply [3, Lemma 32] with zero objective.
+Here the target set must be carried through the reduction as a set. To see that
+this works, the normalization shifts by a single integral solution of the ordinary
+relaxation, chosen independently of the target. The signed variable split, the
+tree arcs, the capacities and the arc labels in [4, Observation 34 and Lemma 36]
+are likewise independent of the target. The correspondence in [4, Claim 37]
+applies to each target with the same shift. Thus the one circulation instance
+uses a translated forbidden set of the same size. Solve it as above. This supplies
+the required deterministic oracles.
+
+Finally, a full-column-rank integer matrix is strictly $3$-modular if its nonsingular
+maximal square submatrices all have determinant of absolute value three.
+By [3, Lemma 8] feasibility for such a matrix reduces to a totally unimodular
+system with one prescribed residue modulo three. The two forbidden residues
+give the stated case. No cost optimization guarantee is needed here. \finish
+
+\sect{References}
+{\fontsize{10}{12}\selectfont
+[1] C. Nöbel. Problem 6 in \href{https://www.cargese.org/2024/open-problems.pdf\#page=2}{Open Problems, 13th Cargèse Workshop in Combinatorial Optimization}, 2024.
+
+[2] C. Xu. \href{https://chaoxu.prof/pages/open-problems.html}{Open problems}, Problem 1, Deterministic Exact Matching.
+
+[3] M. Nägele, C. Nöbel, R. Santiago and R. Zenklusen.
+\href{https://doi.org/10.1007/s10107-024-02148-2}{Advances on strictly $\Delta$-modular IPs}.
+\emph{Mathematical Programming} 210 (2025), 731--760.
+
+[4] M. Nägele, R. Santiago and R. Zenklusen.
+\href{https://arxiv.org/abs/2109.03148}{Congruency-constrained TU problems beyond the bimodular case}.
+arXiv:2109.03148v3, 2023.
+\par}
+\end{document}

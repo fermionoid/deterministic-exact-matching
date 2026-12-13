@@ -1,0 +1,64 @@
+# 研究笔记与复现
+
+> **研究草稿 · 待独立复核 / Research drafts awaiting independent review**
+>
+> 选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。这些材料由 AI 辅助整理，未经过同行评审，也未完成优先权核查。一般图上的原问题仍然开放。
+
+[回到题目与小图验证器](../README.md) · [提交反例或指出证明缺口](https://github.com/fermionoid/deterministic-exact-matching/issues/new/choose)
+
+## 读哪一篇
+
+| 材料 | 草稿中的结论及限制 | 复核入口 |
+| --- | --- | --- |
+| [行列式赋权](affine-slice.md) | 一个具体的赋权判据会把 192 个解全部消掉。行编号影响结果。 | [整数系数核验](verify_affine.py) |
+| [有界改变量](bounded-change.md) | 限制每个可翻转交替环的改变量，两种近端搜索证明。 | [实现](cycle_step.py) · [测试](test_cycle_step.py) |
+| [加法关系分块](additive-blocks.md) | 一般图中若所有非零绝对改变量间均无 $a+b=c$，可由极值匹配插值。上界集合是输入承诺。 | [实现](cycle_step.py) |
+| [向量插值](vector-projection.md) → [有限种改变量](finite-types.md) | 固定向量维数和变化界时的一般图方法。限制种数的推广用到了二分性。 | [秩检验与 Petersen 变体](verify_lift.py) |
+| [两种匹配分解](unbounded.md) · [English PDF](output/pdf/unbounded.pdf) | 边染色重构和 toric ideal 的旁支结果，第 4 节讨论一种编码方案的局限。 | [程序](verify_toric.py) · [五正则样例](degree-five.csv) |
+| [模 3](mod3.md) · [English PDF](output/pdf/mod3.pdf) | 二分图的模 3 判定与构造，推广至避开两个群元素。精确等式比同余要求更强。 | [算法](mod3.py) · [小图分类](verify_mod3.py) |
+| [禁集](forbidden.md) → [Sidon 集](sidon.md) | 特殊禁集和小群归约。程序处理循环群，尚未解决的实例默认抛出 `ResidualCase`。 | [判定与构造](forbidden.py) · [辅助算法](sidon.py) |
+| [thin edge 引理](thin.md) → [模 5 分类](five.md) | 模 5 下避免三个指定值。证明用到固定规模的有限枚举。 | [分类复核](verify_five.py) · [测试](test_five.py) |
+
+## 跑测试
+
+在仓库根目录执行以下命令。建议使用 Python 3.10+。第一组只用标准库。验证脚本使用 `assert`，请保留 Python 的断言。
+
+```sh
+python3 -m unittest -v test_oracle
+cd research
+python3 -m unittest -v test_mod3 test_forbidden test_sidon test_five
+python3 verify_affine.py
+python3 verify_toric.py
+python3 verify_lift.py
+python3 verify_five.py
+python3 verify_mod3.py
+```
+
+预期核对点如下。
+
+- `verify_affine.py` 找到 192 个解，正负号各 96 个。整数多项式的 56 个系数全部为零。
+- `verify_toric.py` 检查 $3\le d\le12$ 的多组构造。一般的 $d$ 依赖笔记中的证明。
+- `verify_lift.py` 覆盖 $K_{4,4}$ 的 65,536 个子图和 $K_6$ 的 32,768 个子图，另有一个 12 点反例。
+- `verify_five.py` 共检查 50,847 个扩张候选。分项结果见[分类表](five.md)。
+- `verify_mod3.py` 中每侧 3 点时有一个例外。每侧 4、5 点时，程序按对称性归类检查，没有例外。
+
+仍在 `research/` 目录时，一般图算法的测试额外需要 NetworkX。建议在虚拟环境内安装。
+
+```sh
+python3 -m pip install 'networkx>=3,<4'
+python3 -m unittest -v test_cycle_step
+```
+
+复现时请区分代码中的回退搜索和定理给出的复杂度。`cycle_step.exact` 在没有提供改变量承诺时允许指数级搜索。`forbidden` 中显式使用 `fallback=True` 也可能调用指数级算法。小图对照不能代替证明。
+
+## 重建两份英文 PDF
+
+已生成的稿件见 [mod3.pdf](output/pdf/mod3.pdf) 和 [unbounded.pdf](output/pdf/unbounded.pdf)。如要重建，需安装 ReportLab 和 Tectonic，在 `research/` 内先生成矢量图，再编译 TeX。
+
+```sh
+python3 -m pip install reportlab
+python3 draw_figures.py
+python3 draw_detour.py
+tectonic --outdir output/pdf mod3.tex
+tectonic --outdir output/pdf unbounded.tex
+```
