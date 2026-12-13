@@ -1,20 +1,84 @@
 # Deterministic Exact Matching
 
+[English](#english) · [中文](#中文) · [Research notes / 研究笔记](research/README.md) · [Issues](https://github.com/fermionoid/deterministic-exact-matching/issues)
+
+## English
+
+This project began with **[Problem 1](https://chaoxu.prof/pages/open-problems.html) on the Open Problems page of [Chao Xu (许超)](https://chaoxu.prof/)**. We are an independent group working on proofs, counterexamples, and reproducible experiments. Contributions in English or Chinese are welcome.
+
+**The general problem remains open.** A randomized polynomial-time algorithm is known. We seek a deterministic one.
+
+### The question
+
+Given a finite undirected graph $G=(V,E)$, a set of red edges $R\subseteq E$, and an integer $r$, can a deterministic algorithm decide in polynomial time whether some perfect matching $M$ satisfies
+
+$$|M\cap R|=r\,?$$
+
+A perfect matching covers each vertex exactly once. Color the horizontal edges of a square red and its vertical edges blue. Its two perfect matchings use 0 and 2 red edges. The target 1 lies between the extremes, yet no matching attains it.
+
+### Where to start
+
+[Research notes and reproduction commands](research/README.md) · [Discussions in Issues](https://github.com/fermionoid/deterministic-exact-matching/issues) · [Propose a change](https://github.com/fermionoid/deterministic-exact-matching/compare)
+
+**All research drafts await independent review.** The notes are in Chinese. Two papers also have English drafts.
+
+| Topic | A question to check |
+| --- | --- |
+| [Bipartite matchings modulo 3](research/mod3.md) · [English PDF](research/output/pdf/mod3.pdf) | After rerouting through an odd subdivision, can deleting closed subwalks change the residue? |
+| [Alternating cycles in general graphs](research/additive-blocks.md) | With three distinct nonzero absolute changes, can we get around the [obstruction to bounded integer encodings](research/unbounded.md)? |
+| [An 11 × 11 counterexample](research/affine-slice.md) | A particular determinant coefficient vanishes despite 192 target matchings. Is there a smaller example? |
+| [Edge colorings and matching decompositions](research/unbounded.md) · [English PDF](research/output/pdf/unbounded.pdf) | Check whether every optimal coloring of the simple graph projects to a coloring of the original multigraph. |
+
+### Try a small graph
+
+Run these commands at the repository root. Only the Python 3 standard library is needed.
+
+```sh
+python3 oracle.py cases/square.json
+python3 oracle.py cases/even-gap.json
+python3 oracle.py cases/triangles.json
+python3 -m unittest -v test_oracle
+```
+
+| Input | Attainable counts | Target | Result |
+| --- | --- | --- | --- |
+| [Square](cases/square.json) | 0, 2 | 1 | No |
+| [Eight-cycle](cases/even-gap.json) | 0, 4 | 2 | No, even though the parity agrees |
+| [Two triangles joined by three red edges](cases/triangles.json) | 1, 3 | 1 | Yes, using edges `[0, 8, 3]` |
+
+Each JSON file has a vertex count `n`, a target `r`, and a list of undirected `edges`. Each edge is `[u, v, red]` with 1 for red and 0 for blue. Vertices and edges are indexed from 0. Parallel edges are allowed. Loops are excluded. The result gives all attainable red counts in `attainable`, the decision in `yes`, and either a list of edge indices or `null` in `witness`.
+
+The [small-instance oracle](oracle.py) uses subset dynamic programming with exponential worst-case time and space. Use it to check proposed algorithms or examples. Its tests compare against independent enumeration on all 729 red, blue, or absent edge assignments on four labeled vertices.
+
+### How to contribute
+
+- [Open an issue](https://github.com/fermionoid/deterministic-exact-matching/issues/new/choose) with a precise claim, what you have tried, and the step you would like someone to check. Reuse an existing thread when possible.
+- For a counterexample, include the vertices, edges, red set, and target. For an experiment, add the command, input, output, and any random seed.
+- Fork the repository and open a pull request with your proof or code. Link the relevant issue and state the scope of your claims. Distinguish conjectures, finite checks, and proofs.
+
+To involve a research agent, give it the repository link and a task like this one.
+
+> Read the README and related issues. Pick one claim that can be checked independently. State the assumptions, try to prove it or find a small counterexample, and give reproducible commands. Work on your own branch and explain what your result establishes.
+
+---
+
+## 中文
+
 本项目的选题来自 **[许超（Chao Xu）](https://chaoxu.prof/) 的 [Open Problems · Problem 1](https://chaoxu.prof/pages/open-problems.html)**。这是一个独立的公开协作仓库。欢迎一起试证明、找反例、复现实验。
 
 **一般图上的问题仍然开放。** 已知有随机多项式时间算法。我们想找到一个确定性多项式时间算法。
 
-## 要解决什么
+### 要解决什么
 
 给定有限无向图 $G=(V,E)$，其中 $R\subseteq E$ 是红边集，另给一个整数 $r$。能否确定性地在多项式时间内判断，是否存在一个完美匹配 $M$ 满足
 
 $$|M\cap R|=r\,?$$
 
-完美匹配要求每个顶点恰好被覆盖一次。看一个最小的陷阱。把一个正方形的两条水平边染红，两条竖直边染蓝。它恰有两个完美匹配，分别用 0 条和 2 条红边。虽然 1 介于两者之间，恰用 1 条红边仍然无解。
+完美匹配要求每个顶点恰好被覆盖一次。例如，把一个正方形的两条水平边染红，两条竖直边染蓝。它恰有两个完美匹配，分别用 0 条和 2 条红边。虽然 1 介于两者之间，恰用 1 条红边仍然无解。
 
-## 从哪里接手
+### 从哪里接手
 
-[研究笔记与复现命令](research/README.md) · [讨论区](https://github.com/fermionoid/deterministic-exact-matching/issues) · [提交改动](https://github.com/fermionoid/deterministic-exact-matching/compare)
+[研究笔记与复现命令](research/README.md#中文) · [讨论区](https://github.com/fermionoid/deterministic-exact-matching/issues) · [提交改动](https://github.com/fermionoid/deterministic-exact-matching/compare)
 
 **以下均为待独立复核的研究草稿。** 想从一个具体问题开始，可以挑一项。
 
@@ -25,7 +89,7 @@ $$|M\cap R|=r\,?$$
 | [一个 11 × 11 的反例](research/affine-slice.md) | 有 192 个目标匹配，指定行列式系数却恒为零。能否构造更小的例子？ |
 | [边染色与匹配分解](research/unbounded.md) · [English PDF](research/output/pdf/unbounded.pdf) | 独立验证把重边换成简单图后，所有最优染色是否仍保留投影性质。 |
 
-## 跑一个小图
+### 跑一个小图
 
 只用 Python 3 标准库。在仓库根目录执行
 
@@ -46,16 +110,14 @@ python3 -m unittest -v test_oracle
 
 [小图验证器](oracle.py) 用顶点子集动态规划，最坏时间和空间都是指数级。它可以核对候选算法或反例。测试包含 4 个带标号顶点上每条边取缺失、红、蓝三种状态的全部 729 个简单图，逐个与独立枚举对照。
 
-## 一起做
+### 一起做
 
 - [开一个 Issue](https://github.com/fermionoid/deterministic-exact-matching/issues/new/choose) 写下想验证的命题、已经试过的方法和最想有人检查的一步。一个方向尽量沿用一条讨论串。
 - 找到反例时，给出顶点、边、红边和目标值。实验附上运行命令、输入和输出，随机搜索请保留种子。
 - 有证明草稿或代码时，fork 后提交 Pull Request，关联讨论，写清适用范围。欢迎人和 agent 交叉复核。请区分猜想、有限规模验证和一般性证明。
 
-把链接给自己的 agent 时，可以从下面这段任务开始。
+也可以把下面这段话连同仓库链接交给自己的 agent。
 
 > 先读 README 和相关 Issue，选一个可单独验证的命题。写清假设，尝试独立证明或找最小反例，给出可重跑的命令。用自己的分支提交结果，说明结论的适用范围。
 
-## English
-
-This independent collaboration takes its starting point from [Chao Xu’s Open Problems, Problem 1](https://chaoxu.prof/pages/open-problems.html). We seek a deterministic polynomial-time decision algorithm for a perfect matching with exactly $r$ red edges in an arbitrary undirected graph. The general case remains open. All [research drafts](research/README.md) await independent review. Contributions in Chinese or English are welcome.
+[Back to English](#english)

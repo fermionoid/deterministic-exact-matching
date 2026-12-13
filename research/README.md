@@ -1,12 +1,85 @@
-# 研究笔记与复现
+# Research notes and reproduction guide · 研究笔记与复现
 
-> **研究草稿 · 待独立复核 / Research drafts awaiting independent review**
+[English](#english) · [中文](#中文) · [Problem / 原题](../README.md)
+
+## English
+
+> **Research drafts awaiting independent review**
+>
+> The question comes from [Open Problems, Problem 1 by Chao Xu (许超)](https://chaoxu.prof/pages/open-problems.html). These AI-assisted drafts have not been peer reviewed. We make no claim of priority. The general problem remains open.
+
+[Problem and small-instance oracle](../README.md) · [Report a counterexample or a gap](https://github.com/fermionoid/deterministic-exact-matching/issues/new/choose)
+
+### Reading guide
+
+The Markdown notes are in Chinese. English PDFs are linked where available.
+
+| Notes | Claim and scope | How to check |
+| --- | --- | --- |
+| [Determinant weights](affine-slice.md) | A specific weighting cancels all 192 target matchings. The row order matters. | [Integer coefficient check](verify_affine.py) |
+| [Bounded changes](bounded-change.md) | Two proofs using search near the extremes when every single alternating-cycle flip has bounded change. | [Code](cycle_step.py) · [Tests](test_cycle_step.py) |
+| [Additive relations](additive-blocks.md) | In general graphs, the extreme matchings suffice if nonzero absolute changes obey no relation $a+b=c$. The set covering the changes is a promise. | [Code](cycle_step.py) |
+| [Vector interpolation](vector-projection.md) → [Finitely many changes](finite-types.md) | The vector method fixes the dimension and change bound. The extension for a fixed number of distinct changes uses bipartiteness. | [Rank checks and a modified Petersen graph](verify_lift.py) |
+| [Two matching decompositions](unbounded.md) · [English PDF](output/pdf/unbounded.pdf) | Edge-coloring reconfiguration and matching toric ideals. Section 4 explains the limitation on one encoding strategy. | [Checks](verify_toric.py) · [5-regular example](degree-five.csv) |
+| [Modulo 3](mod3.md) · [English PDF](output/pdf/mod3.pdf) | Decision and construction in bipartite graphs, extended to avoiding two group elements. Exact equality is stronger than congruence. | [Code](mod3.py) · [Small graph check](verify_mod3.py) |
+| [Forbidden sets](forbidden.md) → [Sidon sets](sidon.md) | Special forbidden sets and reductions to small groups. The code handles cyclic groups and raises `ResidualCase` by default for unresolved instances. | [Decision and construction](forbidden.py) · [Helpers](sidon.py) |
+| [Thin edges](thin.md) → [Modulo 5](five.md) | Avoiding three specified values modulo 5. The classification proof uses a finite computation. | [Classification check](verify_five.py) · [Tests](test_five.py) |
+
+### Run the tests
+
+Start at the repository root with Python 3.10 or newer. The following commands use only the standard library. Keep Python assertions enabled.
+
+```sh
+python3 -m unittest -v test_oracle
+cd research
+python3 -m unittest -v test_mod3 test_forbidden test_sidon test_five
+python3 verify_affine.py
+python3 verify_toric.py
+python3 verify_lift.py
+python3 verify_five.py
+python3 verify_mod3.py
+```
+
+Expected checks include the following.
+
+- `verify_affine.py` finds 192 matchings, 96 of each sign. All 56 integer coefficients vanish.
+- `verify_toric.py` checks constructions for $3\le d\le12$. The argument for arbitrary $d$ is in the note.
+- `verify_lift.py` covers 65,536 subgraphs of $K_{4,4}$ and 32,768 subgraphs of $K_6$, plus a 12-vertex counterexample.
+- `verify_five.py` checks 50,847 candidate extensions. See the [classification table](five.md).
+- `verify_mod3.py` reports one exception with three vertices per side and none with four or five, using symmetry to group equivalent cases.
+
+The general graph tests also use NetworkX. Run these commands from `research/`, preferably in a virtual environment.
+
+```sh
+python3 -m pip install 'networkx>=3,<4'
+python3 -m unittest -v test_cycle_step
+```
+
+The fallback algorithms can be exponential. In particular, `cycle_step.exact` may use exponential search without the promise on changes, and `fallback=True` permits exponential search in the forbidden-set solver. Small-instance checks alone cannot prove general claims.
+
+### Rebuild the English PDFs
+
+The compiled drafts are [mod3.pdf](output/pdf/mod3.pdf) and [unbounded.pdf](output/pdf/unbounded.pdf). To rebuild them with ReportLab and Tectonic, generate the vector illustrations before compiling the TeX files. Run these commands in `research/`.
+
+```sh
+python3 -m pip install reportlab
+python3 draw_figures.py
+python3 draw_detour.py
+tectonic --outdir output/pdf mod3.tex
+tectonic --outdir output/pdf unbounded.tex
+```
+
+---
+
+## 中文
+
+> **研究草稿 · 待独立复核**
 >
 > 选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。这些材料由 AI 辅助整理，未经过同行评审，也未完成优先权核查。一般图上的原问题仍然开放。
 
-[回到题目与小图验证器](../README.md) · [提交反例或指出证明缺口](https://github.com/fermionoid/deterministic-exact-matching/issues/new/choose)
+[回到题目与小图验证器](../README.md#中文) · [提交反例或指出证明缺口](https://github.com/fermionoid/deterministic-exact-matching/issues/new/choose)
 
-## 读哪一篇
+### 读哪一篇
 
 | 材料 | 草稿中的结论及限制 | 复核入口 |
 | --- | --- | --- |
@@ -19,7 +92,7 @@
 | [禁集](forbidden.md) → [Sidon 集](sidon.md) | 特殊禁集和小群归约。程序处理循环群，尚未解决的实例默认抛出 `ResidualCase`。 | [判定与构造](forbidden.py) · [辅助算法](sidon.py) |
 | [thin edge 引理](thin.md) → [模 5 分类](five.md) | 模 5 下避免三个指定值。证明用到固定规模的有限枚举。 | [分类复核](verify_five.py) · [测试](test_five.py) |
 
-## 跑测试
+### 跑测试
 
 在仓库根目录执行以下命令。建议使用 Python 3.10+。第一组只用标准库。验证脚本使用 `assert`，请保留 Python 的断言。
 
@@ -51,7 +124,7 @@ python3 -m unittest -v test_cycle_step
 
 复现时请区分代码中的回退搜索和定理给出的复杂度。`cycle_step.exact` 在没有提供改变量承诺时允许指数级搜索。`forbidden` 中显式使用 `fallback=True` 也可能调用指数级算法。小图对照不能代替证明。
 
-## 重建两份英文 PDF
+### 重建两份英文 PDF
 
 已生成的稿件见 [mod3.pdf](output/pdf/mod3.pdf) 和 [unbounded.pdf](output/pdf/unbounded.pdf)。如要重建，需安装 ReportLab 和 Tectonic，在 `research/` 内先生成矢量图，再编译 TeX。
 
@@ -62,3 +135,5 @@ python3 draw_detour.py
 tectonic --outdir output/pdf mod3.tex
 tectonic --outdir output/pdf unbounded.tex
 ```
+
+[Back to English](#english)
