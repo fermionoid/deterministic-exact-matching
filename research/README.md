@@ -22,6 +22,7 @@ The Markdown notes are in Chinese. English PDFs are linked where available.
 | [Vector interpolation](vector-projection.md) → [Finitely many changes](finite-types.md) | The vector method fixes the dimension and change bound. The extension for a fixed number of distinct changes uses bipartiteness. | [Rank checks and a modified Petersen graph](verify_lift.py) |
 | [Two matching decompositions](unbounded.md) · [English PDF](output/pdf/unbounded.pdf) | Edge-coloring reconfiguration and matching toric ideals. Section 4 explains the limitation on one encoding strategy. | [Checks](verify_toric.py) · [5-regular example](degree-five.csv) |
 | [Modulo 3](mod3.md) · [English PDF](output/pdf/mod3.pdf) | Decision and construction in bipartite graphs, extended to avoiding two group elements. Exact equality is stronger than congruence. | [Code](mod3.py) · [Small graph check](verify_mod3.py) |
+| [Modulo 4](mod4.md) · [English PDF](output/pdf/mod4.pdf) · [TeX](mod4.tex) | A proposed algorithm for bipartite graphs over the cyclic group of order four. The bound is theoretical. Check [selection](../tasks/EM-05.md) and [flow parity](../tasks/EM-06.md). | [Code](mod4.py) · [Finite checks](verify_four.py) |
 | [Forbidden sets](forbidden.md) → [Sidon sets](sidon.md) | Special forbidden sets and reductions to small groups. The code handles cyclic groups and raises `ResidualCase` by default for unresolved instances. | [Decision and construction](forbidden.py) · [Helpers](sidon.py) |
 | [Thin edges](thin.md) → [Modulo 5](five.md) | Avoiding three specified values modulo 5. The classification proof uses a finite computation. | [Classification check](verify_five.py) · [Tests](test_five.py) |
 
@@ -32,12 +33,13 @@ Start at the repository root with Python 3.10 or newer. The following commands u
 ```sh
 python3 -m unittest -v test_oracle
 cd research
-python3 -m unittest -v test_mod3 test_forbidden test_sidon test_five
+python3 -m unittest -v test_mod3 test_mod4 test_forbidden test_sidon test_five
 python3 verify_affine.py
 python3 verify_toric.py
 python3 verify_lift.py
 python3 verify_five.py
 python3 verify_mod3.py
+python3 verify_four.py
 ```
 
 Expected checks include the following.
@@ -47,6 +49,7 @@ Expected checks include the following.
 - `verify_lift.py` covers 65,536 subgraphs of $K_{4,4}$ and 32,768 subgraphs of $K_6$, plus a 12-vertex counterexample.
 - `verify_five.py` checks 50,847 candidate extensions. See the [classification table](five.md).
 - `verify_mod3.py` reports one exception with three vertices per side and none with four or five, using symmetry to group equivalent cases.
+- `verify_four.py` checks 15,625 three-row inputs with a fixed zero diagonal, 36 orders of first and last contacts, and six separator patterns. It cannot test the large-instance cutoff.
 
 The general graph tests also use NetworkX. Run these commands from `research/`, preferably in a virtual environment.
 
@@ -59,13 +62,15 @@ The fallback algorithms can be exponential. In particular, `cycle_step.exact` ma
 
 ### Rebuild the English PDFs
 
-The compiled drafts are [mod3.pdf](output/pdf/mod3.pdf) and [unbounded.pdf](output/pdf/unbounded.pdf). To rebuild them with ReportLab and Tectonic, generate the vector illustrations before compiling the TeX files. Run these commands in `research/`.
+The compiled drafts are [mod3.pdf](output/pdf/mod3.pdf), [mod4.pdf](output/pdf/mod4.pdf) and [unbounded.pdf](output/pdf/unbounded.pdf). To rebuild them with ReportLab and Tectonic, generate the vector illustrations before compiling the TeX files. Run these commands in `research/`.
 
 ```sh
 python3 -m pip install reportlab
 python3 draw_figures.py
 python3 draw_detour.py
+python3 draw_four.py
 tectonic --outdir output/pdf mod3.tex
+tectonic --outdir output/pdf mod4.tex
 tectonic --outdir output/pdf unbounded.tex
 ```
 
@@ -89,6 +94,7 @@ tectonic --outdir output/pdf unbounded.tex
 | [向量插值](vector-projection.md) → [有限种改变量](finite-types.md) | 固定向量维数和变化界时的一般图方法。限制种数的推广用到了二分性。 | [秩检验与 Petersen 变体](verify_lift.py) |
 | [两种匹配分解](unbounded.md) · [English PDF](output/pdf/unbounded.pdf) | 边染色重构和 toric ideal 的旁支结果，第 4 节讨论一种编码方案的局限。 | [程序](verify_toric.py) · [五正则样例](degree-five.csv) |
 | [模 3](mod3.md) · [English PDF](output/pdf/mod3.pdf) | 二分图的模 3 判定与构造，推广至避开两个群元素。精确等式比同余要求更强。 | [算法](mod3.py) · [小图分类](verify_mod3.py) |
+| [模 4](mod4.md) · [English PDF](output/pdf/mod4.pdf) · [TeX](mod4.tex) | 二分图上的四阶循环群算法草稿。复杂度界仅有理论意义。可复核[子族抽取](../tasks/EM-05.md#中文)和[流的奇偶性](../tasks/EM-06.md#中文)。 | [实现](mod4.py) · [有限复核](verify_four.py) |
 | [禁集](forbidden.md) → [Sidon 集](sidon.md) | 特殊禁集和小群归约。程序处理循环群，尚未解决的实例默认抛出 `ResidualCase`。 | [判定与构造](forbidden.py) · [辅助算法](sidon.py) |
 | [thin edge 引理](thin.md) → [模 5 分类](five.md) | 模 5 下避免三个指定值。证明用到固定规模的有限枚举。 | [分类复核](verify_five.py) · [测试](test_five.py) |
 
@@ -99,12 +105,13 @@ tectonic --outdir output/pdf unbounded.tex
 ```sh
 python3 -m unittest -v test_oracle
 cd research
-python3 -m unittest -v test_mod3 test_forbidden test_sidon test_five
+python3 -m unittest -v test_mod3 test_mod4 test_forbidden test_sidon test_five
 python3 verify_affine.py
 python3 verify_toric.py
 python3 verify_lift.py
 python3 verify_five.py
 python3 verify_mod3.py
+python3 verify_four.py
 ```
 
 预期核对点如下。
@@ -114,6 +121,7 @@ python3 verify_mod3.py
 - `verify_lift.py` 覆盖 $K_{4,4}$ 的 65,536 个子图和 $K_6$ 的 32,768 个子图，另有一个 12 点反例。
 - `verify_five.py` 共检查 50,847 个扩张候选。分项结果见[分类表](five.md)。
 - `verify_mod3.py` 中每侧 3 点时有一个例外。每侧 4、5 点时，程序按对称性归类检查，没有例外。
+- `verify_four.py` 检查 15,625 个对角线标号固定为零的三行实例、36 种首末相遇顺序和 6 种分隔情形。实验覆盖不到理论上的大规模阈值。
 
 仍在 `research/` 目录时，一般图算法的测试额外需要 NetworkX。建议在虚拟环境内安装。
 
@@ -124,15 +132,17 @@ python3 -m unittest -v test_cycle_step
 
 复现时请区分代码中的回退搜索和定理给出的复杂度。`cycle_step.exact` 在没有提供改变量承诺时允许指数级搜索。`forbidden` 中显式使用 `fallback=True` 也可能调用指数级算法。小图对照不能代替证明。
 
-### 重建两份英文 PDF
+### 重建英文 PDF
 
-已生成的稿件见 [mod3.pdf](output/pdf/mod3.pdf) 和 [unbounded.pdf](output/pdf/unbounded.pdf)。如要重建，需安装 ReportLab 和 Tectonic，在 `research/` 内先生成矢量图，再编译 TeX。
+已生成的稿件见 [mod3.pdf](output/pdf/mod3.pdf)、[mod4.pdf](output/pdf/mod4.pdf) 和 [unbounded.pdf](output/pdf/unbounded.pdf)。如要重建，需安装 ReportLab 和 Tectonic，在 `research/` 内先生成矢量图，再编译 TeX。
 
 ```sh
 python3 -m pip install reportlab
 python3 draw_figures.py
 python3 draw_detour.py
+python3 draw_four.py
 tectonic --outdir output/pdf mod3.tex
+tectonic --outdir output/pdf mod4.tex
 tectonic --outdir output/pdf unbounded.tex
 ```
 

@@ -1,0 +1,653 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{526873}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Bipartite perfect matchings modulo four}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 14 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Bipartite perfect matchings modulo four}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{accent}\fontsize{15}{17}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\pic}[3]{\par\nobreak\IfFileExists{tmp/pdfs/#1.pdf}{\centerline{\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}}}{}\nobreak
+{\small\color{muted}#3\par}}
+\newcommand{\mass}{\mu}
+\newcommand{\coh}{\mathcal C}
+\newcommand{\Zf}{\mathbf Z/4\mathbf Z}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\ks}{K_{3,3}}
+\newcommand{\wt}{w}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\RR}{\mathbf R}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{12}{16.7}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+{\fontsize{23}{27}\selectfont\bfseries Bipartite perfect matchings modulo four\par}
+\vspace{3pt}
+
+\claim{Abstract}
+We give a deterministic polynomial-time algorithm for deciding whether a
+bipartite multigraph has a perfect matching of a prescribed weight modulo four.
+The main step is a packing statement for directed cycles. If no vertex-disjoint
+collection has total weight two modulo four, a bounded number of vertices meet
+all cycles of odd weight. We prove a fractional bound by placing positive
+lengths on the vertices and comparing the relative positions of intersecting
+shortest odd cycles. The half-integral Erdős--Pósa theorem for directed odd
+cycles then gives the transversal. Our constants are very large.
+
+\sect{1 \enspace The question and the structural claim}
+
+This note concerns the modulus-four case of Nöbel's question [1]. It grew out
+of the exact red-edge question listed by Chao Xu [2]. Congruence leaves a real
+gap to that question. On a cycle of length sixteen colored alternately red and
+blue, the two possible counts are zero and eight. Both agree with four modulo
+four, but neither matching has four red edges.
+
+\claim{Theorem 1}
+Given a bipartite multigraph with integer edge weights and $r\in\Zf$, one
+can decide in deterministic polynomial time whether some perfect matching has
+weight $r$ modulo four, and find one if it exists.
+
+In the proof we work with a finite digraph $D$ with arc labels in $\Zf$.
+Loops and parallel arcs are allowed. A cycle is directed and simple.
+Write $w$ for the sum of arc labels. A cycle is \emph{odd} if its label is 1 or 3.
+A packing consists of vertex-disjoint cycles. Its label is their sum. Let $F$
+be the maximum mass of a fractional packing of odd cycles, with unit vertex
+capacities.
+
+\claim{Theorem 2}
+There is an absolute constant $K$ such that if $D$ has no packing of label 2,
+then $F<K$. Consequently a bounded set of vertices meets every odd cycle.
+
+The consequence follows from Kawarabayashi, Kreutzer, Kwon and Xie
+[3, Theorem 1.2]. Replace odd arcs by paths of length three and even arcs by
+paths of length four, with private internal vertices. A half-integral packing
+of $k$ odd directed cycles would give $F\ge k/2$ on projection. A transversal
+projects to one of no greater size by replacing each internal vertex by an
+endpoint. We need only the existence of a bound for each fixed $k$.
+
+\claim{Road map}
+Sections 2--4 bound families with inconsistent relative positions.
+Sections 5--6 extract a consistent family without concentrating too much mass
+at any one vertex. Sections 7--8 use two units of flow to obtain the forbidden
+packing. Sections 9--10 give the algorithm, including a way to avoid computing
+the transversal bound in [3].
+
+\newpage
+\sect{2 \enspace A length model for odd cycles}
+
+Suppose no packing has label 2. In particular no cycle has label 2, and
+any two cycles with the same odd label must meet. Write $n=|V(D)|>0$.
+Consider the following variant of the fractional packing linear program,
+where $C$ runs through the odd cycles and $\epsilon=1/(2n)$.
+\[
+ \max \sum_C (1-\epsilon |C|)z_C
+ \qquad \sum_{C\ni v}z_C\le 1\quad(v\in V(D)),\qquad z_C\ge 0.
+\]
+The optimum is at least $F/2$. Let $y_v$ be optimal nonnegative dual
+prices and give arcs with tail $v$ length $\ell_v=y_v+\epsilon$.
+Every odd cycle has length at least one. Complementary slackness makes
+every cycle of positive mass have length exactly one.
+
+Choose an odd label whose cycles have total mass at least $F/4$. Negate
+all labels if necessary to make it 1. Denote the resulting family by $\coh$.
+After normalization, the probability of a cycle containing any specified vertex
+is at most $4/F$. We call this probability the \emph{load} of the vertex.
+
+Any closed walk of odd label has length at least one, by decomposition into
+cycles. One of label 2 has length at least two, since at least two odd cycles
+are needed. Strict positivity makes every odd closed walk of length one a cycle.
+
+\claim{Switching two cycles}
+Let $i,j$ be any two cycles of length one and label 1.
+At two distinct common vertices $x,y$, use the $x$--$y$ section of $i$ and
+the $y$--$x$ section of $j$ to form a closed walk. Join the two remaining
+sections to form another. They are nonempty and have total length two and
+total label 2. Neither can have label 2 since that would consume all the length.
+Both are therefore odd cycles of length one. It follows that
+\[
+  \ell_i(x,y)=\ell_j(x,y), \qquad w_i(x,y)-w_j(x,y)\in\{0,2\},
+\]
+where the sections are taken in the forward direction. Common vertices
+occur in the same cyclic order on both cycles.
+
+\pic{swap}{.89}{\textbf{Figure 1.} The pairs $A+B,C+D$ and $A+D,C+B$ have the same total
+length and label. All four closed walks have length one.}
+
+Choose a starting vertex on each cycle $i$. Define $h_i(v)\in\RR/2\ZZ$
+to be the length to $v$ minus the integer label sum to $v$, reduced modulo
+two. A full turn adds zero to this difference modulo two. The equations
+above show that $d_{ij}=h_i(v)-h_j(v)$ is independent of $v\in i\cap j$.
+
+\newpage
+\sect{3 \enspace Triples and gaps}
+
+Call a triple \emph{consistent} if $d_{ij}+d_{jk}+d_{ki}=0$ in $\RR/2\ZZ$.
+This is independent of the starting vertices. A common vertex ensures
+consistency. If every triple in a family is consistent, adding a constant to
+each $h_i$ makes positions agree at every common vertex. Indeed one can
+align all the cycles to a single reference cycle.
+
+Fix an inconsistent triple. Choose any three contacts $x\in i\cap j$,
+$q\in j\cap k$ and $p\in k\cap i$. They are distinct. Follow $i$ from $p$
+to $x$, then $j$ to $q$, then $k$ back to $p$. The remaining three sections
+also make a closed walk. The two labels sum to 3 and the lengths sum to three.
+If the labels were 1 and 2, the respective lengths would be one and two.
+The length minus the integer label sum of the first walk modulo two is
+$d_{ij}+d_{jk}+d_{ki}$, which would be zero. Thus \emph{the labels are 0 and 3}.
+
+Two consecutive $ij$ contacts $x,y$ specify corresponding open gaps $I,J$
+on $i,j$. With just one contact take a full turn for the unique gap.
+Set $\delta=w_i(x,y)-w_j(x,y)$. In the single-contact case set $\delta=0$.
+
+\claim{Gap rule}
+If $\delta=2$, exactly one of $p\in I$ and $q\in J$ holds.
+Indeed moving the corner $x$ to $y$ changes the first walk's label by
+\[
+  \delta-\ind_{p\in I}+\ind_{q\in J}.
+\]
+The two possible labels 0 and 3 cannot differ by 2.
+
+If $\delta=0$, the two membership conditions are equivalent. Otherwise
+one of the switched cycles of Section 2 has label 1, length one and contains
+both $p$ on its $i$ section and $q$ on its $j$ section. Relative to $k$,
+its position difference must be the same at $p$ and $q$. On its two sections
+its position agrees with $h_i,h_j$ up to constants fixed at the switch.
+This forces consistency, a contradiction. For a unique gap both memberships
+hold directly.
+
+\pic{gaps}{.94}{\textbf{Figure 2.} Contact gaps on $i,j$, drawn from $x$ back to $x$.
+Letters $k,l$ indicate the locations of contacts with two other cycles.
+Each letter may stand for several contacts.}
+
+Fixing $q$ determines the gap of every choice of $p$, and conversely.
+The two gap indicator vectors each have exactly one entry 1 and they differ
+precisely at gaps with $\delta=2$. Thus either all $\delta$ vanish (type I)
+or exactly two are 2 (type II). In type I, $k$ meets both cycles in the same
+numbered gap. In type II it uses opposite members of the two exceptional
+gaps. In particular contacts with $j$ and $k$ along $i$ never alternate in
+the order $j,k,j,k$.
+
+\newpage
+\sect{4 \enspace An inconsistent family has bounded size}
+
+Assume every triple is inconsistent. Say $ij$ \emph{separates} $k,l$ if
+$k,l$ meet $i$ in different $ij$ gaps. By Section 3 the same is true on $j$.
+On one fixed cycle use letters $p,q,a,b$ for sets of contacts. If $p$ separates
+$a,q$, then $a,p$ lie in the same $q$ gap. Indeed $q$ lies entirely in one
+$p$ gap, with $a,p$ outside it. In particular $q$ separates $a,b$ exactly when
+it separates $p,b$. Among any four cycles the separating pairs form a matching.
+
+We write $R_k(t;c)$ for a Ramsey upper bound for a homogeneous set of
+size $t$ in a $c$-coloring of the $k$-subsets. First pass to a family
+of uniform pair type by Ramsey's theorem.
+
+\claim{Type II}
+On four cycles choose a pairing in which neither pair separates
+the other two. At most one of the three pairings is excluded. For one pair $ij$
+the two outside cycles meet $i$ in the same exceptional gap and $j$ in the
+other one. Use the unoccupied exceptional gap on $i$ and the corresponding
+complement on $j$. This gives a cycle of label $1+2=3$ disjoint from both
+outside cycles. Doing the same for the other pair gives a forbidden packing.
+
+\claim{Type I}
+If $ij$ separates $k,l$ and $kl$ separates $i,j$, switch at the ends of
+the $ij$ gap containing $k$ on $i$, using its complement on $j$. The new cycle
+uses only the $ik,jl$ contacts among the four cross pairs. On $k,l$ switch
+to use only $kj,li$. The cycles are disjoint and both have label 1.
+
+There is now at most one separating pair on each four-set. Order the
+cycles and pass to a subset where its position is fixed. On five cycles
+the following list excludes all nonempty possibilities. Digits denote
+positions in an ordered four-set.
+
+\textbf{12, 34, 14.} For 12, on cycle 1 the symbols 3, 4 and 5 are in different
+2 gaps, so 3 cannot separate 4 and 5, contrary to 1345. Reverse for 34. For
+14, on cycle 1 the symbols 2, 3 and 4 are in different 5 gaps, so 4 cannot
+separate 2 and 3.
+
+\textbf{23.} On cycle 2, the symbol 3 separates 1 and 4, and 4 separates
+1 and 5. Thus 4 separates 3 and 5, giving position 13 on 2345.
+
+\textbf{13 and 24.} On cycle 4, if the position is 13, the symbol 1 separates
+5 and 2, and 2 separates 5 and 3. Thus 2 separates 1 and 3, giving position
+24 on 1234. The reverse order deals with 24.
+
+\claim{Consequence}
+With no separators, all contacts of any pair form one block
+on each cycle, uninterrupted by any contact with another cycle. The first
+contact $e_{ij}$ of the block is common to both orders, since the single gap
+containing all other contacts has the same index on both cycles.
+
+\newpage
+\claim{Four switches}
+Cut each cycle between blocks and let $P_i$ denote its prefix label sums.
+Color pairs $i<j$ by $P_i(e_{ij})-P_j(e_{ij})$. Color each ordered triple
+by the three comparisons of the two other blocks on each of its members.
+Pass to four cycles homogeneous for both rules. Switch at the first contact
+of each indicated pair, following the cyclic sequence
+\[
+                      1\longrightarrow3\longrightarrow2
+                         \longrightarrow4\longrightarrow1.
+\]
+This walk is simple. At a turn the incoming cycle stops at the first contact
+and cannot meet the outgoing section elsewhere in that block. On cycles 1
+and 2, blocks 3 and 4 occur in the same order. The block for the other
+member of $\{1,2\}$ is either before both or after both, by the triple
+comparisons. The two sections go in opposite orders between blocks 3 and 4.
+Exactly one crosses its cut, and only that section visits the 12 block.
+The same reasoning applies to 34. The four prefix differences cancel, two
+of each sign. Each of the two cuts crossed contributes 1. This gives a
+cycle of label 2, a contradiction.
+
+The argument excludes an all-inconsistent family of size
+\[
+ r_0=R_2\big(R_4(\max\{5,R_2(R_3(4;8);4)\};64);2\big).
+\]
+
+\sect{5 \enspace Extracting a consistent family of small load}
+
+\claim{Lemma 3}
+For any $0<\alpha<1/2$, a sufficiently small maximum load in
+$\coh$ guarantees a subfamily with every triple consistent and a probability
+distribution on it of maximum load at most $\alpha$.
+
+We need the load conclusion because a large homogeneous subset alone could
+pass through one vertex. Here are explicit parameters. Put
+\[
+ \begin{gathered}
+ p=2^{\lceil8/\alpha\rceil},\quad m=p^4,\quad H=R_3(\max(r_0,m+1);2),\\
+ Q=R_2(p;2),\quad \rho=1/(32mp),\quad d_m=2^{-H-1}.
+ \end{gathered}
+\]
+For $s=m,\ldots,1$ put $\sigma_s=(d_s/2)(\rho/2)^p$ and
+$d_{s-1}=(d_s/2)\sigma_s^p$. Assume the original probability measure
+$\mu$ has maximum load at most
+\[
+ \beta=\min\left\{\frac1{4H^2},\ \frac{\sigma_1}{32mp},\
+              \frac{\alpha\sigma_1}{4Q^{4^{2mp}}}\right\}.
+\]
+Draw $H$ independent cycles. With probability at least $1/2$ all are
+distinct since every atom has mass at most $\beta$. In that event there
+are $m+1$ with all triples consistent. By a union bound $m+1$ independent
+draws have this property and are distinct with probability at least
+$1/(2\binom H{m+1})\ge d_m$.
+
+\newpage
+Fix a first draw $o$ for which this conditional probability remains at least
+$d_m$. On cycles other than $o$ form a graph $J$ by joining $i,j$ when $o,i,j$
+is consistent. Use the original mass without renormalizing. Thus ordered
+$m$-cliques have product mass at least $d_m$. A clique of $J$ is consistent
+by alignment to $o$. If $a$ is adjacent to both $i,j$, then $a,i,j$ is
+consistent exactly when $i,j$ are adjacent. For a nonedge $ij$ this means
+that the contacts with $i,j$ on $a$ are disjoint and do not alternate.
+
+\claim{Independent groups}
+Suppose there are $m$ disjoint groups of $p$ vertices of $J$, with all
+edges between groups and none inside each group. Choose one representative
+uniformly and independently per group. They form a clique.
+
+Fix any one cycle $a$ in these groups and read, in linear order on $a$,
+the contacts with a different group. A vertex meets at most one member of
+that group. Ignoring blank positions, each pair of letters changes between
+the two letters at most twice after restriction to them. Otherwise they
+alternate four times. The total number of letter changes is therefore
+at most $2\binom p2$. Fill blanks by copying the preceding letter and leading
+blanks by the first letter. A letter exists since all cycles meet $a$.
+
+Combining all other groups, there are at most $1+mp^2$ resulting vectors
+of letters along $a$. If a vertex lies on more than $\alpha m$ representatives,
+one is a possible $a$ and at least $\lfloor\alpha m\rfloor$ other choices agree
+with one of its vectors. A union bound over $a$, vectors and subsets gives
+\[
+                 mp(1+mp^2)2^m p^{-\lfloor\alpha m\rfloor}<1.
+\]
+Indeed $\lfloor\alpha m\rfloor\ge\alpha m/2$, $\log_2p\ge8/\alpha$ and $m=p^4$.
+Some choice thus has the desired load under the uniform distribution.
+
+\sect{6 \enspace Finding the groups or a clique}
+
+For a subset $W$ of $J$, let $b(W)$ be the product mass of ordered pairs
+of distinct nonadjacent elements of $W$.
+
+\claim{A region with few nonedges}
+Suppose some $W$ has $\mu(W)\ge\sigma_1$ and
+$b(W)\le\rho\mu(W)^2$. Delete the vertices with more than $2\rho\mu(W)$
+mass of distinct nonneighbors in $W$. The remaining set $S$ has mass at
+least $\sigma_1/2$, and each vertex has at most $4\rho\mu(S)$ mass of
+distinct nonneighbors in $S$.
+
+We choose $2m$ groups of size $p$ successively. Each new group comes
+from the common neighbors in $S$ of all the previously chosen vertices $A$,
+excluding $A$ itself. The excluded mass is bounded by
+\[
+                  2mp(4\rho\mu(S)+\beta)\le\mu(S)/2.
+\]
+
+\newpage
+We seek a group internally complete or independent whose members have
+pairwise disjoint contact sets on each $a\in A$. When $A$ is empty,
+the candidate set has at least $Q$ elements by the load bound, and
+ordinary Ramsey suffices.
+
+For nonempty $A$ cut each $a\in A$ to give its vertices a linear order.
+If two candidates are nonadjacent, their contact sets $X,Y$ on $a$ are
+disjoint and nonalternating. Hence $X$ is wholly before $Y$, or is wholly
+inside an internal gap between consecutive elements of $Y$, or one of the
+two reversed relations holds. Each relation is a strict partial order,
+including the gap relation by nesting.
+
+Choose one of the four relations for each $a\in A$ and intersect the resulting
+orders. There are at most $4^{2mp}$ such orders. Every nonedge is comparable
+in one of them. A chain of length $Q$ in any one order provides pairwise
+disjoint contact sets on every earlier $a$. Take a homogeneous group of $p$
+by Ramsey. If every chain is shorter than $Q$, record for each candidate
+the maximum chain length ending there in each order. Equal records give
+a clique, so some clique has mass at least $\sigma_1/(4Q^{4^{2mp}})$. Its
+conditional measure already has maximum load at most $\alpha$.
+
+If all $2m$ groups were chosen, take $m$ of the same internal type.
+Independent groups were handled in Section 5. For complete groups we have a
+clique of size $mp$. At any vertex, pick a cycle through it from the earliest
+group meeting the vertex. Each later group meets it at most once by the
+disjoint contact property on that cycle. The load is at most
+$(p+m-1)/(mp)\le\alpha$.
+
+\claim{Many nonedges in every large region}
+It remains to treat the case $b(W)>\rho\mu(W)^2$ whenever
+$\mu(W)\ge\sigma_1$. Start with the entire graph $J$. Suppose the present
+region has ordered $s$-cliques of product mass at least $d_s$.
+Among its ordered $(s-1)$-cliques $T$, those with a common neighborhood
+$U_T$ in the region of mass at least $d_s/2$ have product mass at least
+$d_s/2$. This follows by integrating $\mu(U_T)$ over $T$. For $s=1$ the
+empty tuple has mass one.
+
+In each such $U_T$, ordered independent $p$-tuples have product mass at
+least $\sigma_s^p$. Indeed, at each step in a current set $W$, a fraction
+at least $\rho/2$ by mass has distinct nonneighbors of mass at least
+$(\rho/2)\mu(W)$ in $W$, by the bound on $b(W)$. Choose such an element and
+restrict to its distinct nonneighbors. At each of the $p$ steps the mass
+available for selection is at least $\sigma_s\ge\sigma_1$.
+
+Summing over the independent tuple first, fix one for which the remaining
+$(s-1)$-cliques in its common neighborhood have mass at least
+$(d_s/2)\sigma_s^p=d_{s-1}$. Restrict to that neighborhood. Iterating
+produces exactly the $m$ independent groups of Section 5. This proves
+Lemma 3. \finish
+
+\newpage
+\sect{7 \enspace Consistent cycles and a bypass}
+
+Set $N=R_3(5;36)$ and $\alpha=(100N^5\,36^{10})^{-1}$. Suppose we have
+the consistent family of Lemma 3 with maximum load at most $\alpha$.
+Align the positions $h_i$ and take their fractional parts as times.
+Each cycle advances by one full period. Cut at a time containing no vertex,
+translating all positions together. Each cycle becomes a line running from
+time 0 to time 1. At a common vertex, all lines containing it meet at the
+same time, and a path may switch freely. Keep parallel arc copies distinct.
+
+Let $F_{ij},L_{ij}$ denote the first and last meetings of lines $i,j$.
+On an ordered triple there are 36 possible pairs of strict rankings, one
+ranking for the three first meetings and one for the last meetings.
+
+\claim{Sampling}
+Draw $N$ independent lines in order. We can insist they are distinct,
+have strict rankings on all triples, and satisfy the following replacement
+property. For every five in their inherited order, keep the second and fourth
+fixed. Three fresh independent draws for the others reproduce all ten
+triple rankings with distinct lines with probability greater than $6\alpha$.
+
+Indeed a tie on a triple means a third line hits a specified first or last
+contact of two others. Given the second and fourth of a five-set, there are
+at most $36^{10}$ strict records. The probability of drawing a distinct
+five-tuple with any record of conditional probability at most $6\alpha$ is
+at most $6\alpha\,36^{10}$. The total failure probability is at most
+\[
+ \binom N2\alpha+6\binom N3\alpha+6\binom N5\alpha\,36^{10}<1.
+\]
+Take homogeneous $k_0<i<k_1<j<k_2$. The three auxiliary lines can now
+be replaced to avoid any two specified vertices without changing the rankings,
+because hitting either vertex with any of the three has probability at most
+$6\alpha$.
+
+\claim{Bypass lemma}
+Starting on either prescribed line $i$ or $j$, a path can leave before
+$F_{ij}$ and return to one of the two lines after $L_{ij}$, using only the
+auxiliary lines in between. Alternatively one may prescribe the ending line.
+
+\pic{bypass}{.93}{\textbf{Figure 3.} A path from $j$ via auxiliary lines $u,v$ that avoids
+the common node $g$ and a second deleted position $h$. Vertical links mark
+meetings. Different tracks at such a meeting represent the same vertex.}
+
+\newpage
+\claim{Proof of the bypass lemma}
+It suffices to prescribe start $i$. Reverse the numbering for start $j$,
+or reverse time and the paths to prescribe the end. For $x<y<z$, use $a,b,c$
+for the first meetings of $xy,xz,yz$ respectively and $A,B,C$ for the last.
+Only comparisons within triples are used.
+
+If no single auxiliary line suffices, then $a<c$ forces $C$ largest
+(use $k_0$), $a<b$ forces $B$ largest (use $k_1$), and $b<a$ forces $A$
+largest (use $k_2$). Hence $c<a$. Use two first meetings and a last meeting,
+in that order, as follows.
+\[
+\begin{array}{c|c|c|c}
+  \text{first order}&\text{last maximum}&\text{route}&
+       \text{first two comparisons}\\ \hline
+ c<a<b&B&i\to k_1\to k_0\to j & c<b,\ a<b\\
+ c<b<a&A&i\to k_2\to k_0\to i & c<b,\ b<a\\
+ b<c<a&A&i\to k_2\to k_1\to i & b<c,\ c<a
+\end{array}
+\]
+The last column compares the first meeting of each consecutive pair on
+the route with that of the next pair. For the first row use the triples
+$k_0,i,k_1$ and $k_0,k_1,j$. In the second and third rows use $k_0,i,k_2$
+and $i,k_1,k_2$ respectively. The first switch precedes $F_{ij}$ and the
+last follows $L_{ij}$ by $a<b,B>C$ in the first row, $b<a,A>C$ in the
+second, and $b<a,A>B$ in the third. \finish
+
+\sect{8 \enspace Two units of flow and one parity constraint}
+
+Connect a source to the two starts $i,j$ and the two ends $i,j$ to a sink,
+all with unit capacities. Other lines have no terminal supplies or demands.
+Split each original vertex with a unit-capacity internal arc. Give the line
+arcs capacity three. This network is acyclic.
+
+Sending one unit straight along each of $i,j$ gives an integer vector $x_0$
+satisfying conservation and the terminal conditions. Its only violations are
+at nodes common to $i$ and $j$, where it uses two units.
+
+\claim{Simultaneous slack}
+No cut of capacity at most two contains the unit arc of a common node $g$.
+For a possible second unit position $h$, replace the auxiliary lines to avoid
+both nodes. A terminal arc does not belong to an auxiliary line. If $h$
+precedes $F_{ij}$, prescribe a start avoiding it. If it follows $L_{ij}$,
+prescribe an end avoiding it. Otherwise the bypass is already on auxiliary
+lines at its time. The bypass avoids both deletions, proving the claim.
+
+A single noncommon position cannot block both straight paths. Thus all
+cuts have capacity at least two and those using any common node have capacity
+at least three. Reduce the capacities of all common nodes by the same small
+positive amount. There is still a flow $y$ of value two, by max-flow min-cut.
+
+\newpage
+\claim{Linear switch costs}
+On each line $i$ give the first vertex an integer initial value $b_i$,
+and thereafter add the original arc labels to obtain prefix values $P_i(v)$.
+Choose $b_i$ so that $t(v)-P_i(v)=h(v)$ modulo $2\ZZ$, where $t(v)\in(0,1)$
+is the time and $h(v)$ is the aligned position. This works at the first
+vertex since the times are fractional parts of the positions, and the increments
+agree thereafter. Thus the prefixes at any common vertex have the same parity.
+
+Switching at $v$ from $i$ to $j$ has cost
+\[
+                     c_v(i,j)=\frac{P_i(v)-P_j(v)}2\pmod 2 .
+\]
+This is linear in the arcs used. Choose one incident prefix as reference.
+Charge the half-difference from that reference on entering and the negative
+half-difference on leaving. Arc costs add over their endpoints. In particular
+$c(x_0)=0$.
+
+Each feasible integer flow of value two gives two vertex-disjoint paths.
+Rejoin the corresponding terminals at the cut, labeling the last arc to
+each terminal by the full label of the cut arc. Every original vertex has
+one time and unit capacity. Hence we have a packing in $D$, with one cycle
+if the paths exchange their ends and two otherwise. The total label is
+\[
+                               2+2c(x)\pmod4.
+\]
+Indeed the prefix sums telescope on straight sections. The two ending
+initial values cancel the two starting ones, each full period contributes 1,
+and the remaining differences are the switch charges doubled.
+
+\claim{The integer circulation step}
+If the desired packing does not exist, every feasible integer flow of value two
+has cost 1 modulo two. Fix one such flow $x$ by integrality. Every directed
+cycle in its residual network has even signed cost, since we can augment by
+one unit around it.
+
+For small $\lambda>0$ the real flow $z=(1-\lambda)y+\lambda x_0$ is feasible
+in the original network and strictly between bounds at all common nodes.
+Any arc where $x_0-x$ is nonzero has endpoints in one residual strongly
+connected component. Indeed, if $x$ is interior there are both residual
+directions. At a bound the mixture $z$ moves away from that bound, by the
+strict slack just established or because $x_0$ respects both bounds there.
+A decomposition of the real circulation $z-x$ into residual cycles proves
+the assertion.
+
+It follows that $x_0-x$ is an integer linear combination of residual directed
+cycles. Write each arc in an available residual direction with signed
+coefficient. For each negative coefficient add enough copies of a residual
+cycle containing the arc to make the coefficient nonnegative. Decompose
+the resulting nonnegative integer circulation and subtract the added cycles.
+Thus $c(x_0)=c(x)=1$, a contradiction.
+
+For $F\ge4/\beta$, Section 2 gives the load bound in Lemma 3, so this proves
+Theorem 2 with any $K\ge4/\beta$. \finish
+
+\newpage
+\sect{9 \enspace The matching algorithm}
+
+Find any perfect matching $M$, returning infeasible if none exists.
+Name the contracted pairs by their rows. If $m(i)$ is the column matched
+to row $i$ and $w_i$ its matched edge weight, make every edge $e=(i,m(j))$
+an arc $i\to j$ of label $w(e)-w_i$ modulo four. Keep the zero loops of $M$.
+Changing the matching now amounts to choosing a packing and filling unused
+vertices with zero loops. The change in weight is exactly the packing label.
+
+If the current parity differs from the target, find an odd cycle. Use two
+states per vertex, adding the parity of each arc to the state on traversing it.
+Among paths from $(v,0)$ to $(v,1)$ for all $v$, a shortest one with positive
+arc lengths projects to an odd cycle. A nonsimple projection would contain
+a shorter odd cycle. If there is none, the desired parity is impossible.
+Otherwise change $M$ on that cycle and rebuild the digraph. Unless the target
+is reached, the required change is now 2.
+
+Section 10 gives a polynomial procedure that either guarantees a packing
+of label 2 or bounds $F$ by an absolute constant. In the latter case [3]
+bounds the size of an odd-cycle transversal. Enumerate vertex subsets in
+increasing order of size until one such set $T$ is found. Write $t=|T|$.
+
+\claim{Components}
+Within each strongly connected component of $D-T$, try to fit
+arc labels by potentials $g_{uv}=\pi(v)-\pi(u)$ modulo four.
+Propagate along directed paths from a root. The test succeeds precisely when
+all cycles have label zero, since paths to the same vertex can be closed by a
+common return path. The same test modulo two recognizes an odd-cycle
+transversal. If it passes modulo two but fails modulo four, a cycle of
+label 2 exists and we are done.
+
+\claim{Dynamic program}
+Split vertices of $T$ into initial rows and final columns, with the remaining
+strongly connected components in topological order in between. All arcs
+between blocks go from earlier rows to later columns.
+First choose an arc for each initial row, with distinct target columns.
+Keep the set of occupied future columns and the accumulated label modulo four.
+
+On entering a component with $h$ already occupied columns, exactly $h$
+rows must exit to later columns. Enumerate those rows and their exiting
+arcs, requiring distinct free destinations. Test the rest of the block by
+ordinary bipartite matching. Any completion within the block contributes
+the sum of potentials on its remaining columns minus the sum on its
+remaining rows. Hence no other information about it is needed.
+
+The state always contains $t$ future columns. Accept exactly when the final
+columns are occupied with total label 2. Each matching traces a state path,
+and conversely the individual completions on a state path can be combined.
+The time is $n^{O(1+t)}$ after merging identical labeled parallel edges.
+A witness can be recovered by repeatedly testing the remaining instance
+after fixing an edge, deleting its endpoints and adjusting the target.
+
+\newpage
+\sect{10 \enspace An effective cutoff}
+
+The lengths in Section 2 are only used in the proof. We give a uniform
+implementation that needs no numerical bound from [3]. For
+$T_0(x)=x$ and $T_{j+1}(x)=2^{T_j(x)}$ write $T_j=T_j(256)$ when the
+argument is omitted. We can use $K=T_{128}$.
+
+To verify the generous bound, one may take $R_k(t;c)\le T_{10}(\max(t,256))$
+for $k\le4,c\le64$. Start with $R_1(t;c)\le ct$. Given a lower-order bound,
+put $L=R_{k-1}(t;c)+1$. An upper bound is $(L+1)c^{L^k}$.
+Indeed choose $L$ vertices successively, retaining a largest class of
+remaining vertices according to the colors formed with all newly completed
+$(k-1)$-subsets. The total loss factor is at most $c^{L^k}$ in addition to
+the chosen vertices. Each $(k-1)$-subset has constant color with all later
+choices, so apply the lower-order bound. For $x\ge256$ and $L\le x+1$
+the displayed upper bound is at most $T_2(x)$.
+
+Consequently $r_0\le T_{40}$, $N\le T_{10}$, $1/\alpha\le T_{11}$,
+$p\le T_{13}$, $m\le T_{14}$, and $H,Q\le T_{50}$. Write $L_s=\log_2(1/d_s)$
+and $C=1+p\log_2(2/\rho)$. Then
+\[
+ L_m=H+1,\qquad L_{s-1}=(p+1)L_s+1+pC,\qquad
+ \log_2(1/\sigma_1)=L_1+C.
+\]
+In particular $L_1+C\le(p+2)^m(H+C+2)<T_{53}$ and $Q^{4^{2mp}}<T_{55}$.
+The formula for $\beta$ gives $4/\beta<T_{60}$.
+
+If $n<K$ then $F\le n<K$ already. Cap the tower computation at $n+1$
+for this comparison. Otherwise start with loads $a_v=0$ and, for $n^2$
+rounds, find a shortest odd cycle with positive lengths $2^{a_v}$ at tails.
+Increment the loads on that cycle. If there is no odd cycle, $F=0$.
+For $F>0$ a shortest cycle has length at most $W/F$ by averaging over an
+optimal packing, where $W=\sum_v2^{a_v}$. Thus $W$ grows by a factor at
+most $1+1/F$ in each round and
+\[
+ \max_v a_v\le\log_2n+n^2\log_2(1+1/F)\le3n^2/F .
+\]
+Weighting each selected copy by $1/\max_v a_v$ gives a feasible fractional
+packing of mass $F'\ge F/3$. If $F'\ge K$, we can answer yes. Otherwise
+$F<3K$, so use $k=6K$ in [3]. All numbers in the shortest-path computation
+have polynomial bit length. This completes the proof of Theorem 1. \finish
+
+\sect{References}
+{\fontsize{10}{12}\selectfont
+[1] C. Nöbel. Problem 6 in \href{https://www.cargese.org/2024/open-problems.pdf\#page=2}{Open Problems, 13th Cargèse Workshop in Combinatorial Optimization}, 2024.
+
+[2] C. Xu. \href{https://chaoxu.prof/pages/open-problems.html}{Open problems}, Problem 1, Deterministic Exact Matching.
+
+[3] K. Kawarabayashi, S. Kreutzer, O. Kwon and Q. Xie.
+\href{https://arxiv.org/abs/2007.12257}{A half-integral Erdős--Pósa theorem for directed odd cycles}.
+arXiv:2007.12257v3, Theorem 1.2.
+\par}
+\end{document}
