@@ -67,11 +67,9 @@ class FiveTests(unittest.TestCase):
                 b = set(rng.sample(range(5), 3))
                 self.check_table(n, edges, 5, b)
 
-    def test_all_triples_unless_four(self):
+    def test_all_triples(self):
         rng = random.Random(1058)
         for m in range(3, 32):
-            if m % 4 == 0:
-                continue
             edges = [(i, j, rng.randrange(-m, m)) for i, j in product(range(5), repeat=2)
                      if i == j or rng.random() < .46]
             sums = oracle(5, edges, m)

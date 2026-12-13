@@ -1,0 +1,955 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{526873}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Two parity constraints on bipartite perfect matchings}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 14 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Two parity constraints on bipartite perfect matchings}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{accent}\fontsize{15}{17}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\pic}[3]{\par\nobreak\IfFileExists{tmp/pdfs/#1.pdf}{\centerline{\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}}}{}\nobreak
+{\small\color{muted}#3\par}}
+\newcommand{\GG}{\mathbf{F}_2^2}
+\newcommand{\ca}{\chi_a}
+\newcommand{\cb}{\chi_b}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\RR}{\mathbf R}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{12.8}{12.8}{8}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{12.8}{18.2}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+{\fontsize{24}{27}\selectfont\bfseries Two parity constraints on\\bipartite perfect matchings\par}
+\vspace{4pt}
+
+\claim{Abstract}
+We propose a deterministic polynomial-time algorithm for bipartite perfect
+matching with two prescribed parities. The main claim concerns directed
+cycles with labels in the Klein four-group. If no collection of disjoint
+cycles has total label $(1,1)$, a bounded number of vertices meet all cycles
+odd in one coordinate. We prove a fractional bound, then use the
+half-integral Erdős--Pósa theorem for directed odd cycles. A related draft
+handles the cyclic group of order four. Together they would give a
+deterministic strongly polynomial feasibility algorithm for strictly
+$4$-modular integer programs. The constants are very large.
+
+\sect{1 \enspace Statements and outline}
+
+Write $a=(1,0)$, $b=(0,1)$ and $c=a+b$ in $\GG$. Denote the two coordinates
+by $\ca,\cb$ and their sum modulo two by $p$. Labels add along walks, with
+multiplicity. A cycle is simple and directed. Loops and parallel arcs are
+allowed. A packing is a collection of vertex-disjoint cycles.
+
+\claim{Theorem 1}
+Given a bipartite multigraph with edge labels in $\GG$ and a target
+$r\in\GG$, one can determine in deterministic polynomial time whether it has
+a perfect matching of total label $r$, and find one if it exists.
+
+For $s\in\{a,b\}$ let $F_s$ be the maximum mass of a fractional packing
+of cycles with $\chi_s=1$, with capacity one per vertex.
+
+\claim{Theorem 2}
+There is an absolute constant $K$ such that, if a labeled digraph has
+no packing of total label $c$, then $\min(F_a,F_b)<K$.
+
+We first use two disjoint paths and three disjoint cycles to restrict the
+integral packings. A length function then supplies many shortest cycles and
+two interchangeable choices on parts of them. We align the positions of enough
+cycles to use a flow argument in one period. The last sections give a
+cutoff, the matching algorithm and the integer programming consequence.
+
+The motivating question on Chao Xu's list [1] asks for an exact number of
+red edges in a general graph. These parity results leave that question open.
+
+\newpage
+\sect{2 \enspace Mandatory vertices on a path}
+
+Throughout the structural proof assume that no packing has label $c$.
+Thus every cycle has label $0,a$ or $b$. Call those of labels $a,b$ cycles
+of type $A,B$ respectively. Every $A$-cycle meets every $B$-cycle.
+Every closed walk with $\cb=1$ contains a $B$-cycle and therefore meets
+every $A$-cycle. The same is true with the roles exchanged.
+
+The next lemma uses just one bit. A transversal meets every cycle in a
+specified family.
+
+\claim{Path lemma}
+Let $s,t$ be distinct vertices of a digraph with at least one directed
+$s$--$t$ path. Suppose all simple $s$--$t$ paths have the same parity and
+every odd cycle meets every such path. Each odd cycle then contains a vertex
+mandatory on all these paths. If at most $\nu$ odd cycles are pairwise
+vertex-disjoint, at most $2\nu$ mandatory vertices suffice as a transversal.
+
+\claim{Proof}
+List the mandatory vertices along one path as $q_0=s,\ldots,q_d=t$.
+An earlier mandatory vertex must precede a later one on every path.
+Otherwise splicing a prefix to a suffix gives a walk bypassing a mandatory
+vertex. Removing closed sections gives a path. Likewise any nonmandatory
+vertex on the paths belongs to just one open section between consecutive
+mandatory vertices. Every walk from $q_i$ to $q_j$ for $i<j$ passes through
+all intermediate mandatory vertices.
+
+Suppose an odd cycle $C$ avoids every $q_i$. Its contacts with the paths
+must all belong to one open section. Otherwise following $C$ between two
+contacts bypasses a mandatory vertex. In the union of all paths restricted
+to this section, any simple path between its endpoints extends using a fixed
+prefix and suffix, since different open sections are disjoint. A direct arc
+would bypass $C$. There is no mandatory interior vertex, so by Menger's
+theorem there are two internally disjoint paths $P,Q$ through the section.
+
+Record prefix parities on $P,Q$ from their common start. Split $C$ at its
+successive contacts with their union. Each piece has parity the difference
+of the prefix parities at its ends. For ends on different paths or in forward
+order on one, splice the piece into a new path and extend. For reverse order
+on one path, the piece and a forward segment make a cycle avoiding the
+other extended path, hence an even cycle. This also covers equal ends.
+Summing gives even parity for $C$, a contradiction.
+
+\newpage
+The indices of mandatory vertices on each odd cycle form an interval. If
+two intervals have an unused index between them, the cycles are disjoint,
+since otherwise their strongly connected union bypasses an intermediate
+mandatory vertex. Select the smallest right endpoint $r$ among remaining
+intervals, take $q_r$ and also $q_{r+1}$ if present, and discard all intervals
+hit. The next surviving intervals start beyond $r+1$. The witness cycles
+in successive rounds are disjoint, proving the bound. \finish
+
+Write $\nu_B(H)$ for the maximum number of disjoint $B$-cycles in $H$.
+
+\claim{Corollary 2.1}
+Assume the whole graph contains an $A$-cycle. If a subgraph $H$ has no
+$A$-cycle, then $2\nu_B(H)$ vertices suffice to hit all its $B$-cycles.
+
+\claim{Proof}
+Consider one strong component containing a $B$-cycle. On it $\ca$ is a
+potential difference, by following directed paths from a root and closing
+them by return paths. Add a potential difference on the whole graph to
+make this bit zero in the component. An $A$-cycle must meet the component.
+Split it at all visits to component vertices and choose a piece $x\to y$
+of first bit one. Its interior avoids the component.
+
+If $x=y$, all its $B$-cycles meet $x$. Otherwise every simple $y$--$x$
+path in the component closes with the piece to an $A$-cycle. All such paths
+therefore have the same second bit and hit every $B$-cycle there. Apply
+the path lemma with the second bit and sum over components. \finish
+
+In particular, $B$-cycles disjoint from any specified $B$-cycle have a
+transversal of size at most $2\nu_B(D)$ in the whole digraph $D$. Indeed
+deleting the specified cycle leaves no $A$-cycle.
+
+\sect{3 \enspace Three disjoint cycles}
+
+\claim{Lemma 3}
+If there are three disjoint $A$-cycles, 24 vertices suffice to meet
+every $B$-cycle.
+
+Mark the three cycles $C_1,C_2,C_3$. Add vertex potential differences to make
+$\cb$ zero on their arcs. A \emph{link} goes from one mark to another with its
+interior avoiding all marks. Use the second bit on links. A return to the
+same mark has bit zero, since it closes along that mark avoiding the other
+two. If both directions between two marks occur, all their links have
+the same bit. Otherwise closing two opposite links gives a walk of bit one
+missing the third mark.
+
+\newpage
+A $B$-cycle visits all three marks. Its cyclic word of visits, with consecutive
+equal symbols collapsed, has total link bit one.
+
+\claim{Word claim}
+Some consecutive distinct symbols $i,j,k$ have bits $u,v$ on the two steps
+and there is a link $R$ from $C_k$ to $C_i$ with bit $1+u+v$.
+
+Decompose the closed walk on the three symbols into cycles. A two-cycle has
+bit zero, so there is an odd triangle. Among its three steps count those
+whose reverse does not occur in the word.
+
+\textbf{Zero.} All bits are determined by the unordered pairs. Use any two
+successive steps without immediate reversal. There are such steps since
+all three symbols occur.
+
+\textbf{One.} Take the occurrence of that step used by the odd triangle.
+Its predecessor must come from the third symbol. Both other bits are fixed.
+
+\textbf{Two.} The two one-way steps always occur as consecutive pairs.
+The number of pairs has the same parity as the total number of steps on
+the remaining two-way link, by counting incidences at one of its endpoints.
+Hence some actual pair makes an odd triangle with that fixed third bit.
+
+\textbf{Three.} Split the word into consecutive triples of steps. It follows
+one cyclic orientation, so one such triple is odd. This proves the claim.
+
+\claim{One fixed type}
+Fix $i,j,k,u,v$ and such a return link $R$. Consider simple paths
+from $C_i$ to $C_k$ avoiding both endpoint marks internally and visiting
+$C_j$, with bit $u$ up to the first visit to $C_j$ and $v$ from the last
+visit onward. Skip an empty class.
+
+Let $U$ be the strong component containing $C_j$ after deletion of
+$C_i,C_k$. No closed walk in it has second bit one. Make the bit zero on
+its arcs by adding potential differences, using potential zero on all marks.
+Each candidate path visits $U$ in one piece. Its prefix up to first entry
+and suffix from last exit have second bits $u,v$ respectively.
+
+\pic{closure}{.92}{\textbf{Figure 1.} The middle section can be replaced
+inside $U$. The return $R$ closes the walk using forward sections of the
+two outer marks.}
+
+\newpage
+Choose any such prefix and any such suffix, connecting them by any walk
+in $U$. Close with the required forward part of $C_k$, the link $R$ and
+the required forward part of $C_i$. Use empty parts at equal ends.
+The resulting closed walk has second bit one.
+
+The exterior portions of the prefix and suffix are disjoint. Otherwise
+a common vertex would be in $U$. The interior of $R$ cannot meet the
+chosen path or walk from $C_i$ to $C_k$. Splitting at such a meeting would
+give two closed walks, each missing one of the two endpoint marks and
+therefore each having second bit zero. In particular the interior of $R$
+misses all of $U$, since the connecting walk can visit any specified vertex.
+
+Thus a simple connecting path gives a simple $B$-cycle and meets every
+$A$-cycle in $U$. Add a source with one arc to the entry vertex for each
+prefix and a sink with one incoming arc for each suffix. Assign first bits
+to account for the exterior parts, including $R$ once and the sections
+of $C_i,C_k$. Every simple source-to-sink path has first bit zero.
+Every cycle of first bit one meets each such path. In particular $C_j$ is
+an odd cycle avoiding the source and sink. The path lemma gives an interior
+mandatory vertex, hitting all candidates of this type.
+
+There are at most $6\cdot4$ types. The word claim covers all $B$-cycles,
+proving Lemma 3. \finish
+
+\sect{4 \enspace Shortest cycles and positions}
+
+Suppose now $F_a,F_b\ge K>24$. By Lemma 3 and symmetry $\nu_A,\nu_B\le2$.
+By Corollary 2.1 any subgraph without $A$-cycles has a transversal of size
+at most four for its $B$-cycles, and conversely.
+
+Call a cycle or walk odd if $p=1$. On odd cycles consider the linear program
+\[
+ \max\sum_C (1-|C|/(2n))z_C,\qquad
+ \sum_{C\ni v}z_C\le 1,\quad z_C\ge0,
+\]
+where $n$ is the number of vertices. Its optimum is at least $K/2$.
+If $y_v$ are optimal dual prices, give each arc leaving $v$ length
+$y_v+1/(2n)$. Every odd cycle has length at least one and all positively
+weighted cycles have length one. At least $K/4$ mass is in one type,
+say $B$. Call an odd cycle of length one a \emph{unit cycle}.
+
+\newpage
+By decomposition into cycles, an odd closed walk has length at least one.
+One of label $c$ has length at least two. Positivity makes an odd closed
+walk of length one simple. A closed walk of label $c$ and length two splits
+at any repetition into a unit $A$-cycle and a unit $B$-cycle.
+
+On each unit cycle $i$, starting at any vertex, put
+\[
+ h_i(x)=\text{length to }x-p(\text{label to }x)\pmod{2\ZZ}.
+\]
+We can add an arbitrary constant in $\RR/2\ZZ$ to all these positions
+on a cycle. A full turn adds zero. We say cycles are \emph{aligned}
+if their positions agree at all common vertices.
+
+\claim{Two types}
+Two unit cycles of opposite types have constant position difference
+at their common vertices. Switch between them at two distinct common
+vertices. The two nonempty closed walks have total length two and total
+label $c$. Neither can have label $c$, which would consume all the length.
+So they are unit cycles of opposite types. The increments of position
+between the switches agree, as claimed.
+
+Whenever two unit cycles have constant position difference at their
+contacts, the forward distances between distinct contacts agree. Indeed
+the distances differ by an integer and lie strictly between zero and one.
+In particular the cyclic orders agree.
+
+\claim{Triangles}
+Given three unit cycles meeting pairwise, choose one contact of each pair.
+Take the three forward sections forming a closed walk. The remaining
+sections form another. At equal ends take one section empty and the other
+a full turn. The two walks have total length three and total label some
+odd element $d$.
+
+If one has label $c$, the other has label $d+c$. Their lengths must be two
+and one. The sum of the position differences around the three chosen
+contacts is then zero, since up to sign it is the length of the first
+walk minus its parity $p$, modulo two. Thus if that sum is nonzero, the
+two labels are $0,d$.
+
+\sect{5 \enspace Two independent choices on a cycle}
+
+A \emph{block} in the next sections consists of a directed cycle with two
+places where one may choose between two internally disjoint branches
+of equal length whose labels differ by $c$. The two connecting paths
+are fixed and may be empty. Apart from the stated ends, all the pieces
+are disjoint. We require the four possible cycles to be unit cycles.
+
+\newpage
+There are two cycles of each type, named $A_0,A_1,B_0,B_1$. Every vertex
+is on a cycle of each type. There are consistent positions on the block
+since the two choices at either place have equal length and equal parity.
+
+\pic{diamonds}{.95}{\textbf{Figure 2.} The two choices. In this numbering
+taking the same index twice gives type $B$, while different indices give
+type $A$. The four sums are shown on the right.}
+
+\claim{Lemma 5}
+A fractional packing of unit $B$-cycles of mass $M$ gives a fractional
+packing of blocks of mass at least $(M-30)/3$ in their union. We can
+interchange $A$ and $B$.
+
+\claim{Two cycles}
+Compare first-bit prefixes at contacts of two unit $B$-cycles.
+If the difference varies, switch at two contacts with different differences.
+The two new walks have first bit one and total length two, hence are unit
+$A$-cycles. In particular the position differences at the two contacts
+agree. Comparing contacts in different first-bit classes shows that the
+position difference is constant at all contacts.
+
+Consecutive contacts in the common cyclic order bound two paths of the
+same length with label difference zero or $c$. A positive even number of
+these gaps have difference $c$, precisely those where the first-bit
+difference changes. Keep the two alternatives at any two such gaps and
+follow the first cycle elsewhere. This is a block. The interiors are
+disjoint by the definition of consecutive contacts.
+
+\claim{Three cycles}
+Suppose the first test never applies. On each intersecting pair the first-bit
+prefix difference is constant. If those differences sum to one around
+a triangle of cycles, the two walks in Section 4 have first bit one.
+They therefore have labels $a,c$ and lengths one and two. This holds
+for every choice of the three contacts. Fixing two and varying the third
+shows that each pair has constant position difference. The three cycles
+have no common vertex.
+
+On the walk of label $c$, take a repeated vertex $z$. It occurs internally
+on two sections, since a repeated corner would be common to all three.
+Name the two sections in cyclic order $i,j$, consecutive at corner $x$.
+
+\newpage
+Switch $i,j$ at $z,x$. Both new cycles are unit $B$-cycles by constancy
+of the position and first-bit differences. One is the part from $z$ through
+$x$ back to $z$. The other and the third original cycle switch at the
+other two corners to give two unit $A$-cycles, namely the original walk
+of label $a$ and what remains of the walk of label $c$ after removing
+the first new $B$-cycle. So these last two $B$-cycles have varying first-bit
+difference. Apply the two-cycle construction to them.
+
+\claim{If neither test applies}
+Suppose there is still more than 30 mass. In the intersection graph of the
+supported cycles, the mass outside each open neighborhood is at most five.
+This counts at most one for the cycle itself and at most four by
+Corollary 2.1 for the cycles disjoint from it. Thus every set of at most
+five vertices has a common neighbor.
+
+The intersection graph has diameter at most two. First-bit differences
+sum to zero around every triangle. They sum to zero around any cycle
+of length at most five by using a common neighbor. A breadth-first tree
+has depth at most two, so all its fundamental cycles have length at most
+five. We can therefore shift the first-bit prefixes to agree at every
+contact. On the union of the cycles the first bit is a potential difference.
+Corollary 2.1 now bounds the mass by four, a contradiction.
+
+Each time a block can be formed, use up to three original cycles to form it,
+assign it their smallest remaining mass and deduct that mass from each of
+them. The load at any vertex cannot increase. Each step exhausts at least
+one cycle and the final remaining mass is at most 30. This proves Lemma 5.
+\finish
+
+\sect{6 \enspace Positions on two blocks}
+
+Fix positions internally on each block. Two blocks have \emph{constant
+difference} if their positions differ by the same amount at every contact.
+They are aligned if this difference is zero.
+
+\claim{Lemma 6}
+If two blocks are not aligned, one block has a cycle all of whose contacts
+with both opposite-type cycles of the other block have nonzero position
+difference.
+
+For constant difference the assertion is immediate. We therefore assume
+the difference is not constant. Call the blocks $Y,Z$.
+
+\newpage
+\claim{Same-type incidences}
+If a $B$-cycle of $Z$ meets both $B$-cycles of $Y$, the position differences
+at all these contacts agree. Fix any contact with each cycle. For the third
+corner of a triangle use a common vertex of the two $B$-cycles of $Y$.
+The two connecting paths between the choices offer different first-bit
+differences, since each choice changes that bit. We can thus make the sum
+of the first-bit differences one. The walks have labels $a,c$ and the
+sum of the position differences is zero. Positions inside $Y$ agree.
+This proves the assertion. The roles of the types and blocks can be exchanged.
+
+Form the bipartite incidence graph of the two $B$-cycles on either side.
+No vertex is isolated. Each such cycle meets an opposite-type cycle of
+the other block, and that contact lies on some $B$-cycle of that block too.
+If this incidence graph is connected, the preceding argument gives constant
+position difference everywhere. It must therefore be a perfect matching.
+The same holds for the two $A$-cycles on each side.
+
+\claim{Four corresponding branches}
+No contact between blocks is on a shared part of either block. Every
+branch interior belongs to a unique pair $(A_i,B_j)$, one for each index
+pair. The two perfect matchings give a correspondence of branches. Every
+corresponding pair meets, since $A_i$ must meet the cycle corresponding
+to $B_j$ in the other block. Each corresponding pair has constant position
+difference by applying the two-type observation of Section 4.
+
+Branches at the same choice differ in both indices. Thus corresponding
+branches preserve the partition into the two choices, allowing an exchange
+of those choices. Call the first pair of branches $Q_0,Q_1$ from $s$ to $t$
+in each block. Let $R_0,R_1$ run from $t$ back to $s$, including the two
+shared connecting paths. Use corresponding indices so that $Q_i+R_i$
+has type $B$. By adding potentials at the two vertices named $t$ we can
+arrange in both blocks that
+\[
+ w_{Q_0}=0,\quad w_{Q_1}=c,\quad w_{R_0}=b,\quad w_{R_1}=a.
+\]
+These vertices do not belong to the opposite block. Adjust positions by the
+same potential parity at vertices. No contact difference changes.
+
+Choose the first contact on each corresponding pair of branches. It is
+first on both, by the constant position difference and the time span less
+than one. Write $\delta_e$ for the group difference of prefix labels up
+to this contact on corresponding paths $e$, starting at $s$ for $Q$ or
+$t$ for $R$.
+
+\newpage
+\claim{Partition by parity}
+For a path $e$ of type $Q$ and $f$ of type $R$, switch between the two
+corresponding cycles at the chosen contacts. The two closed walks have total
+length two. Each has label
+\[
+                    w_e+w_f+\delta_e+\delta_f.
+\]
+If $p(\delta_e)=p(\delta_f)$ the walks are both odd and hence both of
+length one. The position differences for the two pairs of branches then
+agree. If these two bits differ, the displayed label must be zero,
+since two walks of label $c$ would have total length at least four.
+
+Also $\delta_{Q_0}+\delta_{Q_1}\ne c$. Start in $Y$ on $Q_0$, change to $Z$
+at the first contact, return inside $Z$ by $R_0$, change back on $Q_1$
+at the first contact and return inside $Y$ by $R_1$. This cycle is simple.
+The incoming prefixes have no earlier contacts with their corresponding
+paths. The return paths are noncorresponding, and each block's shared
+connecting paths are used just once. Its label is the sum of the four $w$'s
+and the two indicated differences, hence just the latter sum.
+
+\pic{correspond}{.98}{\textbf{Figure 3.} The route for the $Q$ pair.
+Only dots represent contacts in this drawing. Unused returns are omitted.
+The two changes are at $x_0,x_1$.}
+
+The same argument gives $\delta_{R_0}+\delta_{R_1}\ne c$. Start the second
+choice at its actual branching point. Removing its shared prefix shifts the
+two differences equally and preserves their sum.
+
+If all four bits $p(\delta_e)$ agree, cross-comparison gives constant position
+difference. Otherwise the two bits at each choice must differ. Indeed if two
+at the same choice agree, one from the other choice differs. Use the displayed
+equation with that path twice. The two differences at the first choice would
+sum to $c$, which has just been excluded.
+
+Each bit class therefore has a $Q$ and an $R$ path with the same position
+difference. Pick a class with nonzero difference. It gives a whole cycle in
+$Y$ with no aligned contact in $Z$, proving Lemma 6. \finish
+
+\newpage
+\sect{7 \enspace Selecting aligned cycles of small load}
+
+\claim{Lemma 7}
+Given $0<\eta<1/2$, if a probability distribution on blocks has sufficiently
+small maximum vertex load, there exist simultaneously aligned unit cycles of
+one type and a probability distribution on them of maximum load at most $\eta$.
+The load is the probability of containing the vertex.
+
+Use $R_k(t;q)$ for a Ramsey upper bound guaranteeing $t$ homogeneous elements
+for $q$ colors on $k$-subsets. Put
+\[
+\begin{gathered}
+ p_0=2^{\lceil16/\eta\rceil},\qquad m=p_0^4,\qquad L=8m,\qquad Q=R_2(p_0;5),\\
+ H=R_3(\max(9,L+1);2),\qquad d_L=2^{-H-1},\qquad \rho=1/(32Lp_0).
+\end{gathered}
+\]
+For $s=L,\ldots,1$ put $\sigma_s=(d_s/2)(\rho/2)^Q$ and
+$d_{s-1}=(d_s/2)\sigma_s^Q$. Write $J_0=4Lp_0$. Assume the initial maximum
+load is at most
+\[
+ \beta=\min\left\{\frac1{100H^2},\ \frac{\sigma_1}{32Lp_0},\
+ \frac{\eta\sigma_1}{4\cdot2^{4J_0}Q^{4\cdot4^{J_0}}}\right\}.
+\]
+
+\claim{A reference block}
+Draw $H$ blocks independently. Each atom has mass at most $\beta$. For a
+fixed $B$-cycle, the probability that a specified $B$-cycle of another draw
+misses it is at most $4\beta$, by Corollary 2.1. Thus with probability at
+least $1/2$ the blocks are distinct and all four pairs of $B$-cycles across
+every two blocks meet. In particular all pairs of blocks have constant
+position difference.
+
+Color triples according to whether the position differences sum to zero.
+Nine blocks cannot have every triple sum nonzero. Otherwise take just their
+$B_0$ cycles. The first-bit differences at any three contacts of any
+three cycles must sum to zero. A sum of one would give triangular walks
+of labels $a,c$, forcing position sum zero. Varying one corner fixes
+the first-bit differences on each pair. Since all pairs meet, these
+differences give a first-bit potential on the union by alignment to a
+reference cycle.
+
+Corollary 2.1 now gives four vertices hitting the nine cycles, yet each
+vertex belongs to at most two of them. A common vertex of three would
+give position sum zero.
+
+\newpage
+Consequently some $L+1$ blocks align simultaneously. By a union bound
+$L+1$ independent draws are distinct and can be so aligned with probability
+at least $1/(2\binom{H}{L+1})\ge d_L$. Fix a first draw $o$ for which this
+conditional probability is at least $d_L$. On the other blocks having
+constant difference with $o$, set positions to agree with $o$. Form a
+simple graph $J$ by joining two of these blocks exactly when they are
+aligned at every contact. Keep the original mass $\mu$ without
+renormalizing. Ordered $L$-cliques have product mass at least $d_L$.
+
+\claim{The order constraint for nonedges}
+Give each nonedge between distinct blocks $Y,Z$ a color among
+$A_0,A_1,B_0,B_1$ by Lemma 6. Thus for color $C_i$ one of them, say $Y$,
+has its cycle $C_i$ misaligned at all contacts with both cycles of the
+opposite type in $Z$. Write $D$ for this opposite type.
+
+Let $U$ be either cycle of type $C$ in any common neighbor of $Y,Z$ in $J$.
+For $r=0,1$ the two sets
+\[
+ X_r(Y)=U\cap C_i(Y)\cap D_r(Y),\qquad
+ X_r(Z)=U\cap C_i(Z)\cap D_r(Z)
+\]
+are disjoint and do not alternate on $U$.
+
+To prove this take a contact $z$ of $C_i(Y)$ and $D_r(Z)$. Their difference
+is nonzero and their differences with $U$ are zero. In particular they
+have no common vertex on $U$. Choose contacts $x,y$ of the two respective
+cycles with $U$. In the triangle with corner $z$ the position sum is
+nonzero. The three cycle types are $C,C,D$. By Section 4 both triangular
+walks have zero in the coordinate corresponding to $C$.
+
+Consider the walk using $U$ from $y$ to $x$. Compare two choices of $x$.
+The change in that coordinate differs by one according to which open arc
+between those choices contains $y$. Indeed the contribution to the change
+outside $U$ is independent of $y$ and a full turn of $U$ contributes one.
+So all choices of $y$ are on the same open arc. This proves the claim,
+including after restricting to the indicated subsets.
+
+The restriction to $D_r(Z)$ is important. Even if the two blocks number
+their cycles differently, we now have a comparison of subsets of the
+\emph{same named} cycles $C_i(Y),C_i(Z)$.
+
+\newpage
+\claim{Groups with no internal edges}
+First suppose there are $L$ disjoint groups of $Q$ blocks with every edge
+between groups and none within. Use Ramsey's theorem to take $p_0$ members
+of each group with one nonedge color. Take $m$ groups of the same color
+$C_i$. Choose one block independently and uniformly from each of them and
+retain its cycle $C_i$. The retained cycles are aligned.
+
+Fix any one possible retained cycle $U$. On $U$, read the sets $X_r$ from
+a different group in linear order, separately for each $r$. At each
+nonempty position there is at most one candidate for this $r$. Ignoring
+blanks, the subsequence on any two names changes at most twice, since they
+cannot alternate. Thus the whole sequence changes at most
+$2\binom{p_0}{2}$ times. Copy the preceding name into blank places, filling
+leading blanks with the first name and leaving an all-blank sequence blank.
+
+The two sequences together offer at most two candidates per position
+and include every possible actual contact with a named cycle, since every
+vertex lies on some $D_r$. Combining all other groups, at most $1+2mp_0^2$
+vectors of candidate sets occur along $U$.
+
+If some vertex is on more than $\eta m$ selected cycles, one of them is
+a possible $U$ and at least $\lfloor\eta m\rfloor$ other choices agree
+with one such vector. By a union bound the failure probability is at most
+\[
+          mp_0(1+2mp_0^2)2^m(2/p_0)^{\lfloor\eta m\rfloor}<1,
+\]
+since $\lfloor\eta m\rfloor\ge\eta m/2$ and $\log_2(p_0/2)\ge15/\eta$.
+The uniform distribution for a successful choice works. This argument
+only needs the final $m$ groups of $p_0$ with common nonedge color and
+complete adjacency between groups.
+
+\claim{Finding such groups}
+Let $b(W)$ be the product mass of ordered nonedges in $W\subseteq V(J)$,
+excluding the diagonal. Suppose $b(W)>\rho\mu(W)^2$ for every $W$ with
+$\mu(W)\ge\sigma_1$. We can then find $L$ groups as above.
+
+Start with $J$. When the current region has ordered $s$-cliques of product
+mass at least $d_s$, the ordered $(s-1)$-cliques with common neighborhoods
+of mass at least $d_s/2$ have product mass at least $d_s/2$. This follows
+by averaging neighborhood mass. The empty tuple has mass one.
+
+\newpage
+In such a neighborhood choose an independent $Q$-tuple successively. In
+the current set $W$ a fraction at least $\rho/2$ by mass has at least
+$(\rho/2)\mu(W)$ mass of distinct nonneighbors, by the assumption on $b(W)$.
+Choose such a vertex and restrict to its distinct nonneighbors.
+At each of the $Q$ steps the mass available for selection is at least
+$\sigma_s\ge\sigma_1$. Thus the independent tuples have product mass at
+least $\sigma_s^Q$. Summing over these tuples first gives a fixed one with
+at least $(d_s/2)\sigma_s^Q=d_{s-1}$ mass of $(s-1)$-cliques in its common
+neighborhood. Restrict there and continue.
+
+\claim{A region with few nonedges}
+Otherwise take $W$ of mass at least $\sigma_1$ with $b(W)\le\rho\mu(W)^2$.
+Remove vertices with more than $2\rho\mu(W)$ mass of other nonneighbors
+in $W$. The remaining set $S$ has mass at least $\sigma_1/2$, and each
+member has at most $4\rho\mu(S)$ mass of other nonneighbors in $S$.
+
+We choose $L$ groups of $p_0$ members successively from common neighbors
+of all earlier choices in $S$. The excluded mass is at most
+\[
+                     Lp_0(4\rho\mu(S)+\beta)\le\mu(S)/2.
+\]
+For each of the four names $C_i$, each earlier block provides two cycles
+of type $C$, each with two sets indexed by $r=0,1$ for every candidate.
+This gives at most $J_0$ sets per name for each candidate. Partition
+according to which sets are empty. Keep a class of mass at least
+$\sigma_1/(4\cdot 2^{4J_0})$.
+
+Give each earlier cycle a linear order. For two nonempty disjoint and
+nonalternating sets there are four possible relations. One lies entirely
+before the other, or in an interior gap between consecutive elements of
+the other, or one of the reverse relations holds. Each is a strict partial
+order. For the gap relation this follows by nesting.
+
+For a fixed name choose one relation at every nonempty position and
+intersect these orders. With no nonempty positions take an arbitrary
+linear order. Over all names there are at most $4\cdot 4^{J_0}$ resulting
+orders. Every nonedge is comparable in some order by the order constraint.
+
+\newpage
+If no chain has $Q$ elements, record the maximum chain lengths ending
+at each candidate in each order. Equal records give a clique. Some clique
+has mass at least
+\[
+                 \frac{\sigma_1}{4\cdot2^{4J_0}Q^{4\cdot4^{J_0}}}.
+\]
+Normalize there and keep just the $B_0$ cycles. The load is at most $\eta$.
+
+If a chain has $Q$ elements, record the name used for its order. For this
+name, on each relevant earlier cycle, at each fixed $r$ the contact sets
+are pairwise disjoint within the chain. Choose a new group of $p_0$
+from the chain by Ramsey with five colors, one for edges and four for
+nonedges.
+
+If all $L$ groups are chosen, classify complete groups by their chain name
+and independent groups by their nonedge color. Take $m$ groups in one
+of these eight classes. For independent groups use the sampling argument.
+For complete groups take all $mp_0$ cycles with their common chain name.
+At any vertex choose one such cycle belonging to the earliest group
+meeting it. Each later group contributes at most two cycles there, at
+most one per $r$. The uniform load is at most $1/m+2/p_0\le\eta$. This
+proves Lemma 7. \finish
+
+\sect{8 \enspace A bypass within one period}
+
+Put $r=R_2(12;4^{12})$, $s=R_2(12;4^r)$, $N=r+s$ and $\lambda=1/(100N^4)$.
+Take $\eta=\lambda/100$ in Lemma 7. For large enough $K$, Section 4 and
+Lemma 5 supply the required distribution of blocks. The aligned cycles
+given by Lemma 7 have a fractional packing of mass $1/\eta$. Apply Lemma 5
+once more inside their union. All the new cycles inherit the same positions
+because every arc has the required position increment. Take one cycle of
+each type per block, and normalize. We obtain two simultaneously aligned
+distributions with loads at most $3/(1/\eta-30)\le\lambda$.
+
+Translate all positions to avoid integer values at vertices. Use the
+fractional part $t(v)$ of the position as time. Each unit cycle runs through
+one full period. Cut at time zero to obtain lines from 0 to 1, assigning
+the entire label of the cut arc to the part arriving at time 1. Keep
+parallel copies of line arcs distinct. Each original vertex has a single
+time and can be used to change lines.
+
+\newpage
+For a line $i$ of type $A$ and $j$ of type $B$ let $F_{ij},L_{ij}$ be
+their first and last meeting times. In the acyclic network of all lines
+connect a source to just their two starts, and just their two ends to
+a sink. Use unit capacities on these four arcs. Split each original vertex
+by a unit arc. The line arcs have capacity three. Other lines have no
+terminal supplies or demands.
+
+\claim{Lemma 8}
+One can choose $i,j$ so every source-to-sink cut containing the unit arc
+of any common vertex of $i,j$ has capacity at least three.
+
+\claim{Proof}
+Otherwise fix for every pair a cut of capacity at most two containing a
+common vertex. The only other possible arc in the cut is a unit position,
+possibly at a terminal. Make these choices before sampling.
+
+Draw $r$ lines of type $A$ and $s$ of type $B$ independently. We can
+require distinctness within each type and strict rankings of first times
+and of last times within each row and each column. Moreover for every sampled
+pair every other sampled line can be required to avoid the original vertices
+of its fixed cut. Each tie requires a third line to hit a specified first or
+last contact. Each fixed cut gives at most two vertices to avoid. Thus the
+total failure probability is at most $N^2\lambda+4N^3\lambda<1$.
+
+Color column pairs by the first and last comparisons in every row,
+using at most $4^r$ colors. Take 12 homogeneous columns. Color row pairs by
+the comparisons in these 12 columns and take 12 homogeneous rows. Within
+each row the two orders are now monotone, and likewise in columns.
+Choose three rows with the same two directions, and three columns with the
+same two directions. Reverse orders so first times increase in both
+directions. Last times are uniformly increasing or decreasing along rows,
+and independently so along columns.
+
+For the central pair $i,j$ we can start on either prescribed line, leave
+before $F_{ij}$ and return to one of them after $L_{ij}$, using only other
+lines in between. Alternatively we can prescribe the end.
+
+\pic{crossroute}{.92}{\textbf{Figure 4.} A bypass from $i$ via $l,k$
+to $j$. Vertical links denote meetings. The deleted positions are $g,h$.}
+
+\newpage
+For prescribed start $i$, take an earlier column $l$. If last times
+decrease along rows, use $l$ from $F_{il}$ to $L_{il}>L_{ij}$ to return
+to $i$. Otherwise choose a row $k$ with $L_{kj}>L_{ij}$. Uniformity in
+columns and increase along rows give
+\[
+                          F_{il}\le L_{il}<L_{kl}<L_{kj}.
+\]
+Use the route $i,l,k,j$ at times $F_{il},L_{kl},L_{kj}$. Transpose to
+prescribe start $j$. Reverse time and all paths and reorder for first
+times to prescribe an end. The central pair stays central.
+
+The cut's common vertex lies in $[F_{ij},L_{ij}]$. If the second position
+is earlier, prescribe a start avoiding it. If later, prescribe an end avoiding
+it. Inside the interval we are on auxiliary lines. This covers terminal
+arcs as well and avoids the entire cut, a contradiction. \finish
+
+\sect{9 \enspace The parity of an integral flow}
+
+Take the pair in Lemma 8. Send one unit straight along each line to form an
+integer vector $x_0$ satisfying conservation and the terminal conditions.
+It violates capacity only at common vertices. Its total label is $c$.
+
+No single noncommon position blocks both straight routes. Thus every cut
+has capacity at least two. Lower all common-vertex capacities by the same
+sufficiently small positive amount. By Lemma 8 there still exists a real
+flow $y$ of value two.
+
+Every feasible integral flow of value two in the original network gives
+two disjoint paths. Rejoining at the cut gives a packing, since each
+original vertex has only one time and capacity one. The total $p$ bit is
+zero. To see this, choose an initial bit on each line so at its first vertex
+$v$ the prefix bit is $t(v)-h(v)$ modulo two. This is possible since
+$t(v)$ is the fractional part of $h(v)$. Continue by adding arc parities.
+The identity persists at each vertex, so changing lines preserves prefix
+bits. Each full turn contributes one and the two end lines are the same
+set as the two start lines.
+
+The total label is thus zero or $c$. The latter is excluded. With $\ca$
+as an integer cost modulo two, every feasible integral flow of value two
+has even cost but $x_0$ has odd cost.
+
+\newpage
+\claim{Using integer combinations}
+Take any feasible integral flow $x$ of value two by integrality. Every
+directed cycle in its residual network has even signed cost, since we can
+augment by one unit around it.
+
+For small $\theta>0$, the real flow $z=(1-\theta)y+\theta x_0$ is feasible
+in the original capacities and strictly between bounds at all common
+vertices. Each arc on which $x_0-x$ is nonzero has both ends in the same
+residual strong component. If $x$ is interior, both directions are available.
+At a bound, $z$ moves away from that bound, by strict slack on common vertices
+and because $x_0$ respects the bounds elsewhere. Decomposing the real
+circulation $z-x$ in residual directions gives the assertion.
+
+Write $x_0-x$ in available residual directions with signed integer
+coefficients. Each arc with a negative coefficient is on a directed residual
+cycle. Add enough copies of such cycles to make all coefficients nonnegative.
+Decompose the resulting nonnegative integer circulation and subtract the
+added cycles. This expresses $x_0-x$ as an \emph{integer} linear combination
+of residual cycles. It has even cost, a contradiction. \finish
+
+\sect{10 \enspace A uniform cutoff}
+
+Use $T_0(x)=x,\ T_{j+1}(x)=2^{T_j(x)}$, with argument 256 when omitted.
+We can take $K=T_{256}$ in Theorem 2. Indeed we need only $K>24$ and
+$(K/4-30)/3\ge1/\beta$.
+
+For the small Ramsey bounds above use $R_1(t;q)=qt$ and
+$R_k(t;q)=(u+1)q^{u^k}$ with $u=R_{k-1}(t;q)+1$. Choose $u$ vertices
+successively, retaining a largest class of later candidates according to
+the colors with all newly completed $(k-1)$-sets. The loss factor is at
+most $q^{u^k}$ in addition to the chosen vertices. The first $u-1$ vertices
+have a well-defined successor color on all $(k-1)$-sets. Apply the
+lower-order bound.
+
+For $t,q\le T_j$ and $k\le3$ these bounds are below $T_{j+10}$. Thus
+$r\le T_{10}$, $s\le T_{22}$, $1/\eta\le T_{24}$, $p_0\le T_{26}$,
+$L\le T_{28}$, $Q,H\le T_{38}$. Write $D_s=\log_2(1/d_s)$ and
+$C=1+Q\log_2(2/\rho)$. Then
+\[
+ D_L=H+1,\quad D_{s-1}=(Q+1)D_s+1+QC,\quad \log_2(1/\sigma_1)=D_1+C.
+\]
+So $D_1+C\le(Q+2)^L(H+C+2)<T_{45}$. Substitution gives $1/\beta<T_{50}$.
+
+\newpage
+\sect{11 \enspace The matching algorithm}
+
+Find any perfect matching $M$. Reject if there is none, and accept if it
+already has the requested label. Permute the three nonzero elements so that
+the desired change is $c$. Any such permutation is a group automorphism.
+Contract $M$, naming pairs by their rows. An edge from row $i$ to the
+matched column of row $j$ becomes an arc $i\to j$ with label the edge label
+minus that of the matched edge at $i$. Retain the zero loops of $M$.
+Matchings correspond to packings with unused places filled by zero loops.
+The change of label is exactly the packing label.
+
+\claim{Choosing a coordinate}
+For $n<K$ both fractional masses are at most $n$. Evaluate the tower
+comparison with arithmetic capped at $n+1$. Otherwise perform the following
+calculation separately for each bit.
+
+Start all counts $f_v$ at zero. For $n^2$ rounds find a shortest cycle
+with this bit one, using lengths $2^{f_v}$ at arc tails. Increment every
+count on that cycle. Use a two-layer digraph recording the bit, minimizing
+over paths from $(v,0)$ to $(v,1)$ for all $v$. The global shortest such
+path projects to a simple cycle, since otherwise it would contain a shorter
+one of the required bit. If none exists the fractional mass for this bit
+is zero.
+
+For optimum mass $F>0$, let $W$ be the sum of vertex lengths. Averaging over
+an optimal packing gives shortest length at most $W/F$. Thus $W$ grows by
+a factor at most $1+1/F$ in each round, and
+\[
+          \max f_v\le\log_2 n+n^2\log_2(1+1/F)\le3n^2/F .
+\]
+Giving each selected copy mass $1/\max f_v$ gives feasible mass $F'\ge F/3$.
+The numbers used have polynomial bit length.
+
+If both computed masses are at least $K$, accept by Theorem 2. Otherwise
+some bit has $F<3K$. Enumerate subsets $T$ of vertices in increasing size,
+testing both bits, until all remaining cycles are zero in one bit.
+
+This search has bounded exponent by [2, Theorem 1.2]. Replace arcs of bit
+one by directed paths of length three and those of bit zero by paths of
+length four with private interiors. A packing of $6K$ odd directed cycles
+using each vertex at most twice would imply $F\ge3K$ by projection with
+mass $1/2$ per cycle. Thus there is a bounded transversal. Replace internal
+vertices by endpoints. We need no numerical transversal bound from [2].
+
+\newpage
+\claim{Dynamic programming}
+In each strong component off $T$ test for potentials in the selected bit.
+This tests exactly whether all cycles are zero in that bit, since paths
+to the same vertex can be compared using a common return path.
+
+Split $T$ into initial rows and final columns, ordering the other components
+topologically in between. Edges between blocks go from earlier rows to
+later columns. Choose one edge from each initial row with distinct target
+columns. A state records the occupied future columns and accumulated group
+label. On entering a component with $h$ occupied columns exactly $h$ rows
+must exit. Enumerate these rows and their edges to distinct free later
+columns.
+
+Test for an ordinary matching on the remaining rows and columns of the
+component. The selected bit is fixed by potentials. For the other bit,
+contract a reference completion and test for a cycle of bit one by strong
+components and potentials. If one exists both bits in this coordinate are
+attainable. Otherwise only the reference value occurs. Use all attainable
+block sums in the transitions.
+
+There are always $|T|$ occupied future columns. Accept if the final columns
+are occupied and the total label is $c$. Each matching traces a state path
+and local completions combine along any such path. After merging identically
+labeled parallel edges the time is $n^{O(1+|T|)}$. Repeatedly fixing one edge,
+deleting its ends and adjusting the target recovers a witness. This proves
+Theorem 1. \finish
+
+\sect{12 \enspace Integer programming consequence}
+
+\claim{Corollary}
+This draft and the cyclic result [3] together imply a deterministic
+strongly polynomial algorithm for deciding feasibility of strictly
+$4$-modular integer programs.
+
+For a full-column-rank integer constraint matrix, strict $4$-modularity
+means that every nonsingular maximal square submatrix has determinant of
+absolute value four. By [4, Lemma 8] feasibility reduces to totally
+unimodular feasibility with a group constraint of order four. The group
+is cyclic or the Klein group.
+
+Apply [4, Theorem 16] with lower bound one on the allowed set size.
+For each base block we may try every allowed value separately. The transposed
+network and constant core cases are deterministic by [4, Theorem 7 and
+Corollary 36]. For network matrices use [4, Lemma 32] with zero objective
+to get an integral circulation problem with capacities at most three.
+
+\newpage
+Create a row and column for every unit copy of each arc. A diagonal edge
+of label zero leaves the copy unused. Include a transition from row $i$
+to column $j$ with the label of arc copy $i$ whenever the head of $i$
+equals the tail of $j$. For loops this can give an additional diagonal
+edge. In a perfect matching the used copies form a circulation. Conversely
+pairing used incoming and outgoing copies at each vertex gives a perfect
+matching of the same label.
+
+Use Theorem 1 or the cyclic algorithm [3] to finish. For a fixed group the
+operation count is strongly polynomial and all numbers have polynomial
+bit length. This concerns feasibility. No optimization claim for a general
+cost vector is needed. \finish
+
+\sect{Checks and limitations}
+
+This is an AI-assisted research draft awaiting independent mathematical
+review. The proof of the corollary also depends on a separate draft.
+No priority claim is made.
+
+The accompanying \texttt{verify\_klein.py} checks 729 possible sets of
+links on three marks with a finite-state search for odd closed walks
+violating the word claim. It checks 256 assignments of the four differences
+in Section 6. In a separate test it compares the algorithm with permutation
+enumeration on all $5^6=15{,}625$ three-row instances with a fixed zero
+diagonal. Each off-diagonal position is absent or has one of four labels.
+It checks 195,632 valid choices of a bit, instance and deletion boundary in
+the dynamic program. These finite tests cannot verify the general structural
+theorem or exercise its very large threshold.
+
+\sect{References}
+
+{\fontsize{10}{13}\selectfont
+[1] C. Xu. \href{https://chaoxu.prof/pages/open-problems.html}{Open problems},
+Problem 1, Deterministic Exact Matching.
+
+[2] K. Kawarabayashi, S. Kreutzer, O. Kwon and Q. Xie.
+\href{https://arxiv.org/abs/2007.12257}{A half-integral Erdős--Pósa theorem
+for directed odd cycles}. arXiv:2007.12257v3, Theorem 1.2.
+
+[3] \href{https://github.com/fermionoid/deterministic-exact-matching/blob/main/research/output/pdf/mod4.pdf}{Bipartite perfect matchings modulo four}.
+Companion research draft, awaiting independent review.
+
+[4] M. Nägele, C. Nöbel, R. Santiago and R. Zenklusen.
+\href{https://doi.org/10.1007/s10107-024-02148-2}{Advances on strictly $\Delta$-modular IPs}.
+\emph{Mathematical Programming} 210 (2025), 731--760.
+\par}
+\end{document}

@@ -2,15 +2,16 @@
 
 vertices numbered 0..n-1 on either side, edges (row, column, integer_label).
 Both feasible() and witness() are deterministic. For t forbidden sums they
-are polynomial for fixed t and prime modulus > 3**(t-1), and for t <= 2
-with any modulus. Also polynomial for Sidon sets of any size, and for
-t=3 if 4 does not divide the modulus. A residual small cyclic group
+are polynomial for fixed t and prime modulus > 3**(t-1), and for t <= 3
+with any modulus, conditional on the research proofs in the notes. Also
+polynomial for Sidon sets of any size. A residual small cyclic group
 raises ResidualCase unless fallback=True, which permits exponential subset DP. See forbidden.md.
 """
 from fractions import Fraction
 from itertools import combinations_with_replacement
 from math import gcd, lcm
 import mod3
+import mod4
 import sidon
 
 
@@ -263,6 +264,9 @@ def _outside(n, edges, m, b, fallback):
         return False
     small = [(i, j, h % q) for i, j, _, h in lift[1]]
     blocked = {((x-a)//g) % q for x in b}
+    if q == 4 and len(b) == 3:
+        target, = set(range(4)) - blocked
+        return mod4.feasible(n, small, target)
     if q in (5, 6) and len(b) == 3:
         return sidon.outside(_support(n, small), q, blocked)
     if not fallback:

@@ -2,7 +2,7 @@
 
 > **研究草稿 · 待独立复核**　选题来自[许超的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。这里只处理二分图上的同余问题。一般图的 Deterministic Exact Matching 仍然开放。
 
-[English PDF](output/pdf/mod4.pdf) · [TeX](mod4.tex) · [实现](mod4.py) · [测试](test_mod4.py) · [有限复核](verify_four.py) · [模 3 的另一种方法](mod3.md)
+[English PDF](output/pdf/mod4.pdf) · [TeX](mod4.tex) · [实现](mod4.py) · [测试](test_mod4.py) · [有限复核](verify_four.py) · [模 3 的另一种方法](mod3.md) · [Klein 四元群](klein.md)
 
 ## 1. 结论和证明路线
 

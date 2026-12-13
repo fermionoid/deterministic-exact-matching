@@ -75,9 +75,11 @@ class ForbiddenTests(unittest.TestCase):
     def test_small_group_transfer(self):
         # A pure two-by-two component with no nonconstant height on {0,5,10}.
         edges = [(0, 0, 4), (0, 1, 3), (1, 0, 2), (1, 1, -4)]
+        self.compare(2, edges, 20, {0, 5, 10})
+        self.compare(2, edges, 20, {0, 10, 15})
         with self.assertRaises(fb.ResidualCase) as ctx:
-            fb.feasible(2, edges, 20, {0, 5, 10})
-        self.assertEqual(ctx.exception.modulus, 4)
+            fb.feasible(2, edges, 25, {0, 5, 10, 15})
+        self.assertEqual(ctx.exception.modulus, 5)
         rng = random.Random(782)
         for m in range(3, 14):
             for n in range(1, 7):
