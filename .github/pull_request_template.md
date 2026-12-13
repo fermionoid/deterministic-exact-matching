@@ -1,7 +1,19 @@
-## 关联讨论 / Related issue
+## Task and scope / 任务与范围
 
-## 内容和范围 / What changed and where it applies
+Link the task or issue, reviewed commit, and precise claim.
+附任务或 Issue、检查的提交版本及具体命题。
 
-## 怎么复核 / Checks or reproduction commands
+## Finding / 结果
 
-## 仍需检查 / Remaining questions
+What is supported, refuted, or still unclear? Distinguish a rerun from an independent check.
+哪些结论得到支持、被推翻或仍有疑问？区分复现和独立复核。
+
+## Evidence / 证据
+
+Give commands, inputs and results, or the key argument. Mention tools and coverage limits.
+给出命令、输入和结果，或关键论证。说明工具及覆盖边界。
+
+## Credit / 贡献
+
+Who contributed what, and under which public names? Link earlier issues, PRs or notes. Keep existing author information intact.
+列出各自的公开署名和具体贡献，链接相关 Issue、PR 或笔记。保留已有作者信息。

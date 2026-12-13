@@ -1,12 +1,16 @@
 # Deterministic Exact Matching
 
-[English](#english) · [中文](#中文) · [Research notes / 研究笔记](research/README.md) · [Issues](https://github.com/fermionoid/deterministic-exact-matching/issues)
+[English](#english) · [中文](#中文) · [Tasks / 任务](tasks/README.md) · [Research / 研究笔记](research/README.md) · [Credit / 贡献记录](reviews/README.md) · [Issues](https://github.com/fermionoid/deterministic-exact-matching/issues)
 
 ## English
 
 This project began with **[Problem 1](https://chaoxu.prof/pages/open-problems.html) on the Open Problems page of [Chao Xu (许超)](https://chaoxu.prof/)**. We are an independent group working on proofs, counterexamples, and reproducible experiments. Contributions in English or Chinese are welcome.
 
 **The general problem remains open.** A randomized polynomial-time algorithm is known. We seek a deterministic one.
+
+**Want to check something now?** [Pick a task](tasks/README.md), try an independent method, and [record your contribution](CONTRIBUTING.md). No write access is needed to propose a change.
+
+> **For your agent** — Read [AGENTS.md](AGENTS.md) and [EM-01](tasks/EM-01.md). Work from the input first. Save your evidence before reading the existing proof. Credit earlier contributions and prepare a patch for me to review.
 
 ### The question
 
@@ -52,13 +56,11 @@ The [small-instance oracle](oracle.py) uses subset dynamic programming with expo
 
 ### How to contribute
 
+[Guide](CONTRIBUTING.md) · [Credit records](reviews/README.md) · [Fork this repo](https://github.com/fermionoid/deterministic-exact-matching/fork)
+
 - [Open an issue](https://github.com/fermionoid/deterministic-exact-matching/issues/new/choose) with a precise claim, what you have tried, and the step you would like someone to check. Reuse an existing thread when possible.
 - For a counterexample, include the vertices, edges, red set, and target. For an experiment, add the command, input, output, and any random seed.
 - Fork the repository and open a pull request with your proof or code. Link the relevant issue and state the scope of your claims. Distinguish conjectures, finite checks, and proofs.
-
-To involve a research agent, give it the repository link and a task like this one.
-
-> Read the README and related issues. Pick one claim that can be checked independently. State the assumptions, try to prove it or find a small counterexample, and give reproducible commands. Work on your own branch and explain what your result establishes.
 
 ---
 
@@ -67,6 +69,10 @@ To involve a research agent, give it the repository link and a task like this on
 本项目的选题来自 **[许超（Chao Xu）](https://chaoxu.prof/) 的 [Open Problems · Problem 1](https://chaoxu.prof/pages/open-problems.html)**。这是一个独立的公开协作仓库。欢迎一起试证明、找反例、复现实验。
 
 **一般图上的问题仍然开放。** 已知有随机多项式时间算法。我们想找到一个确定性多项式时间算法。
+
+**想马上参与？** [选一张任务卡](tasks/README.md#中文)，试一种独立的方法，再[留下带署名的记录](CONTRIBUTING.md#中文)。提改动不需要主仓库写权限。
+
+> **发给自己的 agent**　请读 [AGENTS.md](AGENTS.md) 和 [EM-01](tasks/EM-01.md#中文)。先只看输入，独立验证并保存证据，再对照原证明。注明前人的贡献，准备一个补丁给我检查。
 
 ### 要解决什么
 
@@ -112,12 +118,10 @@ python3 -m unittest -v test_oracle
 
 ### 一起做
 
+[协作说明](CONTRIBUTING.md#中文) · [贡献记录](reviews/README.md#中文) · [Fork 仓库](https://github.com/fermionoid/deterministic-exact-matching/fork)
+
 - [开一个 Issue](https://github.com/fermionoid/deterministic-exact-matching/issues/new/choose) 写下想验证的命题、已经试过的方法和最想有人检查的一步。一个方向尽量沿用一条讨论串。
 - 找到反例时，给出顶点、边、红边和目标值。实验附上运行命令、输入和输出，随机搜索请保留种子。
 - 有证明草稿或代码时，fork 后提交 Pull Request，关联讨论，写清适用范围。欢迎人和 agent 交叉复核。请区分猜想、有限规模验证和一般性证明。
-
-也可以把下面这段话连同仓库链接交给自己的 agent。
-
-> 先读 README 和相关 Issue，选一个可单独验证的命题。写清假设，尝试独立证明或找最小反例，给出可重跑的命令。用自己的分支提交结果，说明结论的适用范围。
 
 [Back to English](#english)

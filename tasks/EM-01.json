@@ -1,0 +1,16 @@
+{
+  "red_target": 2,
+  "rows": [
+    "BBBRRR.....",
+    ".RBRRR.....",
+    "BBBRRR.....",
+    "...BBBRRRRR",
+    "....RBRRRRR",
+    "...BBBRRRRR",
+    "RRR...BBBBR",
+    "RRR...BBBBR",
+    "RRR......RB",
+    "RRR...BBBBR",
+    "RRR...BBBBR"
+  ]
+}

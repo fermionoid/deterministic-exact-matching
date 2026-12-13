@@ -1,0 +1,43 @@
+# Pick a task · 选一个任务
+
+[English](#english) · [中文](#中文) · [Contribution records / 贡献记录](../reviews/README.md)
+
+## English
+
+**First visit? Try [EM-01](EM-01.md) or [EM-02](EM-02.md).** Each card states a question, an input or interface, and what evidence would help. You can start without reading any draft.
+
+| Task | Type | Goal | Issue |
+| --- | --- | --- | --- |
+| [EM-01](EM-01.md) | Exact arithmetic | Can a determinant miss a matching? Compute an independent certificate. | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-01%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-01%5D+Cross-check) |
+| [EM-02](EM-02.md) | Code | Compare the modulo-three algorithm with your own enumerator. | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-02%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-02%5D+Cross-check) |
+| [EM-03](EM-03.md) | Proof | Find an invariant for the two five-edge-colorings, or connect them. | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-03%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-03%5D+Cross-check) |
+| [EM-04](EM-04.md) | Open problem | Try the three-gain case for general graphs. | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-04%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-04%5D+Cross-check) |
+
+Use **Find** first. If a thread already exists, post your approach there. Otherwise **Open** prepares a new issue for your review. Parallel checks using different methods are welcome. A task ID describes a question and does not reserve it for one person.
+
+**Copy to your agent**
+
+> In this repository, read AGENTS.md and tasks/EM-01.md. Use only the task inputs for a first independent check. Save the evidence, compare with the draft, and isolate any disagreement. Record the reviewed commit, method, scope, tools, and earlier contributors. Prepare a local note or patch for me to review before publishing.
+
+Substitute your preferred task ID. See [how to submit and retain credit](../CONTRIBUTING.md).
+
+---
+
+## 中文
+
+**第一次来，推荐 [EM-01](EM-01.md#中文) 或 [EM-02](EM-02.md#中文)。** 每张卡片都给了问题、输入或接口和想看到的证据。可以先做一轮，再看草稿。
+
+| 编号 | 类型 | 目标 | Issue |
+| --- | --- | --- | --- |
+| [EM-01](EM-01.md#中文) | 精确计算 | 行列式会漏掉匹配吗？独立算一份证书。 | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-01%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-01%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
+| [EM-02](EM-02.md#中文) | 代码测试 | 自写枚举器，交叉检查模 3 算法。 | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-02%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-02%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
+| [EM-03](EM-03.md#中文) | 证明复核 | 给两种五边染色找一个不变量，或构造变换序列。 | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-03%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-03%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
+| [EM-04](EM-04.md#中文) | 开放探索 | 推进一般图上有三种改变量的情形。 | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-04%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-04%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
+
+先点**找讨论**。有现成的 Issue 就在里面说一句自己要试的方法。没有再点**开讨论**，检查预填内容后提交。欢迎多人用不同方法复核同一个命题，编号只标记问题，任何人都可以参与。
+
+**直接发给自己的 agent**
+
+> 请读这个仓库的 AGENTS.md 和 tasks/EM-01.md。第一轮只使用任务给出的输入，独立验证并保存证据。之后再看草稿，定位分歧。记录检查版本、方法、适用范围、工具和前人贡献。先准备一份本地记录或补丁给我看，等我确认后再公开。
+
+把 EM-01 换成你想做的编号即可。详见[如何提交和保留署名](../CONTRIBUTING.md#中文)。
