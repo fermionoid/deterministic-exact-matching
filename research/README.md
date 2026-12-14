@@ -26,6 +26,7 @@ The Markdown notes are in Chinese. English PDFs are linked where available.
 | [Modulo 3](mod3.md) · [English PDF](output/pdf/mod3.pdf) | Decision and construction in bipartite graphs, extended to avoiding two group elements. Exact equality is stronger than congruence. | [Code](mod3.py) · [Small graph check](verify_mod3.py) |
 | [Modulo 4](mod4.md) · [English PDF](output/pdf/mod4.pdf) · [TeX](mod4.tex) | A proposed algorithm for bipartite graphs over the cyclic group of order four. The bound is theoretical. Check [selection](../tasks/EM-05.md) and [flow parity](../tasks/EM-06.md). | [Code](mod4.py) · [Finite checks](verify_four.py) |
 | [Two parity constraints](klein.md) · [English PDF](output/pdf/klein.pdf) · [TeX](klein.tex) | A proposed algorithm for the Klein four-group. Together with the cyclic case it gives a route to strictly 4-modular feasibility. See [EM-07](../tasks/EM-07.md) and [EM-08](../tasks/EM-08.md). | [Code](klein.py) · [Checks](verify_klein.py) |
+| [Vertex deletions](holes.md) · [English PDF](output/pdf/holes.pdf) · [TeX](holes.tex) | General graphs with a constant-weight remainder. The exponent depends on the deletion count. Check [weights and witnesses](../tasks/EM-15.md) or [the last entrance](../tasks/EM-16.md). | [Code](holes.py) · [Tests](test_holes.py) · [Checks](verify_holes.py) |
 | [Small increments](spread.md) · [English PDF](output/pdf/spread.pdf) | Test [rerouting](../tasks/EM-13.md) or [the hitting set](../tasks/EM-14.md) for bipartite matchings. A nonempty hitting set leaves feasibility undecided. | [Code](spread.py) · [Tests](test_spread.py) · [Checks](verify_spread.py) |
 | [Small sets of forbidden sums](small-support.md) | When the number of forbidden vectors is fixed, coordinates can be integers or residues with growing moduli. Check the [inverse implication](../tasks/EM-12.md). | [Code](small_support.py) · [Tests](test_small_support.py) · [Example](verify_support.py) |
 | [Forbidden sets](forbidden.md) → [Sidon sets](sidon.md) | Special forbidden sets and reductions to small groups. The cyclic solver uses the fixed-group algorithm on reduced instances. Set `fallback=False` to inspect a residual case. | [Decision and construction](forbidden.py) · [Helpers](sidon.py) |
@@ -71,16 +72,17 @@ The general graph tests and the small-increment tests also use NetworkX. Run the
 
 ```sh
 python3 -m pip install 'networkx>=3,<4'
-python3 -m unittest -v test_cycle_step test_hexagon test_spread
+python3 -m unittest -v test_cycle_step test_hexagon test_spread test_holes
 python3 verify_hexagon.py
 python3 verify_spread.py
+python3 verify_holes.py
 ```
 
 The fallback algorithms can be exponential. In particular, `cycle_step.exact` may use exponential search without the promise on changes, and `fallback=True` permits exponential search in the forbidden-set solver. Small-instance checks alone cannot prove general claims.
 
 ### Rebuild the English PDFs
 
-The compiled drafts are [spread.pdf](output/pdf/spread.pdf), [fixed-group.pdf](output/pdf/fixed-group.pdf), [mod3.pdf](output/pdf/mod3.pdf), [mod4.pdf](output/pdf/mod4.pdf), [klein.pdf](output/pdf/klein.pdf) and [unbounded.pdf](output/pdf/unbounded.pdf). To rebuild them with ReportLab and Tectonic, generate the vector illustrations before compiling the TeX files. Run these commands in `research/`.
+The compiled drafts are [holes.pdf](output/pdf/holes.pdf), [spread.pdf](output/pdf/spread.pdf), [fixed-group.pdf](output/pdf/fixed-group.pdf), [mod3.pdf](output/pdf/mod3.pdf), [mod4.pdf](output/pdf/mod4.pdf), [klein.pdf](output/pdf/klein.pdf) and [unbounded.pdf](output/pdf/unbounded.pdf). To rebuild them with ReportLab and Tectonic, generate the vector illustrations before compiling the TeX files. Run these commands in `research/`.
 
 ```sh
 python3 -m pip install reportlab
@@ -90,6 +92,8 @@ python3 draw_four.py
 python3 draw_klein.py
 python3 draw_group.py
 python3 draw_spread.py
+python3 draw_holes.py
+tectonic --outdir output/pdf holes.tex
 tectonic --outdir output/pdf spread.tex
 tectonic --outdir output/pdf fixed-group.tex
 tectonic --outdir output/pdf mod3.tex
@@ -122,6 +126,7 @@ tectonic --outdir output/pdf unbounded.tex
 | [模 3](mod3.md) · [English PDF](output/pdf/mod3.pdf) | 二分图的模 3 判定与构造，推广至避开两个群元素。精确等式比同余要求更强。 | [算法](mod3.py) · [小图分类](verify_mod3.py) |
 | [模 4](mod4.md) · [English PDF](output/pdf/mod4.pdf) · [TeX](mod4.tex) | 二分图上的四阶循环群算法草稿。复杂度界仅有理论意义。可复核[子族抽取](../tasks/EM-05.md#中文)和[流的奇偶性](../tasks/EM-06.md#中文)。 | [实现](mod4.py) · [有限复核](verify_four.py) |
 | [两条奇偶约束](klein.md) · [English PDF](output/pdf/klein.pdf) · [TeX](klein.tex) | Klein 四元群算法草稿。结合循环群情形可研究严格 4 模整数可行性。参见 [EM-07](../tasks/EM-07.md#中文) 和 [EM-08](../tasks/EM-08.md#中文)。 | [程序](klein.py) · [核验](verify_klein.py) |
+| [删点后的完美匹配](holes.md) · [English PDF](output/pdf/holes.pdf) · [TeX](holes.tex) | 一般图删点后余图等权，多项式次数依赖删点数。复核[权值与见证](../tasks/EM-15.md#中文)或[放开入口的证明](../tasks/EM-16.md#中文)。 | [程序](holes.py) · [测试](test_holes.py) · [核验](verify_holes.py) |
 | [小增量的二分图匹配](spread.md) · [English PDF](output/pdf/spread.pdf) | 复核[路径重接](../tasks/EM-13.md#中文)或[必须改动的边](../tasks/EM-14.md#中文)。返回非空截集时，仍需继续判定。 | [程序](spread.py) · [测试](test_spread.py) · [核验](verify_spread.py) |
 | [固定个数的禁值](small-support.md) | 禁止的向量个数固定时，坐标可以是整数，也可以是模数随输入增长的余数。检查[反向推导](../tasks/EM-12.md#中文)。 | [程序](small_support.py) · [测试](test_small_support.py) · [例子](verify_support.py) |
 | [禁集](forbidden.md) → [Sidon 集](sidon.md) | 特殊禁集和小群归约。程序处理循环群。降阶后的实例由固定群算法接手。可显式设置 `fallback=False` 检查剩余实例。 | [判定与构造](forbidden.py) · [辅助算法](sidon.py) |
@@ -167,16 +172,17 @@ python3 verify_support.py
 
 ```sh
 python3 -m pip install 'networkx>=3,<4'
-python3 -m unittest -v test_cycle_step test_hexagon test_spread
+python3 -m unittest -v test_cycle_step test_hexagon test_spread test_holes
 python3 verify_hexagon.py
 python3 verify_spread.py
+python3 verify_holes.py
 ```
 
 复现时请区分代码中的回退搜索和定理给出的复杂度。`cycle_step.exact` 在没有提供改变量承诺时允许指数级搜索。`forbidden` 中显式使用 `fallback=True` 也可能调用指数级算法。小图对照不能代替证明。
 
 ### 重建英文 PDF
 
-已生成的稿件见 [spread.pdf](output/pdf/spread.pdf)、[fixed-group.pdf](output/pdf/fixed-group.pdf)、[mod3.pdf](output/pdf/mod3.pdf)、[mod4.pdf](output/pdf/mod4.pdf)、[klein.pdf](output/pdf/klein.pdf) 和 [unbounded.pdf](output/pdf/unbounded.pdf)。如要重建，需安装 ReportLab 和 Tectonic，在 `research/` 内先生成矢量图，再编译 TeX。
+已生成的稿件见 [holes.pdf](output/pdf/holes.pdf)、[spread.pdf](output/pdf/spread.pdf)、[fixed-group.pdf](output/pdf/fixed-group.pdf)、[mod3.pdf](output/pdf/mod3.pdf)、[mod4.pdf](output/pdf/mod4.pdf)、[klein.pdf](output/pdf/klein.pdf) 和 [unbounded.pdf](output/pdf/unbounded.pdf)。如要重建，需安装 ReportLab 和 Tectonic，在 `research/` 内先生成矢量图，再编译 TeX。
 
 ```sh
 python3 -m pip install reportlab
@@ -186,6 +192,8 @@ python3 draw_four.py
 python3 draw_klein.py
 python3 draw_group.py
 python3 draw_spread.py
+python3 draw_holes.py
+tectonic --outdir output/pdf holes.tex
 tectonic --outdir output/pdf spread.tex
 tectonic --outdir output/pdf fixed-group.tex
 tectonic --outdir output/pdf mod3.tex

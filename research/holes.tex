@@ -1,0 +1,453 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{526873}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Perfect matchings after vertex deletions in a constant-weight graph}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 14 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Perfect matchings after vertex deletions}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{accent}\fontsize{15}{17}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\pic}[3]{\par\nobreak\IfFileExists{tmp/pdfs/#1.pdf}{\centerline{\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}}}{}\nobreak
+{\small\color{muted}#3\par}}
+\newcommand{\gr}{\Gamma}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wn}{\operatorname{ord}}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\RR}{\mathbf R}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13.2}{13.2}{8.6}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{13.2}{18.8}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+{\fontsize{24}{28}\selectfont\bfseries Perfect matchings after vertex deletions\\in a constant-weight graph\par}
+\vspace{4pt}
+\claim{Abstract}
+Suppose a graph has a perfect matching and all its perfect matchings
+have the same total weight. After deleting a few vertices, edges that
+previously belonged to no perfect matching may become essential. The
+new set of weights can be large. We give a deterministic algorithm for
+finding every such weight and an associated matching in general graphs.
+The running time is polynomial for a fixed number of deletions and
+polynomially bounded weights. It also works for a fixed finite abelian
+group. The main step controls how many prescribed edges need to be
+remembered during a recursion through Tutte barriers.
+
+\sect{1 \enspace Statement}
+
+Graphs are undirected, with parallel edges allowed and loops excluded.
+Weights add in the integers or in a finite abelian group. Call a graph
+\emph{constant} if it has a perfect matching and all its perfect matchings
+have the same weight. A \emph{hole} is a vertex to be deleted. Write $N$
+for input length.
+
+\claim{Theorem 1}
+Given a constant graph $H$ and a set $S$ of at most $q$ holes, one can
+find all perfect matching weights of $H-S$, with one witness per weight,
+in deterministic time
+\[
+  N^{O(q+1)}(1+W)^{O(1)}.
+\]
+Here $W$ bounds the absolute integer edge weights or is the group order,
+with efficient group operations. Constancy can itself be checked in
+polynomial time in the input length.
+
+\claim{Status}
+This AI-assisted draft awaits independent review. The question comes
+from Chao Xu's list [1]. The general deterministic polynomial-time
+Exact Matching problem remains open. No priority claim is made.
+
+\newpage
+\sect{2 \enspace An application to Exact Matching}
+
+Let $G$ have a perfect matching. Give red edges weight one and blue
+edges weight zero. Define
+\[
+ t(G)=\min\{|A|:G-A\text{ is constant}\}.
+\]
+The empty graph has a matching of weight zero. Thus the minimum exists.
+
+\claim{Corollary 2}
+All attainable red counts and associated perfect matchings can be
+found in deterministic time $N^{O(t(G)+1)}$.
+
+\claim{Proof}
+First test for a perfect matching. Try even sets $A$ in order of size
+until $G-A$ is constant. Guess all the edges meeting $A$ in the desired
+matching. There are at most $|A|$ such edges. Check that they form a
+matching covering $A$. Their endpoints in $G-A$ give at most $|A|$
+holes. Apply Theorem 1 and add the guessed edges. \finish
+
+For example, suppose $k$ edges of a reference matching together hit
+all its alternating cycles of nonzero gain. Deleting their endpoints
+leaves a constant graph by symmetric difference, so $t(G)\le 2k$.
+Neither the number of possible weights nor the change on a single cycle
+need be bounded. Take an upper triangular bipartite graph with blue
+diagonal, red strict upper triangle, and a blue edge from the last row
+to the first column. Delete row and column one to get a unique matching.
+Originally every count from zero to one less than the side size occurs,
+by taking an increasing path and the return edge.
+
+\pic{holes-example}{.90}{Figure 1. The eight cycle edges have weight zero.
+The chords occur in no perfect matching. Remove vertices 1 and 5.
+The two matchings shown in teal are now the only possibilities.}
+
+\newpage
+\sect{3 \enspace A decomposition before any deletions}
+
+We work with the current constant graph, still denoted by $H$. Call a
+vertex $z$ \emph{exposable with every partner} if $H-z-u$ has a perfect
+matching for every $u\ne z$. A graph in which all vertices have this
+property is bicritical. We treat it in Sections 8 and 9.
+
+\claim{Barrier}
+Otherwise we can find a set $X$ of size $r\ge 2$ such that $H-X$
+consists of $r$ odd components, each factor-critical, meaning that
+deleting any one vertex leaves a perfect matching. No vertex of $X$ is
+exposable with every partner. Deleting two members of $X$ would leave
+too few vertices to serve the $r$ odd components.
+
+To construct $X$, take $u,v$ such that $H-u-v$ has no perfect matching.
+Apply Gallai--Edmonds [2] to $H-u$, whose deficiency is one. The set $D_0$
+of vertices exposable by a maximum matching induces $|A|+1$
+factor-critical components, where $A$ consists of their outside neighbors
+in $H-u$. The remaining components have perfect matchings. Start with
+$\{u\}\cup A$ and recurse on these even components, taking one arbitrary
+vertex in a bicritical component. Since $v\notin D_0$, the resulting
+set has size at least two. Ordinary matching tests suffice throughout.
+
+\claim{Assignment}
+Every perfect matching assigns the rows $X$ bijectively to the odd
+components. Conversely each such assignment along existing edges can
+be completed by factor-criticality. Index the columns $C_i$ by the
+rows $i\in X$ assigned to them in a fixed reference matching.
+
+An edge $e=xp$, with $x\in X$ and $p\in C_i$, gives an arc $x\to i$.
+Call it internal if $x$ and $i$ lie in the same strongly connected
+component (SCC) of this assignment digraph, and external otherwise.
+An arc appears in a full assignment precisely when it is internal.
+Indeed, assignments are permutations and any directed cycle can be
+completed by diagonal arcs.
+
+\newpage
+\sect{4 \enspace Weights and markers}
+
+For an internal arc $e=xp$ into $C_i$, all perfect matchings of
+$C_i-p$ have a common weight $h_e$. Fix an assignment using $e$ and
+completions for all other columns to see this. Define
+\[
+ c_e=w(e)+h_e .
+\]
+Within each SCC these costs are row potentials plus column potentials.
+Subtract from each cost the reference diagonal cost of its row. The
+adjusted costs sum to zero around every directed cycle. They are
+therefore differences of vertex potentials, by comparing paths from a
+fixed root after appending a common return path. In particular, for
+any fixed subsets of rows and columns within one SCC, all bijections
+between them along arcs have the same cost.
+
+\claim{Child graph}
+Form $H_i$ on $C_i$ and a new marker $z_i$. Keep every edge inside
+$C_i$. Replace each internal entrance $e=xp$ by $z_ip$ of weight $-h_e$,
+retaining its identity even for parallel edges. The parent retains the
+external entrances for later processing. Each $H_i$ is constant of
+value zero.
+
+The new marker is exposable with every partner. An old marker in $C_i$
+keeps this property. Indeed, deleting it and another point of $C_i$
+preserves the parity of each component. A perfect matching of the
+remaining parent must still use a full assignment, so its entrance to
+$C_i$ is internal. The same completion works in the child. Thus rows
+of all subsequent barriers are ordinary vertices.
+
+The child orders sum to the parent order and each is strictly smaller.
+All queries can use the same decomposition tree.
+
+\claim{Checking constancy}
+To run this construction without a promise, initially choose $h_e$ from
+any one completion. Check recursively that every child is constant of
+value zero, and check the potential equations. These conditions suffice
+since every perfect matching of the parent then has the cost of a full
+assignment. For the bicritical case see Sections 8 and 9.
+
+\newpage
+\sect{5 \enspace How much information enters a child?}
+
+Prescribe degrees $d(v)$, either zero or one at ordinary vertices and
+arbitrary nonnegative integers at markers. Prescribe also a set $F$ of
+required edges. At each vertex with demand greater than one, all
+edges to be used there must already be specified. Each edge can be
+used at most once. Define
+\[
+ D=\sum_v |d(v)-1|,\qquad
+ U=|\{uv\in F:d(u)=d(v)=1\}|,\qquad P=D+U .
+\]
+Initially only the holes have demand zero, so $P\le q$. Feasibility
+requires $D$ even. If $D=0$, find an ordinary perfect matching respecting
+$F$ and use constancy.
+
+Fix a feasible selection. Let $D_i$ be the contribution of $C_i$ to $D$.
+Write $a_i,b_i$ for the numbers of internal and external entrances
+selected into the column, and $k_i=a_i+b_i$. Give $z_i$ demand $a_i$
+and prescribe the corresponding marker edges. For each external entrance,
+decrease the demand at its endpoint in $C_i$ by one. Retain the old
+prescriptions inside $C_i$. The child's weight plus $c_e$ for each
+internal entrance and $w(e)$ for each external entrance gives the
+column's full contribution.
+
+\claim{Lemma 3}
+The new deviation satisfies
+\[
+ D'\le D_i+|a_i-1|+b_i\le D. \tag{1}
+\]
+\claim{Proof}
+The first inequality is immediate. If $k_i=0$, $D_i$ is odd by summing
+degrees in the odd component, so $D-D_i\ge1$. If $k_i\ge1$, at least
+$k_i-1$ other columns are empty. Each costs at least one unit of
+deviation. This proves the bound for $a_i\ge1$.
+
+If $a_i=0$ and $k_i\ge1$, parity gives $D_i\equiv k_i-1\pmod 2$.
+It suffices to exclude $D-D_i=k_i-1$. Equality forces every row to
+send an arc, with all other columns empty or receiving just one arc.
+Follow arcs from $i$. The first repeated vertex must be $i$, since
+any other would have two incoming arcs. The returning arc is internal,
+a contradiction. \finish
+
+\newpage
+\sect{6 \enspace Freeing the last entrance}
+
+If an old high degree drops to one, at most one old prescribed edge
+becomes newly counted in $U$. Each such vertex saves at least two units
+in the first inequality of (1). One decrement decreased the deviation
+instead of increasing it. Thus the only possible excess in $P$ comes
+from one new unit prescription at $z_i$.
+
+\claim{Lemma 4}
+If the child would have $P'>P$, allow the marker of demand one to
+choose its edge freely. Every returned weight can be realized in the
+parent after refilling one SCC. This restores $P'\le P$.
+
+\claim{Proof}
+An excess requires $a_i=1$, equality in (1), and all old prescriptions
+counted in $U$ retained inside $C_i$. The unique internal entrance is
+newly prescribed. In particular $D-D_i=b_i$. Every row sends an arc.
+There are exactly $b_i$ empty columns, each contributing one unit to
+$D$. Apart from $i$ and these empty columns, all columns have one
+entrance and no deviation.
+
+\pic{holes-entry}{.84}{Figure 2. Two empty columns feed the exceptional
+column $i$. Their paths first enter the strong component $L$ at $i$.}
+
+As in Lemma 3 the cycle through $i$ uses its only internal entrance.
+All paths from empty columns must end at $i$, as no other vertex can
+receive two arcs. None of these paths can enter the SCC $L$ of $i$
+earlier. Otherwise the last arc into $i$ would also be internal.
+Consequently $L$ is assigned internally when counting only its one
+internal entrance to $i$. All other columns in $L$ have ordinary
+unit demands and no prescriptions.
+
+Whatever edge the child chooses at $z_i$, its original arc lies on a
+cycle in $L$. Refill $L$ using that cycle and the other diagonals, keeping
+the external entrances. The other columns in $L$ can be completed
+freely. The sum of the assignment costs on $L$ is unchanged, and the
+new entrance cost restores the child's subtracted $h_e$. The original
+choice was also permitted in the relaxed query. \finish
+
+\newpage
+\sect{7 \enspace Enumerating the assignments}
+
+We explain how to use the preceding bounds algorithmically. Each table
+stores one edge set per weight. Combine independent tables by taking
+pairwise sums and retaining one witness per distinct result.
+
+\claim{Step 1}
+Guess the chosen edges within $X$. Each uses two rows, forcing at least
+as many empty columns as the number of lost rows. There are at most
+$D/2$ such edges.
+
+\claim{Step 2}
+Handle separately all columns with a deviation, an endpoint of a prescribed
+edge, or an entrance count different from one. The first two categories
+involve $O(P)$ columns, since at most $2D$ edges are prescribed at
+high-degree vertices. An exceptional column in neither category must
+have at least three entrances by parity. Total excess entrances are
+bounded by the number of empty columns, at most $D$. Hence we need
+guess only $O(P)$ columns and $O(P)$ entrances to them.
+
+Check row availability and prescriptions. Pass each of these columns
+to its child as in Section 5. In the case of Lemma 4, complete the entire
+SCC and remove its rows and columns together. Discard inconsistent
+guesses. By the lemma this does not lose any feasible weight.
+
+\claim{Step 3}
+Each remaining column is ordinary with one entrance. For an internal
+entrance take any completion at cost $c_e$. For an external entrance
+$xp$ into $C_i$, use the table of $H_i-\{z_i,p\}$ plus $w(xp)$.
+This query costs two units, and we are in the case $D\ge2$.
+
+\claim{Step 4}
+Process SCCs in topological order. Store the future columns already used
+by earlier rows. At any prefix their number is the number of remaining
+rows of the prefix minus its number of remaining columns, computed
+after Steps 1 and 2. Later arcs cannot serve earlier columns. Originally
+these numbers were equal. Only $O(P)$ rows and columns were removed
+individually, and whole SCCs cancel. Hence only $O(P)$ future columns
+can be occupied. Guess the outgoing rows and arcs. For the remaining
+local assignment, any ordinary bipartite matching covering the required
+rows and columns works by the potential equations. Merge the resulting
+tables by occupied set and weight.
+
+
+\newpage
+\sect{8 \enspace A bicritical graph without a two-cut}
+
+Take out all prescribed edges. Their endpoints are saturated, as all
+high degrees were fully prescribed. Treat their endpoints and vertices
+of degree demand zero as holes. This makes $O(P)$ holes in the original
+bicritical graph.
+
+A bicritical graph of order at least four is connected without cut
+vertices. Otherwise parity fails after deleting vertices in distinct
+components, or after deleting a cut vertex and trying the second deletion
+in different components. Every edge extends to a perfect matching.
+In the absence of a two-cut, the graph is 3-connected, hence a brick
+by the Edmonds--Lov\'asz--Pulleyblank characterization [3].
+
+\claim{Lemma 5}
+In a constant brick of order greater than ten, any two edge sets with
+the same degree vector have the same weight.
+
+\claim{Proof}
+Every integral vector of degree zero at each vertex is in the real
+linear span of the incidence vectors of perfect matchings. Indeed, their
+average is strictly positive on every edge and strictly satisfies all
+nontrivial odd cut inequalities, as a brick has no nontrivial tight cut.
+Apply Edmonds' description of the perfect matching polytope.
+
+This brick is not a Petersen brick. By the matching lattice theorem of
+Lov\'asz [4], every such vector is an integer linear combination of
+perfect matchings. Its coefficients sum to zero by taking the degree at
+one vertex. Constancy proves the assertion by subtraction. \finish
+
+Thus any one matching covering exactly the required vertices suffices.
+Handle order at most ten by enumeration. This matters even modulo two.
+Mark the five edges of one pentagon of the Petersen graph. All perfect
+matchings use an even number of marks, but deleting two nonadjacent
+vertices of the pentagon permits both parities.
+
+\claim{Testing constancy}
+Subtract vertex potentials to zero a spanning tree. Sign the two tree
+classes oppositely. Opposite-sign chords must be zero, and same-sign
+chords must have identical weight after multiplication by their endpoint
+sign. To see necessity, prescribe coefficient one on one opposite-sign
+chord, or the respective sign and negative sign on two same-sign chords.
+Use leaf elimination to complete with tree edges to integer degree zero.
+The root balances by the signed degree sum. Conversely that sum forces
+the signed integer coefficients on same-sign chords to sum to zero.
+No division in the label group is needed.
+
+\newpage
+\sect{9 \enspace Peeling a two-cut}
+
+Over all separating pairs $\{u,v\}$, choose a smallest component $A$
+of their deletion. All components have perfect matchings and are even.
+Take $A$ together with $u,v$ as one side and the rest together with
+$u,v$ as the other. Put every existing edge $uv$ on the latter side.
+Add one new virtual edge $uv$ to each side.
+
+Both sides with the new edge are bicritical. For a pair of deletions on
+one side, take a perfect matching after those deletions in the whole
+graph. The untouched even interior of the other side consumes either
+both endpoints or neither. In the former case use the virtual edge.
+The same replacement works for an original edge $uv$ on the other side.
+
+The side on $A$ has no two-cut. Deleting $u,v$ leaves it connected.
+After any other two deletions, all surviving ports lie in a single
+component thanks to the virtual edge. A separated component avoiding
+them would contradict the choice of $A$.
+
+\claim{Baseline}
+Before adding virtual edges each side can cover both ports or neither.
+Deleting both works by bicriticality. An edge joining a port to the
+interior of the side extends to a full matching and hence forces both
+ports there by parity. Write $b_{11}, b_{00}$ for the weights on the
+$A$ side in these two cases. Each is fixed by completing on the other
+side. Give both virtual edges weight $b_{11}-b_{00}$. Both graphs are
+constant. Conversely, checking both for constancy with this choice
+certifies the original graph.
+
+\claim{After deletions}
+A virtual edge stores the tables for its peeled interior consuming
+$00,01,10,11$ of the ports. The exterior enforces holes at the ports
+themselves. With no hole inside, exactly $00,11$ occur, at costs differing
+by the virtual edge weight. Use it as an ordinary edge and restore the
+constant cost of $00$. At each step the interiors of the present virtual
+edges are disjoint. Only $O(P)$ contain a hole. Enumerate their port
+patterns and combine their tables. Treat the remaining demand by
+Section 8, comparing any two residual solutions in the full brick even
+if some edges are now unavailable. Repeating this operation reaches
+the last brick and gives witnesses by expansion.
+
+\newpage
+\sect{10 \enspace Complexity and scope}
+
+At each barrier node, store only states whose parameter satisfies $P\le q$. There are at most $q$ nonunit demands and
+at most $U+2D$ prescribed edges. Thus the number of distinct queries
+per node and the work in local enumeration are each $N^{O(q+1)}$.
+Memoization avoids multiplying these bounds down the tree.
+
+For integer weights, repeated normalization also needs a bound. View a
+marker as a disjoint block of original vertices contracted to one point.
+Each incident edge carries its original weight, plus an actual internal
+completion at each endpoint block exposing the corresponding endpoint,
+minus a fixed offset for each such block. Singletons have offset zero.
+
+To contract the exterior of $C_i$, use a perfect matching of the parent
+containing the entrance $e$. If the current common value is $c$, the
+weight $-h_e$ equals the entrance weight plus the exterior completion
+minus $c$. Thus the new block offset is the sum of the exterior offsets
+plus $c$. Only the root can have nonzero $c$, and at most one block at
+a time carries it. Single edge weights are $O(NW)$ and selected edge sets
+cost $O(N^2 W)$ in absolute value. A virtual edge of Section 9 likewise
+stores a difference of costs on the represented piece.
+
+Each table stores one witness per distinct weight. Taking pairwise sums
+is polynomial in $N,W$. For a finite group a table has at most the
+group order many keys. This proves Theorem 1. \finish
+
+The integer bound is pseudopolynomial. In the triangular example, omit
+the return edge and delete the last row and first column. Increasing
+paths can encode all subsets of internal indices by assigning powers of
+two to the visited indices. Two holes can therefore give exponentially
+many distinct binary-encoded weights.
+
+\sect{References}
+{\small
+[1] Chao Xu. \href{https://chaoxu.prof/pages/open-problems.html}{Open Problems}, Problem 1.
+
+[2] \href{https://courses.grainger.illinois.edu/cs586/sp2022/main.pdf\#page=109}{University of Illinois, CS 586 notes}, Theorem 9.4, Edmonds--Gallai decomposition.
+
+[3] \href{https://www.numdam.org/item/ITA_2005__39_1_93_0.pdf\#page=14}{Brick characterization and tight cut decomposition}, RAIRO, 2005.
+
+[4] A. Abdi and O. Silina. \href{https://arxiv.org/abs/2508.15602}{Integral bases, perfect matchings, and the Petersen graph}, Theorem 1.1.\par}
+\end{document}
