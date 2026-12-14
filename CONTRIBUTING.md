@@ -13,9 +13,13 @@
 3. **Leave evidence.** A short proof, a graph with a witness, or a command with its expected output can all work. Link related issues and earlier work. A negative or inconclusive result can save others time.
 4. **Send the change.** [Fork](https://github.com/fermionoid/deterministic-exact-matching/fork), work on a branch in your fork, and [open a pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork) to `fermionoid/deterministic-exact-matching:main`. Ask another participant to check the key step. A merged report records evidence. It does not certify the underlying theorem.
 
+### Share a question without the solution
+
+For any task card, `python3 review.py brief EM-01` prints a question pinned to the checked-out commit. Use `--lang zh` for Chinese, or `--base COMMIT` for an earlier version. This reads committed files, so local edits are excluded. EM-01 and EM-03 include the data. For black-box tests save your own expected answers first, then compare in a separate checkout at that commit. For an independent attempt, send just the brief to a fresh conversation. State any previous exposure in your report.
+
 ### Optional report helper
 
-Start from the repository root before changing the target. Replace `PUBLIC_ALIAS` with your chosen public username or pseudonym. The helper uses Python 3.10+ and Git. It works locally.
+Start from the repository root before changing the target. Replace `PUBLIC_ALIAS` with your chosen public username or pseudonym. Chinese characters, Latin letters, digits, hyphens and underscores are accepted. Start with a letter, digit or Chinese character. The helper uses Python 3.10+ and Git. It works locally.
 
 ```sh
 python3 review.py list
@@ -53,9 +57,13 @@ The first command checks the report format. The second prints the [credit index]
 3. **留下证据。** 短证明、一张图和见证，或一条命令和预期输出都可以。链接讨论和前人的工作。走不通的方向和暂时没结论的搜索也能帮人节省时间。
 4. **提交改动。** [Fork](https://github.com/fermionoid/deterministic-exact-matching/fork) 后在自己仓库的分支工作，再[发 Pull Request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork) 到 `fermionoid/deterministic-exact-matching:main`。邀请另一位参与者检查最关键的一步。合并复核记录只代表收录了这份证据。
 
+### 只分享题目
+
+从克隆的仓库里运行 `python3 review.py brief EM-01 --lang zh`，换成任何已有任务编号都可以。去掉 `--lang zh` 即为英文。命令读取当前提交里的文件，不包含本地未提交的修改。可以用 `--base COMMIT` 指定历史版本。EM-01 与 EM-03 的输出自带输入数据。黑箱任务请先保存独立计算的预期答案，再在指定版本的工作副本比对。想做盲测时，把输出单独交给一个新对话，此前接触过的材料请在记录里交代。
+
 ### 可选的记录工具
 
-在改动待测文件之前，从仓库根目录运行下面的命令。把 `PUBLIC_ALIAS` 换成你愿意公开的用户名或笔名。工具使用 Python 3.10+ 和 Git，在本地运行。
+在改动待测文件之前，从仓库根目录运行下面的命令。把 `PUBLIC_ALIAS` 换成你愿意公开的用户名或笔名。笔名支持常用汉字、英文字母、数字、连字符和下划线，开头用汉字、字母或数字。工具使用 Python 3.10+ 和 Git，在本地运行。
 
 ```sh
 python3 review.py list

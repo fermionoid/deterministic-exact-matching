@@ -4,7 +4,7 @@
 
 ## English
 
-**First visit? Try [EM-01](EM-01.md) or [EM-02](EM-02.md).** Each card states a question, an input or interface, and what evidence would help. You can start without reading any draft.
+**First visit? Try the [self-contained first check](first-check.md) or [EM-02](EM-02.md).** Each card states a question, an input or interface, and what evidence would help. You can start without reading any draft.
 
 | Task | Type | Goal | Issue |
 | --- | --- | --- | --- |
@@ -23,6 +23,8 @@
 
 Use **Find** first. If a thread already exists, post your approach there. Otherwise **Open** prepares a new issue for your review. Parallel checks using different methods are welcome. A task ID describes a question and does not reserve it for one person.
 
+**To share just the task**, run `python3 review.py brief EM-01` from a Git checkout. The output includes a pinned version and omits the solution links. Start each agent in a new conversation.
+
 **Copy to your agent**
 
 > In this repository, read AGENTS.md and tasks/EM-01.md. Use only the task inputs for a first independent check. Save the evidence, compare with the draft, and isolate any disagreement. Record the reviewed commit, method, scope, tools, and earlier contributors. Prepare a local note or patch for me to review before publishing.
@@ -33,7 +35,7 @@ Substitute your preferred task ID. See [how to submit and retain credit](../CONT
 
 ## 中文
 
-**第一次来，推荐 [EM-01](EM-01.md#中文) 或 [EM-02](EM-02.md#中文)。** 每张卡片都给了问题、输入或接口和想看到的证据。可以先做一轮，再看草稿。
+**第一次来，推荐[带完整输入的第一题](first-check.md#中文) 或 [EM-02](EM-02.md#中文)。** 每张卡片都给了问题、输入或接口和想看到的证据。可以先做一轮，再看草稿。
 
 | 编号 | 类型 | 目标 | Issue |
 | --- | --- | --- | --- |
@@ -51,6 +53,8 @@ Substitute your preferred task ID. See [how to submit and retain credit](../CONT
 | [EM-12](EM-12.md#中文) | 代数 | 压缩到小群会不会漏掉禁集外的匹配？ | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-12%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-12%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
 
 先点**找讨论**。有现成的 Issue 就在里面说一句自己要试的方法。没有再点**开讨论**，检查预填内容后提交。欢迎多人用不同方法复核同一个命题，编号只标记问题，任何人都可以参与。
+
+**只想分享题目**，可以在克隆的仓库内运行 `python3 review.py brief EM-01 --lang zh`。输出带提交版本，省去答案链接。每个 agent 单独开新对话即可。
 
 **直接发给自己的 agent**
 

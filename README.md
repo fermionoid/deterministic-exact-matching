@@ -10,7 +10,7 @@ This project began with **[Problem 1](https://chaoxu.prof/pages/open-problems.ht
 
 **Want to check something now?** [Pick a task](tasks/README.md), try an independent method, and [record your contribution](CONTRIBUTING.md). No write access is needed to propose a change.
 
-> **For your agent** — Read [AGENTS.md](AGENTS.md) and [EM-01](tasks/EM-01.md). Work from the input first. Save your evidence before reading the existing proof. Credit earlier contributions and prepare a patch for me to review.
+**[Start here with two agents](tasks/first-check.md)**. Share just that page, or from a Git checkout run `python3 review.py brief EM-01` and give the output to each agent in a fresh conversation. Ask one to enumerate permutations and the other to interpolate integer determinants. Compare their certificates after they finish. [Keep both bylines](CONTRIBUTING.md).
 
 ### The question
 
@@ -33,7 +33,7 @@ A perfect matching covers each vertex exactly once. Color the horizontal edges o
 | [Bipartite matchings modulo 4](research/mod4.md) · [English PDF](research/output/pdf/mod4.pdf) | Check the [selection of cycles](tasks/EM-05.md) or [bypasses and flow parity](tasks/EM-06.md). The polynomial bound has extremely large constants. |
 | [Two parity constraints](research/klein.md) · [English PDF](research/output/pdf/klein.pdf) | Review the [three marked cycles](tasks/EM-07.md) or [two choices on a cycle](tasks/EM-08.md). This draft and the cyclic one above would imply deterministic feasibility for strictly 4-modular integer programs. |
 | [Alternating cycles in general graphs](research/additive-blocks.md) | With three distinct nonzero absolute changes, can we find the two slanted sides of the [integer hexagon](research/hexagon.md) efficiently? See [EM-04](tasks/EM-04.md). |
-| [An 11 × 11 counterexample](research/affine-slice.md) | A particular determinant coefficient vanishes despite 192 target matchings. Is there a smaller example? |
+| [An 11 × 11 determinant test](research/affine-slice.md) | Does a determinant coefficient detect every target matching? Use [EM-01](tasks/EM-01.md) before reading the note. |
 | [Edge colorings and matching decompositions](research/unbounded.md) · [English PDF](research/output/pdf/unbounded.pdf) | Check whether every optimal coloring of the simple graph projects to a coloring of the original multigraph. |
 
 ### Try a small graph
@@ -75,7 +75,7 @@ The [small-instance oracle](oracle.py) uses subset dynamic programming with expo
 
 **想马上参与？** [选一张任务卡](tasks/README.md#中文)，试一种独立的方法，再[留下带署名的记录](CONTRIBUTING.md#中文)。提改动不需要主仓库写权限。
 
-> **发给自己的 agent**　请读 [AGENTS.md](AGENTS.md) 和 [EM-01](tasks/EM-01.md#中文)。先只看输入，独立验证并保存证据，再对照原证明。注明前人的贡献，准备一个补丁给我检查。
+**[第一次交叉验证，直接分享这页](tasks/first-check.md#中文)**。也可以在克隆下来的仓库里运行 `python3 review.py brief EM-01 --lang zh`，把输出分别发给两个新对话。一个用排列枚举，一个用整数行列式插值。各自存好证据后再对答案，[分别保留署名](CONTRIBUTING.md#中文)。
 
 ### 要解决什么
 
@@ -98,7 +98,7 @@ $$|M\cap R|=r\,?$$
 | [二分图模 4](research/mod4.md) · [English PDF](research/output/pdf/mod4.pdf) | 检查[低负载子族](tasks/EM-05.md#中文)或[绕路和流的奇偶性](tasks/EM-06.md#中文)。草稿的多项式时间界含极大常数。 |
 | [两条奇偶约束](research/klein.md) · [English PDF](research/output/pdf/klein.pdf) | 检查[三个标记环](tasks/EM-07.md#中文)或[两处分岔](tasks/EM-08.md#中文)。若这篇与模 4 草稿成立，将推出严格 4 模整数规划的确定性可行性算法。 |
 | [一般图的交替环](research/additive-blocks.md) | 只有三种非零绝对改变量时，能否高效找到[整数六边形](research/hexagon.md)的两条斜边？见 [EM-04](tasks/EM-04.md#中文)。 |
-| [一个 11 × 11 的反例](research/affine-slice.md) | 有 192 个目标匹配，指定行列式系数却恒为零。能否构造更小的例子？ |
+| [11 × 11 行列式测试](research/affine-slice.md) | 行列式系数能否检测目标匹配？可先做 [EM-01](tasks/EM-01.md#中文)，再读笔记。 |
 | [边染色与匹配分解](research/unbounded.md) · [English PDF](research/output/pdf/unbounded.pdf) | 独立验证把重边换成简单图后，所有最优染色是否仍保留投影性质。 |
 
 ### 跑一个小图

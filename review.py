@@ -6,12 +6,89 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parent
 REPO = "https://github.com/fermionoid/deterministic-exact-matching"
-SLUG = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}")
+SLUG = re.compile(r"[a-zA-Z0-9\u3400-\u9fff][a-zA-Z0-9_\u3400-\u9fff-]{0,47}")
 ROLES = ("independent-check", "reproduction", "idea", "proof", "counterexample",
          "correction", "code", "exposition")
 OUTCOMES = ("supports", "gap", "refutes", "inconclusive", "proposal")
 SECTIONS = ("Claim / 命题", "Method and scope / 方法与范围", "Evidence / 证据",
             "Limits and credit / 局限与贡献")
+
+
+def revision(root, ref):
+    return subprocess.check_output(
+        ["git", "rev-parse", "--verify", "--end-of-options", ref + "^{commit}"],
+        cwd=root, text=True).strip()
+
+
+def brief(root, task, lang, base):
+    """Read only the task card and its public inputs from a pinned Git tree."""
+    if (not re.fullmatch(r"EM-[0-9]+", task) or lang not in ("en", "zh")
+            or not re.fullmatch("[0-9a-f]{40}", base)):
+        raise ValueError("Expected a listed task, en or zh, and a commit ID.")
+
+    def read(path):
+        return subprocess.check_output(
+            ["git", "show", base + ":" + path], cwd=root, encoding="utf-8",
+            stderr=subprocess.PIPE).strip()
+
+    try:
+        card = read(f"tasks/{task}.md")
+    except subprocess.CalledProcessError as err:
+        raise ValueError(f"No {task} at that commit.") from err
+    first, sep, rest = card.partition("\n## English\n")
+    en, mid, zh = rest.partition("\n## 中文\n")
+    zh, stop, _ = zh.partition("\n---\n")
+    if not (sep and mid and stop):
+        raise ValueError("Expected both languages and a reference footer.")
+    question = (en if lang == "en" else zh).strip()
+    if task == "EM-12":
+        question = question.replace("use the example in Section 7 of the note, then compare",
+                                    "use the interface below and compare")
+        question = question.replace("可参考笔记第 7 节接口", "可使用下方接口")
+    question = re.sub(r"\[([^\]]+)\]\((?:EM-01.json|\.\./research/degree-five.csv)\)",
+                      r"\1", question)
+    question = question.replace("[mod3.py](../research/mod3.py)", "`research/mod3.py`")
+    inputs = {"EM-01": "tasks/EM-01.json", "EM-03": "research/degree-five.csv"}
+    if task in inputs:
+        name = inputs[task]
+        question += f"\n\n### {name}\n\n~~~{name.split('.')[-1]}\n{read(name)}\n~~~"
+    if task == "EM-11" and lang == "zh" and "~~~python" not in question:
+        question = question.replace("上面的两个公开方法", "下方的两个公开方法")
+        if "~~~python" not in en:
+            raise ValueError("Missing interface example.")
+        snippet = en.split("~~~python", 1)[1].split("~~~", 1)[0]
+        question += "\n\n~~~python" + snippet + "~~~"
+    if task in ("EM-02", "EM-11", "EM-12"):
+        api = {"EM-02": "mod3", "EM-11": "fixed_group", "EM-12": "small_support"}[task]
+        files = [api] if task != "EM-12" else [api, "fixed_group"]
+        if api != "mod3":
+            files.append("mod3")
+        modules = ", ".join(f"`research/{m}.py`" for m in files)
+        phase = ("Only for a black-box comparison after saving your reference outputs"
+                 if lang == "en" else "先保存自己的预期输出，之后如需黑箱对照再使用这些文件")
+        question += f"\n\n{phase} — {modules}."
+        if task == "EM-12":
+            question += ("\n\n`Sums(orders).outside(n, edges, forbidden)` • "
+                         "`Sums(orders).first(n, edges, limit)`\n\n")
+            if lang == "en":
+                question += ("Use tuples of integer labels. Order 0 means an integer coordinate. "
+                             "Edges are (row, column, label) with zero-based endpoints. "
+                             "Expect one matching or None, and up to limit different sums with witnesses.")
+            else:
+                question += ("标号为整数元组。阶为 0 表示该坐标取整数。边为从零编号的行、列和标号组成的三元组。"
+                             "第一个接口返回匹配或 None，第二个返回至多 limit 个不同的和及各自的见证。")
+    if lang == "en":
+        prompt = ("Try an independent check. Use the question and inputs below first. "
+                  "Save the result before consulting existing solutions or reviews. "
+                  "Record the claim, method, evidence, limits, prior work and agent assistance. "
+                  "Keep your note local for review. Leave the public byline to the contributor.")
+    else:
+        prompt = ("请先用下面的题目与输入独立检查，记录结果后再看已有解答或复核。"
+                  "请写清命题、方法、证据、局限、相关前人工作和 agent 的作用。"
+                  "先准备本地记录给我看，公开署名由贡献者本人决定。")
+    return (f"{first.splitlines()[0]}\n\n[GitHub · {base[:9]}]({REPO}/tree/{base})\n\n"
+            f"[Chao Xu (许超) · Problem 1](https://chaoxu.prof/pages/open-problems.html)\n\n"
+            f"{prompt}\n\n{question}\n")
 
 
 def target(root, task):
@@ -26,7 +103,7 @@ def start(root, task, alias, tag, role, base):
     link = target(root, task)
     for token in [alias] + ([tag] if tag else []):
         if not SLUG.fullmatch(token):
-            raise ValueError("Use a short public alias or tag with letters, digits, - or _.")
+            raise ValueError("Use 1 to 48 letters (Latin or Chinese), digits, - or _.")
     if role not in ROLES or not re.fullmatch("[0-9a-f]{40}", base):
         raise ValueError("Invalid role or reviewed commit.")
     name = alias + ("--" + tag if tag else "")
@@ -84,8 +161,10 @@ def entry(root, path):
         raise ValueError("Check your contributor alias and role.")
     if fields["Outcome"] not in OUTCOMES:
         raise ValueError(f"Choose one outcome from {', '.join(OUTCOMES)}.")
-    if not re.fullmatch(r"\[[0-9a-f]{9}\]\(" + re.escape(REPO) + r"/commit/[0-9a-f]{40}\)", fields["Base"]):
-        raise ValueError("Include the reviewed commit.")
+    version = re.fullmatch(r"\[([0-9a-f]{9})\]\(" + re.escape(REPO)
+                           + r"/commit/([0-9a-f]{40})\)", fields["Base"])
+    if version is None or not version[2].startswith(version[1]):
+        raise ValueError("The short and full reviewed commit IDs must agree.")
     for heading in SECTIONS:
         parts = body.split("## " + heading + "\n")
         if len(parts) != 2 or not parts[1].split("\n## ", 1)[0].strip():
@@ -97,6 +176,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("list", help="List tasks")
+    export = sub.add_parser("brief", help="Print a first-pass question at a fixed commit")
+    export.add_argument("task")
+    export.add_argument("--lang", choices=["en", "zh"], default="en")
+    export.add_argument("--base", default="HEAD", help="Commit you are reviewing")
     add = sub.add_parser("start", help="Start a note without overwriting an existing file")
     add.add_argument("task")
     add.add_argument("alias", help="Public username or pseudonym")
@@ -110,10 +193,10 @@ def main():
         if args.command == "list":
             for path in sorted((ROOT / "tasks").glob("EM-*.md")):
                 print(path.read_text(encoding="utf-8").splitlines()[0].removeprefix("# "))
+        elif args.command == "brief":
+            print(brief(ROOT, args.task, args.lang, revision(ROOT, args.base)), end="")
         elif args.command == "start":
-            base = subprocess.check_output(
-                ["git", "rev-parse", "--verify", "--end-of-options", args.base + "^{commit}"],
-                cwd=ROOT, text=True).strip()
+            base = revision(ROOT, args.base)
             path = start(ROOT, args.task, args.alias, args.tag, args.role, base)
             print("Created", path.relative_to(ROOT))
         else:

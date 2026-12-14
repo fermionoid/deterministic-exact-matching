@@ -48,8 +48,45 @@ class Reports(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.start(tag="../other")
 
+    def test_chinese_alias_and_base(self):
+        note = self.start(alias="匿名甲", tag="校对")
+        body = re.sub("^TODO:.*$", "技术说明", note.read_text(encoding="utf-8"), flags=re.M)
+        body = body.replace("| pending |", "| inconclusive |")
+        note.write_text(body, encoding="utf-8")
+        self.assertEqual(review.entry(self.root, note)[1], "匿名甲")
+        note.write_text(body.replace("[aaaaaaaaa]", "[bbbbbbbbb]"), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            review.entry(self.root, note)
+
+    @unittest.skipUnless((review.ROOT / ".git").exists(), "Requires a Git checkout")
+    def test_pinned_briefs(self):
+        root = review.ROOT
+        sha = review.revision(root, "HEAD")
+        for file in (root / "tasks").glob("EM-*.md"):
+            for lang in ("en", "zh"):
+                text = review.brief(root, file.stem, lang, sha)
+                self.assertIn(sha, text)
+                self.assertIn("许超", text)
+                self.assertNotIn("../research/", text)
+                self.assertNotIn("verify_", text)
+                if file.stem == "EM-01":
+                    self.assertNotIn("192", text.split("~~~json")[0].split("html)")[-1])
+                    data = text.split("~~~json")[1].split("~~~")[0]
+                    self.assertEqual(len(json.loads(data)["rows"]), 11)
+                elif file.stem == "EM-03":
+                    data = text.split("~~~csv")[1].split("~~~")[0]
+                    self.assertEqual(len(data.strip().splitlines()), 81)
+                elif file.stem == "EM-11":
+                    self.assertIn("group.find_matching", text)
+        for bad in ("GH-2", "../other", "EM-99"):
+            with self.assertRaises(ValueError):
+                review.brief(root, bad, "en", sha)
+
     def test_task_input_matches_published_example(self):
         fixture = json.loads((review.ROOT / "tasks" / "EM-01.json").read_text(encoding="utf-8"))
+        page = (review.ROOT / "tasks" / "first-check.md").read_text(encoding="utf-8")
+        self.assertEqual(json.loads(page.split("~~~json")[1].split("~~~")[0]), fixture)
+        self.assertNotIn("192", page)
         checker = review.ROOT / "research" / "verify_affine.py"
         tree = ast.parse(checker.read_text(encoding="utf-8"))
         graph = next(ast.literal_eval(node.value) for node in tree.body
