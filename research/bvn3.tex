@@ -1,0 +1,650 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{526873}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Six vertices and perfect matching modulo three}]{hyperref}
+\setlength{\emergencystretch}{1em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 14 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Six vertices and perfect matching modulo three}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{accent}\fontsize{15}{17}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\pic}[3]{\par\nobreak\IfFileExists{tmp/pdfs/#1.pdf}{\centerline{\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}}}{}\nobreak
+{\small\color{muted}#3\par}}
+\newcommand{\gr}{\Gamma}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wn}{\operatorname{ord}}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\RR}{\mathbf R}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13.2}{13.2}{8.6}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{13.2}{18.8}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+{\fontsize{24}{28}\selectfont\bfseries Six vertices and perfect matching\\modulo three\par}
+\vspace{3pt}
+\claim{Motivation}
+\href{https://chaoxu.prof/pages/open-problems.html}{Chao Xu's Problem 1}
+asks whether a perfect matching with exactly a prescribed number of red
+edges can be found deterministically in polynomial time. We study a
+modular version on a restricted graph class. The unrestricted question
+remains open. This proof includes a finite calculation.
+
+\sect{1 \enspace A constant remainder after six deletions}
+
+Let $G$ be a finite undirected loopless multigraph. Write $P(G)$ for the
+convex hull of perfect matching vectors. Call $G$ Birkhoff--von Neumann
+(BvN) if
+\[
+ P(G)=\{x\ge0:\textstyle\sum_{e\ni v}x_e=1\text{ for every vertex }v\}.
+\]
+The class contains bipartite graphs and some nonbipartite ones, including
+odd wheels. Deleting edges preserves the property. So does deleting
+the endpoints of a matching, by fixing its edges first.
+
+\claim{Theorem 1}
+Suppose $G$ is BvN, has a perfect matching and has edge weights in
+$\mathbf F_3$. If one of the three sums is missing, there is a set of
+at most six vertices whose deletion leaves a graph with a perfect
+matching, all of whose perfect matchings have the same sum.
+
+\claim{Theorem 2}
+On BvN graphs we can deterministically find all attainable sums modulo
+three, with witnesses, in polynomial time. More generally, with weights
+in any abelian group, we can find a perfect matching outside a prescribed
+set of at most two sums, or certify there is none, in polynomially many
+elementary operations, including group operations and equality tests.
+
+\pic{bvn3-cores}{0.85}{The two cores before odd subdivisions. Delete the six orange vertices. The green edges have weight one, the others zero. Each core has six perfect matchings.}
+
+\newpage
+\sect{2 \enspace Where the six matchings come from}
+
+A constant sum needs no deletions. If two values occur, normalize them to $0,1$ by translating
+and possibly negating. A translation can be applied at a single vertex.
+Let $f$ be the ordinary integer lift. Two pairs of matchings with equal
+sums of incidence vectors have equal sums of $f$, since both sums lie
+in $[0,2]$ and agree modulo three. In particular, the change of $f$ on
+flipping an alternating cycle is independent of the matching off the cycle.
+
+If $f$ is real affine on $P(G)$, its zero face is proper. Some usable
+edge vanishes throughout that face. Otherwise its vertex average would
+be positive on every usable edge and hence relatively interior in
+$P(G)$. Forcing the edge forces value one. Delete its endpoints.
+
+\claim{Signed cores}
+Replace each edge of $K_{3,3}$ by an odd path, called a wire, with
+pairwise disjoint interiors. Alternatively, before doing this, expand
+row zero into a triangle, with vertex $t_j$ carrying the edge to column
+$j$. Write $D$ for the resulting subdivided triangle. There must also
+be a fixed matching of all vertices off the core.
+
+Select the odd-position edges of a used wire and the even-position
+edges of an unused wire. In the triangle case exactly one row-zero
+wire is used, since the other two rows consume two columns. Each core
+therefore gives six permutation matchings. It is signed if the three
+even permutations have one value and the three odd ones the other.
+
+\claim{Lemma 1}
+If the lift is nonaffine, a signed core exists.
+
+\claim{Proof}
+Take a smallest counterexample by vertices plus edges. In the companion
+note \href{https://github.com/fermionoid/deterministic-exact-matching/blob/main/research/output/pdf/solid.pdf}{Local relations for perfect matchings},
+follow the proof of Theorem 1. Every proper edge deletion here has
+affine lift, since a signed core in it would persist. Unusable edges,
+components and parallel edges are handled as there. For a graph without
+a nontrivial tight cut, the brace and solid brick arguments use only
+affineness on proper edge deletions and cycle independence, except at
+$K_{3,3}$. There the unique affine relation compares the two triples.
+A nonzero integer discrepancy must be a multiple of three, forcing all
+zeros on one side and all ones on the other.
+
+\newpage
+\sect{3 \enspace Lifting through a tight cut}
+
+We must justify the tight-cut step separately. Both contractions are
+BvN and matching covered, meaning connected with every edge usable.
+Fix a completion across the cut for each cut edge. The restrictions
+are still sums of edge weights. By the two-pair identity, if both
+restrictions are affine then so is $f$. Thus one side contains a
+signed core. Let $z$ denote its contraction vertex.
+
+Each cut edge used by the six matchings occurs with both signs.
+Selecting or avoiding a fixed permutation position allows both parities.
+This also covers the triangle sides. For such an edge all completions
+on the other side have the same sum, since translating both signs by a
+nonzero amount would produce the missing value. With one edge at $z$
+just complete it. With two, follow the even path between the two ports
+in the symmetric difference of their completions. It may have length zero.
+
+\claim{Three edges}
+On the other contraction choose three matchings, one per used cut edge,
+with inclusion-minimal union. Fix a common matching outside the component
+containing the opposite contraction vertex $z'$. With multiplicity the
+component is cubic. A triple edge would form its own component. Suppress
+maximal paths of vertices of support degree two. The multiplicities are
+$1,2,\ldots,2,1$, so each path has odd length. It cannot loop back, as
+the two end edges belong to the same matching. The resulting cubic
+multigraph $K$ is partitioned into three perfect matchings.
+
+There are no others. A different matching could replace the one using
+the same edge at $z'$, losing at least one single edge of the old
+matching even after expansion. Odd subdivision preserves BvN by affine
+bijection. The positive average of the three matchings gives
+$2\ge\dim P(K)\ge |E(K)|-|V(K)|=|V(K)|/2$.
+Thus $K$ is a triple edge or $K_4$. On four vertices a bipartite cubic
+graph would have dimension at least three. In a cubic graph on four
+vertices opposite pairs have the same multiplicity.
+
+Deleting $z'$ gives three even arms from a center or from a subdivided
+triangle. Only one triangle can occur. A matching covered BvN graph
+has dimension $|E|-|V|+b$, with $b$ the bipartiteness indicator.
+For $k$ cut edges the two dimensions add, less $k-1$, by coupling
+both sides over the common simplex of cut probabilities. Hence
+$b_1+b_2=1+b$. A side already containing a triangle core forces a
+bipartite opposite side. This proves the lemma.\finish
+
+\newpage
+\sect{4 \enspace Coordinates and positive paths}
+
+Use indices $0,1,2$. Write a row-to-column wire $ij$ as
+\[
+ u_i,\ H_1,T_1,\ H_2,T_2,\ldots,H_k,T_k,\ v_j .
+\]
+For the expanded row use $t_j$ as $u_0$. Each pair $(H,T)$ is a cell
+with head $H$ and tail $T$. Orient the triangle wire opposite $t_j$
+from $t_{j+1}$ to $t_{j+2}$, indices modulo three.
+
+Normalize even permutations to zero and odd ones to one. Add vertex
+potentials to incident edges. We can make the fixed exterior matching,
+all of $D$ and all but the last edge of each external wire zero, with
+the last edge of $ij$ of weight
+\[
+ L_{ij}=[j-i\equiv 1\pmod 3].
+\]
+Indeed, $2$ is invertible on the odd cycle $D$. After zeroing prefixes,
+the final matrix differs from $L$ by a matrix of constant permutation
+sum. All alternating rectangle sums of this difference vanish by swaps.
+It is the sum of row and column potentials, with row-zero potential
+taken zero. Extend row potentials with alternating signs along the wires.
+The final total shift is zero since the original six sums are restored.
+Thus we may rename rows or columns, renormalizing as necessary, or
+transpose the ordinary core and exchange heads with tails.
+
+\claim{Links}
+Delete the six branch vertices, temporarily all eight for the triangle
+core. Let $J$ consist of the exterior matching and the cell edges.
+We show each $J$-alternating cycle has zero gain. An exterior cycle
+can be flipped with either sign. Otherwise compress each segment between
+visited cells into a link. Its internal vertices are exterior $J$-pairs,
+so it has odd length. Use the odd-position sum less the even-position
+sum. A single cell on the cycle is harmless, since either sign can
+avoid its wire and use its cell edge.
+
+Keep just the links under consideration and all core wires. The segments
+are internally disjoint. Leftover exterior vertices have a fixed matching.
+Unmarked cells on a wire may be suppressed as odd subdivisions. Thus
+all matchings in our local tests lift. So does any cover by disjoint odd
+cycles and isolated pairs containing at least one odd cycle. Expand cycle
+edges to odd paths, lift pairs as matched wires and fill unused interiors.
+Such an odd cover contradicts BvN by taking one half on each cycle
+edge and one on each isolated pair.
+
+\newpage
+\sect{5 \enspace The order of row and column changes}
+
+Contract cells to directed vertices. Use the forward wire arcs and the
+positive links, those from an external tail to an external head.
+
+\claim{Positive path rule}
+A positive link $(a,i)\to(b,j)$ costs $L_{aj}-L_{bj}$.
+A directed walk cannot first change row entering a cell and then change
+column leaving that or a later cell. Thus a positive path between the
+same two cells also costs $L_{aj}-L_{bj}$, and a positive closed path
+costs zero.
+
+\claim{Proof}
+Use the prefix from row $a$, the link and the suffix to column $j$.
+The other two rows and columns can still be paired in two ways of
+opposite signs. The resulting path must cost $L_{aj}$. A backward
+jump on the same wire can be simplified first, because a cycle there
+can be used with either sign.
+
+Take a closest offending pair of changes. Between them all cells lie
+on a single wire $ij$. The row entering is $k\ne i$ and the column
+leaving is $l\ne j$. Attach the prefix from $k$ and the suffix to $l$.
+The link formula gives total weight
+\[
+ L_{kj}+L_{il}-L_{ij}.
+\]
+Repeated vertices can occur only on $ij$ or on $ij$ together with $kl$.
+Cycles meeting only these wires have weight zero since permutations of
+both signs avoid these two positions. Erase repetitions. The resulting
+path can replace $kl$ in the permutation using $kl$ but avoiding $ij$,
+since the two other chosen wires remain disjoint.
+
+Let $a$ be the value of the permutation using both $ij$ and $kl$.
+Swapping the two columns changes its value to $1-a$. The permutation
+in which we make the path replacement also has value $1-a$. Its new
+value is $(1-a)+(1-2a)=2$, a contradiction. The path formula follows
+by telescoping. This is the part of the
+\href{https://github.com/fermionoid/deterministic-exact-matching/blob/main/research/mod3.md}{bipartite argument}
+that precedes the use of expansion.\finish
+
+For the triangle core we may contract $D$ to row zero when using
+positive links and at most one additional link from $D$ to an external
+head. Every resulting matching lifts since deleting the selected vertex
+of the odd cycle $D$ leaves a zero-cost matching. A positive path
+starting in $D$ therefore starts in row zero for purposes of this rule.
+
+\newpage
+\sect{6 \enspace A restricted use of one cell}
+
+Sometimes a wire has an extra entrance and an extra exit. There is
+a positive path internal to the wire from the extra entrance to the
+extra exit. Replace the wire interior by one cell. All four single
+traversals are possible. For the two extra ends use the given path,
+otherwise go straight. Pair unused cells internally. Internal links
+cost zero. Keep the cost $L_{ij}$ on the ordinary exit. Using neither
+entrance is also possible.
+
+\pic{bvn3-ports}{0.99}{Each single traversal uses one entrance and one exit, in green. The upper ports belong to the original wire. The two lower ports carry the additional links.}
+
+This reduction lifts every perfect matching. With two such reductions,
+the two internal paths are on distinct wires. For odd covers we use
+an extra check.
+
+\claim{Restricted odd cover}
+At each reduced cell at least one of its four external edges must be
+unused. Count an isolated pair twice and an odd cycle edge once. The
+total entrance and exit multiplicities agree and are at most two on
+each side. The restriction means there are zero or two external edges
+of odd multiplicity.
+
+Distribute the traversals between two local matchings, filling internally
+in an unused layer. Take their union. It has degree two at all internal
+vertices. If there are two single external edges, the segment between
+them has the same parity as in the cell, since all internal edges join
+heads and tails. Other internal cycles have even length and can be
+replaced by pairs. Consequently each old odd cycle stays odd. Without
+the restriction four single ends could change their pairing. Section 11
+handles the four cases where this distinction matters.
+
+\claim{Finite calculation}
+The first script in Section 14 enumerates the relative order of all
+marked cells, allowing head and tail to coincide in one cell but never
+reusing a port. It computes the mask of links and the remaining cost
+for every possible matching, retaining every link assignment that avoids
+two. It separately checks the edges and vertex partition of each
+odd cover used for rejection. No assumption of a nonzero cycle gain
+is imposed in this calculation.
+
+\newpage
+\sect{7 \enspace Turning on the ordinary core}
+
+A link joining two tails is a tail pair, of cost $\alpha$. A link joining
+two heads is a head pair, of cost $\gamma$. If any such pairs occur
+on the alternating cycle, their two counts agree and are positive.
+The positive segments run from the heads of head pairs to the tails
+of tail pairs, allowing zero steps and using each endpoint once.
+
+\claim{Pair calculation}
+Choose any one pair of each kind. Keep just these two links with the
+core. In \texttt{check\_pair}, enumerate the four wire names and the
+relative orders, renaming rows and columns separately in order of first
+appearance. Of 562 cases, 418 have odd covers. In the others the two
+tails share a row or the two heads share a column. If any tail pair
+fails the row condition, every head pair shares a column. Transpose
+in this event. Thus the two ends of each tail pair share a row.
+
+For a tail pair in row $r$, at least one head is in row $r$. There is an
+overlap, meaning a head no later than a tail on the same wire.
+If both heads are in row $r$, $\alpha+\gamma=0$. Otherwise the overlap
+is unique. Call its head and tail $q',B$ on wire $(r,i)$, the other tail
+$A$, and the other head $q$ on $(s,t)$ with $s\ne r$. The surviving
+assignments satisfy
+\[
+ \alpha+\gamma=L_{rt}-L_{st}.\tag{1}
+\]
+These are the remaining checks on the 144 surviving orders.
+
+\claim{Column lemma}
+No positive path from $q$ can change column. If a first change goes
+from $x$ to $y$ in $(h,j)$, $j\ne t$, then by Section 5 all cells from
+$q$ through $x$ lie on $(s,t)$. Reduce this wire to a single cell with
+extra entrance $q$ and extra exit $x$. No other chosen end lies on it.
+
+Set $r=0,s=1,i=0$. In \texttt{check\_column} vary $t$, the column of $A$,
+$h,j$ and whether $q',B$ coincide in a cell. On $(r,i)$ a free tail $A$
+must precede $q'$. Insert $y$ into each possible gap or allowed existing
+cell. Of 156 cases, 124 admit no weights and 32 have restricted odd
+covers. This proves the lemma.\finish
+
+\claim{One tail row}
+If only row $r$ occurs, all tail pairs have the same cost by comparison
+with any head pair. Both heads in $r$ give zero path costs. Otherwise
+the segment from $q$ costs $L_{st}-L_{rt}$ by the column lemma.
+In both cases the two paths cancel the costs of one pair of each kind.
+
+\newpage
+\sect{8 \enspace Balancing two tail rows}
+
+Every head pair must meet each tail row. Thus at most two such rows
+occur. Suppose there are two, $r,s$. A head pair has type $(i,t)$
+if its heads lie on $(r,i),(s,t)$. Apply the column lemma to each
+head against a tail pair in the other row. All positive segments preserve
+column.
+
+Put $\delta(j)=L_{rj}-L_{sj}$, a permutation of the field. Write
+$\alpha_r,\alpha_s$ for the common costs of tail pairs in each row.
+By (1), for every head pair,
+\[
+ \alpha_r+\gamma=\delta(t),\qquad
+ \alpha_s+\gamma=-\delta(i),\qquad
+ \delta(i)+\delta(t)=\alpha_r-\alpha_s=:K.\tag{2}
+\]
+Each tail pair in row $r$ must overlap every head pair, so it includes
+every first coordinate $i$ that occurs. In row $s$ it includes every
+second coordinate $t$. Each coordinate determines the other by (2).
+At most two types occur among the three possibilities
+$(k,k),(p,q),(q,p)$ for distinct $k,p,q$.
+
+\claim{Excluding mixed types}
+If $(k,k)$ and $(p,q)$ occur, choose one tail pair per row. Their
+columns must be $k,p$ in row $r$ and $k,q$ in row $s$. Write $h$ for
+the third row. Form two disjoint odd cycles.
+
+\textbf{First cycle.} Use the head pair $(k,k)$ with its prefixes to
+$r$ and $s$. Close by the four full wires
+$r\to q\leftarrow h\to p\leftarrow s$.
+
+\textbf{Second cycle.} Use the head pair $(p,q)$ with its two overlap
+intervals to the tails, then both tail pairs and both suffixes to
+column $k$.
+
+The overlap orders ensure the two cycles are disjoint, even at a shared
+cell where the first cycle stops at the head and the second starts at
+the tail. All the prefixes, suffixes and overlap intervals just specified
+are odd. Unused cells pair internally. This contradicts BvN.
+
+With two surviving types they are $(p,q),(q,p)$ and each tail pair
+has columns $p,q$. With just one type $(i,t)$, each column has equal
+head and tail counts. If $i=t$, all ends have this column. Otherwise
+each tail pair has both columns, unless one row-$r$ pair has column
+$i$ twice and one row-$s$ pair has column $t$ twice.
+
+\newpage
+\sect{9 \enspace Two tails in the same column}
+
+First finish the cases without this last exception. Each row-$s$ tail
+pair now has $\delta$-sum $K$. Subtract the row-$r$ entry in each
+column when computing differences. Row $s$ becomes $-\delta$. If $b$
+tail pairs lie in row $s$, the sum of positive path costs is
+$-\sum_{\text{head pairs}}\delta(t)+bK$. By (2) all pair costs add to
+its negative.
+
+\claim{The remaining case}
+There is one type $(i,t)$, $i\ne t$. Choose tails $A,B$ in $(r,i)$ and
+$A',B'$ in $(s,t)$ in wire order. Unique overlap gives, for each head pair,
+\[
+ A<q_r\le B,\qquad A'<q_s\le B'.
+\]
+Take the pair whose positive segment reaches $A$. It starts at $q_r$
+since segments preserve column. Let $h$ be the third row, $k$ the third
+column.
+
+In the directed graph on column $i$ with its three wires and positive
+links between their cells, take sources $q_r,s,h$ and sinks $A,B,v_i$.
+Here we use the cell of a marked port. Any pairing and trivial paths
+are allowed.
+
+\claim{No three disjoint paths}
+If there were three, take them with tail pair $AB$, head pair $q_rq_s$,
+the suffix from $q_s$ to $v_t$ and the full wire from $r$ to $v_k$.
+Pair unused cells internally. Change potentials to obtain
+\[
+ L'_{ab}=L_{ab}-L_{ai}-L_{rb}+L_{ri}.
+\]
+Extend row potentials with alternating signs. Row $r$ and column $i$
+are zero. Permutation sums all decrease by $1+1=2$, making zero
+the missing value. Equation (1) remains valid since the two added
+tail and two added head potentials sum to the corresponding row
+potential difference. The three paths have cost zero, the two pairs
+cost $-L'_{st}$ together, the suffix costs $L'_{st}$ and the full wire
+costs zero. This is impossible.
+
+By vertex Menger, with deletable endpoints, two vertices suffice to
+separate the sets. Straight paths from $s,h$ to $v_i$ meet only at
+$v_i$ and avoid the straight segment from $q_r$ to $B$. Hence the
+separator consists of $v_i$ and one cell $x$ on $[q_r,B]$.
+
+\newpage
+\sect{10 \enspace The fork and the triangle}
+
+Take a simple positive path from $q_r$ to $A$. It passes through $x$.
+After $x$ it cannot hit either other row wire, since the straight prefix
+from that row followed by the path suffix would bypass $x$. It cannot
+revisit $[q_r,x)$ for the same reason. Let $y$ be its last intersection
+with $[q_r,B]$. Build an odd cover as follows.
+
+\textbf{First cycle.} From $T_y$ take the remaining path to $T_A$ and
+the straight segment to $T_B$, and close with $AB$. The two arms are
+internally disjoint and even. One can have length zero.
+
+\textbf{Second cycle.} From row $s$ go to $T_{A'}$, take $A'B'$ and
+the suffix from $T_{B'}$ to $v_t$. Return via
+$v_t\leftarrow h\to v_i\leftarrow s$. The prefix is even, the suffix
+odd, and the three full wires odd.
+
+\textbf{Remaining pairs.} Match $H_{q_r}$ to $H_{q_s}$. Pair forward
+from $T_{q_r}$ through $H_y$ and from $T_{q_s}$ through $H_{B'}$,
+with empty intervals at equality. Use the full $r$ to $v_k$ wire and
+pair remaining cells internally. This contradicts BvN and completes
+the ordinary core.\finish
+
+\sect{The expanded row}
+
+For the triangle core keep calling the nine external wire ports heads
+and tails. Triangle vertices have their own class $D$. For now delete
+all eight branch vertices. Enumerate a single link, its wire names
+among twelve, its two sides and the relative order on the same wire.
+In \texttt{check\_triangle\_singles}, 129 of 312 cases yield odd covers.
+The 183 survivors give these rules.
+
+\textbf{External ends.} No head pair is possible. A tail pair either
+lies in row zero with cost zero or joins rows one and two. Call the
+latter mixed. Positive links obey Section 5.
+
+\textbf{Triangle ends.} A link within $D$ costs zero. A link from $D$
+to a tail is possible only in row zero and costs zero. A link from $D$
+to a head on $(i,j)$ costs $L_{0j}-L_{ij}$. A parallel replacement
+of a cell edge costs zero directly by the two signs.
+
+\newpage
+\sect{11 \enspace Two last entrances}
+
+With no head pair, a tail pair must be fed by two positive paths from
+$D$. Without mixed pairs all paths from $D$ terminate in row zero and
+cost zero by Section 5. The other links inside $D$ and the closed
+positive paths have cost zero as well.
+
+Suppose a mixed pair has tails on $(1,i),(2,j)$. On the path feeding
+the first, take the last entrance to wire $(1,i)$ from outside it.
+The rest stays on this wire. Entering from a different column in row one
+would change column after changing from row zero. For an entrance
+from row two, set $i=0$. Vary $j$, the incoming column and the order of
+the two tails if on one wire. Reduce the target wire as in Section 6.
+All twelve cases of \texttt{check\_triangle\_other} have restricted odd
+covers. Interchange the two rows for the other entrance.
+
+Thus each last entrance comes from $D$ or a row-zero tail. Keep both
+entrances and the mixed pair. Reduce both target wires. With $i=0$,
+each origin has six triangle choices of wire and side, or three row-zero
+tail choices. Vary $j$ and relative order, permitting opposite sides of
+one cell. Of 306 cases, 112 admit no weights and 190 have restricted odd
+covers. These four remain, grouped into two rows. Write $D_a$ for the
+wire opposite $t_a$. Subscripts on ports are order keys. The weights
+are for the mixed pair, first entrance and second entrance in that order.
+\[
+\begin{array}{c|c|c|c|c}
+ j&\text{wire}&\text{origins}&\text{only weights}&\text{extra cost}\\ \hline
+ 1&D_2&(H_0,T_0)\ \text{or}\ (H_0,T_1)&(0,0,1)&1\\
+ 2&D_1&(T_0,H_{-1})\ \text{or}\ (T_0,H_0)&(2,0,0)&0
+\end{array}
+\]
+If the entrance on either target comes later than its tail, that wire
+allows two simultaneous traversals. Take the prefix ending at its tail
+and the suffix beginning at its entrance. On the other wire allow just
+one traversal. With all three links used, the last column gives the
+new possible cost of the remaining edges. Both rows produce two.
+
+If both entrances are no later than their tails, just keep the straight
+parts of the wires. The cell edge in each reduced model expands into
+the odd path from the entrance head to the exit tail. No port restriction
+is now needed. All four cases have ordinary odd covers.\finish
+
+\newpage
+\sect{12 \enspace Keeping two triangle vertices}
+
+\pic{bvn3-heptagons}{0.82}{Two seven-cycles in the first exception with origins in the same cell. Numbering follows \texttt{verify\_ports.py}.}
+
+Delete only rows one and two, the three columns and $t_0$. Split each
+surviving $t_1,t_2$ into $c$--$H$--$T$. Attach both triangle edges to
+$c$ and all the other old incident edges to $T$. Give the two new edges
+cost zero. If the old triangle incidences at this vertex sum to $a$,
+the new edge variables are $1-a,a$. This is a bijection on fractional
+solutions and on matchings. It preserves BvN and also preserves matching
+weights after our six deletions.
+
+\pic{bvn3-split}{0.84}{The two triangle incidences are green. The first new cell $H,T$ belongs to the row-zero wire. All additional nontriangle edges now attach at its tail.}
+
+Use the unique matching on the even-order path $D-t_0$, together with
+the fixed exterior matching and the external cell edges. In an alternating
+cycle all vertices of $D-t_0$ are now of class $D$. Their internal
+reference edges have cost zero.
+
+When testing links we still use the original cell order on triangle
+wires. The local calculations test matchings and odd covers on the
+whole core before deletion. They impose no choice of reference matching
+inside $D$ on the cycle being analyzed. Both ends of one old cell may
+be used separately, as the table permits. At a surviving $c$, the only
+edge outside the triangle is the original first edge to a row-zero head.
+It is a zero-cost positive start from $D$, never the last entrance to
+row one or two. Thus all the exclusions stand. Every alternating cycle
+has zero gain, proving Theorem 1.\finish
+
+\newpage
+\sect{13 \enspace Decision and search}
+
+Check first for a perfect matching. Enumerate all even vertex deletions
+$A$ of size at most six. For the first remainder $H$ with a perfect
+matching and constant sum, enumerate the disjoint edges of a candidate
+matching incident to $A$. These cover $A$ and occupy at most six
+vertices of $H$. Apply the companion
+\href{https://github.com/fermionoid/deterministic-exact-matching/blob/main/research/output/pdf/holes.pdf}{constant-sum deletion theorem}
+to recover all sums after deleting those occupied vertices, with
+witnesses. If no such $A$ exists, Theorem 1 implies that all three sums
+are attainable.
+
+A decision algorithm suffices to construct a matching. At a chosen
+vertex try forcing each incident edge, deleting its endpoints and
+translating the target. Follow one successful branch. BvN is preserved.
+The exponent is large but fixed.
+
+\claim{Arbitrary abelian groups}
+An empty forbidden set needs only an ordinary perfect matching. For
+a singleton test constancy and the value. With two forbidden sums
+$a,a+d$ and $d$ of order two, test in the quotient by $\langle d\rangle$.
+
+Here is a group-valued constancy test for BvN graphs. Remove unusable
+edges by ordinary matching tests. In each component zero a spanning
+tree by vertex potentials. Write $\sigma_v=\pm1$ for its bipartition.
+All sums are equal precisely when every opposite-color edge has zero
+residual and every same-color edge $uv$ has residual $\sigma_u c$
+for a common $c$ in that component.
+
+The count of matched positive pairs less the count of matched negative
+pairs is $\sum_v\sigma_v/2$. Conversely, by Lemma 1 of the companion
+note on local relations, every
+integral zero-degree vector is an integer combination of matching
+differences since all edges are usable. An opposite-color chord gives
+one such vector with its tree path. Assign two same-color chords
+$uv,u'v'$ coefficients $\sigma_u,-\sigma_{u'}$ and complete on the
+tree from leaves to root. The signed sum of degrees guarantees degree
+zero also at the root. These vectors force exactly the stated equations.
+
+For $d$ of order three first test whether all sums lie in the required
+coset. Failure implies a solution. Otherwise zero the tree in the
+original group and choose the signed
+residual of the first same-color chord for $c$ when needed. Subtract
+$\sigma_u c$ on same-color edges. Each remaining weight is $z_e d$.
+Recover the common translation from one matching. Apply the modulo
+three algorithm to $z_e$.
+
+\newpage
+\sect{14 \enspace Peeling edges and reproducing the checks}
+
+If $d$ has order greater than three or infinite order, suppose no
+solution exists. Define the integer $f(M)$ by $w(M)=a+d f(M)$ with
+$f(M)\in\{0,1\}$. Equal sums of two or three incidence vectors imply
+equal ordinary sums of $f$. By Theorem 1 of the companion local-relations
+note, $f$ is affine. Except for the empty graph, if a matching exists,
+some usable edge therefore forces a constant value. This includes the
+constant case.
+
+Test each forced-edge instance for constancy. When an edge forces an
+allowed sum, return a witness. Delete an edge forcing a forbidden sum
+or an unusable edge, and repeat. If a nonempty matching family on a
+nonempty graph has no such edge, the supposition of no solution fails.
+Use the decision-to-search procedure of Section 13. There are at most
+as many deletion rounds as edges. This proves Theorem 2.\finish
+
+\claim{Reproduction}
+From the \href{https://github.com/fermionoid/deterministic-exact-matching/tree/main/research}{research directory} run the following.
+The last two commands require NetworkX. The solver assumes BvN
+and implements cyclic groups. All witnesses are checked.
+\begin{flushleft}\ttfamily\small
+python3 -B verify\_ports.py\\
+python3 -B audit\_ports.py\\
+python3 -B verify\_bvn3.py\\
+python3 -B -m unittest -v test\_bvn3
+\end{flushleft}
+The second script imports no project modules. It keeps all row and
+column names, fixes subsets of links before filling the remaining base
+graph, and detects odd covers by supported permutations with odd cycles.
+In order, its five checks cover $16{,}020$, $2{,}808$, $324$, $72$ and
+$1{,}836$ configurations.
+This includes twelve parallel replacements of cell edges. In the
+last row it checks the reverse order by intersecting the admissible
+weight sets. These are two internal checks awaiting outside review.
+
+On the $4{,}649$ eight-vertex isomorphism types of simple BvN graphs
+with a perfect matching, enumerate the image of the matching incidence
+matrix over $\mathbf F_3$ after subtracting one reference row. There
+are $1{,}065{,}501$ relative vectors. Of these $39{,}493$ take both zero and one
+and no other value. In $418$ of those cases no single edge forces a value,
+but two compatible edges always suffice at this size. The six deleted
+vertices in Theorem 1 need not be the endpoints of a matching. The
+general two-edge question remains open.
+\end{document}

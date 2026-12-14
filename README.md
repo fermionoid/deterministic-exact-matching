@@ -30,6 +30,7 @@ A perfect matching covers each vertex exactly once. Color the horizontal edges o
 
 | Topic | A question to check |
 | --- | --- |
+| [Six vertices and matching modulo 3](research/bvn3.md) · [English PDF](research/output/pdf/bvn3.pdf) | A proposed six-vertex deletion bound for BvN graphs. [Check a 14-vertex case](tasks/EM-19.md) with two agents, no installation needed. |
 | [Local relations beyond bipartite graphs](research/solid.md) · [English PDF](research/output/pdf/solid.pdf) | Fixed numbers of distinct changes on Birkhoff–von Neumann graphs. Can a rank calculation miss an integer obstruction? [Try 24 permutations](tasks/EM-18.md). |
 | [Two pins modulo 3](research/two-pins.md) | Can two required edges force a single matching sum? Try [a proof or a SAT audit](tasks/EM-17.md). The question is open beyond the finite checks. |
 | [Deleting vertices in general graphs](research/holes.md) · [English PDF](research/output/pdf/holes.pdf) | Can a previously unusable edge become essential? [Try the eight-cycle](tasks/EM-15.md), or [audit the proof](tasks/EM-16.md). The exponent depends on how many vertices must be removed to make all perfect matchings have equal weight. |
@@ -101,6 +102,7 @@ $$|M\cap R|=r\,?$$
 
 | 方向 | 值得检查的一步 |
 | --- | --- |
+| [删六个点与模 3 匹配](research/bvn3.md) · [English PDF](research/output/pdf/bvn3.pdf) | BvN 图上缺少一个余数时，删六个点就能让余图等权吗？可以直接把[十四点小题](tasks/EM-19.md#中文)给两个 agent 分头核对。 |
 | [非二分图上的局部关系](research/solid.md) · [English PDF](research/output/pdf/solid.pdf) | 在 Birkhoff–von Neumann 图上，限制改变量的种数。只算秩会漏掉什么？[试试 24 个排列](tasks/EM-18.md#中文)。 |
 | [固定两条边的模 3 猜想](research/two-pins.md) | 两条必选边足以确定匹配的余数吗？可以[一人试证明，一人核对 SAT 编码](tasks/EM-17.md#中文)。更大规模仍然开放。 |
 | [一般图的删点算法](research/holes.md) · [English PDF](research/output/pdf/holes.pdf) | 原来用不上的边会变成必选边吗？可以[试八环](tasks/EM-15.md#中文)或[复核证明](tasks/EM-16.md#中文)。多项式次数依赖删去多少个点才能让余图所有完美匹配同权。 |
