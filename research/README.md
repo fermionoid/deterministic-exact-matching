@@ -19,6 +19,7 @@ The Markdown notes are in Chinese. English PDFs are linked where available.
 | [Determinant weights](affine-slice.md) | A specific weighting cancels all 192 target matchings. The row order matters. | [Integer coefficient check](verify_affine.py) |
 | [Bounded changes](bounded-change.md) | Two proofs using search near the extremes when every single alternating-cycle flip has bounded change. | [Code](cycle_step.py) · [Tests](test_cycle_step.py) |
 | [Additive relations](additive-blocks.md) | In general graphs, the extreme matchings suffice if nonzero absolute changes obey no relation $a+b=c$. The set covering the changes is a promise. | [Code](cycle_step.py) |
+| [Three gains](hexagon.md) | The coordinates fill an integer hexagon. A target needs at most two queries about the slanted sides. These queries may still be expensive. See [EM-04](../tasks/EM-04.md). | [Code](hexagon.py) · [Checks](verify_hexagon.py) · [Tests](test_hexagon.py) |
 | [Vector interpolation](vector-projection.md) → [Finitely many changes](finite-types.md) | The vector method fixes the dimension and change bound. The extension for a fixed number of distinct changes uses bipartiteness. | [Rank checks and a modified Petersen graph](verify_lift.py) |
 | [Two matching decompositions](unbounded.md) · [English PDF](output/pdf/unbounded.pdf) | Edge-coloring reconfiguration and matching toric ideals. Section 4 explains the limitation on one encoding strategy. | [Checks](verify_toric.py) · [5-regular example](degree-five.csv) |
 | [Modulo 3](mod3.md) · [English PDF](output/pdf/mod3.pdf) | Decision and construction in bipartite graphs, extended to avoiding two group elements. Exact equality is stronger than congruence. | [Code](mod3.py) · [Small graph check](verify_mod3.py) |
@@ -58,7 +59,8 @@ The general graph tests also use NetworkX. Run these commands from `research/`, 
 
 ```sh
 python3 -m pip install 'networkx>=3,<4'
-python3 -m unittest -v test_cycle_step
+python3 -m unittest -v test_cycle_step test_hexagon
+python3 verify_hexagon.py
 ```
 
 The fallback algorithms can be exponential. In particular, `cycle_step.exact` may use exponential search without the promise on changes, and `fallback=True` permits exponential search in the forbidden-set solver. Small-instance checks alone cannot prove general claims.
@@ -96,6 +98,7 @@ tectonic --outdir output/pdf unbounded.tex
 | [行列式赋权](affine-slice.md) | 一个具体的赋权判据会把 192 个解全部消掉。行编号影响结果。 | [整数系数核验](verify_affine.py) |
 | [有界改变量](bounded-change.md) | 限制每个可翻转交替环的改变量，两种近端搜索证明。 | [实现](cycle_step.py) · [测试](test_cycle_step.py) |
 | [加法关系分块](additive-blocks.md) | 一般图中若所有非零绝对改变量间均无 $a+b=c$，可由极值匹配插值。上界集合是输入承诺。 | [实现](cycle_step.py) |
+| [三种改变量](hexagon.md) | 匹配坐标恰好填满整数六边形。一个目标最多需要两次斜边查询。查询本身仍可能很慢。见 [EM-04](../tasks/EM-04.md#中文)。 | [代码](hexagon.py) · [核验](verify_hexagon.py) · [测试](test_hexagon.py) |
 | [向量插值](vector-projection.md) → [有限种改变量](finite-types.md) | 固定向量维数和变化界时的一般图方法。限制种数的推广用到了二分性。 | [秩检验与 Petersen 变体](verify_lift.py) |
 | [两种匹配分解](unbounded.md) · [English PDF](output/pdf/unbounded.pdf) | 边染色重构和 toric ideal 的旁支结果，第 4 节讨论一种编码方案的局限。 | [程序](verify_toric.py) · [五正则样例](degree-five.csv) |
 | [模 3](mod3.md) · [English PDF](output/pdf/mod3.pdf) | 二分图的模 3 判定与构造，推广至避开两个群元素。精确等式比同余要求更强。 | [算法](mod3.py) · [小图分类](verify_mod3.py) |
@@ -135,7 +138,8 @@ python3 verify_klein.py
 
 ```sh
 python3 -m pip install 'networkx>=3,<4'
-python3 -m unittest -v test_cycle_step
+python3 -m unittest -v test_cycle_step test_hexagon
+python3 verify_hexagon.py
 ```
 
 复现时请区分代码中的回退搜索和定理给出的复杂度。`cycle_step.exact` 在没有提供改变量承诺时允许指数级搜索。`forbidden` 中显式使用 `fallback=True` 也可能调用指数级算法。小图对照不能代替证明。
