@@ -16,6 +16,7 @@ The Markdown notes are in Chinese. English PDFs are linked where available.
 
 | Notes | Claim and scope | How to check |
 | --- | --- | --- |
+| [Fixed finite abelian groups](fixed-group.md) · [English PDF](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) | Proposed deterministic algorithm for all attainable sums and witnesses in bipartite graphs. The exponent can depend on the group. Check [terminals](../tasks/EM-09.md), [wall closure](../tasks/EM-10.md) or [adaptive search](../tasks/EM-11.md). | [Code](fixed_group.py) · [Tests](test_fixed_group.py) · [Matching](verify_groups.py) · [Minors](verify_transfer.py) · [Wall](verify_wall.py) |
 | [Determinant weights](affine-slice.md) | A specific weighting cancels all 192 target matchings. The row order matters. | [Integer coefficient check](verify_affine.py) |
 | [Bounded changes](bounded-change.md) | Two proofs using search near the extremes when every single alternating-cycle flip has bounded change. | [Code](cycle_step.py) · [Tests](test_cycle_step.py) |
 | [Additive relations](additive-blocks.md) | In general graphs, the extreme matchings suffice if nonzero absolute changes obey no relation $a+b=c$. The set covering the changes is a promise. | [Code](cycle_step.py) |
@@ -35,7 +36,7 @@ Start at the repository root with Python 3.10 or newer. The following commands u
 ```sh
 python3 -m unittest -v test_oracle
 cd research
-python3 -m unittest -v test_mod3 test_mod4 test_klein test_forbidden test_sidon test_five
+python3 -m unittest -v test_mod3 test_mod4 test_klein test_forbidden test_sidon test_five test_fixed_group
 python3 verify_affine.py
 python3 verify_toric.py
 python3 verify_lift.py
@@ -43,9 +44,16 @@ python3 verify_five.py
 python3 verify_mod3.py
 python3 verify_four.py
 python3 verify_klein.py
+python3 verify_groups.py
+python3 verify_transfer.py
+python3 verify_wall.py
 ```
 
+For a first run with several moduli, try the sample in [EM-11](../tasks/EM-11.md). The fixed-group solver enumerates group elements, so start with small orders.
+
 Expected checks include the following.
+
+- `verify_groups.py` compares 10,883 two-row inputs and 168 larger samples with enumeration. `verify_transfer.py` checks 83,340 determinant identities. `verify_wall.py` tests 510 boundary choices and 2,560 winding adjustments.
 
 - `verify_affine.py` finds 192 matchings, 96 of each sign. All 56 integer coefficients vanish.
 - `verify_toric.py` checks constructions for $3\le d\le12$. The argument for arbitrary $d$ is in the note.
@@ -67,7 +75,7 @@ The fallback algorithms can be exponential. In particular, `cycle_step.exact` ma
 
 ### Rebuild the English PDFs
 
-The compiled drafts are [mod3.pdf](output/pdf/mod3.pdf), [mod4.pdf](output/pdf/mod4.pdf), [klein.pdf](output/pdf/klein.pdf) and [unbounded.pdf](output/pdf/unbounded.pdf). To rebuild them with ReportLab and Tectonic, generate the vector illustrations before compiling the TeX files. Run these commands in `research/`.
+The compiled drafts are [fixed-group.pdf](output/pdf/fixed-group.pdf), [mod3.pdf](output/pdf/mod3.pdf), [mod4.pdf](output/pdf/mod4.pdf), [klein.pdf](output/pdf/klein.pdf) and [unbounded.pdf](output/pdf/unbounded.pdf). To rebuild them with ReportLab and Tectonic, generate the vector illustrations before compiling the TeX files. Run these commands in `research/`.
 
 ```sh
 python3 -m pip install reportlab
@@ -75,6 +83,8 @@ python3 draw_figures.py
 python3 draw_detour.py
 python3 draw_four.py
 python3 draw_klein.py
+python3 draw_group.py
+tectonic --outdir output/pdf fixed-group.tex
 tectonic --outdir output/pdf mod3.tex
 tectonic --outdir output/pdf mod4.tex
 tectonic --outdir output/pdf klein.tex
@@ -95,6 +105,7 @@ tectonic --outdir output/pdf unbounded.tex
 
 | 材料 | 草稿中的结论及限制 | 复核入口 |
 | --- | --- | --- |
+| [固定有限阿贝尔群](fixed-group.md) · [English PDF](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) | 在二分图上确定性地构造每个可达和的匹配。多项式次数可以依赖群。复核[端点引理](../tasks/EM-09.md#中文)、[墙内接路](../tasks/EM-10.md#中文)或[自适应搜索](../tasks/EM-11.md#中文)。 | [程序](fixed_group.py) · [测试](test_fixed_group.py) · [匹配](verify_groups.py) · [子式](verify_transfer.py) · [墙](verify_wall.py) |
 | [行列式赋权](affine-slice.md) | 一个具体的赋权判据会把 192 个解全部消掉。行编号影响结果。 | [整数系数核验](verify_affine.py) |
 | [有界改变量](bounded-change.md) | 限制每个可翻转交替环的改变量，两种近端搜索证明。 | [实现](cycle_step.py) · [测试](test_cycle_step.py) |
 | [加法关系分块](additive-blocks.md) | 一般图中若所有非零绝对改变量间均无 $a+b=c$，可由极值匹配插值。上界集合是输入承诺。 | [实现](cycle_step.py) |
@@ -114,7 +125,7 @@ tectonic --outdir output/pdf unbounded.tex
 ```sh
 python3 -m unittest -v test_oracle
 cd research
-python3 -m unittest -v test_mod3 test_mod4 test_klein test_forbidden test_sidon test_five
+python3 -m unittest -v test_mod3 test_mod4 test_klein test_forbidden test_sidon test_five test_fixed_group
 python3 verify_affine.py
 python3 verify_toric.py
 python3 verify_lift.py
@@ -122,9 +133,16 @@ python3 verify_five.py
 python3 verify_mod3.py
 python3 verify_four.py
 python3 verify_klein.py
+python3 verify_groups.py
+python3 verify_transfer.py
+python3 verify_wall.py
 ```
 
+第一次尝试多个模数时可用 [EM-11](../tasks/EM-11.md#中文) 中的样例。固定群程序会枚举群元素，建议从小群开始。
+
 预期核对点如下。
+
+- `verify_groups.py` 对照 10,883 个两行输入和 168 个较大样本。`verify_transfer.py` 核验 83,340 次行列式恒等式。`verify_wall.py` 检查 510 种边界和 2,560 种回绕调整。
 
 - `verify_affine.py` 找到 192 个解，正负号各 96 个。整数多项式的 56 个系数全部为零。
 - `verify_toric.py` 检查 $3\le d\le12$ 的多组构造。一般的 $d$ 依赖笔记中的证明。
@@ -146,7 +164,7 @@ python3 verify_hexagon.py
 
 ### 重建英文 PDF
 
-已生成的稿件见 [mod3.pdf](output/pdf/mod3.pdf)、[mod4.pdf](output/pdf/mod4.pdf)、[klein.pdf](output/pdf/klein.pdf) 和 [unbounded.pdf](output/pdf/unbounded.pdf)。如要重建，需安装 ReportLab 和 Tectonic，在 `research/` 内先生成矢量图，再编译 TeX。
+已生成的稿件见 [fixed-group.pdf](output/pdf/fixed-group.pdf)、[mod3.pdf](output/pdf/mod3.pdf)、[mod4.pdf](output/pdf/mod4.pdf)、[klein.pdf](output/pdf/klein.pdf) 和 [unbounded.pdf](output/pdf/unbounded.pdf)。如要重建，需安装 ReportLab 和 Tectonic，在 `research/` 内先生成矢量图，再编译 TeX。
 
 ```sh
 python3 -m pip install reportlab
@@ -154,6 +172,8 @@ python3 draw_figures.py
 python3 draw_detour.py
 python3 draw_four.py
 python3 draw_klein.py
+python3 draw_group.py
+tectonic --outdir output/pdf fixed-group.tex
 tectonic --outdir output/pdf mod3.tex
 tectonic --outdir output/pdf mod4.tex
 tectonic --outdir output/pdf klein.tex

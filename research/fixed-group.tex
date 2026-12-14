@@ -1,0 +1,708 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{526873}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Bipartite perfect matchings over a fixed finite abelian group}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 14 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Bipartite matchings over a fixed group}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{accent}\fontsize{15}{17}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\pic}[3]{\par\nobreak\IfFileExists{tmp/pdfs/#1.pdf}{\centerline{\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}}}{}\nobreak
+{\small\color{muted}#3\par}}
+\newcommand{\gr}{\Gamma}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wn}{\operatorname{ord}}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\RR}{\mathbf R}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13.2}{13.2}{8.6}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{13.2}{18.8}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+{\fontsize{24}{28}\selectfont\bfseries Bipartite perfect matchings over a\\fixed finite abelian group\par}
+\vspace{4pt}
+
+\claim{Abstract}
+We propose a deterministic polynomial-time algorithm that finds every
+attainable group sum of a bipartite perfect matching, with witnesses, for
+each fixed finite abelian group. Our main claim concerns packings of directed
+cycles. If the packing sums miss a group element, deleting a bounded number
+of vertices forces every remaining cycle sum into one proper subgroup.
+We prove a version for paths with free terminals by comparing transfer
+matrices at different characters. We then reserve part of a cylindrical
+wall to close the paths and adjust the resulting sum. The algorithm uses
+subgroup recursion. It needs neither symbolic rank computations nor an
+explicit bound from the directed grid theorem.
+
+\sect{1 \enspace The problem}
+
+\claim{Theorem 1}
+Fix a finite abelian group $G$. Given a finite bipartite multigraph with
+edge labels in $G$, one can compute deterministically in polynomial time all
+sums of perfect matchings and exhibit one matching for each sum.
+
+For instance, take $G=\ZZ/5\ZZ$ and label red edges by one and blue edges by
+zero. The output tells us which of the five possible remainders occur. Taking
+a product of cyclic groups also allows several congruences at once.
+
+The theorem addresses each fixed modulus in the question of Christian
+Nöbel [1, Problem 6]. We began with the exact red-edge question on
+Chao Xu's list [2]. The distinction matters. On a cycle of length $4m$
+with alternating red and blue edges the attainable counts are $0$ and $2m$.
+They agree with $m$ modulo $m$, although the target $m$ is impossible.
+Choosing a modulus larger than the number of vertices would enforce
+equality, but the polynomial degree in our proof depends on the group.
+
+\claim{Status}
+This is an AI-assisted research draft for independent checking. The general
+deterministic Exact Matching problem remains open. No priority claim is made.
+
+\newpage
+\sect{2 \enspace A structural statement for digraphs}
+
+Use additive notation for groups. A digraph $D$ can have parallel arcs and
+loops. A cycle is simple and directed. Write $w(P)$ for the sum of labels
+along a walk, counting multiplicities. A packing is a family of pairwise
+vertex-disjoint cycles. It may be empty. Define
+\[
+ A_G(D)=\{w(\mathcal P):\mathcal P\text{ is a packing in } D\}.
+\]
+For $|G|\ge 2$, put
+\[
+ \lambda_G(D)=\min\{|Z|:\langle w(C):C\text{ a cycle of }D-Z\rangle\ne G\}.
+\]
+
+\claim{Theorem 2}
+There is a constant $b_G$, depending only on $G$, such that
+\[
+ A_G(D)\ne G \quad\Longrightarrow\quad \lambda_G(D)\le b_G.
+\]
+
+\claim{Potentials}
+In a strong component, choose a root and for each vertex $v$ choose the
+label sum $\pi_v$ of a path from the root to $v$. If all cycles have sum
+in a subgroup $K$, then every internal arc satisfies
+\[
+             w'(uv)=w(uv)+\pi_u-\pi_v\in K.
+\]
+Indeed, append the same return path to both routes to $v$. Both resulting
+closed walks have sum in $K$, by decomposition into cycles. Conversely the
+new arc labels, taken over all strong components, generate a subgroup
+containing every cycle sum by telescoping. They therefore generate precisely
+the subgroup in the definition of $\lambda_G$ with no deletions.
+
+\claim{From matchings to packings}
+Take a reference perfect matching and number the two sides so that it
+matches $i$ to $i$ by an edge of label $a_i$. Make every edge from row $i$
+to column $j$ into an arc $ij$ of label $w(ij)-a_i$. Keep the zero loops
+of the reference. A perfect matching is now a permutation. Removing the
+unused reference loops gives a packing, and conversely a packing extends by
+reference loops. The desired set is $\sum_i a_i+A_G(D)$.
+
+The next three sections prove an auxiliary lemma. Sections 6--13 prove
+Theorem 2. Sections 14--17 give the algorithm and checks.
+
+\newpage
+\sect{3 \enspace Free terminals and character sums}
+
+Let $Q$ be a finite abelian group of order $q\ge2$. Let $S,T$ be disjoint
+sets of vertices of a digraph, with no arcs into $S$ or out of $T$. Write
+$I$ for the remaining vertices. A \emph{routing} here consists of paths from
+$S$ to $T$ together with cycles, all pairwise vertex-disjoint.
+The path endpoints and their pairing are free.
+
+\claim{Lemma 3}
+Suppose some $t\in Q$ cannot be attained by a routing with at most $q-1$
+paths and any number of cycles. There are a nontrivial complex character
+$\chi$ of $Q$ and a set of at most $2(q-2)$ vertices whose deletion leaves
+$\chi(w(P))=1$ for every remaining $S$--$T$ walk $P$.
+Terminal vertices may be deleted.
+
+Recall that a character is a homomorphism into the nonzero complex numbers
+under multiplication. There are $q$ characters. A cyclic decomposition and
+the geometric sum formula give
+\[
+ \sum_\eta\eta(a-t)=q\,\mathbf 1_{a=t}.
+\]
+Add a loop of label zero at every internal vertex. These loops do not
+change the possible answers. Give every arc $e$, including each new loop, an
+independent variable $z_e$. Work over the field of rational functions in the
+variables with complex coefficients.
+
+For each character $\eta$, give $e$ the entry $z_e\eta(w(e))$ and sum parallel
+entries. Write $B_\eta,C_\eta,D_\eta,E_\eta$ for the resulting blocks on
+$I\times I,I\times T,S\times I,S\times T$, respectively. Put
+\[
+ d_\eta=\det(1-B_\eta),\qquad
+ P_\eta=E_\eta+D_\eta(1-B_\eta)^{-1}C_\eta .
+\]
+Here $1$ in a matrix expression is the identity. The constant term of
+$d_\eta$ is one. As a formal power series, $P_\eta$ sums all terminal
+walks with the indicated arc entries.
+
+For $U\subseteq S$, $V\subseteq T$, $|U|=|V|=k$, the Schur complement gives
+\[
+ d_\eta\det P_\eta[U,V]=
+ \det\begin{pmatrix}
+  1-B_\eta&-C_\eta[:,V]\\
+  D_\eta[U,:]&E_\eta[U,V]
+ \end{pmatrix}.
+\]
+
+\newpage
+\sect{4 \enspace Isolating one matrix by its minors}
+
+Expand the last determinant. Each internal vertex either uses its identity
+entry, or has one entering and one leaving arc. Each vertex of $U$ sends one
+arc and each vertex of $V$ receives one. Every term is thus a routing with
+$k$ paths. Its sign is independent of $\eta$, and its character factor is
+$\eta$ evaluated at its total sum. By the missing target assumption we get
+\begin{equation}
+ \sum_\eta \eta(-t)d_\eta\det P_\eta[U,V]=0
+ \quad (0\le k\le q-1).
+\end{equation}
+This includes the empty minor. The coefficients $\eta(-t)d_\eta$ are all
+nonzero.
+
+\claim{Low rank}
+Write $P_1$ for the transfer matrix of the trivial character. We claim that
+some nontrivial $\chi$ satisfies
+\[
+           r=\rk(P_\chi-P_1)\le q-2.
+\]
+Otherwise list the nontrivial characters as $\eta_1,\ldots,\eta_{q-1}$.
+Successively choose column vectors $v_j$ so that the $q-1$ columns
+$(P_1-P_{\eta_j})v_j$ are independent. This works because at each step the
+image of the difference has dimension at least $q-1$.
+
+Fix $q-1$ rows witnessing this independence. On these rows form the
+determinant $F(P)$ with columns
+\[
+                   Pv_j-P_{\eta_j}v_j,\qquad 1\le j\le q-1.
+\]
+Multilinearity in the columns, expansion along the constant columns,
+and Cauchy--Binet express $F$ as a linear combination of minors of $P$ of
+orders at most $q-1$. The coefficients may depend on the entire family of
+matrices but are the same for each substitution for $P$.
+
+We have $F(P_1)\ne0$, whereas $F(P_{\eta_j})=0$ because column $j$ vanishes.
+Taking the corresponding linear combination of (1) gives a contradiction.
+
+\claim{Why paths are allowed}
+The empty minor accounts for packings of cycles alone. The higher minors
+are what let us isolate a character. We shall apply this calculation to a
+subgraph with free terminals and use a disjoint reserved region to close
+the resulting paths.
+
+\newpage
+\sect{5 \enspace Turning the rank bound into a separator}
+
+Set $R=P_\chi-P_1$. Let the rows of $L$ and the columns of $N$ be bases of
+the left and right nullspaces of $R$. Formal differentiation gives
+$L(\partial R/\partial z_e)N=0$. Indeed, in the derivative of $LRN=0$ the
+two other terms vanish since $LR=RN=0$.
+
+For $u\in S\cup I$ let $a_u^\eta$ be the column of walk series from the
+sources to $u$, and for $v\in I\cup T$ let $b_v^\eta$ be the row from $v$
+to the sinks. At the corresponding terminals use the standard basis vectors.
+Differentiation marks one traversal of $e=uv$, giving
+\begin{equation}
+ \chi(w(e))(La_u^\chi)(b_v^\chi N)=(La_u^1)(b_v^1 N).
+\end{equation}
+\pic{terminals}{.88}{Figure 1. The marked occurrence is distinguished even if the walk uses the
+same arc several times. The prefix and suffix may visit common vertices.}
+
+Let $X=\{u:La_u^1=0\}$ and $Y=\{v:b_v^1N=0\}$. The corresponding columns
+and rows lie in the column and row spaces of $R$. There cannot be $r+1$
+disjoint paths from $S$ to $X$. Otherwise set the variables on those paths
+to one and all others to zero. Their union is acyclic. The corresponding
+prefix submatrix specializes to a permutation matrix of order $r+1$.
+A source in $X$ can use a trivial path. The same argument applies from
+$Y$ to $T$. By Menger's theorem, two sets of at most $r$ vertices each
+cut off these two types of paths.
+
+Every remaining terminal walk avoids $X$ and $Y$. At each of its internal
+vertices $v$, apply (2) to the extra zero loop. Equality of nonzero
+rank-one matrices gives $La_v^\chi=c_vLa_v^1$ and
+$b_v^\chi N=c_v^{-1}b_v^1N$ for a nonzero scalar $c_v$. Use $c=1$ at
+the terminals. Now (2) gives $\chi(w(uv))=c_v/c_u$ on the walk.
+The product telescopes to one, proving Lemma 3. \finish
+
+\newpage
+\sect{6 \enspace Concentrating the nonzero cycles}
+
+We prove Theorem 2 by induction first on $m=|G|$ and then on $|A|$, where
+$A=A_G(D)\ne G$. If $|A|=1$ all cycles have sum zero. If $A+J=A$ for a
+nontrivial subgroup $J$, project to $G/J$. The image is still proper,
+and a deletion set obtained there works here. We may therefore assume the
+translation stabilizer of $A$ is trivial.
+
+Choose $B\ge1$ bounding all earlier induction cases. For any induced
+subgraph $F$ with $\lambda_G(F)>B$, the second induction implies
+$A_G(F)=A$. Every cycle disjoint from $F$ has sum zero. Indeed a cycle
+of sum $x$ would give $A+x\subseteq A$ and hence $A+x=A$.
+
+Choose an integer $b$ depending only on $m$, to be specified in Section 7.
+Suppose for a contradiction that
+\begin{equation}
+              \lambda_G(D)>b+m^2 2^m B.
+\end{equation}
+\claim{Concentration}
+For each $Z$ with $|Z|\le b$, some strong component $F$ of $D-Z$ has
+$\lambda_G(F)>B$. Every cycle outside $F$ in $D-Z$ has sum zero,
+and the cycle sums in $F$ generate $G$.
+
+Suppose there is no such component. Group the components by the subgroup
+$K$ generated by their cycle sums. If there are at least $m$ components
+for one $K$, they realize $K$ together. Starting from $\{0\}$, add their
+attainable sets one at a time. Each contains zero and generates $K$.
+Unless we already have $K$, the sumset must grow, as otherwise it would
+be invariant under $K$.
+
+Fewer than $m2^m$ components remain. In each, shrink the group generated
+by the remaining cycles until every element of that group is attainable.
+If the group is $G$, the assumed bound $B$ for this component suffices
+for the first reduction. For smaller groups use induction. Before each
+reduction use potentials within strong components and discard arcs
+between components, which lie on no cycle. At most $mB$ vertices per
+component are deleted. The original component realizes the final subgroup,
+since all packings used at any later stage are available in that component
+with unchanged sums.
+
+If these subgroups and those from the large classes together generate
+$G$, disjointness gives $A=G$. Otherwise we contradict (3). This proves
+existence of $F$. The observation about translations and (3) give the
+remaining assertions.
+
+\newpage
+\sect{7 \enspace A linked cylindrical wall}
+
+Let $T_0$ be a minimum set meeting all cycles of nonzero sum. For the
+component $F$ found after deleting $Z$, we have
+\[
+ |T_0|>b,\qquad |T_0\setminus V(F)|\le |Z|.
+\]
+Indeed, $Z\cup(T_0\cap V(F))$ still meets every nonzero cycle. Thus every
+subset of $T_0$ of size at most $b$ is well-linked. For two subsets of
+equal size $s$ in it, deleting fewer than $s$ vertices leaves both meeting
+the same strong component. Menger's theorem gives $s$ disjoint paths in
+either direction, considered separately.
+
+We use the linked form of the directed grid theorem of Kawarabayashi and
+Kreutzer, as stated in [3, Theorem 2.4]. A well-linked set $T_1$ of size
+$f_{\rm wall}(w_0)$ yields a cylindrical wall of order $w_0$. From any
+$w_0$ nails of the wall there are $w_0$ vertex-disjoint paths to $T_1$,
+and likewise in reverse. If necessary, before Section 6 subdivide every arc
+into a path of length three with private internal vertices, preserving
+its sum. Packings correspond and $\lambda_G$ is unchanged, since a deleted
+subdivision vertex can be replaced by the original tail.
+
+A wall has $w_0$ disjoint columns, directed cycles going down with the
+bottom joined to the top. Its $2w_0$ disjoint horizontal paths, the rows,
+go right for odd indices and left for even indices. All columns meet the
+rows in the same cyclic order. Each crossing is a common directed segment
+with at least one arc. Its endpoints are the \emph{nails}.
+\pic{nail-detail}{.78}{Figure 2. A crossing with a rightward row and one with a leftward row.
+The common segment is traversed in the same direction on both tracks.}
+
+The following generous choices will suffice. Set
+\[
+ R=4m(m+12),\quad J=6(6R^2)^2,\quad L=mJ,\quad r=100m(L+1),
+\]
+\[
+ h_c=2(m+2)+m(m+1),\quad h_r=2m+4,\quad
+ w=100(r+1)(h_c+h_r+10).
+\]
+Take $w_0=wm^{2w}+10r$ and $b\ge\max\{w_0,f_{\rm wall}(w_0)\}$.
+Choose $T_1\subseteq T_0$ of the required size and take the linked wall.
+
+\newpage
+\sect{8 \enspace A single winding label}
+
+Select the first $2w$ rows. By adding vertex potentials as in Section 2,
+make all their arc labels zero. This is possible because the rows are
+disjoint paths. For each original column record the $2w$ sums in order
+from the first nail of one selected row to the first nail of the next,
+including the return to the first row.
+
+At most $m^{2w}$ records are possible. Take $w$ columns with the same
+record and trim the chosen rows to the first and last of those columns.
+This gives a wall $W$ of order $w$. Former crossings retained on only one
+line are ordinary internal vertices of that line.
+
+Add a constant potential along each row to eliminate the first $2w-1$
+entries of the common record. Extend the potentials inside the intervening
+vertical segments. All arcs of $W$ now have label zero except for one arc
+per column from the last row back to the first. These exceptional arcs all
+have the same label $g$. Potentials extend arbitrarily to the rest of the
+graph without changing any cycle sum.
+
+Let $K=\langle g\rangle$. If $K=G$, the disjoint columns already realize
+every sum. Thus the quotient $Q=G/K$ has order $q\ge2$. Every arc of $W$
+has label zero in $Q$.
+
+\claim{Access to nonzero walks}
+Delete any set $Z$ of fewer than $r$ vertices. In the original wall, all
+intact columns communicate via intact rows in each direction. These
+columns contain at least $w_0$ original nails. Take $w_0$ such nails. Of the
+disjoint paths from them to $T_1$, at most $|Z|$ meet a deleted vertex
+and at most $|Z|$ others end outside $F$. The same holds in reverse.
+Thus all intact columns lie in $F$. Some selected column is intact, so
+$F$ contains a nail of $W$.
+
+For each nontrivial character $\chi$ of $Q$, some cycle in $F$ has
+$\chi$-value different from one, because the cycle sums of $F$ generate
+$G$ before projection. Walk from that nail to the cycle and back,
+traversing the cycle either zero times or once. One choice has
+$\chi$-value different from one. Call such a walk \emph{nonzero for $\chi$}.
+
+In particular, fewer than $r$ vertices cannot meet all walks nonzero for
+$\chi$ with both ends at nails of $W$. The ends may coincide.
+
+\newpage
+\sect{9 \enspace The part of the wall kept for closure}
+
+Reserve a band of $h_c$ consecutive whole columns and a band of $h_r$
+consecutive whole rows. Both bands are interior and the rows avoid the
+wrap. Let $W_*$ be their union. Section 12 chooses the positions.
+
+\pic{reserved-wall}{.92}{Figure 3. A schematic wall with each shared segment drawn as one site.
+The protected cross consists of the highlighted rows and columns, including the
+middle strip. Sample exits $S$ and entrances $T$ appear in the four arms.}
+
+The external paths will run from sites $S$ to sites $T$. To close them we
+must route from $T$ to $S$ inside $W_*$. The allowed sites are as follows.
+
+\claim{On each column outside the column band}
+The first nail at the first protected row can be an entrance $T$.
+The last nail at the last protected row can be an exit $S$.
+
+\claim{On each row outside the row band}
+In the direction of the row, the first nail on entering the column band
+can be an entrance $T$ and the last nail on leaving it can be an exit $S$.
+
+The two sets are disjoint. There is at most one site of each type on each
+outside column and on each outside row.
+
+\claim{Lemma 4}
+Given $k\le m$ sites of each type, there are $k$ disjoint paths from the
+chosen entrances to the chosen exits in $W_*$, with free pairing. Allowing
+additional disjoint cycles, the overall sum can be prescribed arbitrarily
+in $K$.
+
+\newpage
+\sect{10 \enspace Routing on the two flanks}
+
+Take $m+2$ columns on each side of the column band as flanks. The remaining
+$m(m+1)$ columns form the middle. Include the corresponding horizontal
+extension of the row band on each flank. Let $f$ be the excess of chosen
+entrances over chosen exits on the left. We need $f$ paths to the right
+if $f>0$ and $-f$ to the left if $f<0$.
+
+Choose $|f|$ horizontal tracks of the row band in the required direction,
+leaving at least one spare in that direction. At the interface with the
+middle, make their ports extra endpoints on the sending flank and extra
+starting points on the receiving flank. Use the last nail or the first nail
+of the adjacent flank column, respectively. The connections between flanks
+on those rows will be made later. On either side we now have equally many
+starts and ends, at most $k$ of each.
+
+\claim{The flank linkage}
+Consider a flank with $d>0$ starts. To apply Menger's theorem, delete any
+fewer than $d$ vertices. Associate the following initial segment to each
+start.
+\begin{itemize}
+\item For an entrance on an outside column, take that column through the
+entire row band.
+\item For an entrance on an outside row, take the part of that row
+crossing the $m+2$ flank columns.
+\item For an extra start at the middle interface take its row through
+the $m+2$ flank columns.
+\end{itemize}
+These $d$ segments are disjoint. Some segment survives intact. If it is on
+an outside column, turn onto an intact row of the row band pointing
+toward the flank columns. This reaches an intact flank column. If it is
+already a horizontal segment, it too reaches such a column.
+
+Applying the same argument in reverse to the ends gives an intact flank
+column from which we can reach an end. All intact flank columns communicate,
+using an intact row in each direction. For each direction at least $m$
+rows were available before deletion. There is therefore a surviving path
+from a start to an end. This proves the required linkage in the original
+undeleted flank.
+
+The flanks are disjoint. We are free to join their interface ports in any
+order in the middle. This freedom will also let us correct the label.
+
+\newpage
+\sect{11 \enspace The winding adjustment and the external walks}
+
+If $f=0$, we can use disjoint whole columns in the middle to add any sum
+in $K$. Otherwise run straight across the middle on the chosen tracks.
+The following adjustment adds $g$ without changing the set of occupied
+tracks. In downward cyclic order list the occupied tracks and one spare
+of the same direction, starting just after the spare.
+
+\pic{winding}{.85}{Figure 4. Two rightward paths and one spare. First move B to the spare,
+then A to the vacated track, then B around the cylinder. The endpoints are
+exchanged. The total label increases by one winding label.}
+
+Use one column per move, in the direction of travel. Move the last occupied
+track to the spare, then in reverse order move each of the other occupied
+tracks down to the one just vacated. Finally move from the spare down to
+the first track. Every vertical interval ends on an empty track and has no
+other occupied track in its interior. The intervals together make one turn
+in cyclic row order. Exactly one crosses the wrap. We can repeat at most
+$\wn(g)-1$ times to achieve any correction in $K$, using at most
+$(m+1)(m-1)$ columns. This proves Lemma 4. \finish
+
+\claim{Getting many external walks}
+We now choose the reserved bands, adapting the trimming and attachment
+argument of [3, Proposition 5.3, Claim 1 and Figures 7--8]. We allow walks
+of bounded congestion. The same bands must serve all the characters.
+
+Fix a nontrivial character $\chi$ of $Q$. In the lift with vertex set
+$V(D)\times Q$ use arcs
+\[
+        (u,a)\longrightarrow(v,a+\overline{w}(uv))
+\]
+for all original arcs and all $a\in Q$, with bars denoting projection.
+Start at copies of nails of $W$ with second coordinate zero and end at
+copies of nails with $\chi(a)\ne1$. A separator of size less than $r$
+would project to a forbidden deletion set by Section 8. Thus there are
+$r$ disjoint lifted paths. Their projections are walks nonzero for $\chi$,
+with at most $q$ visits in total to each vertex.
+
+\newpage
+\sect{12 \enspace Choosing the bands and attaching the walks}
+
+Split $W$ at its nails into elementary segments. Each vertex lies on at
+most three of them. Choose $J$ walks for each nontrivial character,
+trimming as we go. The total number chosen is at most $L$.
+
+After $j$ choices let $B_0$ be the union of the vertices of the at most
+$6j$ marked segments. It contains at most $12j$ nails. Select an unused
+lifted path in the current batch whose projected ends avoid $B_0$.
+At most $12jm+j$ paths are excluded, fewer than $r$. Split its projection
+at every visit to $V(W)\setminus B_0$. At least one piece is nonzero
+for the character. Keep it, with ends $p_i,q_i$. Its internal visits
+to $W$ are in $B_0$. Mark all segments containing either new end.
+This adds at most six segments. Old nails visited internally remain
+covered even if they also lie on other unmarked segments.
+
+In each dimension exclude the row or column indices of the two nails
+of every marked segment and their immediate neighbors. This excludes at
+most $36L$ indices per dimension. By our choice of $w$ there are interior
+runs of $h_c$ columns and $h_r$ rows avoiding all exclusions. Use these
+bands as $W_*$. The retained walks avoid $W_*$ completely.
+
+If $p_i$ lies inside a segment, let $p_i^*$ be its initial nail.
+If $p_i$ is a nail take $p_i^*=p_i$. Define $q_i^*$ with the terminal
+nail instead. A fixed crossing occurs at most six times as $p_i^*$.
+It has two nails with at most three segments each, and a segment used
+to choose an end is immediately marked. The same holds for $q_i^*$.
+
+For each character thin twice, first by $p_i^*$ and then by $q_i^*$.
+From $6t^2$ candidates one can keep $t$ whose relevant nails are either
+in distinct columns or in one column on distinct rows. Otherwise there
+are fewer than $t$ columns, each with fewer than $t$ rows, impossible
+by the multiplicity bound. Thus $R$ walks remain for each character.
+
+With distinct starting columns, go from the exit of the row band down
+that column to $p_i^*$. With a common column, use the row of $p_i^*$ or
+the preceding row, choosing the direction from the column band toward
+the nail. On reaching its column go down at most one row interval. Finish
+with the short segment from $p_i^*$ to $p_i$ if needed.
+
+\newpage
+\sect{13 \enspace Closing the selected routing}
+
+At the other end first go to $q_i^*$. With distinct end columns, continue
+down that column to the entrance to the row band. With a common column
+take the current or next row directed toward the column band. Neighboring
+rows are interpreted cyclically. The guard indices ensure that these
+external legs meet $W_*$ only at their designated terminals. Every added
+arc has label zero in $Q$.
+
+For any one character, the added starting legs use each vertex on at most
+five walks. Distinct columns give disjoint column segments. In the common
+column case, a horizontal row can be chosen from at most two adjacent
+rows, and at most two neighboring starting rows can use a given part of
+the common column. The final partial elementary segments have disjoint
+interiors. An endpoint nail of such a partial segment is already counted
+on its own leg. The same argument applies to the ending legs.
+
+Take the union of the completed walks, over all characters, as the
+external graph. Use the actual exits from $W_*$ as sources $S$ and the
+actual entrances as sinks $T$. No interior of a walk visits the reserved
+cross, so the source and sink conditions of Lemma 3 hold. The sites can
+be shared by different candidate walks. A selected routing will only use
+a site once.
+
+For each nontrivial character of $Q$ there are $R$ walks nonzero for it,
+with each vertex on at most $m+10$ of them. Since
+\[
+             R>2(q-2)(m+10),
+\]
+no set of $2(q-2)$ vertices meets all of these walks. This holds separately
+for each character. Lemma 3 gives, for any prescribed value in $Q$, a
+routing attaining it with at most $q-1$ paths.
+
+Given a target in $G$, apply this to its projection. By Lemma 4 close
+the chosen paths inside $W_*$ and adjust their sum by the required
+element of $K$. The two parts only meet at the selected distinct
+terminals. Any pairing gives a packing after the ends are joined.
+This realizes the original target and contradicts $A_G(D)\ne G$.
+
+Thus (3) is impossible. This completes the induction in Theorem 2.
+\finish
+
+\newpage
+\sect{14 \enspace An algorithm with a variable budget}
+
+We now prove Theorem 1. Use the matching reduction of Section 2. For a
+budget $k\ge0$ we compute an upper estimate $U_k$, a set guaranteed to
+contain all attainable sums. If no perfect matching exists, return the empty
+set. For a trivial group with a perfect matching return just zero.
+
+Enumerate sets $Z$ of at most $k$ contracted vertices. Using Section 2,
+test if the cycle sums of $D-Z$ generate a proper subgroup $H<G$. If
+no such set is found, return all of $G$ as the estimate. Otherwise use the
+first successful set as follows.
+
+\claim{Processing the boundary}
+Process the rows in $Z$ first. Then process the strong components of $D-Z$
+in topological order. Hold the columns in $Z$ for the final check. A state
+records the set of already occupied columns belonging to future blocks or
+to $Z$, and the label sum accumulated so far. After processing the rows
+in $Z$, the recorded set has size $|Z|$.
+
+At a component $C$, let $I$ be its occupied columns. Exactly $|I|$ rows
+$J$ of $C$ must leave the block. Enumerate these rows and their outgoing
+edges. Reject repeated or already occupied destinations. There are no arcs
+back to earlier components. Remove $I$ from the state and add the newly
+occupied columns, preserving the size of the boundary.
+
+Inside $C$ we must match the remaining rows $C\setminus J$ to the remaining
+columns $C\setminus I$. Change each label to $w(uv)+\pi_u-\pi_v\in H$
+as in Section 2. Recurse in $H$ on this bipartite instance with the
+same budget $k$. To every returned value add
+\[
+       \sum_{v\in C\setminus I}\pi_v-\sum_{u\in C\setminus J}\pi_u
+\]
+and combine it with the outgoing labels and the previous sum. Keep all
+resulting states. At the end require precisely the columns in $Z$ to be
+recorded. Restore the reference matching sum.
+
+Every actual matching follows a sequence of these states. Conversely,
+if all internal estimates are exact, every surviving sequence can be
+assembled into a matching. The subgroup in each recursive call is strictly
+smaller. This proves the upper estimate property, including at budgets
+for which some calls return their entire group.
+
+\newpage
+\sect{15 \enspace Certifying the answers without a cutoff}
+
+Take $k$ at least as large as the bounds in Theorem 2 for $G$ and all its
+nontrivial subgroups. Failure to find a deletion set at this budget implies
+that all group sums occur. By induction on group order, every estimate on
+every subinstance is then exact.
+
+\claim{No need to compute that bound}
+Try $k=0,1,2,\ldots$. A target outside any upper estimate can be discarded
+permanently. For each unresolved target, build a matching one row at a
+time. Try edges in a fixed order. Remove the endpoints, subtract the edge
+label and test the remaining target using the same budget. Choose the first
+edge whose test passes. If this process gets stuck, leave the target
+unresolved and retry from the original instance at a larger budget.
+
+Check each witness directly. Stop when all targets have been witnessed or
+excluded. At the uniform budget described above, the first edge passing a
+test necessarily has a valid completion. Thus all remaining targets are
+settled. Even without the structural bound, the method gives correct
+answers by budget $n$, where $n$ is the number of rows.
+
+For input size $N$ and fixed $G$, each level uses $N^{O(k+1)}$ work and
+recursive calls per instance. The recursion depth is at most
+$\lfloor\log_2|G|\rfloor$. Witness recovery adds polynomial overhead.
+The required budget is bounded in terms of $G$ alone. This proves
+Theorem 1. \finish
+
+\sect{16 \enspace Checks and further questions}
+
+The accompanying implementation, \texttt{fixed\_group.py}, uses products
+of cyclic groups. It enumerates all elements explicitly. Direct enumeration
+agreed on 10,883 two-row inputs and 168 larger samples. The tests check
+the upper estimate at every budget for those inputs. They include a case
+in which a greedy choice at budget zero fails and the next budget succeeds.
+
+Separate scripts check signed determinant expansions at field points and
+route small boundary configurations. Such tests do not establish the
+general structure theorem. Finding a much smaller bound in Theorem 2,
+or an efficient algorithm with far less dependence on the group, remains
+a separate question.
+
+\newpage
+\sect{17 \enspace Reproducing and reviewing the draft}
+
+From the \texttt{research} directory of the
+\href{https://github.com/fermionoid/deterministic-exact-matching}{project
+repository}, run the following with Python 3.10 or later. These commands
+use only the standard library. Keep assertions enabled.
+
+\begin{verbatim}
+python3 -B -m unittest -v test_fixed_group
+python3 -B verify_groups.py
+python3 -B verify_transfer.py
+python3 -B verify_wall.py
+\end{verbatim}
+
+The transfer check compares 83,340 signed determinant identities on
+360 terminal networks over the field with 241 elements. It also checks
+the claimed separator directly on the 42 inputs missing a target.
+The wall check tests 510 flank boundary cases and 2,560 cyclic shifts.
+
+\claim{Independent review}
+Particularly useful checks would be a separate derivation of the separator
+in Section 5, a search for a faulty attachment or a capacity conflict in
+Sections 9--13, and a verification of the two nested inductions in Section 6.
+The small examples alone cannot test these general steps.
+
+\sect{References}
+
+[1] Christian Nöbel. Congruency constrained bipartite perfect matching.
+\href{https://www.cargese.org/2024/open-problems.pdf#page=2}{Open
+Problems, 13th Cargèse Workshop in Combinatorial Optimization}, Problem 6,
+2024.
+
+[2] Chao Xu. \href{https://chaoxu.prof/pages/open-problems.html}{Open
+Problems}, Problem 1, Deterministic Exact Matching.
+
+[3] Ken-ichi Kawarabayashi, Stephan Kreutzer, O-joung Kwon and Qiqin Xie.
+\href{https://arxiv.org/pdf/2007.12257}{A half-integral Erdős--Pósa theorem
+for directed odd cycles}. We use their wall notation, their statement of
+the linked directed grid theorem (Theorem 2.4), and adapt the trimming and
+attachment argument in the proof of Proposition 5.3.
+
+\end{document}

@@ -28,6 +28,7 @@ A perfect matching covers each vertex exactly once. Color the horizontal edges o
 
 | Topic | A question to check |
 | --- | --- |
+| [Fixed finite abelian groups](research/fixed-group.md) · [English PDF](research/output/pdf/fixed-group.pdf) | Find all attainable sums in bipartite graphs. Check the [separator](tasks/EM-09.md), [wall routing](tasks/EM-10.md) or [implementation](tasks/EM-11.md). The running-time exponent depends on the group. This leaves a growing modulus open. |
 | [Bipartite matchings modulo 3](research/mod3.md) · [English PDF](research/output/pdf/mod3.pdf) | After rerouting through an odd subdivision, can deleting closed subwalks change the residue? |
 | [Bipartite matchings modulo 4](research/mod4.md) · [English PDF](research/output/pdf/mod4.pdf) | Check the [selection of cycles](tasks/EM-05.md) or [bypasses and flow parity](tasks/EM-06.md). The polynomial bound has extremely large constants. |
 | [Two parity constraints](research/klein.md) · [English PDF](research/output/pdf/klein.pdf) | Review the [three marked cycles](tasks/EM-07.md) or [two choices on a cycle](tasks/EM-08.md). This draft and the cyclic one above would imply deterministic feasibility for strictly 4-modular integer programs. |
@@ -92,6 +93,7 @@ $$|M\cap R|=r\,?$$
 
 | 方向 | 值得检查的一步 |
 | --- | --- |
+| [固定有限阿贝尔群](research/fixed-group.md) · [English PDF](research/output/pdf/fixed-group.pdf) | 求二分图完美匹配的全部可达和。可检查[分隔集](tasks/EM-09.md#中文)、[墙内接路](tasks/EM-10.md#中文)或[程序](tasks/EM-11.md#中文)。多项式次数依赖群，模数随输入增长的情形仍开放。 |
 | [二分图模 3](research/mod3.md) · [English PDF](research/output/pdf/mod3.pdf) | 在有奇细分的图中，换路后消去重复顶点会不会改变余数？ |
 | [二分图模 4](research/mod4.md) · [English PDF](research/output/pdf/mod4.pdf) | 检查[低负载子族](tasks/EM-05.md#中文)或[绕路和流的奇偶性](tasks/EM-06.md#中文)。草稿的多项式时间界含极大常数。 |
 | [两条奇偶约束](research/klein.md) · [English PDF](research/output/pdf/klein.pdf) | 检查[三个标记环](tasks/EM-07.md#中文)或[两处分岔](tasks/EM-08.md#中文)。若这篇与模 4 草稿成立，将推出严格 4 模整数规划的确定性可行性算法。 |
