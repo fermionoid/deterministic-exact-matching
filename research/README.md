@@ -17,6 +17,7 @@ The Markdown notes are in Chinese. English PDFs are linked where available.
 | Notes | Claim and scope | How to check |
 | --- | --- | --- |
 | [Fixed finite abelian groups](fixed-group.md) · [English PDF](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) | Proposed deterministic algorithm for all attainable sums and witnesses in bipartite graphs. The exponent can depend on the group. Check [terminals](../tasks/EM-09.md), [wall closure](../tasks/EM-10.md) or [adaptive search](../tasks/EM-11.md). | [Code](fixed_group.py) · [Tests](test_fixed_group.py) · [Matching](verify_groups.py) · [Minors](verify_transfer.py) · [Wall](verify_wall.py) |
+| [Seven-row construction](affine-family.md) | For every order at least seven and every interior target, find a graph missed by the fixed test. | [Generator](affine_family.py) · [Interpolation](interpolate.py) · [Comparison](verify_interpolation.py) · [Tests](test_interpolate.py) |
 | [Determinant weights](affine-slice.md) | A specific weighting cancels all 192 target matchings. The row order matters. | [Integer coefficient check](verify_affine.py) |
 | [Bounded changes](bounded-change.md) | Two proofs using search near the extremes when every single alternating-cycle flip has bounded change. | [Code](cycle_step.py) · [Tests](test_cycle_step.py) |
 | [Additive relations](additive-blocks.md) | In general graphs, the extreme matchings suffice if nonzero absolute changes obey no relation $a+b=c$. The set covering the changes is a promise. | [Code](cycle_step.py) |
@@ -42,6 +43,8 @@ python3 -m unittest -v test_oracle
 cd research
 python3 -m unittest -v test_mod3 test_mod4 test_klein test_forbidden test_sidon test_five test_fixed_group test_small_support
 python3 verify_affine.py
+python3 -m unittest -v test_interpolate
+python3 verify_interpolation.py
 python3 verify_toric.py
 python3 verify_lift.py
 python3 verify_five.py
@@ -63,6 +66,7 @@ Expected checks include the following.
 - `verify_groups.py` compares 10,883 two-row inputs and 168 larger samples with enumeration. `verify_transfer.py` checks 83,340 determinant identities. `verify_wall.py` tests 510 boundary choices and 2,560 winding adjustments.
 
 - `verify_support.py` compares 1,532 choices of blocked sets on two independent switches and illustrates why pair relations alone can fail.
+- `verify_interpolation.py` compares every coefficient on seven, eight and eleven rows before and after a swap. Add `--grid` to test both families on 150 inputs.
 - `verify_affine.py` finds 192 matchings, 96 of each sign. All 56 integer coefficients vanish.
 - `verify_toric.py` checks constructions for $3\le d\le12$. The argument for arbitrary $d$ is in the note.
 - `verify_lift.py` covers 65,536 subgraphs of $K_{4,4}$ and 32,768 subgraphs of $K_6$, plus a 12-vertex counterexample.
@@ -120,6 +124,7 @@ tectonic --outdir output/pdf unbounded.tex
 | 材料 | 草稿中的结论及限制 | 复核入口 |
 | --- | --- | --- |
 | [固定有限阿贝尔群](fixed-group.md) · [English PDF](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) | 在二分图上确定性地构造每个可达和的匹配。多项式次数可以依赖群。复核[端点引理](../tasks/EM-09.md#中文)、[墙内接路](../tasks/EM-10.md#中文)或[自适应搜索](../tasks/EM-11.md#中文)。 | [程序](fixed_group.py) · [测试](test_fixed_group.py) · [匹配](verify_groups.py) · [子式](verify_transfer.py) · [墙](verify_wall.py) |
+| [七行构造](affine-family.md#中文) | 对任意至少七阶的规模和任意内部目标，都有一张图会被该固定判据漏掉。 | [生成器](affine_family.py) · [插值](interpolate.py) · [对照](verify_interpolation.py) · [测试](test_interpolate.py) |
 | [行列式赋权](affine-slice.md) | 一个具体的赋权判据会把 192 个解全部消掉。行编号影响结果。 | [整数系数核验](verify_affine.py) |
 | [有界改变量](bounded-change.md) | 限制每个可翻转交替环的改变量，两种近端搜索证明。 | [实现](cycle_step.py) · [测试](test_cycle_step.py) |
 | [加法关系分块](additive-blocks.md) | 一般图中若所有非零绝对改变量间均无 $a+b=c$，可由极值匹配插值。上界集合是输入承诺。 | [实现](cycle_step.py) |
@@ -145,6 +150,8 @@ python3 -m unittest -v test_oracle
 cd research
 python3 -m unittest -v test_mod3 test_mod4 test_klein test_forbidden test_sidon test_five test_fixed_group test_small_support
 python3 verify_affine.py
+python3 -m unittest -v test_interpolate
+python3 verify_interpolation.py
 python3 verify_toric.py
 python3 verify_lift.py
 python3 verify_five.py
@@ -166,6 +173,7 @@ python3 verify_pins.py
 - `verify_groups.py` 对照 10,883 个两行输入和 168 个较大样本。`verify_transfer.py` 核验 83,340 次行列式恒等式。`verify_wall.py` 检查 510 种边界和 2,560 种回绕调整。
 
 - `verify_support.py` 对照两个独立选择上的 1,532 种禁集情形，并给出只保留两项关系会失败的实例。
+- `verify_interpolation.py` 对照七行、八行、十一行输入及交换前两行后的每个系数。加 `--grid` 可检查两组构造共 150 个输入。
 - `verify_affine.py` 找到 192 个解，正负号各 96 个。整数多项式的 56 个系数全部为零。
 - `verify_toric.py` 检查 $3\le d\le12$ 的多组构造。一般的 $d$ 依赖笔记中的证明。
 - `verify_lift.py` 覆盖 $K_{4,4}$ 的 65,536 个子图和 $K_6$ 的 32,768 个子图，另有一个 12 点反例。

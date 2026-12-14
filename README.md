@@ -4,13 +4,15 @@
 
 ## English
 
-This project began with **[Problem 1](https://chaoxu.prof/pages/open-problems.html) on the Open Problems page of [Chao Xu (许超)](https://chaoxu.prof/)**. We are an independent group working on proofs, counterexamples, and reproducible experiments. Contributions in English or Chinese are welcome.
+This project began with **[Problem 1](https://chaoxu.prof/pages/open-problems.html) on the Open Problems page of [Chao Xu (许超)](https://chaoxu.prof/)**. This independent project collects proofs, counterexamples, and reproducible experiments. Contributions in English or Chinese are welcome.
 
 **The general problem remains open.** A randomized polynomial-time algorithm is known. We seek a deterministic one.
 
 **Want to check something now?** [Pick a task](tasks/README.md), try an independent method, and [record your contribution](CONTRIBUTING.md). No write access is needed to propose a change.
 
 **[Start here with two agents](tasks/first-check.md)**. Share just that page, or from a Git checkout run `python3 review.py brief EM-01` and give the output to each agent in a fresh conversation. Ask one to enumerate permutations and the other to interpolate integer determinants. Compare their certificates after they finish. [Keep both bylines](CONTRIBUTING.md).
+
+**Working solo?** Run `python3 research/verify_interpolation.py` after your own attempt. It compares two methods on three inputs, including their row-swap controls. See the [seven-row proof](research/affine-family.md). This is an internal cross-check awaiting independent review.
 
 ### The question
 
@@ -79,6 +81,8 @@ The [small-instance oracle](oracle.py) uses subset dynamic programming with expo
 **想马上参与？** [选一张任务卡](tasks/README.md#中文)，试一种独立的方法，再[留下带署名的记录](CONTRIBUTING.md#中文)。提改动不需要主仓库写权限。
 
 **[第一次交叉验证，直接分享这页](tasks/first-check.md#中文)**。也可以在克隆下来的仓库里运行 `python3 review.py brief EM-01 --lang zh`，把输出分别发给两个新对话。一个用排列枚举，一个用整数行列式插值。各自存好证据后再对答案，[分别保留署名](CONTRIBUTING.md#中文)。
+
+**一个人也能复算。** 自己试过后，在仓库根目录运行 `python3 research/verify_interpolation.py`。它会用两种算法逐项对照三张图和各自的换行实验。也可以直接看[七行手算证明](research/affine-family.md#中文)。这是项目内部交叉检查，待独立复核。
 
 ### 要解决什么
 
