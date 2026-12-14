@@ -58,8 +58,9 @@ def brief(root, task, lang, base):
             raise ValueError("Missing interface example.")
         snippet = en.split("~~~python", 1)[1].split("~~~", 1)[0]
         question += "\n\n~~~python" + snippet + "~~~"
-    if task in ("EM-02", "EM-11", "EM-12"):
-        api = {"EM-02": "mod3", "EM-11": "fixed_group", "EM-12": "small_support"}[task]
+    if task in ("EM-02", "EM-11", "EM-12", "EM-14"):
+        api = {"EM-02": "mod3", "EM-11": "fixed_group", "EM-12": "small_support",
+               "EM-14": "spread"}[task]
         files = [api] if task != "EM-12" else [api, "fixed_group"]
         if api != "mod3":
             files.append("mod3")
@@ -67,6 +68,16 @@ def brief(root, task, lang, base):
         phase = ("Only for a black-box comparison after saving your reference outputs"
                  if lang == "en" else "先保存自己的预期输出，之后如需黑箱对照再使用这些文件")
         question += f"\n\n{phase} — {modules}."
+        if task == "EM-14":
+            if lang == "en":
+                question += (" Requires NetworkX. Each edge is (row, column, weight). "
+                             "Both sides use 0 through n-1. Pass the absolute target. "
+                             "Read result.status, result.minimum, result.witness, result.hit "
+                             "and result.generators. Status is yes, no or hit.")
+            else:
+                question += (" 需要 NetworkX。每条边写成（行，列，权值），两侧各从 0 编到 n-1。"
+                             "传入绝对目标值。读取 result.status、result.minimum、result.witness、"
+                             "result.hit 和 result.generators。状态可能是 yes、no、hit。")
         if task == "EM-12":
             question += ("\n\n`Sums(orders).outside(n, edges, forbidden)` • "
                          "`Sums(orders).first(n, edges, limit)`\n\n")

@@ -1,0 +1,449 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{526873}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Exact matching near the minimum and rerouting disjoint paths}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 14 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Small increments and disjoint paths}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{accent}\fontsize{15}{17}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\pic}[3]{\par\nobreak\IfFileExists{tmp/pdfs/#1.pdf}{\centerline{\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}}}{}\nobreak
+{\small\color{muted}#3\par}}
+\newcommand{\gr}{\Gamma}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wn}{\operatorname{ord}}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\RR}{\mathbf R}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13.2}{13.2}{8.6}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{13.2}{18.8}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+{\fontsize{24}{28}\selectfont\bfseries Exact matching near the minimum\\and rerouting disjoint paths\par}
+\vspace{4pt}
+
+\claim{Abstract}
+Let $M_0$ be a minimum-weight perfect matching of a bipartite multigraph
+with integral edge weights. Consider the increments over $M_0$ up to a given
+horizon $k$. We find a set of increments closed under addition up to $k$.
+Every element is attainable. Moreover, the set contains all increments up
+to $k$ that can be attained while retaining a specified set of $O(k^{43})$
+edges of $M_0$. The algorithm runs in time polynomial in the input size and
+$k$. The proof uses a rerouting lemma for independent samples of systems
+of directed paths. We also give a rounding bound for hitting disjoint-path
+systems with free pairing.
+
+\sect{1 \enspace The two inclusions}
+
+Write $w(M)$ for the sum of the weights in a perfect matching $M$. For
+$Z\subseteq M_0$ define
+\[
+ A_k(Z)=\{w(M)-w(M_0):Z\subseteq M,\ w(M)-w(M_0)\le k\}.
+\]
+Fix a positive integer $k$. Put
+\[
+ H=40000k^{13},\qquad B=8k^2H+64k^4H^3.
+\]
+\claim{Theorem 1}
+In deterministic time polynomial in the input length and $k$, one can
+find $Z\subseteq M_0$ of size at most $B$ and a set $S\subseteq[0,k]\cap\ZZ$
+closed under addition within this interval such that
+\[
+ \boxed{\quad A_k(Z)\ \subseteq\ S\ \subseteq\ A_k(\emptyset).\quad}
+\]
+Let $N$ denote the input length. For each $t\in S$ we can also construct a
+matching of increment $t$ in deterministic time $f(k)N^{O(1)}$.
+
+\claim{Status}
+This AI-assisted draft is for independent checking. The question comes
+from Chao Xu's problem list [1]. The general deterministic Exact Matching
+problem remains open. We make no priority claim.
+
+\newpage
+\sect{2 \enspace How to read the result}
+
+Color each edge red or blue and put weight one on the red edges and zero
+on the others. Given a target of $r$ red edges, take $k=r-w(M_0)$. The cases
+$k<0$ and $k=0$ are immediate. Otherwise Theorem 1 gives a test.
+
+\begin{itemize}
+\setlength{\itemsep}{3pt}
+\item If $k\in S$, a target matching exists.
+\item If $k\notin S$, any target matching must omit at least one of the
+specified reference edges. If $Z$ is empty, this proves infeasibility.
+\end{itemize}
+
+In particular, if there is a target matching retaining any prescribed set
+of at most $B$ reference edges, then $k\in S$. This applies if one can
+independently realize the increment on each of more than $B$ disjoint
+parts of the reference matching.
+
+\claim{Why the second outcome is inconclusive}
+Take two rows and two columns. Use the two zero-weight diagonal edges as
+the reference and add a parallel edge of weight one in the first position.
+Consider two versions. In one, insert both off-diagonal edges with weight
+one. In the other, omit them. At $k=2$, both versions permit the output
+$Z$ consisting of the first reference edge and $S=\{0\}$. Only the first
+version admits the target.
+
+One could branch on which edge in $Z$ to omit. Deleting a reference edge
+may leave a different optimum of the same value, so this does not give a
+bound on the recursion depth in terms of $k$. See [2, Section 5] for the
+parameterized question. For weights encoded in binary the running time of the
+test itself can be pseudopolynomial.
+
+\claim{Plan}
+First we prove a lemma on paths in a digraph. Next we convert costs to
+nonnegative integers and select widely distributed cycles as generators of
+$S$. We separate the remaining cycles by charging cuts to ordered pairs of
+vertices. We finish with a related bound for arbitrary lists of terminal sets.
+
+\newpage
+\sect{3 \enspace A rerouting lemma}
+
+A \emph{system} is an indexed list of pairwise vertex-disjoint directed
+paths. A path may consist of a single vertex. Endpoints count towards
+vertex use. Given several systems, ask whether the combined multiset of
+starts can be linked to the combined multiset of ends by vertex-disjoint
+paths in the digraph. The pairing is free. In particular two copies of
+a start preclude a solution. A vertex required as both a start and an end
+can be used by a singleton path.
+
+\claim{Lemma 2}
+Draw systems independently, with at most $p_i$ paths in system $i$ and
+$\sum_i p_i\le k$. Assume that for each system and each vertex the
+probability that the system uses that vertex is at most
+\[
+ \varepsilon=\frac{1}{10000 k^{13}} .
+\]
+With probability at least $1/2$ the combined starts and ends can be linked.
+
+\claim{Proof}
+Suppose the failure probability exceeds $1/2$. For each failing sample
+fix a vertex set $C$ separating all the starts from all the ends, of size
+strictly less than the actual number of sampled paths. Use a deterministic
+choice depending only on the sample. Such a set exists by splitting each
+vertex into two joined by a unit-capacity arc. Give all other arcs, including
+those from a supersource and into a supersink, capacity greater than $k$.
+This works for repeated endpoints as well.
+
+On every sampled path mark the first and last vertex in $C$, counting two
+marks if the vertices coincide. There are more than $2|C|$ marks. Some
+vertex $z$ receives at least three. As paths within a system are disjoint,
+we may pick a path $P$ of one system and $Q$ of another such that $z$ is
+first on $P$ and last on $Q$ among their visits to $C$.
+
+Record an ordered label identifying the system and path index of $P$ and
+of $Q$. Use a fixed rule for ties. At most $k^2$ labels occur. One label
+has probability $\delta>1/(2k^2)$. Keep this label fixed.
+
+\newpage
+\sect{4 \enspace Six combinations with matching orders}
+
+Call the two systems identified by the label the row and column systems.
+Draw all other systems once. Draw two independent rows and three
+independent columns. Each of the six combinations uses one row, one column
+and the common background. If cell $(i,j)$ carries the chosen label, write
+$z_{ij}$ for its selected vertex and $P_i,Q_j$ for its two paths.
+
+We want six labeled cells with the same order of the three selected
+vertices along both row paths. Break temporary ties by column index.
+Condition on the background and the three columns. For each permutation
+$\pi$ of the columns, let $p_\pi$ be the conditional probability that an
+independent row has all three labels and order $\pi$. The probability of
+the desired event is at least
+\[
+ \mathbf E\sum_\pi p_\pi^2
+ \ \ge\ \frac16\left(\mathbf E\sum_\pi p_\pi\right)^2
+ \ \ge\ \frac{\delta^6}{6}.
+\]
+Indeed, condition instead on the background and one row. If a column
+gives the label with conditional probability $p$, three independent
+columns do so with probability $p^3$. Thus
+$\mathbf E\sum_\pi p_\pi=\mathbf E p^3\ge(\mathbf E p)^3=\delta^3$.
+
+Each cell's cut, taken empty on success, is independent of the row and
+two columns absent from that cell. A union bound shows that the probability
+that any cut meets one of its three outside samples is at most
+\[
+ 18k\varepsilon < \frac{1}{384k^{12}} < \frac{\delta^6}{6}.
+\]
+Consequently there is a table with the required labels and orders where
+each cut avoids all its outside samples. In this table there are no ties
+within any row or column. A shared selected vertex would put a vertex of
+one cut on an outside sample.
+
+Two of the three columns must have the same order of the rows. Keep
+these columns. Rename rows and columns so that each row visits the left
+vertex first, and each column visits the upper vertex first.
+
+\newpage
+\sect{5 \enspace A walk around a cut}
+
+\pic{bypass}{.99}{Figure 1. Each line depicts order on one directed path. Other intersections
+are allowed. The highlighted walk avoids the cut belonging to the upper
+right cell.}
+
+Consider $C_{12}$, the cut of the upper right cell. Follow $P_1$ to
+$z_{11}$, then $Q_1$ to $z_{21}$, then $P_2$ to $z_{22}$ and finally
+$Q_2$ to its end. This gives a walk
+\[
+ \mathrm{start}(P_1)\ \longrightarrow\ z_{11}\ \longrightarrow\
+ z_{21}\ \longrightarrow\ z_{22}\ \longrightarrow\ \mathrm{end}(Q_2).
+\]
+
+The first segment stops before $z_{12}$, the first hit of $C_{12}$ on
+$P_1$. Both middle paths come from outside samples for that cell, so they
+avoid its cut altogether. The last segment begins after $z_{12}$, the last
+hit on $Q_2$. This contradicts separation and proves Lemma 2. \finish
+
+\claim{Why free pairing matters}
+The walk starts on a row and ends on a column. Neither was paired with
+the other when sampled. The proof rules out a cut for the entire collection
+of endpoints. It does not require that one can reroute the originally
+intersecting paths while keeping their original pairings.
+
+\claim{Where probability enters}
+The lemma is an existence statement about finite lists with a bound on
+vertex frequencies. We will build such lists deterministically. Their sizes
+will be controlled even when the number of underlying paths is exponential.
+
+\newpage
+\sect{6 \enspace Nonnegative costs}
+
+Let $n$ be the number of rows. Contract each edge of $M_0$. Write $\sigma(i)$
+for the column assigned to row $i$ and $w_i$ for the weight of its reference
+edge. Each edge from $i$ to $\sigma(j)$ of weight $w$ gives an arc $i\to j$
+of cost $w-w_i$. Parallel edges retain their identities. The reference
+edges become zero loops.
+
+A negative directed cycle would improve the matching. Hence shortest path
+distances $\pi$ from an extra zero-cost source exist. Use reduced costs
+\[
+ c(i,j)=w-w_i+\pi_i-\pi_j\ \ge\ 0.
+\]
+The potential terms telescope. The increment of a perfect matching equals
+the total cost of a packing of directed cycles, where packing means pairwise
+vertex-disjoint. Conversely, extend a packing by reference loops. Deleting
+a contracted vertex forces the corresponding reference edge.
+
+Write $D_0$ for the digraph of zero-cost arcs. Cut a positive-cost cycle
+at its positive arcs. Their heads become starts, their tails become ends,
+and the intervening paths form a system in $D_0$. Consecutive positive
+arcs give a singleton path. A cycle of cost $d$ contributes at most $d$
+paths, since all costs are integral.
+
+\claim{Adding costs}
+If the combined starts and ends of several systems can be linked in $D_0$,
+restore the selected positive arcs. Every used vertex now has one arc in
+and one arc out, so the union is a cycle packing of exactly the sum of
+the selected costs. A repeated positive arc would repeat a start, making a
+linkage impossible. For the matching version one can simply insist on the
+chosen positive arcs and complete the remaining rows and columns using
+zero-cost edges.
+
+Our task is therefore to select enough cycle costs whose realizations have
+the low vertex frequencies of Lemma 2. We will delete vertices to deal
+with the other costs.
+
+\newpage
+\sect{7 \enspace One cost at a time}
+
+Start with $S=\{0\}$ and no deleted vertices. Visit $d=1,\ldots,k$. Before
+step $d$, every surviving cycle of positive cost less than $d$ has its cost
+in $S$. We keep $S$ closed under addition up to $k$. Skip $d$ if it already
+belongs to $S$.
+
+\claim{Finding a shortest cycle}
+Give each vertex a strictly positive auxiliary length $w_v$, charged at
+the tail of each traversed arc. For each vertex $v$ use cost layers
+$0,\ldots,d$ and find a shortest path from $(v,0)$ to $(v,d)$, incrementing
+the layer by the cost of the arc. Keep a shortest such walk over all $v$.
+
+If the walk exists, it is a simple cycle. Decompose it into cycles. If two
+or more have positive cost, all positive costs are smaller than $d$ and in
+$S$. Closure would give $d\in S$. If there is only one of positive cost,
+any additional zero-cost cycles strictly increase length. We could keep
+the positive one alone because all starting vertices were tried.
+
+\claim{Building the list}
+Take $h=H$ and $b=\lfloor\log_2 n\rfloor+1$. The empty graph is immediate.
+Start this step with all $w_v=1$ and let $W=\sum_v w_v$, including deleted
+vertices. Repeat the shortest-cycle calculation up to $hb$ times. If there
+is no cycle of cost $d$, move to the next cost. If a shortest one has
+length at least $W/h$, apply Section 8. Otherwise append it to a list
+and double the weight of each of its vertices.
+
+If all $hb$ samples are obtained, add $d$ to the generators of $S$ and
+restore additive closure. Keep the full list, including repeats. The total
+weight is at most $n(1+1/h)^{hb}$. Each vertex occurs at most
+\[
+ \log_2 n + b\log_2 e < 3b
+\]
+times, giving frequency less than $3/H\le\varepsilon$. All arithmetic in
+the sampling procedure uses polynomially many bits.
+
+\newpage
+\sect{8 \enspace Charging the cuts to ordered pairs}
+
+Freeze $\ell_v=hw_v/W$. The total mass is $h$, and every cycle of cost
+$d$ has length at least one. Deletions preserve this property. Remove all
+vertices of mass at least $1/(8k)$, at most $8kh$ vertices.
+
+While a cycle of cost $d$ remains, choose a shortest one in the current
+graph. Among its at most $k$ zero-cost paths choose one of largest mass,
+say $P$. Its mass, including both endpoints, is at least $1/k$.
+It is shortest between its endpoints in the current zero-cost graph.
+Otherwise a replacement gives a shorter closed walk of cost $d$, contrary
+to Section 7.
+
+\pic{charge}{.98}{Figure 2. Use the first prefix $A$ and the first suffix $B$ to reach
+mass $1/(4k)$ from each end. Their intervening subpath has enough mass
+to bound the number of disjoint crossings.}
+
+Each of $A$ and $B$ has mass less than $3/(8k)$. Hence they are disjoint,
+and the middle has mass greater than $1/(4k)$. Every zero-cost path from
+$A$ to $B$ has mass at least $1/(4k)$, or we could shorten $P$.
+At most $4kh$ such paths are vertex-disjoint. Find and delete a vertex
+cut of size at most $4kh$ by Menger's theorem, allowing terminal deletions.
+
+The rectangles $A\times B$ charged in different iterations are disjoint.
+If $(u,v)$ were charged again, a later path would go from $u$ to $v$
+despite the earlier cut. Give each ordered pair mass $\ell_u\ell_v$.
+The total is $h^2$ and each rectangle has mass at least $1/(16k^2)$.
+
+There are at most $16k^2h^2$ iterations. Thus a single cost requires at
+most $8kh+64k^3h^3$ deletions. The invariant for the next cost follows
+because all cycles of cost $d$ have been hit.
+
+\newpage
+\sect{9 \enspace Closing the argument}
+
+Let $Z$ consist of the reference edges for all deleted vertices. Summing
+the preceding bound over at most $k$ costs gives $|Z|\le B$. Any packing
+of cost at most $k$ in the remaining graph is a sum of costs in $S$.
+This proves $A_k(Z)\subseteq S$.
+
+For the other inclusion take $t\in S$ and write $t$ as a sum of generators.
+The empty sum is immediate. For each summand $d$ independently choose a
+uniform sample from its list. Apply Lemma 2 with at most $d$ paths for
+that summand. The total number of path slots is at most $t\le k$. The
+vertex frequencies satisfy the lemma, including for repeated summands.
+The lemma applies to the \emph{original} zero-cost graph. Earlier samples
+may use vertices deleted during a later step.
+
+The sampled endpoints are linkable with probability at least one half.
+Section 6 then gives a matching of increment $t$. This proves
+$S\subseteq A_k(\emptyset)$.
+
+The lists, cuts and additive closure can all be computed in deterministic
+time polynomial in the input size and $k$. For a witness, try all tuples
+of samples for one additive representation of $t$. Each tuple needs only
+an ordinary matching computation. There are at most $(Hb)^k$ tuples.
+For example, $b^k\le 2 k!(\log_e 2)^{-k} n$ follows from
+$2^b\le 2n$ and the exponential series. This proves Theorem~1. \finish
+
+\claim{Finite implementation}
+The code tries powers of two starting at $h=1$, capping the last trial at
+$H$. For smaller values it accepts a positive outcome only with an actual
+matching. When $k\notin S$, the left inclusion alone certifies the returned
+hitting set at any scale. If neither test succeeds it raises the scale and
+restarts. The code may defer heavy-vertex deletions until a shortest cycle
+meets them. Their total number has the same bound.
+
+\newpage
+\sect{10 \enspace An extension to arbitrary linkage demands}
+
+Each demand specifies $q$ distinct starts and $q$ distinct ends, where
+$1\le q\le p$. Pairing is free and the two sets may overlap. A realization
+is a linkage of those sets. Different demands need not be realized at once.
+
+\claim{Proposition 3}
+Suppose nonnegative vertex lengths of total mass $F$ give every realization
+of every demand total length at least one. Then some set of at most
+$8pF+64p^4F^3$ vertices hits all realizations, allowing terminal deletions.
+It is computable in polynomial time for explicitly listed demands and
+rational lengths.
+
+\claim{Proof}
+Delete vertices of length at least $1/(8p)$. Pick any surviving feasible
+demand of size $q$. In the current digraph split vertices with a unit
+capacity arc of cost $\ell_v$. Use unbounded capacity and zero cost
+elsewhere, including the connections to the supersource and supersink.
+Let $a_t$ be the minimum cost of a flow of value $t$. By integrality we
+may choose a minimum linkage for $q$, so $1\le a_q\le F$.
+
+We claim there are nonnegative prices $\lambda_v$ with
+\[
+ \sum_v(\ell_v+\lambda_v)\le qF
+\]
+such that each path in this linkage is shortest between its endpoints for
+the increased lengths. To see this put $D=a_q-a_{q-1}$. The cost function
+is convex, and linear between consecutive integers. Indeed, imposing
+integral lower and upper bounds on the flow value between adjacent integers
+gives an integral circulation polytope by adding a return arc. Interpolating
+its integral vertices proves the assertion. Unbounded zero-cost arcs can
+equivalently be capped above the total demand.
+
+Thus $D$ is a supporting slope at $q$. Our flow minimizes cost minus $D$
+times flow value, including when $q=1$. Add an unbounded return arc of
+cost $-D$ to write this as a minimum-cost circulation.
+
+\newpage
+\sect{11 \enspace Prices and the number of cuts}
+
+Duality gives nonnegative prices on the unit capacity arcs, and node
+potentials whose increase along each arc is at most its cost plus its
+price. Unbounded arcs have price zero. By complementary slackness every
+arc of positive flow is tight. The return arc is used, so the potential
+difference from source to sink is $D$. The primal and dual values give
+\[
+ qD-\sum_v\lambda_v=a_q .
+\]
+It follows that the total increased mass is at most
+$F+qD-a_q\le qF$, since $D\le a_q\le F$.
+Every chosen path is shortest under these increased lengths by tightness.
+
+One chosen path has original mass at least $1/p$. Take the prefix and
+suffix from Section 8 using the original lengths and replacing $k$ by $p$.
+The intervening original mass is greater than $1/(4p)$, so the increased
+lengths give that lower bound for every path from the prefix to the
+suffix. By Menger's theorem one may delete at most $4p^2F$ vertices to
+separate them.
+
+Recompute linkage and prices after each cut. The ordered pairs are still
+charged using the original lengths, so there are at most $16p^2F^2$
+rounds. Adding the heavy vertices gives the claim. Truncating each length at one initially preserves feasibility of the
+length bound and gives total mass at most the number of vertices. This
+ensures polynomial running time. \finish
+
+\sect{References}
+{\small
+[1] Chao Xu. \href{https://chaoxu.prof/pages/open-problems.html}{Open Problems},
+Problem 1, Deterministic Exact Matching.
+
+[2] N. El Maalouly, R. Steiner and L. Wulf.
+\href{https://arxiv.org/abs/2207.09797}{Exact Matching: Correct Parity and FPT
+Parameterized by Independence Number}, Section 5.\par}
+\end{document}

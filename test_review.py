@@ -3,6 +3,7 @@ import ast
 import json
 from pathlib import Path
 import re
+import subprocess
 import tempfile
 import unittest
 
@@ -62,7 +63,13 @@ class Reports(unittest.TestCase):
     def test_pinned_briefs(self):
         root = review.ROOT
         sha = review.revision(root, "HEAD")
-        for file in (root / "tasks").glob("EM-*.md"):
+        # The set of cards and the briefs should come from the same commit.
+        paths = subprocess.check_output(
+            ["git", "ls-tree", "-r", "--name-only", sha, "--", "tasks"],
+            cwd=root, text=True).splitlines()
+        cards = [Path(p) for p in paths if re.fullmatch(r"tasks/EM-[0-9]+\.md", p)]
+        self.assertTrue(cards)
+        for file in cards:
             for lang in ("en", "zh"):
                 text = review.brief(root, file.stem, lang, sha)
                 self.assertIn(sha, text)
@@ -78,9 +85,23 @@ class Reports(unittest.TestCase):
                     self.assertEqual(len(data.strip().splitlines()), 81)
                 elif file.stem == "EM-11":
                     self.assertIn("group.find_matching", text)
+                elif file.stem == "EM-14":
+                    self.assertIn("result.generators", text)
         for bad in ("GH-2", "../other", "EM-99"):
             with self.assertRaises(ValueError):
                 review.brief(root, bad, "en", sha)
+
+    def test_working_cards(self):
+        for card in (review.ROOT / "tasks").glob("EM-*.md"):
+            with self.subTest(card=card.name):
+                body = card.read_text(encoding="utf-8")
+                _, en, rest = body.partition("\n## English\n")
+                english, zh, rest = rest.partition("\n## 中文\n")
+                chinese, end, links = rest.partition("\n---\n")
+                self.assertTrue(en and zh and end)
+                for block in (english, chinese):
+                    self.assertTrue(block.strip())
+                self.assertIn("CONTRIBUTING.md", links)
 
     def test_task_input_matches_published_example(self):
         fixture = json.loads((review.ROOT / "tasks" / "EM-01.json").read_text(encoding="utf-8"))
