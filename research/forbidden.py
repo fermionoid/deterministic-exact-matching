@@ -2,21 +2,22 @@
 
 vertices numbered 0..n-1 on either side, edges (row, column, integer_label).
 Both feasible() and witness() are deterministic. For t forbidden sums they
-are polynomial for fixed t and prime modulus > 3**(t-1), and for t <= 3
-with any modulus, conditional on the research proofs in the notes. Also
-polynomial for Sidon sets of any size. A residual small cyclic group
-raises ResidualCase unless fallback=True, which permits exponential subset DP. See forbidden.md.
+are polynomial for fixed t with any modulus, conditional on the research
+proofs in the notes. Also polynomial for Sidon sets of any size.
+Default residual solver uses the fixed-group algorithm. Set fallback=False
+to expose the reduced instance or True for subset DP. See forbidden.md.
 """
 from fractions import Fraction
 from itertools import combinations_with_replacement
 from math import gcd, lcm
+from fixed_group import Group
 import mod3
 import mod4
 import sidon
 
 
 class ResidualCase(Exception):
-    """A smaller instance outside the guaranteed polynomial regimes."""
+    """A smaller instance, if explicitly requested instead of solving it."""
 
     def __init__(self, n, edges, modulus, forbidden):
         super().__init__(f"residual problem at order {modulus}, forbidden {sorted(forbidden)}")
@@ -269,6 +270,13 @@ def _outside(n, edges, m, b, fallback):
         return mod4.feasible(n, small, target)
     if q in (5, 6) and len(b) == 3:
         return sidon.outside(_support(n, small), q, blocked)
+    if fallback == "group":
+        if q > 2**n:
+            # At fixed t, both q and 2**n are bounded constants on this branch.
+            return _subset(n, small, q, blocked)
+        group = Group((q,))
+        values = group.witnesses(n, [(i, j, (h,)) for i, j, h in small])
+        return any(x not in blocked for x, in values)
     if not fallback:
         raise ResidualCase(n, small, q, blocked)
     return _subset(n, small, q, blocked)
@@ -283,13 +291,13 @@ def _validate(n, edges, modulus):
     return edges
 
 
-def feasible(n, edges, modulus, forbidden, *, fallback=False):
+def feasible(n, edges, modulus, forbidden, *, fallback="group"):
     """Does some perfect matching have label sum outside forbidden, mod modulus?"""
     edges = _validate(n, edges, modulus)
     return _outside(n, edges, modulus, {w % modulus for w in forbidden}, fallback)
 
 
-def witness(n, edges, modulus, forbidden, *, fallback=False):
+def witness(n, edges, modulus, forbidden, *, fallback="group"):
     """An original-edge witness or None. Uses feasibility by self-reduction."""
     edges = _validate(n, edges, modulus)
     b = {w % modulus for w in forbidden}

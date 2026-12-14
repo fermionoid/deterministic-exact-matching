@@ -78,8 +78,10 @@ class ForbiddenTests(unittest.TestCase):
         self.compare(2, edges, 20, {0, 5, 10})
         self.compare(2, edges, 20, {0, 10, 15})
         with self.assertRaises(fb.ResidualCase) as ctx:
-            fb.feasible(2, edges, 25, {0, 5, 10, 15})
+            fb.feasible(2, edges, 25, {0, 5, 10, 15}, fallback=False)
         self.assertEqual(ctx.exception.modulus, 5)
+        self.assertFalse(fb.feasible(2, edges, 25, {0, 5, 10, 15}))
+        self.assertIsNone(fb.witness(2, edges, 25, {0, 5, 10, 15}))
         rng = random.Random(782)
         for m in range(3, 14):
             for n in range(1, 7):
@@ -89,6 +91,16 @@ class ForbiddenTests(unittest.TestCase):
                              if i == j or rng.random() < .4]
                     b = {11*n*(n-1)//2 + 5*i for i in rng.sample(range(m), min(m, 4))}
                     self.compare(n, edges, 5*m, b, fallback=True)
+                    self.compare(n, edges, 5*m, b, fallback="group")
+
+    def test_general_residual(self):
+        for q in [5, 6, 7, 8, 10]:
+            a = 10**60+51
+            for n in [4, 5]:
+                edges = [(i, j, a*int(i == j)) for i, j in product(range(n), repeat=2)]
+                for goal in range(q):
+                    forbidden = {i*a for i in range(q) if i != goal}
+                    self.compare(n, edges, q*a, forbidden, fallback="group")
 
     def test_interval_large_binary_and_wrapping(self):
         rng = random.Random(135)

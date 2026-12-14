@@ -19,6 +19,7 @@
 | [EM-09](EM-09.md) | Proof or search | Can a missing routing sum force a small vertex separator? | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-09%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-09%5D+Cross-check) |
 | [EM-10](EM-10.md) | Proof or code | Close paths in a cylindrical wall and prescribe their total winding. | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-10%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-10%5D+Cross-check) |
 | [EM-11](EM-11.md) | Code or proof | Check adaptive search and witnesses for products of cyclic groups. | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-11%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-11%5D+Cross-check) |
+| [EM-12](EM-12.md) | Algebra | Can a small group hide a matching outside the forbidden set? | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-12%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-12%5D+Cross-check) |
 
 Use **Find** first. If a thread already exists, post your approach there. Otherwise **Open** prepares a new issue for your review. Parallel checks using different methods are welcome. A task ID describes a question and does not reserve it for one person.
 
@@ -47,6 +48,7 @@ Substitute your preferred task ID. See [how to submit and retain credit](../CONT
 | [EM-09](EM-09.md#中文) | 证明或搜索 | 缺失一个路径环组值时，能否找到小分隔集？ | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-09%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-09%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
 | [EM-10](EM-10.md#中文) | 证明或代码 | 在圆柱形有向墙中接回路径，并控制总回绕次数。 | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-10%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-10%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
 | [EM-11](EM-11.md#中文) | 代码或证明 | 独立核验直积群上的自适应搜索及返回的匹配。 | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-11%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-11%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
+| [EM-12](EM-12.md#中文) | 代数 | 压缩到小群会不会漏掉禁集外的匹配？ | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-12%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-12%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
 
 先点**找讨论**。有现成的 Issue 就在里面说一句自己要试的方法。没有再点**开讨论**，检查预填内容后提交。欢迎多人用不同方法复核同一个命题，编号只标记问题，任何人都可以参与。
 

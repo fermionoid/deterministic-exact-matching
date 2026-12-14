@@ -26,7 +26,8 @@ The Markdown notes are in Chinese. English PDFs are linked where available.
 | [Modulo 3](mod3.md) · [English PDF](output/pdf/mod3.pdf) | Decision and construction in bipartite graphs, extended to avoiding two group elements. Exact equality is stronger than congruence. | [Code](mod3.py) · [Small graph check](verify_mod3.py) |
 | [Modulo 4](mod4.md) · [English PDF](output/pdf/mod4.pdf) · [TeX](mod4.tex) | A proposed algorithm for bipartite graphs over the cyclic group of order four. The bound is theoretical. Check [selection](../tasks/EM-05.md) and [flow parity](../tasks/EM-06.md). | [Code](mod4.py) · [Finite checks](verify_four.py) |
 | [Two parity constraints](klein.md) · [English PDF](output/pdf/klein.pdf) · [TeX](klein.tex) | A proposed algorithm for the Klein four-group. Together with the cyclic case it gives a route to strictly 4-modular feasibility. See [EM-07](../tasks/EM-07.md) and [EM-08](../tasks/EM-08.md). | [Code](klein.py) · [Checks](verify_klein.py) |
-| [Forbidden sets](forbidden.md) → [Sidon sets](sidon.md) | Special forbidden sets and reductions to small groups. The cyclic solver now covers up to three forbidden values for every modulus. With four or more it may raise `ResidualCase`. | [Decision and construction](forbidden.py) · [Helpers](sidon.py) |
+| [Small sets of forbidden sums](small-support.md) | When the number of forbidden vectors is fixed, coordinates can be integers or residues with growing moduli. Check the [inverse implication](../tasks/EM-12.md). | [Code](small_support.py) · [Tests](test_small_support.py) · [Example](verify_support.py) |
+| [Forbidden sets](forbidden.md) → [Sidon sets](sidon.md) | Special forbidden sets and reductions to small groups. The cyclic solver uses the fixed-group algorithm on reduced instances. Set `fallback=False` to inspect a residual case. | [Decision and construction](forbidden.py) · [Helpers](sidon.py) |
 | [Thin edges](thin.md) → [Modulo 5](five.md) | Avoiding three specified values modulo 5. The classification proof uses a finite computation. | [Classification check](verify_five.py) · [Tests](test_five.py) |
 
 ### Run the tests
@@ -36,7 +37,7 @@ Start at the repository root with Python 3.10 or newer. The following commands u
 ```sh
 python3 -m unittest -v test_oracle
 cd research
-python3 -m unittest -v test_mod3 test_mod4 test_klein test_forbidden test_sidon test_five test_fixed_group
+python3 -m unittest -v test_mod3 test_mod4 test_klein test_forbidden test_sidon test_five test_fixed_group test_small_support
 python3 verify_affine.py
 python3 verify_toric.py
 python3 verify_lift.py
@@ -47,6 +48,7 @@ python3 verify_klein.py
 python3 verify_groups.py
 python3 verify_transfer.py
 python3 verify_wall.py
+python3 verify_support.py
 ```
 
 For a first run with several moduli, try the sample in [EM-11](../tasks/EM-11.md). The fixed-group solver enumerates group elements, so start with small orders.
@@ -55,6 +57,7 @@ Expected checks include the following.
 
 - `verify_groups.py` compares 10,883 two-row inputs and 168 larger samples with enumeration. `verify_transfer.py` checks 83,340 determinant identities. `verify_wall.py` tests 510 boundary choices and 2,560 winding adjustments.
 
+- `verify_support.py` compares 1,532 choices of blocked sets on two independent switches and illustrates why pair relations alone can fail.
 - `verify_affine.py` finds 192 matchings, 96 of each sign. All 56 integer coefficients vanish.
 - `verify_toric.py` checks constructions for $3\le d\le12$. The argument for arbitrary $d$ is in the note.
 - `verify_lift.py` covers 65,536 subgraphs of $K_{4,4}$ and 32,768 subgraphs of $K_6$, plus a 12-vertex counterexample.
@@ -115,7 +118,8 @@ tectonic --outdir output/pdf unbounded.tex
 | [模 3](mod3.md) · [English PDF](output/pdf/mod3.pdf) | 二分图的模 3 判定与构造，推广至避开两个群元素。精确等式比同余要求更强。 | [算法](mod3.py) · [小图分类](verify_mod3.py) |
 | [模 4](mod4.md) · [English PDF](output/pdf/mod4.pdf) · [TeX](mod4.tex) | 二分图上的四阶循环群算法草稿。复杂度界仅有理论意义。可复核[子族抽取](../tasks/EM-05.md#中文)和[流的奇偶性](../tasks/EM-06.md#中文)。 | [实现](mod4.py) · [有限复核](verify_four.py) |
 | [两条奇偶约束](klein.md) · [English PDF](output/pdf/klein.pdf) · [TeX](klein.tex) | Klein 四元群算法草稿。结合循环群情形可研究严格 4 模整数可行性。参见 [EM-07](../tasks/EM-07.md#中文) 和 [EM-08](../tasks/EM-08.md#中文)。 | [程序](klein.py) · [核验](verify_klein.py) |
-| [禁集](forbidden.md) → [Sidon 集](sidon.md) | 特殊禁集和小群归约。程序处理循环群。任意模数的三个以内禁值都已接入，四个以上可能抛出 `ResidualCase`。 | [判定与构造](forbidden.py) · [辅助算法](sidon.py) |
+| [固定个数的禁值](small-support.md) | 禁止的向量个数固定时，坐标可以是整数，也可以是模数随输入增长的余数。检查[反向推导](../tasks/EM-12.md#中文)。 | [程序](small_support.py) · [测试](test_small_support.py) · [例子](verify_support.py) |
+| [禁集](forbidden.md) → [Sidon 集](sidon.md) | 特殊禁集和小群归约。程序处理循环群。降阶后的实例由固定群算法接手。可显式设置 `fallback=False` 检查剩余实例。 | [判定与构造](forbidden.py) · [辅助算法](sidon.py) |
 | [thin edge 引理](thin.md) → [模 5 分类](five.md) | 模 5 下避免三个指定值。证明用到固定规模的有限枚举。 | [分类复核](verify_five.py) · [测试](test_five.py) |
 
 ### 跑测试
@@ -125,7 +129,7 @@ tectonic --outdir output/pdf unbounded.tex
 ```sh
 python3 -m unittest -v test_oracle
 cd research
-python3 -m unittest -v test_mod3 test_mod4 test_klein test_forbidden test_sidon test_five test_fixed_group
+python3 -m unittest -v test_mod3 test_mod4 test_klein test_forbidden test_sidon test_five test_fixed_group test_small_support
 python3 verify_affine.py
 python3 verify_toric.py
 python3 verify_lift.py
@@ -136,6 +140,7 @@ python3 verify_klein.py
 python3 verify_groups.py
 python3 verify_transfer.py
 python3 verify_wall.py
+python3 verify_support.py
 ```
 
 第一次尝试多个模数时可用 [EM-11](../tasks/EM-11.md#中文) 中的样例。固定群程序会枚举群元素，建议从小群开始。
@@ -144,6 +149,7 @@ python3 verify_wall.py
 
 - `verify_groups.py` 对照 10,883 个两行输入和 168 个较大样本。`verify_transfer.py` 核验 83,340 次行列式恒等式。`verify_wall.py` 检查 510 种边界和 2,560 种回绕调整。
 
+- `verify_support.py` 对照两个独立选择上的 1,532 种禁集情形，并给出只保留两项关系会失败的实例。
 - `verify_affine.py` 找到 192 个解，正负号各 96 个。整数多项式的 56 个系数全部为零。
 - `verify_toric.py` 检查 $3\le d\le12$ 的多组构造。一般的 $d$ 依赖笔记中的证明。
 - `verify_lift.py` 覆盖 $K_{4,4}$ 的 65,536 个子图和 $K_6$ 的 32,768 个子图，另有一个 12 点反例。
