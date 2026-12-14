@@ -22,7 +22,8 @@ The Markdown notes are in Chinese. English PDFs are linked where available.
 | [Bounded changes](bounded-change.md) | Two proofs using search near the extremes when every single alternating-cycle flip has bounded change. | [Code](cycle_step.py) · [Tests](test_cycle_step.py) |
 | [Additive relations](additive-blocks.md) | In general graphs, the extreme matchings suffice if nonzero absolute changes obey no relation $a+b=c$. The set covering the changes is a promise. | [Code](cycle_step.py) |
 | [Three gains](hexagon.md) | The coordinates fill an integer hexagon. A target needs at most two queries about the slanted sides. These queries may still be expensive. See [EM-04](../tasks/EM-04.md). | [Code](hexagon.py) · [Checks](verify_hexagon.py) · [Tests](test_hexagon.py) |
-| [Vector interpolation](vector-projection.md) → [Finitely many changes](finite-types.md) | The vector method fixes the dimension and change bound. The extension for a fixed number of distinct changes uses bipartiteness. | [Rank checks and a modified Petersen graph](verify_lift.py) |
+| [Vector interpolation](vector-projection.md) → [Finitely many changes](finite-types.md) | The vector method fixes the dimension and change bound. The first proof for a fixed number of changes treats bipartite graphs. | [Rank checks and a modified Petersen graph](verify_lift.py) |
+| [Birkhoff–von Neumann graphs](solid.md) · [English PDF](output/pdf/solid.pdf) · [TeX](solid.tex) | A proposed integral generation theorem and an extension to nonbipartite graphs with a fixed number of changes. [EM-18](../tasks/EM-18.md) asks about 24 permutations. | [Code](solid.py) · [Enumeration](verify_solid.py) · [Smith form](smith_solid.py) · [Tests](test_solid.py) |
 | [Two matching decompositions](unbounded.md) · [English PDF](output/pdf/unbounded.pdf) | Edge-coloring reconfiguration and matching toric ideals. Section 4 explains the limitation on one encoding strategy. | [Checks](verify_toric.py) · [5-regular example](degree-five.csv) |
 | [Modulo 3](mod3.md) · [English PDF](output/pdf/mod3.pdf) | Decision and construction in bipartite graphs, extended to avoiding two group elements. Exact equality is stronger than congruence. | [Code](mod3.py) · [Small graph check](verify_mod3.py) |
 | [Modulo 4](mod4.md) · [English PDF](output/pdf/mod4.pdf) · [TeX](mod4.tex) | A proposed algorithm for bipartite graphs over the cyclic group of order four. The bound is theoretical. Check [selection](../tasks/EM-05.md) and [flow parity](../tasks/EM-06.md). | [Code](mod4.py) · [Finite checks](verify_four.py) |
@@ -57,6 +58,8 @@ python3 verify_wall.py
 python3 verify_support.py
 python3 -m unittest -v test_pins
 python3 verify_pins.py
+python3 -m unittest -v test_solid
+python3 verify_solid.py
 ```
 
 For a first run with several moduli, try the sample in [EM-11](../tasks/EM-11.md). The fixed-group solver enumerates group elements, so start with small orders.
@@ -69,6 +72,7 @@ Expected checks include the following.
 - `verify_interpolation.py` compares every coefficient on seven, eight and eleven rows before and after a swap. Add `--grid` to test both families on 150 inputs.
 - `verify_affine.py` finds 192 matchings, 96 of each sign. All 56 integer coefficients vanish.
 - `verify_toric.py` checks constructions for $3\le d\le12$. The argument for arbitrary $d$ is in the note.
+- `verify_solid.py` checks 4,649 BvN graphs with perfect matchings on eight vertices. With SymPy installed, run `python3 smith_solid.py` for a second implementation on the same graph list.
 - `verify_lift.py` covers 65,536 subgraphs of $K_{4,4}$ and 32,768 subgraphs of $K_6$, plus a 12-vertex counterexample.
 - `verify_five.py` checks 50,847 candidate extensions. See the [classification table](five.md).
 - `verify_mod3.py` reports one exception with three vertices per side and none with four or five, using symmetry to group equivalent cases.
@@ -89,7 +93,7 @@ The fallback algorithms can be exponential. In particular, `cycle_step.exact` ma
 
 ### Rebuild the English PDFs
 
-The compiled drafts are [holes.pdf](output/pdf/holes.pdf), [spread.pdf](output/pdf/spread.pdf), [fixed-group.pdf](output/pdf/fixed-group.pdf), [mod3.pdf](output/pdf/mod3.pdf), [mod4.pdf](output/pdf/mod4.pdf), [klein.pdf](output/pdf/klein.pdf) and [unbounded.pdf](output/pdf/unbounded.pdf). To rebuild them with ReportLab and Tectonic, generate the vector illustrations before compiling the TeX files. Run these commands in `research/`.
+The compiled drafts are [solid.pdf](output/pdf/solid.pdf), [holes.pdf](output/pdf/holes.pdf), [spread.pdf](output/pdf/spread.pdf), [fixed-group.pdf](output/pdf/fixed-group.pdf), [mod3.pdf](output/pdf/mod3.pdf), [mod4.pdf](output/pdf/mod4.pdf), [klein.pdf](output/pdf/klein.pdf) and [unbounded.pdf](output/pdf/unbounded.pdf). To rebuild them with ReportLab and Tectonic, generate the vector illustrations before compiling the TeX files. Run these commands in `research/`.
 
 ```sh
 python3 -m pip install reportlab
@@ -100,6 +104,8 @@ python3 draw_klein.py
 python3 draw_group.py
 python3 draw_spread.py
 python3 draw_holes.py
+python3 draw_solid.py
+tectonic --outdir output/pdf solid.tex
 tectonic --outdir output/pdf holes.tex
 tectonic --outdir output/pdf spread.tex
 tectonic --outdir output/pdf fixed-group.tex
@@ -129,11 +135,12 @@ tectonic --outdir output/pdf unbounded.tex
 | [有界改变量](bounded-change.md) | 限制每个可翻转交替环的改变量，两种近端搜索证明。 | [实现](cycle_step.py) · [测试](test_cycle_step.py) |
 | [加法关系分块](additive-blocks.md) | 一般图中若所有非零绝对改变量间均无 $a+b=c$，可由极值匹配插值。上界集合是输入承诺。 | [实现](cycle_step.py) |
 | [三种改变量](hexagon.md) | 匹配坐标恰好填满整数六边形。一个目标最多需要两次斜边查询。查询本身仍可能很慢。见 [EM-04](../tasks/EM-04.md#中文)。 | [代码](hexagon.py) · [核验](verify_hexagon.py) · [测试](test_hexagon.py) |
-| [向量插值](vector-projection.md) → [有限种改变量](finite-types.md) | 固定向量维数和变化界时的一般图方法。限制种数的推广用到了二分性。 | [秩检验与 Petersen 变体](verify_lift.py) |
+| [向量插值](vector-projection.md) → [有限种改变量](finite-types.md) | 固定向量维数和变化界时的一般图方法。限制种数的第一版证明针对二分图。 | [秩检验与 Petersen 变体](verify_lift.py) |
 | [两种匹配分解](unbounded.md) · [English PDF](output/pdf/unbounded.pdf) | 边染色重构和 toric ideal 的旁支结果，第 4 节讨论一种编码方案的局限。 | [程序](verify_toric.py) · [五正则样例](degree-five.csv) |
 | [模 3](mod3.md) · [English PDF](output/pdf/mod3.pdf) | 二分图的模 3 判定与构造，推广至避开两个群元素。精确等式比同余要求更强。 | [算法](mod3.py) · [小图分类](verify_mod3.py) |
 | [模 4](mod4.md) · [English PDF](output/pdf/mod4.pdf) · [TeX](mod4.tex) | 二分图上的四阶循环群算法草稿。复杂度界仅有理论意义。可复核[子族抽取](../tasks/EM-05.md#中文)和[流的奇偶性](../tasks/EM-06.md#中文)。 | [实现](mod4.py) · [有限复核](verify_four.py) |
 | [两条奇偶约束](klein.md) · [English PDF](output/pdf/klein.pdf) · [TeX](klein.tex) | Klein 四元群算法草稿。结合循环群情形可研究严格 4 模整数可行性。参见 [EM-07](../tasks/EM-07.md#中文) 和 [EM-08](../tasks/EM-08.md#中文)。 | [程序](klein.py) · [核验](verify_klein.py) |
+| [Birkhoff–von Neumann 图](solid.md) · [English PDF](output/pdf/solid.pdf) · [TeX](solid.tex) | 整数关系的生成定理草稿，以及固定改变量种数时对一类非二分图的推广。可以[从 24 个排列开始](../tasks/EM-18.md#中文)。 | [代码](solid.py) · [枚举](verify_solid.py) · [Smith 标准形](smith_solid.py) · [测试](test_solid.py) |
 | [固定两条边的模 3 猜想](two-pins.md) | [EM-17](../tasks/EM-17.md#中文) 可以分两路独立复核。十二点的可选 SAT 检查见笔记。 | [五对边](verify_pins.py) · [公式](pins_cnf.py) · [测试](test_pins.py) |
 | [删点后的完美匹配](holes.md) · [English PDF](output/pdf/holes.pdf) · [TeX](holes.tex) | 一般图删点后余图等权，多项式次数依赖删点数。复核[权值与见证](../tasks/EM-15.md#中文)或[放开入口的证明](../tasks/EM-16.md#中文)。 | [程序](holes.py) · [测试](test_holes.py) · [核验](verify_holes.py) |
 | [小增量的二分图匹配](spread.md) · [English PDF](output/pdf/spread.pdf) | 复核[路径重接](../tasks/EM-13.md#中文)或[必须改动的边](../tasks/EM-14.md#中文)。返回非空截集时，仍需继续判定。 | [程序](spread.py) · [测试](test_spread.py) · [核验](verify_spread.py) |
@@ -164,6 +171,8 @@ python3 verify_wall.py
 python3 verify_support.py
 python3 -m unittest -v test_pins
 python3 verify_pins.py
+python3 -m unittest -v test_solid
+python3 verify_solid.py
 ```
 
 第一次尝试多个模数时可用 [EM-11](../tasks/EM-11.md#中文) 中的样例。固定群程序会枚举群元素，建议从小群开始。
@@ -176,6 +185,7 @@ python3 verify_pins.py
 - `verify_interpolation.py` 对照七行、八行、十一行输入及交换前两行后的每个系数。加 `--grid` 可检查两组构造共 150 个输入。
 - `verify_affine.py` 找到 192 个解，正负号各 96 个。整数多项式的 56 个系数全部为零。
 - `verify_toric.py` 检查 $3\le d\le12$ 的多组构造。一般的 $d$ 依赖笔记中的证明。
+- `verify_solid.py` 核对八点上有完美匹配的 4,649 张 BvN 图。装有 SymPy 时可运行 `python3 smith_solid.py`，在同一份图列表上用第二种方法复算。
 - `verify_lift.py` 覆盖 $K_{4,4}$ 的 65,536 个子图和 $K_6$ 的 32,768 个子图，另有一个 12 点反例。
 - `verify_five.py` 共检查 50,847 个扩张候选。分项结果见[分类表](five.md)。
 - `verify_mod3.py` 中每侧 3 点时有一个例外。每侧 4、5 点时，程序按对称性归类检查，没有例外。
@@ -196,7 +206,7 @@ python3 verify_holes.py
 
 ### 重建英文 PDF
 
-已生成的稿件见 [holes.pdf](output/pdf/holes.pdf)、[spread.pdf](output/pdf/spread.pdf)、[fixed-group.pdf](output/pdf/fixed-group.pdf)、[mod3.pdf](output/pdf/mod3.pdf)、[mod4.pdf](output/pdf/mod4.pdf)、[klein.pdf](output/pdf/klein.pdf) 和 [unbounded.pdf](output/pdf/unbounded.pdf)。如要重建，需安装 ReportLab 和 Tectonic，在 `research/` 内先生成矢量图，再编译 TeX。
+已生成的稿件见 [solid.pdf](output/pdf/solid.pdf)、[holes.pdf](output/pdf/holes.pdf)、[spread.pdf](output/pdf/spread.pdf)、[fixed-group.pdf](output/pdf/fixed-group.pdf)、[mod3.pdf](output/pdf/mod3.pdf)、[mod4.pdf](output/pdf/mod4.pdf)、[klein.pdf](output/pdf/klein.pdf) 和 [unbounded.pdf](output/pdf/unbounded.pdf)。如要重建，需安装 ReportLab 和 Tectonic，在 `research/` 内先生成矢量图，再编译 TeX。
 
 ```sh
 python3 -m pip install reportlab
@@ -207,6 +217,8 @@ python3 draw_klein.py
 python3 draw_group.py
 python3 draw_spread.py
 python3 draw_holes.py
+python3 draw_solid.py
+tectonic --outdir output/pdf solid.tex
 tectonic --outdir output/pdf holes.tex
 tectonic --outdir output/pdf spread.tex
 tectonic --outdir output/pdf fixed-group.tex

@@ -1,0 +1,591 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{526873}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Local relations for perfect matchings on Birkhoff--von Neumann graphs}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 14 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Local relations for perfect matchings}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{accent}\fontsize{15}{17}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\pic}[3]{\par\nobreak\IfFileExists{tmp/pdfs/#1.pdf}{\centerline{\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}}}{}\nobreak
+{\small\color{muted}#3\par}}
+\newcommand{\gr}{\Gamma}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wn}{\operatorname{ord}}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\RR}{\mathbf R}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13.2}{13.2}{8.6}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{13.2}{18.8}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+{\fontsize{24}{28}\selectfont\bfseries Local relations for perfect matchings\\on Birkhoff--von Neumann graphs\par}
+\vspace{4pt}
+\claim{Motivation}
+\href{https://chaoxu.prof/pages/open-problems.html}{Chao Xu's Problem 1}
+asks for a deterministic polynomial algorithm to find out whether a
+perfect matching can have a prescribed number of red edges.
+We address a restricted case and a related question about integral
+relations. The unrestricted problem remains open.
+
+\sect{1 \enspace Two local tests}
+
+Write $m_M$ for the incidence vector of a perfect matching $M$ in a
+finite undirected loopless multigraph $G$. Two matchings are adjacent
+if their symmetric difference is one cycle, possibly a digon. Call
+$G$ Birkhoff--von Neumann (BvN) if
+\[
+ P(G)=\operatorname{conv}\{m_M\}
+   =\{x\ge0:\textstyle\sum_{e\ni v}x_e=1\text{ for every vertex }v\}.
+\]
+This includes bipartite graphs, odd wheels and some M\"obius ladders.
+
+\claim{Theorem 1}
+Let $G$ be BvN and let $f$ assign a value in any abelian group to
+each perfect matching. Then $f(M)=c+\sum_{e\in M}a_e$ for some group
+elements $c,a_e$ if and only if both tests below hold.
+
+\textbf{Context.} For adjacent pairs $(M,N)$ and $(M',N')$,
+\[
+ m_N-m_M=m_{N'}-m_{M'}\ \Longrightarrow\
+ f(N)-f(M)=f(N')-f(M').
+\]
+\textbf{Triples.} For six distinct, pairwise adjacent matchings, if
+the sum of the first three incidence vectors equals the sum of the
+other three, then the sums of their values agree.
+
+\pic{solid-triples}{0.91}{The two decompositions of $K_{3,3}$ into three matchings. Each side uses every edge once. This is the only base case requiring the second test.}
+
+\newpage
+\sect{2 \enspace The integer lattice matters}
+
+Let $B$ have columns $(1,m_M)$. Theorem 1 implies that the
+two types of relations generate $\ker_{\ZZ} B$ as an abelian group.
+Indeed, quotient the free abelian group on the matchings by the
+displayed types of relations. Taking $f(M)$ equal to the class of the
+corresponding generator, Theorem 1 implies every element of the kernel
+vanishes in this quotient.
+
+The distinction between rational and integer span is visible already
+on $K_{4,4}$. Context relations have the full rank 14 but index two
+in the kernel. Adding the triples makes the index one. Section 11
+gives a reproducible check. Integer generation allows subtraction
+of arbitrary relations. Whether one can perform exchanges keeping
+every multiplicity nonnegative throughout is a separate question.
+
+\claim{Theorem 2}
+Fix $s$. Give a BvN graph binary-encoded integer edge weights $w$,
+possibly negative. Suppose there are at most $s$ distinct nonzero
+absolute changes $|w(N)-w(M)|$ between adjacent matchings.
+There is a deterministic polynomial-time algorithm for deciding
+and finding a perfect matching of a prescribed weight. The list of
+changes is unnecessary.
+
+The proof extends to graphs whose matching covered components
+decompose along tight cuts into braces, solid bricks and other bricks
+of order at most a fixed $b$. The polynomial degree may depend on
+$s,b$. Even on a bipartite graph, $s$ need not be bounded. If only
+diagonal edges are blue in $K_{n,n}$, one flip from the diagonal
+can give any number of red edges from $2$ through $n$.
+
+\sect{3 \enspace An integral facet argument}
+
+Edge deletion preserves BvN since it imposes a coordinate zero on
+both polytopes. Let $F$ be a nonempty face obtained by deleting
+edges. Every integral vector $z$ in the direction space of $F$ is
+an integer combination of differences of vertices in $F$.
+
+Indeed, let $y$ be the sum of the $k$ vertices of $F$. Then $ty+z$
+is nonnegative for a sufficiently large integer $t$ and has all
+degrees $tk$. Dividing by $tk$ shows that the support contains a
+perfect matching. Subtract one such matching and repeat until all
+$tk$ have been extracted. Comparing this decomposition with the one
+of $ty$ proves the assertion. \finish
+
+\newpage
+\sect{4 \enspace The covering lemma}
+
+Call $e$ a facet edge if $P_e=P(G)\cap\{x_e=0\}$ is a facet of
+$P(G)$. Suppose $e$ occurs in some matching and is avoided by another.
+If on $P_e$ all other coordinates that were usable are still usable,
+then $e$ is a facet edge. An average of all matchings avoiding $e$
+is strictly positive there, except on $e$ and on coordinates that
+vanished identically. Use the description by degree equations and
+nonnegativity. The same argument works if exactly one more coordinate
+$p$ is lost and $x_p=x_e$ on $P(G)$.
+
+Assume $f$ has a constant plus edge labels on each proper edge
+deletion. Choose a facet edge $e$. Extend the representation on
+$G-e$ by zero at $e$ and subtract it from $f$. The resulting
+function $g$ is zero on all matchings avoiding $e$. If $g$ is
+constant on the matchings using $e$, put this constant on $e$
+and we are done.
+
+\claim{Covering lemma}
+For any two matchings $X,Y$ using $e$ with $g(X)\ne g(Y)$, their
+union contains every facet edge of $G-e$.
+
+Otherwise both avoid such an edge $p$. If $P(G)$ has dimension $d$,
+then $P_e\cap P_p$ has dimension $d-2$. As $P_p$ also contains an
+$e$-matching, its dimension is $d-1$. The vector $m_X-m_Y$ lies in
+its direction space and has $e$-coordinate zero. Hence it belongs
+to the direction space of $P_e\cap P_p$. By Section 3 it is an
+integer sum of differences on this intersection. Now $g$ has an
+edge representation on $P_p$ and vanishes on the intersection.
+Consequently $g(X)-g(Y)=0$, a contradiction. \finish
+
+No division in the group is needed. The proof of the nonbipartite
+case below adapts the strategy of de Carvalho, Lucchesi and Murty
+(CLM) in Sections 6--7 of [1]. Their original object is a Pfaffian
+orientation. The covering lemma supplies the implication needed
+here for arbitrary group values. All CLM numbers refer to the
+technical report version.
+
+\newpage
+\sect{5 \enspace Reduction along tight cuts}
+
+Necessity in Theorem 1 is immediate. For sufficiency induct on
+$|V|+|E|$. The cases of at most one matching are immediate. Delete
+unused edges. For disconnected graphs fix a matching on all but
+one component and use induction there. Each component is BvN since
+the other components have matchings. Context independence along
+individual cycle flips makes these representations additive up to
+a constant. For parallel edges, keep one representative and restore
+the other labels by the fixed increments on digons.
+
+The remaining graph is matching covered, meaning connected with
+every edge usable. A tight cut meets every perfect matching once.
+For a nontrivial tight cut both shores have at least two vertices.
+Contract each shore in turn, keeping cut edge identities and
+discarding loops. Each contraction is matching covered and BvN.
+Indeed, any fractional perfect matching of one contraction extends
+by mixing completions in the other with probabilities given by the
+cut coordinates. Decompose in the original graph and use tightness
+to project each matching back.
+
+Matchings correspond to pairs $(M_1,M_2)$ choosing the same cut
+edge $a$. On side $i$ choose a linear objective separating all
+matchings. For each $a$ minimize this same objective subject to
+using $a$, obtaining $L_i(a)$. For distinct $a,a'$ these
+representatives differ only on the cycle through the contracted
+vertex. A further cycle would improve one of the two choices.
+
+Pairing a matching on one side with its opposite representative
+is an injective affine map on incidence vectors. Every internal
+coordinate on the other side is a sum of cut coordinates. Adjacent
+matchings still differ by one cycle. For distinct cut edges the
+two cycles through the contracted vertices splice into one.
+Consequently both local tests pass to the two restrictions.
+Use induction and the identity
+\[
+ f(M_1,M_2)=f(M_1,L_2(a))+f(L_1(a),M_2)-f(L_1(a),L_2(a)).
+\]
+It follows by flipping one cycle at a time with $a$ fixed. The
+last term depends only on $a$ and can be put on that edge.
+
+This gluing argument works whenever the terminal blocks have the
+required representations, even without BvN at the root.
+
+\newpage
+\sect{6 \enspace A bipartite terminal block}
+
+A bipartite block with no nontrivial tight cut is a brace.
+In a simple brace with $n\ge3$ vertices on each side, every set
+of $1$ to $n-2$ rows has at least two more neighbors than its size.
+Equality in Hall's inequality violates connectedness and full edge
+support. One extra neighbor would give a nontrivial tight cut.
+The same holds for columns. In particular any two disjoint edges
+extend together by Hall's theorem.
+
+For $n\le2$ the claim is immediate. For $n=3$ the graph is $K_{3,3}$.
+Write $F_{ijk}$ for the value of a permutation. Set
+$c=F_{132}+F_{321}-F_{123}$, put zero on the last row and column,
+and use $F_{132},F_{321},F_{231},F_{312}$ each minus $c$ in positions
+$11,22,12,21$, respectively. Correctness for $F_{213}$ is exactly
+the triple condition in the figure on page 1.
+
+For $n\ge4$, deleting one edge leaves strict Hall inequalities on
+all nonempty proper row sets, hence full support. For sets of
+$n-1$ rows use the minimum column degree. If a row has degree four
+or higher, delete two edges $e,p$ at that row. Strict Hall still
+holds. On a set of two to $n-2$ rows including this row, apply
+expansion to the others. Thus $e$ and then $p$ are facet edges.
+Every matching using $e$ avoids $p$, so the covering lemma applies.
+A high-degree column works by symmetry.
+
+In the cubic case let $e=uv$ with $u$ a row. Choose a row $a$
+nonadjacent to $v$. At least two edges at $a$ can each be deleted
+along with $e$ while preserving strict Hall. Otherwise for two bad
+edges let $X_i$ be offending row sets and $T_i$ their remaining
+neighborhoods. Each loses two neighbors, so $u,a\in X_i$,
+$v\notin T_i$ and $|T_i|=|X_i|$. In $G-e$ the neighbors of the
+union lie in $T_1\cup T_2$, since each bad edge survives in the
+other deletion. The union is proper as it misses column $v$ in its
+neighborhood. Strict Hall gives
+$|T_1\cap T_2|<|X_1\cap X_2|$.
+
+Removing $u,a$ from the intersection and using expansion contradicts
+this if any row remains. Otherwise the two other neighbors of $u$
+suffice. Finally extend $e$ with the third edge at $a$. Compare this
+matching with any matching using $e$. They avoid a common good edge
+at $a$, so their $g$ values agree by the covering lemma.
+
+\newpage
+\sect{7 \enspace Reducing a brick to the cubic case}
+
+A nonbipartite terminal block is a brick. A separating cut has
+both contractions matching covered. A graph is solid if every
+separating cut is tight. A brick is 3-connected and bicritical.
+For bricks, solidity is equivalent to BvN and excludes two
+vertex-disjoint odd cycles whose complement has a perfect matching
+[2, Theorems 2.1--2.3]. Indeed, giving the cycles weight one half
+and the remaining matching weight one produces a fractional solution
+whose support contains no perfect matching.
+
+Let a simple BvN brick $G$ be a minimal counterexample.
+The three perfect matchings of $K_4$ are pairwise edge-disjoint,
+so $G$ has at least six vertices. Call an edge removable if its
+deletion leaves a matching covered graph. Such an edge is a facet
+edge here.
+
+Suppose $v$ has degree at least four. By CLM Corollary 6.14
+some incident $e$ is removable. Write $H=G-e$. It suffices to
+find a facet edge at $v$ in $H$. Every matching using $e$ avoids
+it, contradicting the covering lemma and minimality.
+
+By CLM Theorem 3.3, $H$ has one brick $K$ in its tight cut
+decomposition. If $H$ is a brick take $K=H$. Otherwise we use
+CLM Lemmas 6.2 and 6.5 as follows.
+
+\textbf{Inside a bipartite contraction.}
+If $v$ is on the same side as the marker, and distinct from it,
+in a bipartite contraction $J$ of a nontrivial tight cut of $H$,
+all its remaining edges are internal to that shore. At least
+three remain. By Lemma 6.5(ii) at most one is nonremovable in
+$J$. Choose a removable one. All cut edges remain usable on
+both sides, so every remaining edge is usable in $H$ after this
+deletion.
+
+\textbf{In the brick.}
+Otherwise $v$ is an original vertex in $K$. By Lemma 6.2(i),
+if $K\ne H$ there is just one marker $x$ in $K$ and the
+opposite contraction is bipartite. If $|V(K)|\ge6$, $K$ is
+BvN by Section 5 and Corollary 6.14 gives an incident removable
+$p$. If it crosses the cut it is also removable on the opposite
+side by Lemma 6.5(i). In both cases $p$ is a facet edge of $H$.
+
+\newpage
+\sect{8 \enspace Thin edges and a spanning cycle}
+
+If $K$ has four vertices in the preceding case, it has underlying
+graph $K_4$ and there must be a marker $x$. Choose $p=vx$.
+If it has a parallel copy use the preceding argument. Otherwise
+the opposite edge $q$ also has multiplicity one by simplicity of
+$G$. The two occur together. Removing both leaves all other edges
+usable in $K$. On the opposite shore only $p$ is removed, so
+Lemma 6.5(i) applies again. The equality $x_p=x_q$ persists in
+$H$, making $p$ a facet edge as required. This proves cubicity.
+
+There is no triangle. Contracting one would give a 3-edge-connected
+cubic graph. The vector with all entries one third satisfies
+Edmonds' odd cut description, so the contraction is matching
+covered. The other contraction is $K_4$. This would give a
+nontrivial separating cut of a solid brick, impossible
+(CLM Lemma 7.5). A triangle-free cubic graph on six vertices
+is $K_{3,3}$, so at least eight vertices remain.
+
+By the thin edge theorem (CLM Theorem 6.3), choose a removable
+edge $e=uv$ such that in $H=G-e$, contracting each of $u,v$
+with its two remaining neighbors gives a brick $K$. The exceptional
+triangular prism and Petersen graph each have two
+disjoint odd cycles covering their vertices. The two triples are disjoint
+paths since $G$ has no triangles. Write $Z$ for the four neighbors.
+The markers have degree four and all ordinary vertices have degree
+three.
+
+Both contractions are tight. The choice of external edge in each
+triple determines its internal matching, and the internal coordinate
+at one port is the sum of external coordinates at the other. Hence
+$K$ is BvN and the polytopes of $H$ and $K$ are affinely isomorphic.
+Facet edges of $K$ give facet edges of $H$.
+
+Each ordinary vertex sees at least two facet edges. For $|V(K)|\ge6$
+use CLM Corollary 6.15. At most one incident edge is outside
+removable classes. A removable doubleton consists of individually
+nonremovable edges whose joint deletion leaves a matching covered
+graph. Each implies the other, so both are facet edges. For four
+vertices only the marker pair is doubled and the two edges from
+each ordinary vertex to the markers have single opposite partners.
+
+\newpage
+\sect{9 \enspace The chords of the cycle}
+
+Normalize $g$ at this thin edge $e$. Two $e$-matchings with
+different values share only $e$. A common edge incident to an
+ordinary vertex would miss a facet edge there. A common edge inside
+$Z$ would join a neighbor of $u$ to a neighbor of $v$. In both
+matchings, flip the same square to remove $e$. The resulting
+values vanish and the increments agree, a contradiction.
+
+By flipping cycles one at a time find adjacent $e$-matchings $X,Y$
+with distinct values. Thus $C=X\triangle Y$ spans all vertices
+other than $u,v$. At each ordinary vertex, the two cycle edges
+are precisely the facet edges there by the covering lemma. Every
+other incident edge is a chord to an ordinary vertex, since the
+third edge at each vertex of $Z$ goes to $u$ or $v$.
+
+No matching using $e$ can use a chord. Compare it with whichever
+of $X,Y$ differs in value. At a chord endpoint the two matchings
+would cover only one of the two facet edges.
+
+\pic{solid-chords}{0.96}{A chord joining opposite parities, or a crossing pair of chords of opposite types, can be used with $e$. In the third picture the two odd cycles have a matchable complement.}
+
+A chord must have ends of the same parity along $C$, since otherwise
+one may use it and match the interiors of the two arcs. Suppose
+one chord joins even positions and one joins odd positions.
+If they cross, the four endpoints alternate in parity, so we can
+use both and match every intervening interval. Otherwise each chord
+closes an odd cycle along the arc avoiding the other chord. The
+remaining two intervals have even order and can be matched together
+with $e$, violating BvN.
+
+Therefore every chord has the same type. At least one exists as
+there are ordinary vertices. The opposite parity class lies entirely
+in $Z$, so $|C|\le8$. On six vertices a same-parity chord would
+give a triangle.
+
+\newpage
+\sect{10 \enspace Two final graphs and the sign test}
+
+Number the eight-cycle so that $Z=\{1,3,5,7\}$. Avoiding triangles
+forces the chords $04,26$. Write $u=8$ and $v=9$. Up to symmetry
+there are just two ways to choose the neighbors of $8$ on the
+cycle. Both give disjoint pentagons covering the graph.
+
+\pic{solid-pentagons}{0.99}{The highlighted pentagons partition the vertices. Gray edges complete each cubic graph. Labels stay fixed when the vertices are moved to display the obstruction.}
+
+The left cycles are $(0,1,2,6,7)$ and $(3,4,5,9,8)$. The right
+cycles are $(0,1,2,3,4)$ and $(5,6,7,9,8)$. Each pair contradicts
+BvN, proving Theorem 1. \finish
+
+\sect{A corollary for Pfaffian orientations}
+
+For BvN graphs with perfect matchings, context relations alone
+generate the full integer kernel exactly when the graph is Pfaffian.
+
+Indeed, if $G$ is Pfaffian, edge deletion preserves that property
+whenever matchings remain. So do passage to components and tight
+cut contractions, by CLM Theorem 2.6. Hence the only step using
+the triple condition, the non-Pfaffian $K_{3,3}$ base case,
+cannot occur. Apply the quotient argument of Section 2.
+
+Conversely, fix any orientation and take the signs of the matching
+terms in its Pfaffian, written additively modulo two. Flipping
+a given alternating cycle always produces the same sign ratio,
+since common outside pairs may be moved to the end of the permutation.
+If the context relations generate the kernel, these values pass
+the triple test as well. By Theorem 1 the signs are a constant
+plus edge labels modulo two. Reversing the edges with label one
+makes all terms have the same sign. \finish
+
+\newpage
+\sect{11 \enspace Finite checks}
+
+The accompanying \texttt{verify\_solid.py} uses the Python standard
+library. It generates simple graphs by adding a minimum-degree
+vertex and identifying isomorphic graphs by recursive refinement.
+Within the first block of vertices agreeing on previous adjacency
+columns, maximize the vector of neighbor counts into all current
+blocks. Split by adjacency to this new vertex and try all ties,
+skipping equivalent transpositions. The sequence of counts recovers
+a labeled representative, and taking the lexicographic maximum
+removes dependence on the input order.
+
+A fractional obstruction is a spanning partition into single edges
+and odd cycles with at least one cycle. This criterion is exact.
+In an extreme point a support component with a leaf is a single
+edge. Otherwise minimum degree two and independence of its incidence
+columns force a cycle. Even cycles violate independence. On an odd
+cycle all entries must be one half.
+
+{\small
+\begin{center}
+\begin{tabular}{r|rrrrrr}
+Order & All & With PM & BvN & Relations & Rank gap & Index gap\\ \hline
+2 & 2 & 1 & 1 & 0 & 0 & 0\\
+4 & 11 & 6 & 6 & 0 & 0 & 0\\
+6 & 156 & 101 & 76 & 4 & 4 & 0\\
+8 & 12,346 & 10,413 & 4,649 & 1,127 & 467 & 31
+\end{tabular}
+\end{center}}
+
+The BvN column counts only graphs with perfect matchings.
+The next column counts those among them with nonzero kernel.
+The last two columns distinguish insufficient rank from full rank
+with index greater than one using context relations alone.
+Of the 4,649 graphs at order eight, 4,552 are nonbipartite.
+
+The checker tests every generated relation against $B$, then
+uses unimodular row and column operations. With both types of
+relations all nonzero diagonal entries are one. Their number
+attains the upper bound on nullity obtained from a modular rank
+lower bound for $B$. This certifies the integer kernel in every
+tested BvN instance. Additional checks include M\"obius ladders
+of orders 8, 12 and 16, and three graphs outside the class on
+which the conclusion fails. These are finite cross-checks only.
+
+A second implementation, \texttt{smith\_solid.py}, reuses the graph
+list but enumerates pairings, odd obstructions and equal edge
+multisets separately. SymPy's Smith normal form gives the same counts.
+In all 31 full-rank exceptions at order eight the index is exactly two.
+
+\newpage
+\sect{12 \enspace Compressing changes by short relations}
+
+For the moment suppose that all nonzero absolute changes on
+adjacent matchings are known, say $S=\{s_1,\ldots,s_t\}$ with
+$0<t\le s$. Take $L=3$. Form the matrix whose rows are all
+$z\in\ZZ^t$ with $\|z\|_1\le L$ and $\sum_i z_i s_i=0$.
+Choose integer columns spanning its rational kernel. For a basis,
+clear denominators in a full-rank pivot system by Cramer's rule.
+The coordinates can be bounded by $D=s!L^s$.
+
+Call row $i$ of this basis matrix $\phi(s_i)$, padding with zeros
+to length $s$. Extend by oddness and put $\phi(0)=0$. Every signed
+relation of length at most $L$ is preserved. Since the column of
+original changes is in the kernel, there exists a rational vector
+$\lambda$ such that $\lambda\cdot\phi(d)=d$ for each possible
+directed change $d$.
+
+Assign to an oriented edge $M\to N$ of the perfect matching
+polytope the vector $\phi(w(N)-w(M))$. Adjacency is exactly a
+one-cycle flip. Indeed, several cycles give alternative pairs with
+the same midpoint, and for one cycle restricting to the union leaves
+only the two matchings.
+
+These vectors integrate to a function $f$ with $f(M_0)=0$ at a
+fixed reference matching. To see this, project any two-dimensional
+face injectively onto two of its coordinates. Its vertices project
+to distinct corners of the unit square. Triangles use a three-term
+relation. Quadrilaterals are parallelograms so opposite increments
+cancel. The two-face boundaries generate the integral cycle space
+of the graph of a polytope, since the polytope is contractible
+and cells of higher dimension do not change first homology.
+
+By construction $f$ passes the context test. For the triple test
+pair the first three matchings with the other three in any order.
+Each pair is adjacent and the three changes sum to zero. Thus
+Theorem 1 represents $f$ by vector edge labels and a constant.
+In particular,
+\[
+ \lambda\cdot f(M)= w(M)-w(M_0)
+ \quad\text{and}\quad \|f(M)\|_\infty\le |V|D/2,
+\]
+by flipping the cycles of $M_0\triangle M$ individually.
+
+\newpage
+\sect{13 \enspace Finding the labels without the list}
+
+Find a perfect matching $M_0$, or report infeasibility.
+Construct an affine basis of matching vectors starting there.
+For each basis direction of the orthogonal complement of the
+current difference span, minimize and maximize over perfect
+matchings. A value different from that at $M_0$ gives a new
+independent direction. If all tests fail we have an affine basis.
+Only polynomial bit lengths are needed for these rational systems
+on incidence differences.
+
+From $M_0$ to each basis matching flip the cycles of their symmetric
+difference one at a time. Record just the nonzero absolute changes
+encountered, forming $T\subseteq S$. If $T$ is empty all matching
+weights coincide by affine spanning.
+
+Try every assignment of vectors in $[-D,D]^s\cap\ZZ^s$ to $T$.
+This is a constant number of guesses for fixed $s$. Extend each
+guess by oddness and zero, and solve
+$\lambda\cdot\phi(t)=t$ for $t\in T$, keeping any rational
+solution if one exists. Sum the guessed vectors along the recorded
+paths. Solve for rational vector edge labels and a constant giving
+these values on the basis.
+
+For the correct guess both systems have solutions. Every solution
+to the second agrees with $f$ on all matchings by affine spanning.
+The identity with $\lambda$ holds on the same basis and therefore
+extends to all matchings for any chosen solution of the first system.
+
+Enumerate all integer vectors $y$ in $[-|V|D/2,|V|D/2]^s$ with
+$\lambda\cdot y=r-w(M_0)$. Apply the bounded vector matching
+algorithm [3] to each target. That result permits rational edge
+labels with integral sums on matchings. It fixes the dimension
+and the change bound on individual flips. Both are constants here.
+
+For an incorrect guess enforce the same finite direction sets,
+enumeration boxes, depth and polynomial running-time bounds.
+Skip inconsistent systems and verify each proposed witness directly
+against the original graph and weights. The correct guess ensures
+completeness and verification ensures soundness. \finish
+
+\newpage
+\sect{14 \enspace Extension and limits}
+
+More generally discard edges in no perfect matching and split into
+components. Suppose some tight cut decomposition of each component
+ends in braces, solid bricks or other bricks of order at most a fixed
+$b$. Set $m=\binom b2$ and replace $L$ by $\max(3,(m+1)m!)$.
+
+Use the same integration as before. Restrict to smaller graphs by
+the affine, adjacency-preserving completions in Section 5.
+A restricted scalar objective is still a sum of edge weights up
+to a constant. The increment of the restricted vector function on
+a flip is still $\phi$ applied to that scalar change. Parallel
+copies can again be handled by their digons.
+
+On a remaining simple brick of order at most $b$, take a basis
+of the adjacent differences $m_N-m_M$ of rank $h\le m$.
+Choose $h$ independent coordinates. Express any other difference
+in the basis and clear denominators. Since entries are $0,1,-1$,
+the resulting integer relation has sum of absolute coefficients
+at most $(h+1)h!$ by expansion of minors. It induces a scalar
+relation of the same length, so the transformed increments obey
+it too. Hence a rational linear map on the difference span gives
+all the increments. Integrate along paths to get the required
+affine representation.
+
+Apply Theorem 1 on the other blocks and glue the affine functions.
+Their values on matchings are integral by construction. The algorithm
+needs neither the decomposition nor a test for BvN. For arbitrary
+bricks the issue is real. Even three distinct changes can prevent
+a bounded affine encoding in general graphs [4].
+
+\sect{References}
+{\small
+[1] M. H. de Carvalho, C. L. Lucchesi and U. S. R. Murty.
+\href{https://www.facom.ufms.br/wp-content/uploads/2015/11/minimal.pdf}{A Generalization of Little's Theorem on Pfaffian Orientations}. Technical Report 10-01, 2010.
+
+[2] T. Zhang and W. Li. \href{https://arxiv.org/abs/2612.07227}{The Maximum Size of Simple Solid Bricks}. Section 2.
+
+[3] \href{https://github.com/fermionoid/deterministic-exact-matching/blob/main/research/vector-projection.md}{Fixed-dimensional vector matching}. Companion draft.
+
+[4] \href{https://github.com/fermionoid/deterministic-exact-matching/blob/main/research/unbounded.md}{Two rigid decompositions and unbounded degree}. Companion draft, Section 4.\par}
+\end{document}

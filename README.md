@@ -30,6 +30,7 @@ A perfect matching covers each vertex exactly once. Color the horizontal edges o
 
 | Topic | A question to check |
 | --- | --- |
+| [Local relations beyond bipartite graphs](research/solid.md) · [English PDF](research/output/pdf/solid.pdf) | Fixed numbers of distinct changes on Birkhoff–von Neumann graphs. Can a rank calculation miss an integer obstruction? [Try 24 permutations](tasks/EM-18.md). |
 | [Two pins modulo 3](research/two-pins.md) | Can two required edges force a single matching sum? Try [a proof or a SAT audit](tasks/EM-17.md). The question is open beyond the finite checks. |
 | [Deleting vertices in general graphs](research/holes.md) · [English PDF](research/output/pdf/holes.pdf) | Can a previously unusable edge become essential? [Try the eight-cycle](tasks/EM-15.md), or [audit the proof](tasks/EM-16.md). The exponent depends on how many vertices must be removed to make all perfect matchings have equal weight. |
 | [Costs near the minimum](research/spread.md) · [English PDF](research/output/pdf/spread.pdf) | Can [six path combinations](tasks/EM-13.md) rule out a cut? Check which [reference edges](tasks/EM-14.md) a solution must change. The test can leave the target undecided. |
@@ -100,6 +101,7 @@ $$|M\cap R|=r\,?$$
 
 | 方向 | 值得检查的一步 |
 | --- | --- |
+| [非二分图上的局部关系](research/solid.md) · [English PDF](research/output/pdf/solid.pdf) | 在 Birkhoff–von Neumann 图上，限制改变量的种数。只算秩会漏掉什么？[试试 24 个排列](tasks/EM-18.md#中文)。 |
 | [固定两条边的模 3 猜想](research/two-pins.md) | 两条必选边足以确定匹配的余数吗？可以[一人试证明，一人核对 SAT 编码](tasks/EM-17.md#中文)。更大规模仍然开放。 |
 | [一般图的删点算法](research/holes.md) · [English PDF](research/output/pdf/holes.pdf) | 原来用不上的边会变成必选边吗？可以[试八环](tasks/EM-15.md#中文)或[复核证明](tasks/EM-16.md#中文)。多项式次数依赖删去多少个点才能让余图所有完美匹配同权。 |
 | [最小值附近的增量](research/spread.md) · [English PDF](research/output/pdf/spread.pdf) | [六种路径组合](tasks/EM-13.md#中文)能否排除一个割？检查目标解必须改动的[参考边](tasks/EM-14.md#中文)。有些实例筛查后仍需进一步判定。 |
