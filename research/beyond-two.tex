@@ -1,0 +1,638 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{526873}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Additive labels and balanced cycles beyond base two}]{hyperref}
+\setlength{\emergencystretch}{1em}\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 15 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Additive labels and balanced cycles beyond base two}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{accent}\fontsize{15}{17}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\pic}[3]{\par\nobreak\IfFileExists{tmp/pdfs/#1.pdf}{\centerline{\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}}}{}\nobreak
+{\small\color{muted}#3\par}}
+\newcommand{\gr}{\Gamma}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wn}{\operatorname{ord}}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\RR}{\mathbf R}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13.2}{13.2}{8.6}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{13.2}{18.8}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\ch}[1]{\chi^\lambda((#1))}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\calA}{\mathcal A}
+\newcommand{\Om}{\Omega}
+{\fontsize{24}{28}\selectfont\bfseries Additive labels and balanced cycles\\
+beyond base two\par}
+\vspace{5pt}
+Give each edge of $K_{n,n}$ a label $a_{ij}$ in an abelian group $G$.
+A simple cycle is balanced if its alternating sum is zero. Assume
+\[
+  \text{no simple cycle of length divisible by four is balanced.} \tag{*}
+\]
+Write $a(\pi)=\sum_i a_{i,\pi(i)}$ for the sum of a matching.
+For independent uniform $\pi,\sigma\in S_n$, set
+$p=\PP\{a(\pi)=a(\sigma)\}$.
+
+\claim{Theorem}
+For all sufficiently large $n$, uniformly in $G$ and the labels,
+\[
+                 p\le(2+2^{-256})^{-n}.                         \tag{1}
+\]
+Thus at least $(2+2^{-256})^n$ distinct sums occur, by Cauchy--Schwarz.
+The numerical constant records slack in the argument. No useful starting
+size is claimed.
+
+\sect{Why the structure of the labels matters}
+If one colors permutations arbitrarily, their two signs already separate
+all pairs differing by a single even cycle. For additive labels we can
+turn a typical group character $\xi$ into a matrix of unit phases
+$(\xi(a_{ij}))$. We prove that a linear operator norm occurs with
+exponentially small probability. This gives an exponential bound on the
+mass of long rows in a distribution on partitions. A weighted sum over
+long cycles then gives (1).
+
+The proof starts from a weaker estimate proved on pages 2--4. Pages
+5--9 establish the norm estimate. Pages 10--12 finish the argument.
+Pages 13--14 explain the application to fixed determinant tests.
+
+The motivating question is \href{https://chaoxu.prof/pages/open-problems.html}
+{Chao Xu's Problem 1}. General deterministic Exact Matching remains open.
+This is a research draft awaiting independent review.
+
+\newpage
+\sect{1 \quad Distribution on partitions}
+
+It suffices to consider finite $G$. The labels generate a finitely
+generated abelian group, and reduction of each free coordinate modulo
+a large integer preserves the relevant equalities of sums. All logarithms
+in this note are natural unless marked otherwise.
+
+We recall the character method of
+\href{https://arxiv.org/abs/1702.05773}{Kane, Lovett and Rao} and
+\href{https://arxiv.org/abs/2007.05841}{Coregliano and Jeronimo}.
+Write $\chi^\lambda$ for the irreducible character of $S_n$ indexed by
+$\lambda\vdash n$ and $f^\lambda$ for its dimension. Use $\EE_=$ for
+expectation conditional on $a(\pi)=a(\sigma)$. Put
+\[
+ \theta=\sigma^{-1}\pi,\quad X_\lambda=\EE_=\chi^\lambda(\theta),
+       \qquad \Pi_\lambda=p f^\lambda X_\lambda .
+\]
+Conditional on the common sum, the permutations are independent with
+the same distribution. For a unitary representation the conditional
+expected character is the squared Frobenius norm of its mean matrix.
+Thus $X_\lambda\ge0$. The regular character yields
+\[
+       \sum_\lambda f^\lambda X_\lambda=n!\,\PP_=(\theta=1)=1/p.
+\]
+Consequently $\Pi$ is a probability distribution and $\Pi_{(n)}=p$.
+
+\claim{Even cycles}
+Write $(c)$ for a single $c$-cycle with the other points fixed.
+For even $2\le c\le n$ this class is missing under the conditioning,
+since it would give a balanced $2c$-cycle. Column orthogonality gives
+\[
+ \sum_\lambda X_\lambda\ch c=0,\qquad
+             \EE_\Pi\frac{\ch c}{f^\lambda}=0.                  \tag{2}
+\]
+
+\claim{Reducing the size by one}
+Fix a row. The distribution of the sum is an average over its possible
+images of translations of the smaller distributions. Since the collision
+probability is the squared Euclidean norm, some submatrix of order
+$n-1$ has collision probability at least $p$ by convexity.
+This lets us reduce to even sizes, absorbing the loss with slack in
+the exponent.
+
+\newpage
+\sect{2 \quad Moments and long columns}
+
+Write $(x)_j=x(x-1)\cdots(x-j+1)$ and $F$ for the number of fixed
+points of $\theta$. Let $f^{\lambda/\nu}$ count standard skew tableaux,
+with value zero on invalid shapes. A number in the denominator of a
+skew shape denotes a row. Write $\lambda'$ for the transpose.
+
+The permutation action on $(n-b)$-tuples of distinct points has
+character $(F)_{n-b}$. Branching, and then twisting by the sign, give
+\[
+ \begin{aligned}
+ \EE_=(F)_{n-b}&=\sum_\lambda f^{\lambda/(b)}X_\lambda,\\
+ \EE_=[\sg(\theta)(F)_{n-b}]&=\sum_\lambda f^{\lambda/(b)}X_{\lambda'}.
+ \end{aligned}                                                   \tag{3}
+\]
+The notation $\EE_=$ always indicates conditioning. To bound the
+signed expression, first fix the common positions and images.
+On the remaining $b$-square submatrix let $N_g$ be the signed number
+of permutations of sum $g$. For a uniform group character $\xi$,
+\[
+ \sum_g |N_g|^2=\EE_\xi|\det(\xi(a_{ij}))_{i,j}|^2\le b^b.
+\]
+This is Fourier orthogonality followed by Hadamard's inequality.
+
+There are $\binom nb^2$ choices of the remaining sets. Each has
+$(n-b)!$ common bijections on the complement and $(n-b)!$ orderings
+of its positions. The signs on the common part cancel. Dividing by
+$(n!)^2p$ yields
+\[
+     0\le \EE_=[\sg(\theta)(F)_{n-b}]\le b^b/((b!)^2p).           \tag{4}
+\]
+
+If $\lambda=(b,\mu)$, then $f^{\lambda/(b)}=f^\mu$ and
+$f^\lambda\le\binom nb f^\mu$ by choosing the entries below the first
+row. Thus nonnegativity in (3) gives, writing $L=\lambda'_1$,
+\[
+ \Pi\{L>n/\sqrt{\log n}\}
+     \le\sum_{b>n/\sqrt{\log n}}\binom nb\frac{b^b}{(b!)^2}
+     \le e^{-\Omega(n\sqrt{\log n})}.                            \tag{5}
+\]
+Use $\binom nb\le 2^n$ and $b!\ge(b/e)^b$ for the last inequality.
+
+\newpage
+\sect{3 \quad The initial collision estimate}
+We first prove the weaker but uniform estimate
+\[
+                           p\le2^{33}2^{-n/2}.                   \tag{6}
+\]
+Suppose otherwise. Among even square submatrices maximize
+$p_m2^{m/2}$, where $p_m$ is their collision probability. By page 2 the
+maximum exceeds $2^{32}$, so $m\ge64$ and $p_m\ge 2^{-m/2}$. Now use the
+chosen submatrix and its conditional distribution.
+
+For every even $h<m$ we have $\EE_=(F)_h\le2^{h/2}$. Indeed two
+uniform permutations agree on any fixed ordered $h$-tuple with probability
+$1/(m)_h$. Given the common images, collision on the residual square
+has probability at most $2^{h/2}p_m$. Sum over the tuples and condition.
+
+On an $m$-cycle only hooks $(m-j,1^j)$ have nonzero character, with
+value $(-1)^j$, by the
+\href{https://www.symmetricfunctions.com/murnaghanNakayama.htm}{ribbon rule}.
+Write $H_j$ for their $X$ coefficients. Then $H_0=1$, and taking $h=2$
+in (3) gives $H_1\le(2-1)/2=1/2$. For odd $3\le j\le(m-4)/2$ take
+$h=2j+2$. The remaining first row is disjoint in columns from the leg,
+so the multiplicity is $\binom{2j+2}j$. Hence
+\[
+                    H_j\le 2^{j+1}/\binom{2j+2}j.
+\]
+The first bound is $2/7$. The ratio at step two is
+$(j+1)(j+4)/((2j+3)(2j+5))<1/3$, giving a sum at most $3/7$.
+For the remaining odd $j$ take $b=j+1\ge m/2$ in the signed formula.
+The transposed hook has first row $b$. By (4) the sum is at most
+\[
+            \sum_{b\ge m/2}^m 2^{m/2}(e^2/b)^b
+                      \le m(30/m)^{m/2}<1/14 .
+\]
+Thus $\sum_j(-1)^jH_j>0$, contradicting (2). \finish
+
+On a partial square, assign each missing entry a separate new group
+coordinate, keeping old labels zero in these coordinates. Any cycle
+using a new entry is unbalanced. Thus the count of ordered equal-sum
+pairs of present perfect matchings is also bounded by $(n!)^2$ times (6).
+
+\newpage
+\sect{4 \quad A sum over all matchings}
+
+Let $H$ be a bipartite graph with $t$ vertices per side satisfying (*).
+Write $z_e=\xi(a_e)$ and $u=2^{-10}$. Consider every matching, including
+the empty one, in
+\[
+            Z_H(\xi)=\sum_{M}(u/t)^{|M|}\prod_{e\in M}z_e.
+\]
+
+\claim{Uniform upper bound}
+All norms and expectations on group characters use uniform probability
+unless otherwise specified. For fixed sets of $b$ rows and $b$ columns
+the squared $L^2$ norm of the corresponding permanent is the number of
+ordered equal-sum pairs. Group by these two sets. By (6) and the triangle
+inequality,
+\[
+ \|Z_H\|_2\le 2^{17}\sum_{b=0}^t
+          \binom tb^2 b!(u/t)^b 2^{-b/4}
+   \le 2^{17}\exp(2^{-1/4}ut).                                   \tag{7}
+\]
+
+\claim{Pointwise lower bound}
+For arbitrary unit phases we have
+\[
+           \log|Z_H|\ge (u/t)\sum_{e\in H}\Re z_e-8u^2t.          \tag{8}
+\]
+In every subgraph $D$ still use the same $u/t$. For $v\in D$ let
+$R(D,v)=Z_D/Z_{D-v}$. Separating an unused vertex from the choices of its
+partner gives
+\[
+      R(D,v)=1+\sum_{vw\in D}\frac{(u/t)z_{vw}}{R(D-v,w)}.
+\]
+By induction, $|R-1|\le u/(1-2u)\le2u$, which proves nonvanishing at
+the same time. Replacing each reciprocal by 1 introduces total error
+at most $2u^2/(1-2u)\le3u^2$ in that ratio.
+
+For $|y|\le2u$ the logarithmic series gives
+$\log|1+y|\ge\Re y-|y|^2$. Delete just the $t$ row vertices in order.
+Each edge occurs once and the residual graph has no edges. Summing the
+bounds on the logarithms of the ratios proves (8). \finish
+
+The estimates will conflict if $H$ is nearly complete and its phases
+have real parts near one on a distribution of moderate density.
+
+\newpage
+\sect{5 \quad Increasing the bias of a set of characters}
+Let $\calA\subseteq\widehat G$ have positive density $\alpha$. Let
+$S\subseteq G$, $\delta=2^{-21}$, and assume that
+\[
+              \EE_{\xi\in\calA}\Re\xi(s)\ge\delta
+                      \quad(s\in S).
+\]
+There exists a nonnegative density $g$ on $\widehat G$ such that
+\[
+ \begin{aligned}
+ \EE g&=1,\qquad\log\|g\|_\infty\le 2^{52}\log(1/\alpha),\\
+ \EE\,g(\xi)\Re\xi(s)&\ge1-2^{-10}\qquad(s\in S).
+ \end{aligned}                                                   \tag{9}
+\]
+The support of $g$ may extend outside $\calA$. We give a self-contained
+argument. The first step is related to
+\href{https://arxiv.org/abs/1508.07109}{Lee's approach to covering the
+large spectrum with generalized Riesz products}.
+
+\claim{A finite product}
+Start with $f=1$. While some $Y(\xi)=\Re\xi(s)$ with $s\in S$ has
+$\EE fY<\delta/2$, multiply $f$ by $(1+\theta Y)^2$ and normalize
+to mean one, with $\theta=\delta/6$.
+
+The quantity $\EE_{\calA}\log f$ increases by at least
+$\theta\delta-3\theta^2=\delta^2/12$ per step. Indeed
+$2\log(1+\theta Y)\ge2\theta Y-2\theta^2$ and the logarithm of the
+normalizing factor is at most $\theta\delta+\theta^2$. Jensen's
+inequality bounds the quantity by $\log(1/\alpha)$. Thus at most
+$D\le12\delta^{-2}\log(1/\alpha)$ steps are taken.
+
+Write $\sqrt f=\sum_v h_v\xi(v)$. Each factor $1+\theta Y$ is
+positive and has nonnegative Fourier coefficients. Thus $h_v\ge0$ and
+the support is contained in signed sums of the $D$ selected frequencies
+with coefficients $0,\pm1$. Moreover $Q(v)=h_v^2$ is a probability
+measure on $G$. For every $s\in S$ the stopping condition gives
+\[
+       \sum_v\sqrt{Q(v)Q(v+s)}=\EE f\Re\xi(s)\ge\delta/2.
+\]
+
+\newpage
+\sect{6 \quad Smoothing by convolution}
+Fix $s\in S$. Apply Cauchy--Schwarz to the difference and sum of the two
+square roots on page 6. The total variation distance from $Q$ to its
+translate is at most $\sqrt{1-\delta^2/4}$. Thus their overlap satisfies
+\[
+             \rho=\sum_v\min(Q(v),Q(v+s))\ge\delta^2/8=2^{-45}.
+\]
+Let $Q_k$ be the $k$-fold convolution of $Q$, with $k=2^{65}$.
+
+With probability $\rho$, choose a base $v$ with probability proportional
+to $\min(Q(v),Q(v+s))$ and toss a fair coin between $v$ and $v+s$.
+The mass used at each position is at most its $Q$-mass, since it is an
+average of two minima. Use the residual mass for the rest of the draw.
+
+In $k$ independent draws the number $J$ of fair coins is binomial with
+parameters $k,\rho$. Conditional on the chosen bases and all other
+draws, the sum is a fixed element plus $\mathrm{Bin}(J,1/2)$ times $s$.
+On the integers, translation by one of this unimodal probability mass
+function has variation distance equal to its peak. Mapping to the group
+cannot increase that distance.
+
+The peak is at most $1/\sqrt{J+1}$. For $J=2a$ this follows by induction
+from the ratio $(2a+1)/(2a+2)$ between successive even peaks. An odd
+peak equals the next even peak. Therefore
+\[
+ d_{\TV}(Q_k,Q_k(\cdot+s))
+ \le\EE(J+1)^{-1/2}
+ \le\sqrt{\frac{1-(1-\rho)^{k+1}}{(k+1)\rho}}\le 2^{-10}.
+\]
+
+Set $g(\xi)=|\sum_v\sqrt{Q_k(v)}\,\xi(v)|^2$. The same $g$ works for
+all $s$. It has mean one and the required affinity is at least the
+overlap. Also $\log\|g\|_\infty\le D\log(2k+1)\le2^{52}\log(1/\alpha)$
+by the support bound. This proves (9). \finish
+
+For any signed sum $v$ of three members of $S$, the triangle inequality
+for $|1-z_1z_2z_3|$ and Cauchy--Schwarz, using
+$|1-z|^2=2-2\Re z$, now give
+\[
+                     \EE g\Re\xi(v)\ge1-9/1024.                 \tag{10}
+\]
+
+\newpage
+\sect{7 \quad A dense rectangle of three-edge paths}
+Given a bipartite graph of density at least $\delta$ on $n+n$ vertices
+satisfying (*), we construct a graph $H$ on $t+t$ vertices of density
+at least $127/128$, still satisfying (*). Each new label is an alternating
+sum of three old ones and $t\ge2^{-161}n$ for large $n$.
+
+Call $(i,j)$ poor if it has fewer than $\beta n^2$ length-three walks
+$i,v,u,j$, with $\beta=2^{-76}$. For each middle edge $(u_0,v_0)$ count
+poor pairs in $I\times J=N(v_0)\times N(u_0)$. The sum over all middle
+edges is at most $\beta n^4$, since each poor pair contributes its walk
+count. At least $\delta n^2/2$ edges have both degrees at least
+$\delta n/4$. Choose one with poor fraction at most
+$32\beta/\delta^3=1/256$ in its rectangle.
+
+Let $L_0=2^{80}$ and $t=\lfloor\beta n/(8(L_0+1))\rfloor$.
+Choose $t$ distinct centers from $I$ and $t$ distinct terminal columns from
+$J$ uniformly. For each center assign $L_0$ private pairs $(u,v)$ without
+replacement from unused rows and columns. Exclude all centers and
+terminals, using each internal vertex at most once.
+
+For a nonpoor pair, at each allocation at most $2(L_0+1)tn$ candidate
+pairs are lost, so success probability is at least $\beta/2$ conditionally.
+Failure after all slots costs at most $e^{-8}<1/256$. Thus some choice
+misses at most $1/128$ of the pairs. For each present edge fix one path
+and give it label $a_{iv}-a_{uv}+a_{uj}$. Paths out of one center may use the
+same private pair. When a cycle goes through a center, the two paths
+use either distinct internal vertices or the same first two edges.
+In the latter case remove those two edges from both paths. The net
+alternating sum of the two deleted traversals is zero.
+
+\pic{phase-branch}{.79}{A cycle at center $i$ lifts to six edges or two.
+A repeated prefix cancels. Both lengths are 2 modulo 4. Disjoint internal
+vertices across centers preserve simplicity. Alternating sums are unchanged,
+so (*) holds in the new graph.}
+
+\newpage
+\sect{8 \quad A large operator norm is rare}
+Let $Z(\xi)=(\xi(a_{ij}))$ for the original $n$-square labeling and use
+$\|\cdot\|_{\op}$ for the largest singular value. We claim
+\[
+       \PP_\xi\{\|Z(\xi)\|_{\op}\ge n/32\}\le e^{-2^{-226}n}     \tag{11}
+\]
+for large $n$. Denote the event by $\calA$, of probability $\alpha$,
+assumed positive.
+
+On $\calA$ the trace of $(ZZ^*)^2$ is at least $(n/32)^4$. Dividing by
+$n^4$ and expanding the trace gives
+\[
+ \EE_{i,i',j,j'}\Re\xi(a_{ij}-a_{i'j}+a_{i'j'}-a_{ij'})
+                 \ge32^{-4}=2\delta.
+\]
+Average over $\calA$ and fix suitable $i',j'$ so the remaining mean
+is still at least $2\delta$. Thus at least fraction $\delta$ of the
+positions have mean real part at least $\delta$ under the conditional
+law. Passing to these rectangle labels adds row and column potentials,
+which leave cycle sums unchanged.
+
+Apply pages 6--7 with $S$ the labels of these good positions. Use page 8
+on their graph to get $H$ of order $t\ge2^{-161}n$. Each label in $H$
+is a signed sum of three elements of $S$, so its mean real part under
+$g$ is at least $1-9/1024$ by (10). Apply (8) to this graph to find
+\[
+ \EE g\log|Z_H|\ge
+  \left(\frac{127}{128}\left(1-\frac9{1024}\right)-8u\right)ut
+                  >0.97ut .
+\]
+On the other hand, Jensen's inequality and (7) give
+\[
+ \begin{aligned}
+ \EE g\log|Z_H|&\le\tfrac12\log\|g\|_\infty+\log\|Z_H\|_2\\
+               &\le\tfrac12\log\|g\|_\infty+17\log 2+0.85ut .
+ \end{aligned}
+\]
+Thus $\log\|g\|_\infty\ge2^{-13}t$ for large $n$. Combining this with
+(9) and the lower bound on $t$ gives (11). \finish
+
+This is the step that uses additive labels throughout. It gives no
+analogous estimate for an arbitrary independent set in the Birkhoff graph.
+
+\newpage
+\sect{9 \quad The mass of long rows}
+
+Return to the measure of page 2 and take $n$ even. For each $\xi$ set
+$v_\xi(\pi)=\xi(a(\pi))$ and define
+\[
+ Y^\xi_\lambda=\EE_{\pi,\sigma}v_\xi(\pi)\overline{v_\xi(\sigma)}
+          \chi^\lambda(\sigma^{-1}\pi),\qquad
+ \Pi^\xi_\lambda=f^\lambda Y^\xi_\lambda .
+\]
+Here the permutations are independent and uniform, with no conditioning.
+The squared Frobenius norm argument applied to the weighted mean of
+unitary matrices gives nonnegativity. Since $|v_\xi|=1$, the regular
+character gives $\sum_\lambda\Pi^\xi_\lambda=1$. Orthogonality over
+the group characters gives $\EE_\xi \Pi^\xi=\Pi$.
+
+Using the ordered fixed-point moment in (3) with the same phase factors,
+we obtain
+\[
+ \sum_{\lambda} f^{\lambda/(b)}Y^\xi_\lambda
+      =\EE_{I,J}\left|\frac{\per Z(\xi)_{I,J}}{b!}\right|^2 .
+\]
+Here $I,J$ are independent uniform $b$-sets of rows and columns.
+The common phases cancel. The orderings and common bijections contribute
+$((n-b)!)^2$ as on page 3. For $\lambda=(b,\mu)$ use again the bound
+$f^\lambda\le\binom nb f^\mu$. Thus
+\[
+  \Pi^\xi\{\lambda_1=b\}\le
+         \binom nb\max_{I,J}\left|\frac{\per Z(\xi)_{I,J}}{b!}\right|^2.
+\]
+For any $b$-square matrix $T$, $|\per T|\le\|T\|_{\op}^b$. In fact the
+unit vector
+\[
+       (b!)^{-1/2}\sum_{\pi\in S_b}
+            e_{\pi(1)}\otimes\cdots\otimes e_{\pi(b)}
+\]
+has matrix element $\per T$ under $T^{\otimes b}$.
+
+For $\|Z\|_{\op}<n/32$ and $b\ge n/3$ we now have the bound
+$2^n(3e/32)^{2n/3}<0.82^n$. On the exception use total mass one.
+Average over $\xi$ using (11). For large $n$,
+\[
+       \Pi\{\lambda_1\ge n/3\}\le e^{-\gamma n},
+                      \qquad \gamma=2^{-228}.                    \tag{12}
+\]
+
+\newpage
+\sect{10 \quad A weighted test on long cycles}
+Set $A=2^{-117}$ and $W=An$. Consider
+\[
+ \Psi_\lambda=\sum_{\substack{2\le\ell\le n-W\\ \ell\ {\rm even}}}
+           \ell\,2^{-\ell}\ch{n-\ell}.
+\]
+By (2) its normalized expectation under $\Pi$ is zero. Also
+$\Psi_{(n)}\ge1/2$ and $|\Psi_\lambda|/f^\lambda\le 2$.
+By (5) we may exclude $L=\lambda'_1>n/\sqrt{\log n}$ at negligible cost.
+
+Let $r=n-\lambda_1$ and write $\mu$ for the lower rows. Define
+\[
+ w_j^*=\sum_{\substack{2\le\ell\le n-W\\ \ell\ {\rm even}}}
+                \ell\,2^{-\ell}\binom\ell j,\qquad
+ w_j=2j+1+\frac{(-1)^j(2j-1)}{3^{j+2}} .
+\]
+The infinite version of the sum is $w_j$, by applying $x\,d/dx$ to
+$x^j/(1-x)^{j+1}$ and averaging at $x=\pm1/2$. The contribution to
+$\Psi_\lambda$ from ribbons starting in row one is
+\[
+           \sum_{i=0}^r(-1)^i w^*_{r-i} f^{\mu/(1^i)} .            \tag{13}
+\]
+
+\claim{Proof of (13)}
+For $c=n-\ell$ apply $c\,\partial/\partial p_c$ to the
+\href{https://www.symmetricfunctions.com/schur.htm}{Jacobi--Trudi determinant}
+$\det(h_{\lambda_i-i+j})$. Set $p_1=1$ and the other power sums to
+zero and multiply by $\ell!$. This gives $\ch c$ by the Frobenius
+formula. A derivative decreases one row index by $c$. Sorting the
+indices gives the ribbon sign and remaining dimension, with invalid
+terms zero. In the expansion of the differentiated top row, column
+$i+1$ gives $1/(\ell-r+i)!$ times the skew minor
+$f^{\mu/(1^i)}/(r-i)!$, with negative factorial reciprocals zero.
+Multiplying by the cofactor sign and summing gives (13).
+
+\claim{For $r\le n/2-W$}
+Uniformly for $j\le r$ the omitted tail is $o(1)$. For
+$n-W<\ell\le2n$ use the binomial tail
+$2^{-\ell}\binom\ell j\le e^{-W^2/(4n)}$ and afterwards $e^{-\ell/8}$.
+Since $w_{j+1}-w_j>1$, the truncated weights still increase. The
+tableau counts decrease weakly with $i$ by requiring the smallest $i$
+entries to lie in the first column. Thus (13) is nonnegative.
+
+\newpage
+\sect{11 \quad Bounding the remaining terms}
+
+\claim{When $|r-n/2|\le W$}
+The absolute value of (13) is at most $O(n^2)f^\mu$. For $h=n-r$
+the hook formula and opposite ordering of the two sequences give
+\[
+ \frac{f^\mu}{f^\lambda}
+ =\binom nr^{-1}\prod_{j=1}^h\left(1+\frac{\mu'_j}{h-j+1}\right)
+ \le \binom nr^{-1}\exp\left(\frac rh\sum_{j=1}^h\frac1j\right).
+\]
+With $H(t)=-t\log t-(1-t)\log(1-t)$, a binomial law with mean $r$
+has a mode at $r$, giving $\binom nr\ge e^{nH(r/n)}/(n+1)$.
+Use $\log 2-H(t)\le(2t-1)^2$ by $\log x\le x-1$. After normalization
+and multiplication by (12) the expected loss is at most
+$2^{-n}e^{-\gamma n/2}$ since $4A^2<\gamma/2$.
+
+\claim{All remaining ribbons}
+Take a move of length $c=n-\ell\ge W$ starting at $i\ge2$, or at
+$i=1$ with $\lambda_1<n/2-W$. Let $l_j=\lambda_j+L-j$ and let
+$\tau$ be the shape after removal. Then $c\le l_i\le n/2+L$. We have
+$f^\lambda=n!\prod_{i<j}(l_i-l_j)/\prod_j l_j!$, by multiplying
+the specialized determinant rows by $l_j!$ and using the Vandermonde
+determinant of the falling factorials. Thus
+\[
+ 2^c\frac{f^\tau}{f^\lambda}=
+ \prod_{v=0}^{c-1}\frac{2(l_i-v)}{n-v}
+    \prod_{j\ne i}\frac{|l_i-l_j-c|}{|l_i-l_j|}.
+\]
+The second product is at most $\binom{c+L}L^2=e^{o(n)}$ since
+$|l_i-l_j|\ge|i-j|$ and $L=o(n)$. The logarithm of the first is at most
+\[
+ \sum_{v=0}^{c-1}\frac{2L-v}{n-v}
+ \le O(L^2/n)-\frac{(c-1-2L)^2}{2n}
+ \le -(A^2/2-o(1))n.
+\]
+Here $2L+1<c$ eventually. Multiply the ratio bound by $\ell\,2^{-n}$
+and sum over at most $n^2$ terms. This costs at most
+$2^{-n}e^{-2^{-237}n}$. Since the trivial shape has mass $p$ and value
+at least $1/2$, zero expectation implies $p\le2^{-n}e^{-2^{-238}n}$
+eventually. Reducing odd sizes by one proves (1). \finish
+
+\newpage
+\sect{12 \quad A consequence for fixed determinant tests}
+
+Fix $1\le r<n$. Each test has predetermined nonzero edge factors in a
+field, possibly different fields across tests. A factor may depend on
+$n,r,i,j$ and the color of that edge. Multiply red factors by $z$ and
+ask if any determinant has a nonzero coefficient of $z^r$.
+
+Write $m=\min(r,n-r)$ and call the minority color red, exchanging
+the roles if needed. Fix $1\le d\le m$ and put $q=m-d$,
+$k=\lfloor(n-q)/(d+3)\rfloor$ and $t=n-q-(d+3)k$.
+Take $d+1$ disjoint $k$-square blocks using distinct rows and columns.
+If each block has fewer than $(2+2^{-256})^k$ joint permutation products
+of the majority factors, a false negative is possible for large $n$.
+
+Indeed use the product of the multiplicative groups as an abelian
+label group. Each collision probability exceeds the bound of (1),
+so there is a balanced cycle of length divisible by four. Its two
+alternating matchings extend by a common complement. Denote their union
+on block $i$ by $P_i$. It has exactly two perfect matchings, with opposite
+signs and identical joint products.
+
+Color the complete board using the following table. The head has $k+q$
+rows and $k$ columns. The tail has $k+t$ rows and $k+q+t$ columns.
+\[
+\begin{array}{l|ccc}
+  &\text{Head}&\text{Blocks}&\text{Tail}\\ \hline
+ \text{Head}&B&R&R\\
+ \text{Block }i&B&B\text{ on }P_i\text{ only}&R\\
+ \text{First }k-1\text{ tail rows}&R&B&B\\
+ \text{Last }t+1\text{ tail rows}&R&R&B
+\end{array}
+\]
+Every row and column sees at least $k$ edges of each color. If $u$
+block rows go to the head, at least $q+u$ head rows use red.
+Thus at count $q+j$ at most $j$ block rows fail to use their own
+$P_i$. For $j\le d$ flip the first intact block. The set of intact blocks
+does not change. This pairs opposite terms of equal weight.
+
+Counts $q$ through $n$ all occur, as shown in the
+\href{https://github.com/fermionoid/deterministic-exact-matching/blob/main/research/interior.md}
+{construction note}. In particular the target $m$ is interior. With
+polynomially many products per test this requires $\Omega_d(n/\log n)$
+tests. Adaptive weights are outside this argument.
+
+\newpage
+\sect{13 \quad Two checks by hand}
+
+Take two four-row blocks on a twelve-row board. Use the same table with
+two head rows and columns, two tail rows and columns and just the first
+tail row blue on the blocks. Choose factors $x^{ij}y^{ij^2}$ with
+indices starting at zero.
+
+\pic{phase-board}{1}{The one-red terms are paired by flipping the second
+block, outlined in green. The first block is disrupted. A highlighted
+cell gives the column chosen for that row.}
+
+The first block uses rows $(0,1,3,4)$ and columns $(0,1,2,3)$.
+The second uses rows $(5,6,8,9)$ and columns $(4,5,6,7)$. In each,
+take the local permutations $(0,2,1,3)$ and $(1,0,3,2)$. Their exponent
+pairs agree, giving $(17,43)$ in the first block and $(159,937)$ in the
+second. There are 1,408 one-red solutions. The target coefficient vanishes.
+
+\claim{The precise cycle condition}
+Interpret these entries as four-bit vectors with XOR addition.
+\[
+ \begin{pmatrix}
+ 0&0&0&0\\0&8&4&13\\0&3&14&4\\0&12&5&1
+ \end{pmatrix}
+\]
+There are 14 distinct sums among 24 permutations. Of the 12 unordered
+colliding pairs, eight differ on a six-cycle and four on several cycles.
+Thus (*) permits collisions that a ban on all balanced cycles would exclude.
+
+The companion programs \texttt{verify\_interior.py} and
+\texttt{verify\_phase.py} check these examples. The
+\href{https://github.com/fermionoid/deterministic-exact-matching/blob/main/research/even-cycle.md}
+{Lean certificate} covers the weighted-sum criterion on page 11.
+The rest of this proof awaits independent review. We make no priority claim.
+\end{document}
