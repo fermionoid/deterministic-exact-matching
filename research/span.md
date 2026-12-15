@@ -1,227 +1,229 @@
-# 二分图精确匹配，按可达权值的跨度或总数参数化
+# Bipartite Exact Matching by the span or number of attainable totals
 
-> **研究草稿 · 待独立复核**　选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。原题要求对一般图给出统一的确定性多项式时间算法。本文只证明二分图上的两个参数界。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[英文稿](output/pdf/span.pdf) · [TeX](span.tex) · [主算法](span_matching.py) · [赋值与流](span_flow.py) · [权值压缩](few_totals.py) · [测试](test_span.py) · [复算](verify_span.py)
+[Illustrated PDF](output/pdf/span.pdf) · [TeX](span.tex) · [Main algorithm](span_matching.py) · [Assignment and flow](span_flow.py) · [Weight compression](few_totals.py) · [Tests](test_span.py) · [Verification](verify_span.py)
 
-## 1. 结论
+## 1. Result
 
-给二分多重图的每条边赋二进制编码的整数权，可以为负。设 $\mathcal A$ 是全部完美匹配的**不同总权值**，$N$ 是输入长度。有匹配时置
+Give every edge of a bipartite multigraph a binary-encoded integer weight, possibly negative. Write $\mathcal A$ for the **distinct total weights** of its perfect matchings and $N$ for input length. When a matching exists put
 
 $$D=\max\mathcal A-\min\mathcal A,\qquad s=|\mathcal A|.$$
 
-**定理。** 可以确定性地求出 $\mathcal A$，并给每个值恢复一个匹配。分别有如下两种固定参数时间（FPT）界，其中多项式次数与参数无关。
+**Theorem.** There are deterministic algorithms to list $\mathcal A$ and recover one perfect matching per value with the following fixed-parameter tractable (FPT) bounds. The polynomial degree is independent of the parameter.
 
-* $f(D)\operatorname{poly}(N)$。
-* $g(s)\operatorname{poly}(N)$。不要求预先给出 $s$ 或 $\mathcal A$。例如仅有两个总权值时，两者之差可以有任意多位。
+* $f(D)\operatorname{poly}(N)$.
+* $g(s)\operatorname{poly}(N)$, without knowing $s$ or $\mathcal A$ in advance. Even for two attainable totals, the difference can have arbitrarily many bits.
 
-这里的函数可计算，但增长很快。直接枚举 $D$ 条边通常给 $N^{O(D)}$，不能据此得到第一条界。红蓝边时取权 1 和 0。要注意 $D$ 可能远大于目标红边数 $k$，也可能远大于 $k-\min\mathcal A$。本文没有得到以这两个量为唯一参数的 FPT 界。关于近端目标的背景可见 [El Maalouly 等的第 $\ell$ 小匹配算法](https://arxiv.org/pdf/2506.22619#page=8)。
+The parameter functions are computable but grow rapidly. Directly enumerating $D$ edges generally takes $N^{O(D)}$ time and would not give the first bound. Use weights 1 and 0 for red and blue. The span $D$ can be much larger than the requested count $k$ or its excess $k-\min\mathcal A$ above the minimum. We have no FPT bound here in either of these quantities alone. For background on targets near an extremum, see [the algorithm for the $\ell$-th smallest matching of El Maalouly et al.](https://arxiv.org/pdf/2506.22619#page=8).
 
-**证明结构。** 先用两个最优化问题把所有变化限制在至多 $D$ 次跨层选择上。难点在于每次仍有很多候选边。第 3 至 8 节用普通点不交路径和小维数的线性相关性，把每次的候选数也压到只依赖参数。论证用有理函数域，算法只求匹配和最大流。第 9 节把第二条界归约到第一条。
+**Proof plan.** Two optimizations concentrate all weight changes in at most $D$ choices between levels. Each choice can still have many candidate edges. Sections 3–8 use vertex-disjoint paths and low-dimensional linear dependence to bound the number of candidates per choice in terms of the parameter. The argument works over a rational function field. The algorithm for the first bound needs only matching and flow computations. Section 9 reduces the second bound to the first.
 
-## 2. 用两个对偶解分层
+## 2. Levels from two assignment duals
 
-两侧各有 $n$ 个点，不等大或无完美匹配直接结束。取指派问题关于 $w$ 和 $-w$ 的最小化整数最优对偶解 $(a_i,b_j)$ 与 $(a'_i,b'_j)$。每条边 $e=ij$ 有
+Reject unequal side sizes or a graph with no perfect matching. Let each side have $n$ vertices. Take optimal integral assignment duals $(a_i,b_j)$ and $(a'_i,b'_j)$ for minimization with weights $w$ and $-w$ respectively. For every edge $e=ij$,
 
 $$c_e=w_e-a_i-b_j\ge0,\quad c'_e=-w_e-a'_i-b'_j\ge0.$$
 
-给行、列分别置高度 $h_i=-a_i-a'_i$、$g_j=b_j+b'_j$。每条边下降 $h_i-g_j=c_e+c'_e\ge0$。任一完美匹配 $M$ 都有
+Set row heights $h_i=-a_i-a'_i$ and column heights $g_j=b_j+b'_j$. Each edge drops by $h_i-g_j=c_e+c'_e\ge0$. Every perfect matching $M$ satisfies
 
 $$\sum_{e\in M}(h_i-g_j)=D,\qquad
 \sum_{e\in M}c_e=w(M)-\min\mathcal A.$$
 
-同层边两种松弛量都为零。将严格下降的边称为跨层边。每个匹配用到的跨层边数至多 $D$。
+Edges within a level have both slacks zero. Call edges with a strict drop crossing edges. Each matching uses at most $D$ of them.
 
-对每个出现过的高度 $x$，跨过阈值 $x$ 的边满足 $g_j<x\le h_i$。任一匹配中这类边数都等于
+For any height $x$ occurring in the input, edges crossing its threshold satisfy $g_j<x\le h_i$. Every matching has exactly
 
 $$b(x)=|\{i:h_i\ge x\}|-|\{j:g_j\ge x\}|.$$
 
-所有出现高度上的 $b(x)$ 之和至多 $D$，因为正整数下降量至少等于跨过的不同阈值数。超过 $D$ 的下降量和跨过零需求阈值的边都可以丢弃。剩余跨层边的上端高度是正需求阈值，下端高度是某个正需求阈值的直接前一高度。故类型 $(h_i,g_j,c_e)$ 至多 $D^2(D+1)$ 种。只对排序后的实际高度做运算，无须扫描二进制权值之间的所有整数。
+such edges. The sum of $b(x)$ over the occurring heights is at most $D$, since each integer drop is at least the number of distinct thresholds crossed. Discard edges dropping more than $D$ or crossing a zero-demand threshold. The upper endpoint height of each remaining crossing edge is a positive-demand threshold. Its lower height immediately precedes some positive-demand threshold in the ordered list of heights. Thus there are at most $D^2(D+1)$ types $(h_i,g_j,c_e)$. Sorting actual heights avoids scanning the integers between binary weights.
 
-枚举与每个 $b(x)$ 相符的类型多重集。给每次出现独立编号，称为一个位置。位置集大小为 $q\le D$。每个位置的候选集最初是该类的所有边。不同位置即便同类也单独选择，最后由匹配条件排除重复。总权值已经由类型多重集确定。以下固定一组位置，证明能在 $F(q)\operatorname{poly}(N)$ 时间内找出一次可补全的选择，或判明不存在。
+Enumerate multisets of types consistent with every $b(x)$. Give each occurrence its own index, called a slot. There are $q\le D$ slots. Each slot initially allows all edges of its type. Choose independently even for slots of the same type, leaving the final matching test to exclude repetitions. The type multiset already determines the total weight. Fix one such list of slots. We show how to find a completable choice or prove there is none in $F(q)\operatorname{poly}(N)$ time.
 
-## 3. 一层中的补全问题
+## 3. Completion inside a level
 
-在每个高度内只看同层边，先取一个最大匹配。将它的每对端点合并成一个点，未匹配点保留。其余同层边从行向列连弧，忽略自环。各层合成不连通的有向图 $B$。未匹配行是固定输入，未匹配列是固定输出。
+At each height take a maximum matching using only same-level edges. Contract each matched pair to a vertex, retaining unmatched vertices. Direct the other same-level edges from rows to columns and ignore loops. Take the disjoint union of these digraphs as $B$. Unmatched rows are fixed inputs and unmatched columns are fixed outputs.
 
-选定跨层边后，一条从高层行 $u$ 到低层列 $v$ 的边在高层增加一个输出 $u$，在低层增加一个输入 $v$，这里都使用合并后的点。各层记输入列表为 $U$，输出列表为 $V$。若某层大小不同则跳过这个类型多重集。固定输入和输出总数各至多 $q$，因为同层基准为最大匹配，真实补全在层内的匹配不会更大。若总数超过 $q$ 可以直接跳过。
+A selected crossing edge from high row $u$ to lower column $v$ adds output $u$ to the upper level and input $v$ to the lower, using contracted vertices in both cases. Denote a level's input and output lists by $U,V$. Skip the type multiset if their sizes differ anywhere. Fixed inputs and fixed outputs each total at most $q$ in a feasible choice, since the base matching at each level is maximum and no actual completion can use more internal edges. Reject a pattern exceeding that bound.
 
-**等价条件。** 每层必须能用顶点不交路径将全部输入接到全部输出，允许任意配对、允许长零路径。同一输入列表或输出列表的重复点不允许。跨层边直接使用了未匹配行或列时，由一条长零路径处理。将同层补全和基准取对称差，丢掉交替环就得到这些路径。反过来沿路径翻转，用未动的基准边补齐即可。
+**Equivalence.** In each level we must be able to link every input to every output by vertex-disjoint paths with free pairing, allowing length zero. Repeated vertices on the same input or output list are forbidden. A crossing edge using an unmatched row or column directly is handled by a length-zero path. Take the symmetric difference of a completion and the base, dropping alternating cycles, to get the linkage. Conversely flip along the paths and complete with untouched base edges.
 
-给 $B$ 的每条弧一个独立变量，邻接矩阵为 $A$，在有理函数域上记
+Give each arc of $B$ an independent variable and write $A$ for the adjacency matrix. Over the rational function field put
 
 $$K=(I-A)^{-1}.$$
 
-其项在零点展开枚举所有游走。$K[X,Y]$ 的秩是从 $X$ 到 $Y$ 的最多点不交路径条数。下界只保留一组不交简单路径并把其弧变量设为 1，其余设为 0，得到相应的置换子矩阵。上界取最小点割，按游走首次到达割点分解，得到通过割点集合的矩阵分解。结合 Menger 定理即得。重复点按重复行列处理。
+The expansion at zero enumerates all walks. The rank of $K[X,Y]$ is the maximum number of vertex-disjoint paths from $X$ to $Y$. For the lower bound keep just disjoint simple paths and set their variables to one and all others to zero. The corresponding submatrix is a permutation matrix. For the upper bound take a minimum vertex cut and factor walks at their first visit to the cut. This factors the matrix through the cut set. Apply Menger's theorem. Repeated vertices give repeated rows or columns.
 
-因此选边元组可补全，当且仅当各层 $\det K[U,V]$ 的乘积非零，空行列式取 1。证明中下标始终按**列表位置**区分，哪怕具体点发生重复。
+Thus a tuple of crossing edges is completable precisely when the product over levels of $\det K[U,V]$ is nonzero. Empty determinants are one. Throughout the proof indices refer to **list positions**, even when the same vertex occurs several times.
 
-## 4. 把经过指定点的部分单独列出
+## 4. Separating walks that meet specified vertices
 
-令 $Z$ 为一组点，初始包含全部固定输入输出。令 $R$ 是删去 $Z$ 后的游走矩阵，在 $Z$ 的行列补零。分块求逆得到
+Let $Z$ initially contain all fixed inputs and outputs. Let $R$ be the walk matrix after deleting $Z$, padded by zero rows and columns at $Z$. Block inversion gives
 
 $$K=Q+R,\qquad Q=K[:,Z]\,K[Z,Z]^{-1}\,K[Z,:].\tag{1}$$
 
-$K[Z,Z]$ 在取零弧变量时为单位阵，故可逆。记 $z=|Z|$。$Q$ 秩至多 $z$。对跨层边 $e$，定义两端的向量
+Setting arc variables to zero makes $K[Z,Z]$ the identity, so the inverse exists. Write $z=|Z|$. The rank of $Q$ is at most $z$. For each crossing edge $e$ define the endpoint vectors
 
 $$x_e=K[Z,\operatorname{tail}(e)],\qquad
 y_e=K[\operatorname{head}(e),Z].$$
 
-后者按行向量使用。给定若干个同侧向量，判断另一个向量是否在其张成空间中，只须比较加入前后的秩。第 3 节说明两次普通最大流就足够。
+using the latter as a row vector. To test membership in the span of other vectors of the same kind, compare ranks before and after adding the vector. Section 3 shows that two ordinary maximum flows suffice.
 
-在每层按部分排列展开 $\det(Q+R)$。先选一些由 $R$ 提供的行列配对，各行各列最多用一次，剩下用 $Q$ 的子式。由于固定端点都在 $Z$，一个非零 $R$ 项只能从某位置 $i$ 的头接到另一个位置 $j$ 的尾，记为 $i\to j$。从各层收集所有这些配对，得到 $L$。每个位置的入度出度至多 1，且沿行进方向高度严格下降。因此 $L$ 是若干条互不相交的有向路径，没连边的位置算一条单点路径。
+Expand $\det(Q+R)$ in each level over partial permutations. Select some pairs of rows and columns supplied by $R$, each row and column used at most once, then use the remaining minor of $Q$. Since all fixed endpoints lie in $Z$, a nonzero $R$ entry must connect the head at some slot $i$ to the tail at another slot $j$. Write $i\to j$ and collect these pairs across levels in $L$. Each slot has indegree and outdegree at most one. Height decreases strictly along the slots, so $L$ consists of disjoint directed paths, counting isolated slots as singleton paths.
 
-本文把这样一条有序位置列称为一条链。它的第一个位置的尾和最后一个位置的头叫作两端。单点链也有两端。记 $Q_L$ 为删去 $L$ 用过的行列后，各层剩余 $Q$ 子式的乘积。行列式乘积的展开项为
+Call each such ordered sequence of slots a chain. Its ends are the first tail and the last head, including for a singleton. Let $Q_L$ be the product of the remaining $Q$ minors after deleting the rows and columns used by $L$. A term in the expansion is
 
 $$\pm Q_L\prod_{i\to j\in L}R[\operatorname{head}(e_i),\operatorname{tail}(e_j)].\tag{2}$$
 
-**两端的作用。** 固定其他链的选边，若 $Q_L$ 当前非零，改变这一条链时，$Q_L$ 是常数乘两个线性函数的乘积。一个函数只作用在首边的 $x_e$ 上，另一个只作用在末边的 $y_e$ 上。这是因为中间的行列都已删除，余下两端在严格不同的层里，各自只进入一个行列式的一行或一列。式 (1) 保证了对端点向量的线性依赖。
+**Dependence on the ends.** Hold the choices on all other chains fixed and assume $Q_L$ is currently nonzero. As the chosen chain varies, $Q_L$ is a constant times a product of two linear functionals. One acts only on $x_e$ of the first edge, the other only on $y_e$ of the last. All intermediate rows and columns have been removed. The two remaining ends are at strictly different heights, each entering just one row or column of a single determinant. Equation (1) gives linearity in the endpoint vectors.
 
-## 5. 给一条链寻找许多内部不交的选择
+## 5. Internally disjoint realizations of one chain
 
-对链 $P=(i_1,\ldots,i_\ell)$，一次实现是每个位置选一条候选边，连续两条之间通过 $B-Z$ 的路连接。若 $\ell\ge2$，内部指从首边的头到末边的尾，包括这两个点，但不包括首边的尾或末边的头。求最多条内部点不交的实现，只须在中间各层保留 $B-Z$ 的弧，加入中间位置的候选跨层边，以首边头集为源、末边尾集为汇求点不交流。首尾两边允许自由选择。中间层互异，任何这样的路都按指定次序经过所有中间位置。
+For a chain $P=(i_1,\ldots,i_\ell)$, a realization chooses one candidate edge per slot and links consecutive edges by paths in $B-Z$. When $\ell\ge2$, its interior runs from the first head through the last tail, including these vertices but excluding the first tail and last head. To maximize the number of internally vertex-disjoint realizations, retain the arcs of $B-Z$ at intermediate levels and add candidate crossing edges at intermediate slots. Use a unit vertex flow from the set of first heads to the set of last tails. The two end edges may be chosen freely. Intermediate levels are distinct, so each flow path uses all intermediate slots in order.
 
-若有 $m$ 条内部不交的实现，给它们编号，对任一内部连接 $i_j\to i_{j+1}$，取矩阵
+Given $m$ internally disjoint realizations, number them. For each internal link $i_j\to i_{j+1}$ form the matrix
 
 $$R_j[a,b]=R[\operatorname{head}(e_{i_j}^{a}),\operatorname{tail}(e_{i_{j+1}}^{b})].$$
 
-任意同标号方子矩阵 $R_j[I,I]$ 都满秩，因为这些编号自己的实现已经提供点不交路径。这比仅有非零对角元强。
+Every submatrix $R_j[I,I]$ is nonsingular. The realizations with those indices provide disjoint paths, a stronger property than a nonzero diagonal.
 
-若不足 $m$ 条，存在少于 $m$ 个内部点的割，将它们加入 $Z$ 后，该链在当前候选集下再也无法实现。此后只会增大 $Z$ 或缩小候选集。单点链没有内部连接，只选一条候选边。
+If fewer than $m$ realizations can be packed, a cut of fewer than $m$ internal vertices exists. Add it to $Z$. The chain can never again be realized under the current domains, since later steps only enlarge $Z$ or shrink domains. A singleton chain has no internal link and simply chooses an edge.
 
-## 6. 用秩试探未知的线性函数
+## 6. Rank tests for unknown linear functionals
 
-以下 $m,H$ 都是正整数，只依赖 $q,z$，具体取值见第 7 节。算法不用知道第 4 节的线性函数。它要保留的是如下性质。
+The positive integers $m,H$ depend only on $q,z$. Section 7 specifies them. The algorithm does not know the linear functionals from Section 4. It aims to preserve the following property.
 
-**保留性质。** 设链首的 $x$ 向量和链尾的 $y$ 向量各自至多受 $H$ 个线性函数测试，要求所有结果都非零。若有一个实现能通过全部测试，记录中就有一组 $m$ 个内部不交的实现，**每个实现**都能通过全部测试。只考虑每侧至少有一个测试的情况。单点链取 $m=H=1$。
+**Retention property.** At each end of a chain, apply between one and $H$ linear tests to the corresponding $x$ or $y$, asking for all results to be nonzero. If one realization passes all tests, there must be a recorded group of $m$ internally disjoint realizations **each** passing every test. For a singleton use $m=H=1$.
 
-对当前链，若全域下连一个实现也没有就跳过。若非单点且全域最大条数小于 $m$，直接按第 5 节加割点后重启。其余情形作以下搜索。
+Skip a chain if no realization exists even on its full current domains. For a nonsingleton whose full-domain maximum is below $m$, add the cut from Section 5 and restart. Otherwise run the search below.
 
-### 6.1 局部搜索
+### 6.1 Local search
 
-给每侧的每个未知函数各留一个空间，起初都是零空间。空间只用已选端点向量张成，意图是已知其中每个向量都在相应函数的核中。用普通秩测试排除落在本侧任一空间里的候选端点。单点链要求同一条边的两端都合格。
+For each unknown test at each end maintain a space, initially zero. Each space is spanned by previously selected endpoint vectors. It is intended to lie in the kernel of its test. Use ordinary rank comparisons to exclude candidates lying in any of the spaces at that end. A singleton requires both ends of the same edge to be eligible.
 
-* 若一侧已没有可用端点，这个局部结点不需要继续。单点链若没有两端都合格的候选也一样。
-* 若能给出 $m$ 个内部不交的实现，记录这一组。对组中每个实现、每一端和该端每个空间分别开一个局部分支，把该向量添入那个空间。每次必增一维，故深度至多 $2Hz$。若新增空间包含了该端全部候选，可直接略过该分支。
-* 其余情形是非单点链，两边都还有可用端点，但流量小于 $m$。执行第 6.2 节的全局分支，暂停本次局部搜索。
+* If either end has no eligible candidate, terminate that local node. Do the same for a singleton without an edge eligible at both ends.
+* If $m$ internally disjoint realizations can be found, record the group. Branch separately on each realization, each end and each space at that end, adding the corresponding vector to that space. Each addition increases dimension by one, so the depth is at most $2Hz$. Skip branches whose enlarged space contains every candidate at that end.
+* The remaining case is a nonsingleton with eligible candidates at both ends but flow below $m$. Pause local search and use the global branching in Section 6.2.
 
-若搜索完整结束，保留性质成立。固定一组有见证的真实线性函数，从根开始追踪。若记录的一整组都通过，就已完成。否则选一个没通过的端点，沿着把它放进对应失败函数的核的分支走。这样每个空间始终包含在该函数的核里，原见证绝不会被排除。深度有界，必有一整组通过。
+If local search finishes completely the retention property holds. Fix actual functionals with a witness and trace from the root. If every member of the recorded group passes, we are done. Otherwise take a failing endpoint and follow the branch adding its vector to the kernel space of a failed test. The maintained spaces stay in their true kernels and the original witness is never excluded. The bounded depth forces eventual success for an entire recorded group.
 
-### 6.2 全局分支
+### 6.2 Global branching
 
-此时第 5 节给出一个小割，截住两端均在排除后剩余集合内的所有实现。但算法不能假定真实解必定通过当前假设的测试。因此用下列子问题覆盖**全部**选边元组。
+The small cut of Section 5 now intercepts all realizations with both ends eligible after exclusions. But there is no guarantee that a real solution passes the currently hypothesized tests. Cover **all** candidate tuples by the following subproblems.
 
-1. 对任一端的每个空间，建一个子问题，只把对应位置的候选限制为向量落在该空间里的边。空分支略去。因为该侧仍有可用端点，这个位置该端的秩严格下降。
-2. 另建一个子问题，两端都只用排除后剩下的集合，并把刚找到的割加入 $Z$。即使割为空，限制之后整条链也已消失。
+1. For each space at either end, make a subproblem restricting the relevant slot to candidates whose vector lies in that space. Skip an empty branch. Since eligible vectors still exist at that end, its candidate rank at this slot strictly decreases.
+2. Make one further subproblem restricting both ends to eligible candidates and adding the cut to $Z$. Even an empty cut eliminates this entire chain after the restrictions.
 
-每个子问题都要重新处理全部链，先前已有记录可丢弃。这些操作只改变证明中的分解和候选集，**最终补全检验始终在原同层图中进行**。不能把 $Z$ 当成永久删除的原图顶点。
+Restart all chains in each subproblem. Earlier records may be discarded. The changes affect the decomposition in the proof and the candidate domains only. **Always test final completion on the original same-level graph.** Vertices of $Z$ have not been permanently deleted there.
 
-### 6.3 为什么会停
+### 6.3 Termination
 
-有序位置列总数只依赖 $q$。全局分支 2 永久消灭至少一条先前存在的链，直接加割的情形亦然。设有序列数上界为 $T(q)$，从 $z\le2q$ 开始，至多 $T(q)$ 次按 $z\mapsto z+m(q,z)$ 增长。因此整个搜索中 $z$ 有可计算的参数上界。
+The number of ordered slot sequences depends only on $q$. Global branch 2 permanently eliminates a previously realizable chain, as does adding a full-domain cut. With $T(q)$ an upper bound on the number of sequences, starting at $z\le2q$ we need at most $T(q)$ increases bounded by $z\mapsto z+m(q,z)$. This gives a computable parameter bound on $z$.
 
-在两次消灭链之间，$Z$ 不变。所有位置两端的候选向量秩之和至多 $2qz$，全局分支 1 使之严格下降。每个全局分支的子结点数至多 $2H+1$，局部搜索分支数至多 $2mH$。没有一个分支按所有原图边逐个尝试。每步用普通流和秩测试，时间为参数函数乘输入的固定次多项式。
+Between eliminations, $Z$ stays fixed. The sum of candidate ranks at both ends of all slots is at most $2qz$. Global branch 1 strictly decreases it. The global branching factor is at most $2H+1$, the local factor at most $2mH$. No node creates one child per input edge. Each step uses ordinary flow and rank tests, giving a parameter function times a fixed-degree polynomial in input length.
 
-完整处理每条链后，对每个位置收集所有记录中出现在该位置的候选边。这个集合称为该位置的保留集。算法对各位置的保留集取**完整笛卡尔积**，允许一条链的不同位置取自不同实现。每个元组用一次普通同层匹配检验能否补全。以下证明保留集足够。
+Once every chain has been processed completely, collect at each slot all edges recorded there. Call this its retained set. Test the **full Cartesian product** of retained sets. Different slots of one chain may use edges from different realizations. Use an ordinary same-level matching test on each tuple. We next prove sufficiency.
 
-## 7. 挑出一个非零展开项
+## 7. Choosing a nonzero expansion term
 
-若 $q=0$，只需普通匹配。以下设 $q>0$，并在局部搜索全部成功的一个叶结点工作。令
+If $q=0$ ordinary matching suffices. Assume $q>0$ and work at a leaf with all local searches completed. Put
 
 $$B=z+2q,\qquad a_0=1,\qquad a_{j+1}=1+B a_j^q.$$
 
-非单点链至多有 $p=\lfloor q/2\rfloor$ 条，可取 $m=a_p,H=m^q$。只有一条非单点链时可取 $H=1$。若 $m>2n$，任何非单点链都无法找到 $m$ 个内部不交的实现，直接使用全域小割即可，无须构造巨大的搜索树。
+There are at most $p=\lfloor q/2\rfloor$ nonsingleton chains in a decomposition, so use $m=a_p,H=m^q$. When there can be only one nonsingleton chain, $H=1$ suffices. If $m>2n$, no nonsingleton can pack $m$ internally disjoint realizations. Use the full-domain cut directly without building a huge search tree.
 
-假设当前候选域中有真解。则存在某个选边元组和某个 $L$ 使 (2) 非零。在**所有候选元组与所有配对集合**中，取使 (2) 非零且 $|L|$ 最大的一对。这个极大选择只用于存在性证明。相应元组自己的完整行列式允许为零。
+Assume a real solution exists within the current domains. Some tuple and some $L$ then give a nonzero (2). Among **all candidate tuples and all pairing sets** giving a nonzero (2), maximize $|L|$. This choice is only for the existence proof. The full determinant of the maximizing tuple itself may vanish.
 
-先处理 $L$ 的所有单点链，再将其非单点链任意排为 $P_1,\ldots,P_b$。令 $\ell_i$ 为链 $P_i$ 的位置数，$m_i=a_{b-i+1}$，于是
+Process all singleton chains of $L$ first, then order its nonsingletons arbitrarily as $P_1,\ldots,P_b$. Let $\ell_i$ count slots in $P_i$ and set $m_i=a_{b-i+1}$. Thus
 
 $$m_i>B\prod_{j>i}m_j^{\ell_j}.\tag{3}$$
 
-为每条单点链选一条保留边，为每条 $P_i$ 选一组 $m_i$ 个记录过的内部不交实现，使每条链各取组中任一**完整实现**时，任意组合都有 $Q_L\ne0$。
+Choose one retained edge for each singleton and a group of $m_i$ recorded internally disjoint realizations for each $P_i$, such that $Q_L\ne0$ for every combination choosing one **whole realization** per chain.
 
-证明用逐链归纳。尚未处理的链保留极大项中的选择。给当前链固定所有较早链的一个组合，由第 4 节得到两端各一个线性测试。因为之前的归纳条件，这些测试在当前链原有的端点上全部非零。对所有较早组合合计，每侧至多有 $m^q$ 个测试。处理单点链时只有一个组合。第 6 节的保留性质一次满足所有测试，取所需条数即可。完成归纳。
+Proceed by induction over chains. Unprocessed chains keep the choices of the maximizing term. For the current chain, fix any combination on the earlier chains. Section 4 gives one linear test at each end. By induction the original endpoints of the current chain pass these tests. Over all earlier combinations there are at most $m^q$ tests per end. When processing singletons there is just one combination. The retention property in Section 6 meets all tests simultaneously. Keep the needed number from the group. This proves the induction.
 
-对 $I\subseteq L$，令 $F_I$ 是删掉 $I$ 用过的行列后各层剩余的**完整 $K$ 子式**之积。前段的所有组合都满足
+For $I\subseteq L$ let $F_I$ denote the product of the remaining **full $K$ minors** after deleting rows and columns used by $I$. Every combination just chosen satisfies
 
 $$F_L=Q_L\ne0.\tag{4}$$
 
-事实上每个已选实现的内部 $R$ 连接都非零。再把 $F_L$ 按 $Q+R$ 展开，只要还有一项用到了额外的 $R$ 连接且非零，乘回原来的 $R$ 连接就得到更大的非零配对集合，违反全域极大性。
+Indeed each whole realization has nonzero internal $R$ links. Expand $F_L$ again by $Q+R$. Any nonzero term involving an additional $R$ link would, after multiplication by the original links, yield a larger nonzero pairing set. This contradicts maximality over the full domains.
 
-## 8. 为什么允许拆开实现重新组合
+## 8. Why splitting and recombining realizations works
 
-**一步恢复。** 设先前若干条链的连接已经放进 $I$，现在处理链 $P_i$。固定这条链以外的全部选择。假设 $F_I$ 在当前链的各位置从 $m_i$ 个实现中**分别独立选边**时总是零。我们证明，至多 $B$ 个完整实现可以使 $F_{I\cup L_i}$ 非零。这里 $L_i$ 是这条链的全部内部连接。
+**One restoration step.** Suppose links of some earlier chains are in $I$ and the current chain is $P_i$. Fix everything outside $P_i$. Assume $F_I$ vanishes whenever its slots choose edges **independently** from the $m_i$ realizations. Write $L_i$ for all internal links of this chain. We prove that at most $B$ whole realizations make $F_{I\cup L_i}$ nonzero.
 
-称使后者非零的编号为好编号，集合记为 $J$。如果 $J$ 非空，则每个中间层在删去该链的一行一列后的行列式 $d_j$ 都非零，并与当前链的编号无关。首层和末层的行列式在各自用任一好编号时也都非零。其余未涉及的层已经非零。
+Call the indices that make it nonzero good and write $J$ for their set. If $J$ is nonempty, every intermediate level has a nonzero determinant $d_j$ after deleting the chain's one row and one column there. This determinant is independent of the current realization index. At the first and last levels the determinants are nonzero for any good index at their respective ends. All other levels are already nonzero.
 
-在中间层放回刚才的一行一列，用好编号 $a$ 选择前一个位置的头，用好编号 $b$ 选择后一个位置的尾。把恢复后的行列式排成矩阵 $T_j[a,b]$。将放回的行、列排在最后，以不含它们的方块 $C$ 为主块，则
+At an intermediate level restore that row and column, using good index $a$ for the previous head and $b$ for the next tail. Make a matrix $T_j[a,b]$ of restored determinants. Move the restored row and column to the end and use the remaining square block $C$ as the pivot. Then
 
 $$T_j[a,b]=d_j\big(K[v_a,u_b]-K[v_a,V_0]C^{-1}K[U_0,u_b]\big),$$
 
-其中 $C=K[U_0,V_0]$，空块时第二项为零。固定的行列重排符号无关紧要。因此 $T_j$ 与 $d_j R_j[J,J]$ 的差的秩至多
+where $C=K[U_0,V_0]$ and the second term vanishes for an empty block. Fixed ordering signs are immaterial. The rank of the difference between $T_j$ and $d_j R_j[J,J]$ is therefore at most
 
-$$B_j=|Z\cap\{\text{该层的点}\}|+\dim C,$$
+$$B_j=|Z\cap\{\text{vertices of this layer}\}|+\dim C,$$
 
-这里 $\dim C$ 表示方阵阶数。因为这条链的中间高度互异，且所有层的原始输入列表总长度至多 $2q$，有 $\sum_j B_j\le B$。
+where $\dim C$ is the order of the square matrix. The intermediate levels are distinct and the original input lists total at most $2q$ entries across all levels. Hence $\sum_j B_j\le B$.
 
-从全部好编号出发，按 $T_j$ 的非零位置向下一位置传播可选编号。若当前还能到达的编号为 $J'$，那么 $T_j[J',J']$ 的秩至少为 $|J'|-B_j$，因为对应的 $R_j$ 同标号子矩阵满秩。因此至少有这么多非零列，传播每一步损失至多 $B_j$。若 $|J|>B$，就能走通整条链，使所有恢复后的行列式都非零，与 $F_I$ 恒为零矛盾。这证明了一步恢复。
+Start with all good indices and propagate reachable indices to the next slot through nonzero entries of each $T_j$. If the current reachable set is $J'$, then $T_j[J',J']$ has rank at least $|J'|-B_j$ because the corresponding same-index submatrix of $R_j$ is nonsingular. At least that many columns are nonzero, so the loss per step is at most $B_j$. If $|J|>B$, propagation reaches the end, making all restored determinants nonzero, contrary to identical vanishing of $F_I$. This proves the step.
 
-**完成。** 反设保留集的笛卡尔积里没有真解。固定第 7 节的单点链，则 $F_\varnothing$ 在其余位置独立选择各组边时恒为零。依次处理 $P_i$。此前的链已各固定一个完整实现，并将其内部连接放入 $I$。对于以后各链的任何逐位置选边，至多 $B$ 个当前完整实现使 $F_{I\cup L_i}$ 非零。由式 (3) 对所有以后组合取并，仍有至少一个当前完整实现让 $F_{I\cup L_i}$ 对以后全部选择恒为零。固定这个实现，继续归纳。
+**Completion.** Suppose no real solution exists in the Cartesian product. Fix the singletons from Section 7. Then $F_\varnothing$ vanishes for all independent choices at other slots. Process $P_i$ in order, having fixed one whole realization for each earlier chain and added its internal links to $I$. For any slotwise choice on later chains, at most $B$ current whole realizations make $F_{I\cup L_i}$ nonzero. By (3), even the union of these exceptions over all later choices misses at least one current realization. Fix it so that $F_{I\cup L_i}$ vanishes for all later choices and continue.
 
-最后得到一个每条链都使用完整实现的组合，且 $F_L=0$，与式 (4) 矛盾。若没有非单点链，式 (4) 本身就给出真解。这证明了第一条时间界。
+At the end every chain uses a whole realization and $F_L=0$, contradicting (4). With no nonsingleton chain, (4) already gives a real solution. This proves the first time bound.
 
-## 9. 从不同总权值的个数到小跨度
+## 9. From few totals to small span
 
-### 9.1 多项式个整数样本
+### 9.1 Polynomially many integer samples
 
-固定一个参考完美匹配 $M_0$。将它收缩，从行到列定向，弧权取原边权减去该行的参考边权。只看强连通分量内部的弧，其他弧不可能用于匹配。在每个分量选根，记 $P_v$ 为根到 $v$ 的一条路，$R_v$ 为 $v$ 回根的一条路。对弧 $e=uv$，分别将闭游走
+Fix a reference matching $M_0$. Contract its edges, orient from row to column and use as arc weight the original weight minus the reference weight of the row. Keep only arcs inside strongly connected components, since no other arc can occur in a matching. In each component choose a root, a path $P_v$ from it to $v$ and a path $R_v$ back. For each arc $e=uv$, decompose the closed walks
 
 $$P_u e R_v,\qquad P_v R_v$$
 
-分解成简单环。每个环对应一个相对 $M_0$ 的单环翻转 $M_C$。每个环的增量属于 $\mathcal A-w(M_0)$。把这些样本中不同的非零增量列成向量 $b=(b_1,\ldots,b_t)$，$t\le s-1$。
+into simple cycles. Each cycle gives a single flip $M_C$ from $M_0$. Its gain belongs to $\mathcal A-w(M_0)$. List the distinct nonzero gains from these samples in $b=(b_1,\ldots,b_t)$, with $t\le s-1$.
 
-给弧 $e$ 记录整数行 $B_e$，统计每个增量在第一份分解中的出现次数减去在第二份中的次数。未使用的分量间弧取零。对任何完美匹配 $M$，
+For each arc $e$ record an integer row $B_e$ counting the multiplicity of each gain in the first decomposition minus that in the second. Set it to zero on unused arcs between components. Every perfect matching $M$ satisfies
 
 $$w(M)-w(M_0)=\sum_{e\in M} B_e b.\tag{5}$$
 
-更强的是在边关联向量上也有这个关系。记 $v(M)$ 为匹配的关联向量减去参考匹配关联向量。每个环在式 (5) 中的增量先换成 $v(M_C)$，包括**增量为零**的环，两份分解的弧向量差就是 $P_u+e-P_v$。对匹配的弧相加，路项逐点相消。每行非参考边的增量唯一决定参考边坐标。该等式因此是一个真实的整数关联关系。这里保留零增量环是为了证明关系，程序赋数值时可以省去它们。
+There is a stronger identity on incidence vectors. Let $v(M)$ be the incidence vector of $M$ minus that of $M_0$. Before grouping by gain, replace each cycle gain by $v(M_C)$, **including zero-gain cycles**. The difference of arc counts in the decompositions is $P_u+e-P_v$. Summing over the arcs of a matching cancels the path terms vertex by vertex. In each row the nonreference coordinates uniquely determine the reference coordinate of the difference. Thus the underlying relation is integral at the incidence-vector level. Zero-gain samples matter for this proof, although numerical evaluation can omit them.
 
-### 9.2 哪些赋值能沿等式传播
+### 9.2 Which assignments respect these identities?
 
-设 $A=\mathcal A-w(M_0)$。考虑所有函数 $\phi:A\to\mathbb Q$，要求 $\phi(0)=0$ 并保留三项和等式
+Put $A=\mathcal A-w(M_0)$. Consider functions $\phi:A\to\mathbb Q$ with $\phi(0)=0$ preserving three-term equalities
 
 $$u+v+w=x+y+z
 \quad\Longrightarrow\quad
 \phi(u)+\phi(v)+\phi(w)=\phi(x)+\phi(y)+\phi(z).$$
 
-这组方程每行的绝对值之和至多 6。解空间包含恒等映射，并且有一组整数向量在有理数上张满它，各坐标绝对值至多 $6^s$。选非奇异主元子式，逐个将一个自由变量置为其行列式，其他自由变量置零，应用 Cramer 法则及 Hadamard 不等式即可。
+Each row of this system has absolute coefficient sum at most six. Its solution space contains the identity map and is spanned over the rationals by integer vectors with coordinate magnitudes at most $6^s$. Choose a nonsingular pivot minor, set one free coordinate in turn to its determinant and the others to zero, and apply Cramer's rule and Hadamard's inequality.
 
-由 [Yamaguchi、Ogawa、Takemura 的定理 2.1](https://www.keisu.t.u-tokyo.ac.jp/data/2013/METR13-05.pdf#page=5)，在二分图上同一边多重集的两种完美匹配分解，可用每次替换至多三个匹配的操作相连。完全二分图上的每步保持边重数，因而可用于子图。平行边可先忽略编号，在替换步骤按重数分配旧副本，最后通过两个匹配之间交换同端副本编号校正。每侧一点和两点时直接成立。
+By [Yamaguchi, Ogawa and Takemura, Theorem 2.1](https://www.keisu.t.u-tokyo.ac.jp/data/2013/METR13-05.pdf#page=5), two perfect matching decompositions of a common bipartite edge multiset can be connected by replacing at most three matchings at each step. Each step in the complete bipartite theorem preserves edge multiplicities, so it works for subgraphs. For parallel copies temporarily forget the indices, reassign existing copies by multiplicity at each step, then correct any remaining index differences by exchanging copies between two matchings. One or two vertices per side are immediate.
 
-所以每个 $\phi$ 都保留匹配关联向量的整数关系。先加参考匹配使等式两边匹配数相同，再把负项移到异侧。每一步保持总权之和，用零补足三项即可。由第 9.1 节的向量等式，
+Thus every $\phi$ respects integer relations on matching incidence vectors. Use copies of the reference matching to balance the two sides after moving negative terms across. Each replacement preserves the total sum of weights, padding to three terms with zeros if needed. The vector identity in Section 9.1 gives
 
 $$\phi(w(M)-w(M_0))=\sum_{e\in M}B_e\,\phi(b).\tag{6}$$
 
-零增量样本在此确实没有贡献。因而一定存在一组样本赋值，每个赋值在所有匹配上都只有有界跨度，而且这些赋值在样本上张满原数值向量 $b$。
+Now zero-gain samples truly contribute zero. Therefore there are assignments to the samples, each with bounded span over all matchings, that together span the original sample vector $b$.
 
-### 9.3 不用事先知道 $s$
+### 9.3 No advance knowledge of $s$
 
-若 $t=0$，式 (5) 给出常值。否则从整数 $H=1$ 开始递增。对每个 $H$ 枚举 $[-H,H]^t$ 中的所有整数向量 $v$，把 $B_e v$ 当边权。若普通极值匹配给出的跨度不超过 $2H$，就在维持线性无关的前提下收下这个向量。随着 $H$ 增大要重新考虑过去因跨度过大而拒绝的小向量。
+For $t=0$, equation (5) gives a constant value. Otherwise increase an integer $H$ starting at one. At each $H$ enumerate all integer $v\in[-H,H]^t$ and use $B_e v$ as edge weights. Compute the span by ordinary minimum and maximum matchings. If it is at most $2H$, keep $v$ whenever it adds a linearly independent direction. Reconsider smaller vectors rejected earlier for excessive span as $H$ grows.
 
-一旦 $b$ 属于已收向量的有理张成空间，就停止。由 (6)，至迟在 $H=6^s$ 时停止。这里无需识别一个尝试向量是不是来自真实的 $\phi$。只须它的跨度小且所收向量一起张满 $b$。由式 (5)，知道这些新权值就能恢复原权值。
+Stop once $b$ lies in the rational span of the kept vectors. Equation (6) guarantees termination by $H=6^s$. We need not recognize whether a trial vector comes from a true $\phi$. Small span and joint spanning of $b$ suffice. Equation (5) then recovers the original weight from the new objectives.
 
-按基数 $2H+1$ 将收下的至多 $t$ 个目标函数组合成一个整数边权。每个目标函数的取值区间长度至多 $2H$，即使有负值，比较两个编码时取差再逐位模基数，也可证明编码相同必各坐标相同。编码后的总跨度不超过 $(2H+1)^t-1$。用第一条算法为每个编码值求一个匹配，按原权重新计值即可列出 $\mathcal A$。所有枚举数只依赖 $s$，原始边权只需多项式位运算，第二条时间界得证。
+Combine at most $t$ retained objectives into one integer weight in base $2H+1$. Each objective ranges over an interval of length at most $2H$. Even for negative digits, subtracting two encodings and reducing successively modulo the base proves that equal encodings imply equal coordinates. The encoded span is at most $(2H+1)^t-1$. Apply the first algorithm for one matching per encoded value, then reevaluate with the original weights to list $\mathcal A$. All enumeration bounds depend only on $s$, and the original weights need only polynomial bit operations. This proves the second time bound.
 
-## 10. 实现与核验
+## 10. Implementation and checks
 
-Python 3.10 以上，只用标准库。在本目录运行
+Use Python 3.10 or newer with the standard library in this directory.
 
 ~~~sh
 python3 -B -m unittest test_span
 python3 -B verify_span.py
 ~~~
 
-完整枚举按下面几组分别运行。可以使用 --start 和 --stop 指定左闭右开编号段。
+For the full enumerations, run these families separately. Use `--start` and `--stop` for a half-open index range.
 
 ~~~sh
 python3 -B verify_span.py --family masks
@@ -233,12 +235,12 @@ python3 -B verify_span.py --family structures
 python3 -B verify_span.py --family conditioned
 ~~~
 
-* 三阶棋盘每格允许空、蓝、红或同时两色，共 262,144 张。四阶完整棋盘每格红蓝二选一，共 65,536 张。另有 3,000 张带符号权值的图和 600 张含大整数的图。所有输出与按已用列子集递推的全部权值一致，核对每个见证。四组共 331,280 张图、950,401 个按总权值区分的见证。600 张大整数图还运行第二种算法。
-* 2,000 张小有向图用删点枚举对照最大流。另有 35 次专门设计的目标查询，包含多条内部不交实现、低秩分支、内部割和重新组合。小棋盘枚举不能充分触发这些分支。对一条有向链另查了 100 种入口和出口的组合。若固定输入在最左、固定输出在最右，内部另有输入 $i$ 和输出 $j$，则恰在 $i>j$ 时可以不交地接通。原编号不拆开时总是 $i=j$，因此第 6 节最后允许重新组合很重要。
-* 第三类检查固定三个跨层位置，其中一个直接从最高层到最低层，另外两个经过同一中间层。选定直接边后，可以用一次独立的可达性搜索判断能否完成。512 个实例中有 199 个可行，313 个不可行，全部吻合。共触发 1,024 次低秩分支。
-* 代码中，单点链候选数不超过 $2|Z|$ 时直接全部保留。局部搜索按需要才给未使用的测试分配空间。两种处理都不影响参数界。
+* All 262,144 three-by-three boards with each position empty, blue, red or both, all 65,536 complete four-by-four red and blue boards, 3,000 signed-weight graphs and 600 large-integer instances were checked against an independent recurrence over used column subsets. Every witness was checked. The four families cover 331,280 graphs and 950,401 witnesses indexed by graph and total. The 600 large-integer instances also exercised the second algorithm.
+* Vertex-deletion enumeration checked maximum flows on 2,000 small digraphs. Another 35 targeted queries exercised multiple internally disjoint realizations, rank-reducing branches, internal cuts and recombination. Small boards alone rarely exercise these cases. We also checked 100 choices of entrance and exit on a directed chain. With a fixed input at the left end and a fixed output at the right, an additional input $i$ and output $j$ can be linked disjointly exactly for $i>j$. Sticking to a single realization index always gives $i=j$, illustrating why the recombination in Section 6 matters.
+* A further check fixes three crossing slots, one directly from the top to the bottom level and two through the same intermediate level. Once the direct edge is chosen, independent reachability suffices to test completion. All 512 instances agreed, with 199 feasible and 313 infeasible. They triggered 1,024 rank-reducing branches.
+* The code keeps all candidates on a singleton chain with at most $2|Z|$ choices. The local search allocates spaces for previously unused tests only as needed. Neither shortcut affects the parameter bound.
 
-一个带巨大权差的例子如下。使用原输入边的零起编号。
+Here is an example with a very large weight gap, using zero-based original edge indices.
 
 ~~~python
 from few_totals import spectrum
@@ -250,4 +252,4 @@ print(sorted(spectrum(4, edges)))
 print(SpanMatcher(4, edges).find(-98))
 ~~~
 
-该例有四个总权值。第一条算法按不同高度枚举，不扫描二进制权值间的长区间。第二条算法会先把它重新编码到小跨度。两种算法都是研究实现，参数函数可能极大。有限测试没有验证任意多条链的极端情形，也不能替代第 6 至 9 节的数学证明。
+There are four distinct totals. The first algorithm enumerates occurring heights without scanning long integer gaps. The second first encodes the instance to small span. Both are research implementations with potentially enormous parameter functions. Finite tests do not cover all configurations of many chains or replace the proofs of Sections 6–9.

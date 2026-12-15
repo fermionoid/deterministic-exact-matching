@@ -1,157 +1,165 @@
-# 一般图中删点后的完美匹配权值
+# Perfect matching weights after vertex deletions in general graphs
 
-> **研究草稿 · 待独立复核**　选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。本文给出一个带参数的算法。一般情形的确定性多项式时间判定仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[英文稿与图示](output/pdf/holes.pdf) · [实现](holes.py) · [单元测试](test_holes.py) · [独立枚举](verify_holes.py)
+[Illustrated PDF](output/pdf/holes.pdf) · [Implementation](holes.py) · [Unit tests](test_holes.py) · [Independent enumeration](verify_holes.py)
 
-## 1. 结论
+## 1. Result
 
-以下允许无向重边，边有独立编号，不允许自环。一个图称为**等权**，如果它有完美匹配，且所有完美匹配的权值和相同。等权可以按整数理解，也可以在指定的有限阿贝尔群中理解。删点指取余下点的诱导子图。
+Allow individually indexed parallel edges in undirected graphs and exclude loops. Call a graph **constant-weight** if it has a perfect matching and every perfect matching has the same total weight, in the integers or a specified finite abelian group. Deleting vertices means taking the induced graph on the remainder.
 
-**定理 1。** 给定等权图 $H$ 和至多 $q$ 个待删除的顶点 $S$，可以确定性地求出 $H-S$ 的全部完美匹配权值，并为每个值给出一组匹配边。若图的输入规模为 $N$，整数边权绝对值至多为 $W$，时间为 $N^{O(q+1)}(W+1)^{O(1)}$。有限群情形将 $W+1$ 换为群的阶，假定能有效做群运算。等权条件本身可在多项式时间内检查。
+**Theorem 1.** Given a constant-weight graph $H$ and a set $S$ of at most $q$ vertices to delete, we can deterministically compute all perfect matching weights in $H-S$ and give one witness per value. With graph input size $N$ and integer edge weights of magnitude at most $W$, time is $N^{O(q+1)}(W+1)^{O(1)}$. For a finite group, replace $W+1$ by the group order and assume efficient group operations. Constancy itself is testable in polynomial time.
 
-**推论 2。** 对有完美匹配的红蓝图 $G$，令
+**Corollary 2.** For a red and blue graph $G$ with a perfect matching put
+
 $$
-t(G)=\min\{|A|:G-A\text{ 有完美匹配且每个完美匹配用同样多的红边}\}.
+t(G)=\min\{|A|:G-A\text{ is matchable with constant red count}\}.
 $$
-全部可达红边数及各自见证可在 $N^{O(t(G)+1)}$ 时间求出。无需事先知道 $A$。这是 XP 界，次数依赖参数。
 
-**证明。** 先用普通匹配检测无解。按大小递增枚举偶数个点，找到第一个符合条件的 $A$。枚举在目标匹配里接触 $A$ 的所有边，要求它们两两不交并覆盖 $A$。它们在 $H=G-A$ 里占用的端点就是 $S$，满足 $|S|\le |A|$。用定理 1 补全即可。模数版本也成立，参数按该模数定义。
+All attainable counts and witnesses can be found in $N^{O(t(G)+1)}$ time without being given $A$. This is an XP bound, with polynomial degree depending on the parameter.
 
-特别地，若有某个参考匹配 $M$ 及其中 $k$ 条边，使每个改变量非零的 $M$-交替环都经过其中某条边，则 $t(G)\le 2k$。删去这 $k$ 条边的端点，用对称差分解即可。
+**Proof.** First use ordinary matching to detect infeasibility. Enumerate even vertex sets in increasing size until finding the first such $A$. Enumerate possible sets of edges incident with $A$ in a target matching, requiring disjointness and coverage of $A$. Their endpoints in $H=G-A$ form $S$, with $|S|\le |A|$. Complete by Theorem 1. The same argument works modulo an integer with the parameter defined for that modulus.
 
-**例 1。** 二分图的行列都编号 $1,\ldots,n$。对角线为蓝，严格上三角为红，另有一条从行 $n$ 到列 1 的蓝边。去掉这条边的两个端点后，剩余匹配并不一定等权。改为删掉行 1 和列 1，余下的上三角图只有一个匹配。故 $t\le 2$。在原图，按从 1 到 $n$ 的递增序列用红边走，再用蓝边回到 1，可以得到 $1,\ldots,n-1$ 中任一个值，另有全蓝匹配。可达值的数目和单环改变量都能无界。
+In particular, if $k$ edges of some reference matching $M$ meet every $M$-alternating cycle of nonzero gain, then $t(G)\le 2k$. Delete their endpoints and use the symmetric difference decomposition.
 
-**例 2。** 在 $0,1,\ldots,7,0$ 的零权八环上增加两条弦 $04,02$，权为 4 和 7。原图等权，两条弦均不属于任何完美匹配。删去 1 和 5 后，恰好可取 4 和 7。预先删掉原图上用不到的边会漏掉全部解。
+**Example 1.** Number rows and columns $1,\ldots,n$. Put blue edges on the diagonal, red edges strictly above it and one blue edge from row $n$ to column 1. Deleting the endpoints of that edge need not give constant weight. Deleting row 1 and column 1 leaves an upper triangular graph with a unique matching, so $t\le2$. The original graph realizes each count $1,\ldots,n-1$ by following a strictly increasing sequence from 1 to $n$ on red edges and returning on the blue edge. It also has an all-blue matching. Both the number of attainable values and the gain of one flip can grow without bound.
 
-## 2. 分解时如何保持等权
+**Example 2.** Add chords $04,02$ of weights 4 and 7 to a zero-weight cycle $0,1,\ldots,7,0$. The graph has constant weight and neither chord is usable in a perfect matching. After deleting 1 and 5, exactly 4 and 7 are attainable. Discarding unusable edges at the outset would lose every solution.
 
-称一个点为**可任意配删的点**，如果把它和任意另一个点同时删掉，余图都有完美匹配。每个点都满足这一条件的图称为双临界图（bicritical）。空图和两点图可直接处理。
+## 2. Preserving constant weight under decomposition
 
-### 2.1 选取障碍集
+Call a vertex **removable with any partner** if deleting it together with any other vertex leaves a perfect matching. A graph in which every vertex has this property is bicritical. Handle the empty graph and two-vertex graphs directly.
 
-有完美匹配的图若非双临界，就能找到 $X$，使得 $|X|=r\ge 2$，删去 $X$ 后恰有 $r$ 个分量 $C_i$，每个均为奇阶且删任意一点有完美匹配（factor-critical）。这样的 $X$ 是 Tutte 障碍集（barrier）。它不含可任意配删的点，因为同时删去 $X$ 的两个点后，剩余 $r-2$ 个点不足以照顾 $r$ 个奇分量。
+### 2.1 Choosing a barrier
 
-具体可选 $u$ 使某个 $H-u-v$ 无完美匹配，对 $H-u$ 用 [Gallai–Edmonds 分解定理](https://courses.grainger.illinois.edu/cs586/sp2022/main.pdf#page=109)。它的最大匹配只漏一点。能被漏下的点集 $D$ 的各分量为上述奇分量，个数为 $|A|+1$，其中 $A=N(D)\setminus D$ 在 $H-u$ 内计算。其余分量有完美匹配。先取 $\{u\}\cup A$，再对其余每个偶分量递归，遇到双临界偶分量只取其中一点。由于 $v\notin D$，最终 $r\ge 2$。各点能否被漏下只需普通匹配测试。
+In a matchable graph that is not bicritical, one can find a set $X$ of size $r\ge2$ such that deleting $X$ leaves exactly $r$ components $C_i$, all odd and factor-critical, meaning deletion of any one vertex leaves a perfect matching. Such an $X$ is a Tutte barrier. It cannot contain a vertex removable with any partner, since deleting two vertices from $X$ would leave just $r-2$ to serve the $r$ odd components.
 
-### 2.2 哪些入口能用于原图匹配
+Choose $u$ such that $H-u-v$ has no perfect matching for some $v$, and apply the [Gallai–Edmonds decomposition theorem](https://courses.grainger.illinois.edu/cs586/sp2022/main.pdf#page=109) to $H-u$. A maximum matching misses one vertex. Let $D$ be the vertices that can be missed, and $A=N(D)\setminus D$ in $H-u$. The components of $D$ are factor-critical and number $|A|+1$. The remaining components have perfect matchings. Start with $\{u\}\cup A$, then recurse in each remaining even component, taking just one vertex on reaching a bicritical even component. Since $v\notin D$, the final $r$ is at least two. Ordinary matching tests identify all vertices that can be missed.
 
-原图的每个完美匹配都把 $X$ 和各 $C_i$ 一一配对。反之，因为各分量删任一点都可匹配，任何这样的指派都可以按所选入口补全。固定一个参考匹配，把各列 $C_i$ 按配给它的行 $i\in X$ 编号。边 $e=xp$（$x\in X,\ p\in C_i$）给出弧 $x\to i$。**可用**表示该弧的两端在同一强连通分量（SCC）。这等价于它可用于某个完整指派，因为相对于对角线的指派可分解为有向环，且每条 SCC 内的弧均可放在一个环中。向其他 SCC 的弧称为跨分量弧。
+### 2.2 Usable entrances in the parent graph
 
-若 $H$ 等权，则任一可用入口 $e=xp$ 的 $C_i-p$ 内部匹配都有同一个权值 $h_e$。固定使用它的完整指派和其他列的补全即可看出这一点。置
+Each original perfect matching pairs $X$ bijectively with the $C_i$. Conversely every such assignment can be completed at its selected entrances by factor-criticality. Fix a reference matching and index each column $C_i$ by the row $i\in X$ assigned to it. An entrance $e=xp$ with $x\in X,\ p\in C_i$ gives arc $x\to i$. It is **usable** if the two ends are in the same strongly connected component (SCC). This is equivalent to use in a complete assignment, since an assignment relative to the diagonal decomposes into directed cycles and every arc within an SCC lies on a cycle. Call other arcs crossing arcs.
+
+If $H$ has constant weight, every internal matching of $C_i-p$ at a usable entrance $e=xp$ has the same weight $h_e$. Fix an assignment using it and completions at the other columns to see this. Put
+
 $$
 c_e=w(e)+h_e .
 $$
-每个 SCC 内的 $c_e$ 都是行势与列势之和。确实，减去该行的对角代价后，每个有向环的和为零，所以剩余弧权是顶点势之差。特别地，固定同一个 SCC 内要配对的行集和列集，只要有完整配对，任取一个就有相同代价。
 
-### 2.3 子图与标记点
+Within each SCC the costs $c_e$ are sums of row and column potentials. Indeed, subtract the diagonal cost at each row. Every directed cycle now sums to zero, so the remaining arc weights are potential differences. In particular, between prescribed sets of rows and columns in one SCC all complete pairings have the same cost, if any exist.
 
-造子图 $H_i$。保留 $C_i$ 的所有内部边，增加标记点 $z_i$。每条**可用**入口 $e=xp$ 变为 $z_ip$，编号仍为 $e$，权改为 $-h_e$。不同入口保留为不同边。跨分量弧不放入子图，父图仍然保存它们，之后会作为占用端点的边处理。每个 $H_i$ 等权且完美匹配权值为零。
+### 2.3 Children and marked vertices
 
-$z_i$ 可任意配删。已在 $C_i$ 中的旧标记点也保留这个性质。因为把它和 $C_i$ 内另一点同时删去后，各分量的奇偶性未变，父图匹配仍给出完整指派，用于 $C_i$ 的入口必然可用。因此后续每次分解的 $X$ 都只含普通点，标记点永远不会充当行。
+Build the child graph $H_i$ by retaining all internal edges of $C_i$ and adding a marker $z_i$. Each **usable** entrance $e=xp$ becomes $z_ip$, keeping the identifier $e$ and taking weight $-h_e$. Different entrances remain distinct edges. Crossing arcs stay at the parent and are handled later by accounting for their occupied endpoints. Each $H_i$ has constant matching weight zero.
 
-分解树上子图的点数之和是父图点数，每个子图严格更小。选一次分解树即可处理所有查询。
+The new $z_i$ is removable with any partner. Earlier markers in $C_i$ retain that property. Deleting such a marker and another vertex of $C_i$ leaves all component parities unchanged, so a parent matching still gives a complete assignment and the entrance to $C_i$ must be usable. Consequently later barriers $X$ contain only ordinary vertices. Markers never serve as rows.
 
-**如何检查假设。** 以上构造时先随便取一个内部匹配来定 $h_e$。递归检查每个 $H_i$ 等权且值为零，再检查各 SCC 的行列势。这些检查也是充分条件，任一父图匹配的权值就是相应完整指派的代价。双临界情形见第 6 节。
+The child orders sum to the parent order and every child is strictly smaller. One decomposition tree serves all queries.
 
+**Testing the hypothesis.** Initially take any internal completion to define each $h_e$. Check recursively that every $H_i$ has constant weight zero and check the row and column potentials of every SCC. These conditions suffice because every parent matching has the cost of its complete assignment. Section 6 covers bicritical graphs.
 
-## 3. 记录哪些被占的端点
+## 3. Keeping track of occupied endpoints
 
-普通点规定度数 $d(v)\in\{0,1\}$，标记点允许任意非负整数度数。还可指定必须选中的边集 $F$。凡规定度数大于 1 的点，其所有要用的边必须恰好列在 $F$ 中。每条边仍最多用一次。要求所有满足这些条件的边集权值和见证。令
+An ordinary vertex has prescribed degree $d(v)\in\{0,1\}$. A marker may have any nonnegative integral demand. We may also require an edge set $F$. At every vertex of demand greater than one, all edges to be used there must be specified exactly in $F$. Use each edge at most once. Compute all weights of edge sets satisfying these conditions and associated witnesses. Define
+
 $$
 D=\sum_v |d(v)-1|,\qquad
 U=|\{uv\in F:d(u)=d(v)=1\}|,\qquad P=D+U .
 $$
-根上只把 $S$ 的度数改成零，所以 $P\le q$。可行时 $D$ 为偶数。$D=0$ 时检查包含 $F$ 的普通完美匹配即可。
 
-考虑一个实际可行的边集。令 $D_i$ 只计入 $C_i$ 的点。令 $a_i,b_i$ 分别为选中且进入 $C_i$ 的可用入口数和跨分量入口数，$k_i=a_i+b_i$。把可用入口照搬成子图的标记边并指定选中，给 $z_i$ 规定度数 $a_i$。每条跨分量入口不传入子图，把它占用的端点的规定度数减一。保留所有在 $C_i$ 内的指定边。由此高于 1 度的点仍已指明全部边。
+At the root only the vertices of $S$ change to degree zero, so $P\le q$. For a feasible state $D$ is even. For $D=0$ test for an ordinary perfect matching containing $F$.
 
-子图的权值加上每条所选可用入口的 $c_e$ 和每条所选跨分量入口的原权，就得到这一列在父图的贡献。因此父子可以按边号直接合并，并恢复原来的权。
+Consider an actual feasible edge set. Let $D_i$ count the deviation within $C_i$. Let $a_i,b_i$ count the chosen usable and crossing entrances to $C_i$ respectively and put $k_i=a_i+b_i$. Transfer the usable entrances to the child as required marker edges and prescribe degree $a_i$ at $z_i$. Instead of passing crossing entrances to the child, decrease the demand of each occupied endpoint by one per such entrance. Keep every required edge inside $C_i$. All edges at vertices of demand above one are still specified.
 
-### 3.1 为什么度数偏差不会扩大
+Add to the child's weight $c_e$ for every selected usable entrance and the original weight for every selected crossing entrance. This gives the contribution of the column in the parent. Parent and child witnesses combine by edge identifiers with their original costs restored.
 
-记 $D'$ 为进入 $H_i$ 后的偏差。我们证明
+### 3.1 Why degree deviation does not grow
+
+Let $D'$ be the deviation passed to $H_i$. We show
+
 $$
 D'\le D_i+|a_i-1|+b_i\le D. \tag{1}
 $$
-第一步直接由三角不等式。若 $k_i=0$，由于 $C_i$ 是奇分量且内部度数和为偶数，$D_i$ 为奇数，故 $D-D_i\ge1$。若 $k_i\ge1$，其余列至少有 $k_i-1$ 列没有入口，每一列消耗至少 1 的偏差。因此 $D-D_i\ge k_i-1$，这已处理 $a_i\ge1$ 的情形。
 
-若 $k_i\ge1$ 而 $a_i=0$，还需要 2。由 $D_i\equiv k_i-1\pmod2$，只需排除 $D-D_i=k_i-1$。等号会迫使所有行都选一条入口，其他列恰有 $k_i-1$ 个空列，余下全是单入口列。此时从行 $i$ 沿所选弧走一定回到 $i$。若第一次重复的是别的点，它就有两个入弧。回到 $i$ 的最后一条弧在一个有向环上，必定可用，矛盾。
+The first inequality is the triangle inequality. If $k_i=0$, odd order of $C_i$ and even internal degree sum force $D_i$ odd. Hence $D-D_i\ge1$. If $k_i\ge1$, at least $k_i-1$ other columns have no entrance, and each consumes at least one unit of deviation. Thus $D-D_i\ge k_i-1$, enough when $a_i\ge1$.
 
-### 3.2 为什么不能只数删点
+If $k_i\ge1$ but $a_i=0$, two more units are needed. By $D_i\equiv k_i-1\pmod2$, it suffices to rule out $D-D_i=k_i-1$. Equality requires each row to choose an entrance, exactly $k_i-1$ other columns to be empty and all remaining columns to have a single entrance. Following selected arcs from row $i$ must lead back to $i$. Any other first repeated vertex would have two incoming arcs. The final arc returning to $i$ lies on a directed cycle and would be usable, a contradiction.
 
-若一个旧点的规定度数从至少 2 降到 1，它可能让一条旧指定边变成两端都是单位度数的指定边。每降出这样的一个点，式 (1) 的第一步至少省下 2，因为至少有一次减一使偏差减小而非增大。每个点至多产生一条需要计入 $U$ 的边。这份节余足够。
+### 3.2 Why degree deviation alone does not count the states
 
-唯一其他增长来自 $a_i=1$ 时，新标记点处可能新增一个单位度数的指定。故若 $P'>P$，必有如下全部条件。
+An old demand dropping from at least two to one may turn a required edge into one with unit demand at both ends. Every such vertex saves at least two in the first inequality of (1), since at least one decrement decreases rather than increases the deviation. Each vertex creates at most one new edge counted in $U$. This slack suffices.
 
-1. $a_i=1$，且 $D-D_i=k_i-1=b_i$。
-2. 原来的 $U$ 条指定边全部保留在 $C_i$ 内。这是因为任何一条旧单位指定的损失均可抵掉新增的一个。新标记点的那条边原先没有被指定。
-3. 每个点的旧高次需求均未被跨分量入口削减。否则同样有至少 2 的节余。
+The only other possible increase is one new unit-demand requirement at the marker when $a_i=1$. Thus $P'>P$ requires all of the following.
 
-下一节消去这唯一可能的超额。
+1. $a_i=1$ and $D-D_i=k_i-1=b_i$.
+2. All $U$ old required edges of unit ends remain inside $C_i$. Losing any one would offset the new edge. The edge at the new marker was not previously required.
+3. No old high demand was decreased by a crossing entrance, since that too saves at least two.
 
-## 4. 等号情况下可以放开一个入口
+The next section removes this sole potential excess.
 
-**引理 3。** 在上述超额情况下，给 $z_i$ 规定度数 1 即可。可让子图任意选择它的边，且每个返回的权值都能在父图中实现。
+## 4. Freeing an entrance in the equality case
 
-**证明。** 所选弧组成出度全为 1 的图。除 $i$ 外，恰有 $b_i$ 个点入度为零，每个对应列有 $D_j=1$。其他点的列偏差都为零，而且入度为 1。沿行 $i$ 出发的环用掉了唯一可用的入弧。其余进入 $i$ 的弧都来自别的 SCC。
+**Lemma 3.** In the excess case above, it suffices to prescribe degree one at $z_i$. The child may select its incident edge freely. Every value it returns can be realized in the parent.
 
-记 $L$ 为原指派图中包含 $i$ 的 SCC。从任何入度零的点出发必然沿路径到达 $i$，否则首次遇到的环点会有两个入弧。这些路径在到达 $i$ 前不经过 $L$。若经过，路径余段和 $L$ 内的返回路径会使最后的入弧也可用。因此所有被选弧分成环和这些路径，$L$ 内的行列互相完整配对（只计 $i$ 的唯一可用入口）。除 $i$ 外，$L$ 内各列都没有度数变化，也无指定边。高次指定不能来自这些列，单位指定都已在 $C_i$ 内。
+**Proof.** Each vertex has outdegree one in the selected arc graph. Apart from $i$, exactly $b_i$ vertices have indegree zero, each with $D_j=1$ in its column. Other columns outside $i$ have zero deviation and indegree one. The cycle starting at $i$ uses the unique usable incoming arc there. Every other arc into $i$ comes from another SCC.
 
-让子图自行选 $z_ip$，其原边为 $e=xp$。在 $L$ 中总有含 $e$ 的一个完整指派，因为 $x\to i$ 在一个环上。保留进入 $i$ 的跨分量弧，换成这个完整指派，重新补全 $L$ 内其他列。所有旧指定仍然满足。根据第 2 节，$L$ 内全部指派代价之和恒定。原先单独计算的 $-h_e$ 由 $c_e$ 补回，故每个返回值都可实现。反方向，原有选择也在放开的子图查询中。证毕。
+Let $L$ be the SCC containing $i$ in the original assignment digraph. Starting at any indegree-zero vertex must lead to $i$, or the first cycle vertex encountered would have two incoming arcs. These paths cannot enter $L$ before $i$. Otherwise the remaining path and a return path in $L$ would make the final arc usable. The selected arcs therefore consist of cycles and these paths. Rows and columns of $L$ pair completely among themselves when counting just the one usable entrance to $i$. The other columns of $L$ have neither deviations nor required edges. High-demand requirements cannot originate there and the unit requirements are all inside $C_i$.
 
-这一步允许在任意深的分解树上把 $P$ 保持在 $q$ 以内。只记总度数偏差而不管固定边的数目，不足以说明状态数是多项式。
+Let the child choose $z_ip$ corresponding to $e=xp$. Inside $L$ there is a complete assignment using $e$, since $x\to i$ lies on a cycle. Retain the crossing entrances to $i$, change to this complete assignment and refill the other columns in $L$. All old requirements remain satisfied. By Section 2 the total assignment cost in $L$ is constant. The contribution $c_e$ restores the entrance cost after the child's $-h_e$. Hence each returned value is realizable. Conversely the original choice remains available in the relaxed child query.
 
-## 5. 如何枚举行列
+This keeps $P\le q$ through arbitrarily deep decompositions. Counting only the total degree deviation without controlling the number of required edges would not bound the state count.
 
-有了第 4 节，父图可以通过以下步骤使用子图的表。对权值表做加法时取两表的所有两两和，同一个和只需保留一份见证。
+## 5. Enumerating rows and columns
 
-1. 枚举 $X$ 内被选中的边。每条占两个行位。空列至少与这些损失的行位一样多，每个空列消耗至少 1 的偏差，所以最多 $D/2$ 条。
-2. 将有偏差、接触指定边或入口数不等于 1 的列单独处理。前两类只涉及 $O(P)$ 列，高次点的指定边总数至多 $2D$。对其余的列，若有异常就至少有 3 个入口，因为列有奇数个点，内部总度数必为偶数。额外入口总数不超过空列数，故这样的列至多 $D/2$ 个。枚举它们及所有单独处理列的入口，总共只需猜 $O(P)$ 条边。检查所有行和指定约束。逐列按第 3 节查询子图。若遇第 4 节的情况，直接补全整个 $L$，从剩余行列中一并拿掉。若其他所猜条件和这种完整补全冲突，可以舍弃这一组猜测。
-3. 剩余列全都恰有一个入口且内部干净。可用入口的代价是 $c_e$，可直接给一份补全。跨分量入口 $xp$ 的代价集合为 $w(e)$ 加上 $H_i-\{z_i,p\}$ 的匹配权值表。这是 $P'=2$ 的查询，当前 $D\ge2$。这里不能把原图中的跨分量入口当作不可用边删除。
-4. 在原指派图的 SCC 拓扑序中处理这些行列。记住将来已被先前行选中的列。经过任意前缀，其数目等于前缀剩余行数减剩余列数，因为之后没有反向弧。最初行列一一对应，单独拿走的行列各只有 $O(P)$ 个，整块拿走的 SCC 对每个前缀差值为零。因此只须记 $O(P)$ 个将来的列。处理一块时，枚举送到以后各列的行和所用弧。余下行与本块仍待覆盖的列用普通二分匹配检验，若可行由行列势知任取一个即足够。把累积的权值和见证按预占列集归并。
+Use the child tables as follows. When combining two weight tables take all pairwise sums and keep one witness per total.
 
-这些步骤只枚举局部选择。第 3、4 节说明每个真实匹配都能产生一条成功分支，且该分支中的每个合并结果都有实际边集。
+1. Enumerate selected edges inside $X$. Each consumes two row positions. At least that many columns must be empty, each using at least one unit of deviation, so there are at most $D/2$ such edges.
+2. Handle separately columns with a deviation, an incident required edge or an entrance count other than one. The first two categories involve $O(P)$ columns, since high demands require at most $2D$ edges altogether. Among other columns any exception has at least three entrances by odd order and even internal degree sum. Total excess entrances cannot exceed the number of empty columns, so at most $D/2$ such exceptions occur. Enumerate them and all entrances for the separately handled columns. This guesses only $O(P)$ edges. Check row and edge requirements and query each child by Section 3. In the case of Section 4, complete all of $L$ and remove it from the remaining rows and columns. Discard guesses conflicting with this completion.
+3. Each remaining column needs exactly one entrance and is clean inside. A usable entrance has cost $c_e$ and a stored completion. For a crossing entrance $e=xp$ take $w(e)$ plus the matching table of $H_i-\{z_i,p\}$. This query has $P'=2$ and we are in the case $D\ge2$. Removing crossings just because the original intact graph cannot use them would lose answers.
+4. Process the remaining rows and columns in topological order of the original SCCs. Track future columns already claimed by preceding rows. At each prefix their number is the number of remaining rows minus remaining columns in that prefix, since no arc goes backwards. Initially rows and columns correspond one to one. Just $O(P)$ individual rows and columns were removed, and removing whole SCCs makes zero contribution to any prefix imbalance. Thus we track only $O(P)$ future columns. In the current SCC enumerate rows sent to later columns and their arcs. Test the remaining rows against the still unclaimed local columns by ordinary bipartite matching. Row and column potentials ensure any feasible pairing suffices. Combine accumulated weights and witnesses indexed by the reserved column set.
 
-## 6. 双临界图
+The choices enumerated are local. Sections 3–4 ensure every genuine solution leads to a successful branch and every combined value corresponds to a real edge set.
 
-先取出所有指定边。高次点已全部满足，其他被占端点不再需要边，故只需在双临界图上做一次普通删点查询。至多 $O(P)$ 个点被删。
+## 6. Bicritical graphs
 
-### 6.1 没有二点割时
+First take the required edges. High demands are then fully met and other occupied endpoints need no further edge. We are left with an ordinary deletion query in a bicritical graph, with at most $O(P)$ vertices removed.
 
-至少四点的双临界图连通且没有割点。否则删不同分量各一点，或删去一个割点后分别试删不同分量中的一点，奇偶性会矛盾。它的每条边都在某个匹配中。若无二点割，它是三连通的。由 [Edmonds–Lovász–Pulleyblank 的 brick 刻画](https://www.numdam.org/item/ITA_2005__39_1_93_0.pdf#page=14)，它是一个 brick，因而没有非平凡紧奇割。
+### 6.1 No two-vertex cut
 
-对多于 10 个点的 brick，任何有相同度向量的两组边都具有相同权值。证明分两步。
+A bicritical graph on at least four vertices is connected and has no cut vertex. Otherwise deleting one vertex in each of two components, or deleting a cut vertex and trying a second deletion in different components, gives a parity contradiction. Every edge is usable. With no two-vertex cut the graph is 3-connected. By the [Edmonds–Lovász–Pulleyblank characterization](https://www.numdam.org/item/ITA_2005__39_1_93_0.pdf#page=14) it is a brick and has no nontrivial tight odd cut.
 
-* 完美匹配多面体的仿射包只需顶点度数等式。取全体完美匹配的平均，逐边为正，所有非平凡奇割不等式都严格，应用 Edmonds 的完美匹配多面体定理即可。特别地，任何整数零度向量（每个点关联的坐标之和为零）都在完美匹配向量的实线性张成中。
-* 此图不是 Petersen brick。由 [Lovász 的匹配格定理，见 Abdi–Silina 定理 1.1](https://arxiv.org/pdf/2508.15602#page=3)，每个这样的整数向量都是完美匹配向量的整数线性组合。对任意顶点求度，系数和必为零。等权条件使其边权和也为零。这一步即使在偶数阶群上也成立，不能随便把群元素除以 2。
+In a constant-weight brick on more than ten vertices, two edge sets with identical degree vectors have equal weights. There are two steps.
 
-所以指定要覆盖的点后，普通匹配找一个解就足够。至多 10 个点直接枚举，覆盖 Petersen 例外。例如给 Petersen 图一个五环的边标 1、其余标 0，按模 2 算。所有完美匹配同余，但从该五环删掉两个不相邻顶点后两种余数均可取。
+* The vertex degree equations determine the affine hull of the perfect matching polytope. The average of all perfect matchings is positive at every edge and strict on every nontrivial odd-cut inequality. Apply Edmonds' perfect matching polytope theorem. In particular each integral zero-degree vector, with incident coordinates summing to zero at each vertex, lies in the real span of the perfect matching vectors.
+* The graph is not a Petersen brick. By [Lovász's matching lattice theorem, as stated by Abdi and Silina in Theorem 1.1](https://arxiv.org/pdf/2508.15602#page=3), every such integer vector is an integer combination of perfect matching vectors. Taking the degree at a vertex shows the coefficients sum to zero. Constant weight gives total weight zero. This also works in groups of even order, where dividing a group element by two could be invalid.
 
-**等权检查。** 大 brick 上选生成树，用顶点势使树边全零，按树的二部划分赋点符号 $\pm1$。异号弦剩余权必须为零。同号弦的剩余权乘以其端点的符号后必须都相同。必要性来自上面的零度整数向量结论。对任一异号弦取系数 1，或对任意两条同号弦分别取相应符号及相反符号，用叶子消元补上树边使每点为零度。根处也能归零，因为符号加权的总度为零。充分性只需看任意零度向量，符号加权的总度等于同号弦上带符号的系数和的两倍。这里在整数中计算，所以该系数和为零。
+Thus for a prescribed set of vertices to cover, finding one ordinary matching suffices. Enumerate directly on at most ten vertices, including the Petersen exception. For example, label the edges of one pentagon in the Petersen graph 1 and all others 0 modulo 2. All perfect matchings agree, but deleting two nonadjacent vertices of that pentagon permits both residues.
 
-### 6.2 有二点割时
+**Testing constancy.** In a large brick choose a spanning tree, use vertex potentials to zero its edge weights and assign vertex signs $\pm1$ by the tree bipartition. Every chord between opposite signs must have residual weight zero. For each same-sign chord multiply the residual weight by its endpoint sign. All these signed weights must agree. For necessity use the integral zero-degree result. Give an opposite-sign chord coefficient one, or give two same-sign chords their respective signs with the second negated. Fill in tree coefficients by eliminating leaves to reach zero degree. The root also balances since the signed sum of degrees is zero. For sufficiency the signed total degree of any zero-degree vector equals twice the signed sum of its same-sign chord coefficients. This calculation takes place in the integers, so that coefficient sum is zero.
 
-在所有二点割 $\{u,v\}$ 及其分量中选点数最小的分量 $A$。删掉 $u,v$ 后每个分量都有完美匹配，因而都是偶阶。将 $A$ 连同 $u,v$ 取作一侧，剩余点连同 $u,v$ 作另一侧。原有 $uv$ 边全部放在后一侧。两侧都各加一条虚拟边 $uv$。
+### 6.2 A two-vertex cut
 
-两侧加边后仍双临界。删本侧两点后，取全图相应匹配。若两端口都由外部覆盖，则改用虚拟边。外部未删且内部点数为偶数，不能只覆盖一个端口。原有 $uv$ 边也可由虚拟边替代。前一侧已没有二点割，否则去掉这个割，含剩余端口的分量至多一个（两端都在时有虚拟边相连），其他分量给出更小的选择。若割恰为 $u,v$，则 $A$ 本身连通。于是每次剥离一块可按第 6.1 节处理的图。
+Among all two-vertex cuts $\{u,v\}$ and their resulting components, choose a smallest component $A$. Each component after deleting $u,v$ has a perfect matching and is even. Put $A$ together with $u,v$ on one side and all remaining vertices together with $u,v$ on the other. Put every original $uv$ edge on the latter side. Add a virtual edge $uv$ to each side.
 
-在两侧，未加虚拟边时，占用两端口和都不占用均可行。后者来自双临界性，前者可选一条从端口到该侧内部的边并扩展成全图完美匹配，再用奇偶性。记 $A$ 侧这两种匹配的权值为 $b_{11}$ 和 $b_{00}$，各自唯一，因为可固定另一侧补全。给两条虚拟边同样的权 $b_{11}-b_{00}$，两侧各自等权。反过来，检查这两侧等权足以验证全图等权。
+Both augmented sides are bicritical. After deleting two vertices from one side, use the corresponding matching of the whole graph. If both ports are covered externally, use the virtual edge instead. The undeleted exterior has even internal order, so it cannot cover just one port. A virtual edge may also replace an original $uv$ edge. The first side has no two-vertex cut. Otherwise at most one resulting component contains the surviving ports, since the virtual edge connects them when both remain. Another component would give a smaller choice. For the cut $u,v$ itself, $A$ is connected. Thus each step peels off a piece handled by Section 6.1.
 
-实际删点后，每条虚拟边代表先前剥下的一片。记录它占用端口 $00,01,10,11$ 四种状态的权值表，端口自己的删点要求留给外面处理。若内部无删点，只有 $00,11$，代价差就是虚拟边权，它可以像普通边一样参与匹配，随后补回 $00$ 的常数。若内部有删点，则枚举端口占用模式并累加表。这些内部在同一块中两两不交，所以至多 $O(P)$ 个。剩余点按第 6.1 节处理，即使删掉了不能选的虚拟边，也仍然可以在原 brick 中比较两个同度解。逐次剥离就能求到最后一块，沿表回溯给出边号。
+Before adding virtual edges, either side admits coverage of both ports or neither. The latter follows from bicriticality. For the former take an edge from a port into that side and extend it to a full matching, then use parity. Let $b_{11}$ and $b_{00}$ be the respective weights on the $A$ side. Each is unique since the other side's completion can be fixed. Give both virtual edges weight $b_{11}-b_{00}$. Each side then has constant weight. Conversely testing constancy on both augmented sides suffices to check the whole graph.
 
-## 7. 复杂度与权值大小
+After actual vertex deletions, each virtual edge represents an earlier piece. Store its table for the four port occupancy states $00,01,10,11$. Let the outside enforce deletion of the ports themselves. With no internal deletion, only $00,11$ occur, differing in cost by the virtual weight. Treat it as an ordinary edge and add back the constant for $00$. With internal deletions enumerate the port patterns and add the corresponding tables. In a given piece the represented interiors are disjoint, so at most $O(P)$ are affected. Handle the remainder by Section 6.1. Even if forbidden virtual edges are removed, two solutions of equal degree can still be compared in the original brick. Continue to the last piece and trace the tables back to recover edge indices.
 
-每个分解节点只记录 $P\le q$ 的状态。非单位度数的点至多 $q$ 个，指定边数至多 $U+2D$。因此状态总数和每个状态的局部枚举均为 $N^{O(q+1)}$。按节点和状态记忆化，次数不会随分解深度叠加。
+## 7. Complexity and weight sizes
 
-整数情形还要控制反复取负的内部匹配权。可以把每个标记点看成一块已收缩的原图顶点，这些块互不相交。每条当前边的权等于原边权，另加两端各自块内露出该端点的某个实际内部补全权，并减去各块的固定偏移。普通点的偏移为零。初始没有标记。设节点的完美匹配公共值为 $c$，将 $C_i$ 外收缩为新标记。取父图中用入口 $e$ 的匹配。新边权 $-h_e$ 正是该边权加上外侧内部补全，再减 $c$。故新块的偏移为原外侧各块的偏移之和加 $c$。只有根的 $c$ 可能非零，沿任一分支最多一个块携带它。故单边权为 $O(NW)$，任意状态的边集和为 $O(N^2 W)$。第 6 节连锁出现的虚拟边权也只是所代表片段两种实际边集之差。
+At each decomposition node keep only states with $P\le q$. At most $q$ vertices have nonunit demands and there are at most $U+2D$ required edges. Both state count and local enumeration per state are $N^{O(q+1)}$. Memoize by node and state so the exponent does not accumulate with depth.
 
-每个表按值保存一个见证，合并时两两相加并去重。有限群的表长至多群阶。整个算法得到定理 1 的时间界。二进制大整数情形，这个界是伪多项式。用严格上三角的递增路径给不同被访问点赋不同二次幂，两个删点就能导致指数多个不同答案。
+For integers, repeated negation of internal matching weights requires a size bound. Each marker represents a contracted block of original vertices. These blocks are disjoint. A current edge has its original weight plus actual internal completion weights exposing its endpoints in the two blocks, minus a fixed offset per block. Ordinary vertices have offset zero. Initially there are no markers. If the current common matching weight is $c$, contract the exterior of $C_i$ to the new marker. Take a parent matching using entrance $e$. The new weight $-h_e$ is exactly its entrance weight plus the exterior completion minus $c$. Thus the new block offset is the sum of the old exterior offsets plus $c$. Only the root may have nonzero $c$, and along each branch at most one block carries it. Individual edge weights are $O(NW)$ and state totals are $O(N^2 W)$. Successive virtual edge weights in Section 6 are differences of two actual edge sets on the represented pieces.
 
+Keep one witness per total and deduplicate pairwise sums when merging. A finite-group table has at most the group order many entries. This proves Theorem 1. The integer bound is pseudopolynomial for binary weights. On increasing paths in an upper triangular graph, giving distinct powers of two to visited vertices allows two deletions to yield exponentially many distinct answers.
 
-## 8. 如何复核
+## 8. Reproduction
 
-在本目录运行，Python 3.10+ 与 NetworkX。代码实现整数和循环群，输出按输入边号从 0 开始计。
+Use Python 3.10 or newer and NetworkX in this directory. The code implements integers and cyclic groups, returning zero-based input edge indices.
 
 ~~~sh
 python3 -B -m unittest -v test_holes
@@ -169,14 +177,14 @@ A, table = spectrum(8, edges + [(1, 5, 0)], max_deleted=2)
 assert set(table) == {0, 4, 7}
 ~~~
 
-$H$ 无完美匹配时构造函数报错，等权条件不满足时报 `NotConstant`。查询无可行解返回空表。`spectrum` 按推论 2 搜索，指定界内找不到等权余图时返回 `None`，表示未判定。若原图没有匹配，返回空点集和空表。
+The constructor raises an error if $H$ lacks a perfect matching and `NotConstant` if weights vary. An infeasible query returns an empty table. The function `spectrum` searches as in Corollary 2 and returns `None` for undecided when its deletion limit finds no matchable constant-weight remainder. If the original graph has no perfect matching, it returns an empty vertex set and empty table.
 
-| 复核范围 | 构造输入数 | 等权输入数 | 删点查询数 | 查询中有多个值 |
+| Coverage | Inputs | Constant-weight inputs | Deletion queries | Queries with multiple totals |
 | --- | ---: | ---: | ---: | ---: |
-| 四点，每对取缺边或 $-2,0,1$ | 4,096 | 1,665 | 13,320 | 0 |
-| 六点，每种无标号简单图的代表遍历全部红蓝赋色 | 141,795 | 8,708 | 278,656 | 11,728 |
-| 6 至 12 点，随机图、特制障碍集、平行边和改权，种子 738971 | 16,000 | 11,149 | 195,149 | 9,958 |
+| Four vertices, each pair absent or labeled $-2,0,1$ | 4,096 | 1,665 | 13,320 | 0 |
+| Six vertices, all red and blue colorings of one representative per unlabeled simple graph | 141,795 | 8,708 | 278,656 | 11,728 |
+| Six to twelve vertices, random graphs, designed barriers, parallel copies and changed weights, seed 738971 | 16,000 | 11,149 | 195,149 | 9,958 |
 
-六点一行按代表的赋色次数统计，允许同构重复。随机测试由枚举得到全部匹配差，在素数域上求零空间抽取等权标号，再改动一条边测试是否能识别等权性。验证器独立用顶点子集递推求权值集合，并逐项检查输出的边号。有限检查不能代替第 3、4 节的任意规模论证。
+The six-vertex row counts colorings of representatives with possible isomorphic repetitions. The random test enumerates matching differences, samples constant-weight labels from a nullspace over a prime field, then changes one edge to test recognition. An independent vertex-subset recurrence computes the spectra and checks the returned edge indices. Finite checks cannot replace the general arguments of Sections 3 and 4.
 
-**尚未解决的一步。** 对模 3 的一般图，若某个余数取不到，是否总能删掉常数个顶点，余图有完美匹配且只取一个余数？若是，就能按推论 2 在常数界内枚举。找不到这样的删点集，便能判定三个余数全可达。对精确红边数，参数可以增长，仍需另一个论证。
+**Open step.** For general graphs modulo three, when a residue is missing, can one always remove a constant number of vertices to leave a matchable graph with a single residue? If so, enumerate within that constant bound as in Corollary 2. Failure to find such a deletion set would then certify that all residues occur. For an exact red count the parameter can grow and a further argument is needed.
