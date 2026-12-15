@@ -1539,6 +1539,15 @@ def _gaps(V, E, t, p, stats, probes=True, deep=True, residues=True, options=True
                 return "reject", None
             if status == "accept":
                 return "accept", fixed + proof
+        if probes and residues:
+            from agreement import filter_choices
+
+            sides = _bipartition(frozenset(V), tuple((e.u, e.v) for e in E))
+            state, wit = filter_choices(V, E, t, r[2], sides, 6, stats)
+            if state == "accept":
+                return state, fixed + emit(E, wit)
+            if state == "reject":
+                return state, None
         known = {val(E, r[0]), val(E, r[1])}
         if probes:
             answer, known = _lower(V, E, t, r, p, stats)

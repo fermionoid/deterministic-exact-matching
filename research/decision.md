@@ -4,7 +4,7 @@
 >
 > We are working on [Chao Xu's Problem 1, Deterministic Exact Matching](https://chaoxu.prof/pages/open-problems.html). The uniform deterministic polynomial-time problem remains open. No priority claim is made.
 
-[Solver](decision.py) · [Limits of simultaneous integer projections](joint-counts.md) · [Input generator](decision_cases.py) · [Unit tests](test_decision.py) · [Reproduction](verify_decision.py) · [Bipartite optimizer](span_flow.py)
+[Solver](decision.py) · [Endpoint agreement](agreement.md) · [Limits of simultaneous integer projections](joint-counts.md) · [Input generator](decision_cases.py) · [Unit tests](test_decision.py) · [Reproduction](verify_decision.py) · [Bipartite optimizer](span_flow.py)
 
 ## 1. What the program decides
 
@@ -46,6 +46,7 @@ The [JSON format](../oracle.py) uses `n`, `r` and an array `edges` of triples `[
 | `separate` | 164 | 41 | No | A count of 3 or 22 is forced on the grid. |
 | `gated` | 174 | 43 | No | The connected grid would need 3 or 23. |
 | `periods` | 1,032 | 258 | No | Three bounded counts miss the midpoint. |
+| `budget` | 604 | 230 | No | Eight rows need the same seven columns. |
 | `blocks` | 264 | 43 | No | Exactly one crossing between blocks would be needed. |
 | `odd` | 50 | 5 | No | Each odd block contributes an even count. |
 | `ring` | 46 | 7 | No | The total displacement cannot be zero modulo 23. |
@@ -165,6 +166,14 @@ For every new total run the probe with the cheaper-copy sequence disabled. Delet
 Continue on the common reduced graph. The number of stages is at most the initial edge count, with at most $t+1$ candidate totals in any stage. The table merges equal totals, so the proof does not multiply the number of candidates over the stages. An inner probe may still test residues, but those projected calls disable both further modular calls and cheaper-copy stages.
 
 For `optional` the first collapse uses $d=103$ and leaves just 124 and 227 after the extreme bounds. The probe eliminates both. The same mechanism allows the extra option to be present on only a subset of edges.
+
+### 4.2 Checking whether the endpoints can agree
+
+For a fixed exact target give each vertex a menu of incident edges and a charge on each choice as in Section 4. Order the ends of each edge. Give the first end a unit at the edge's coordinate and the second end a negative unit there. Let $D$ be the sum of units in a selection of one entry per menu. At $D=0$ every chosen edge has been selected by both endpoints. The [pricing algorithm](agreement.py) minimizes $p\cdot D$ for a fixed price vector $p$ over all selections with exactly the required charge. It uses a one-dimensional table of attainable charges. A positive minimum rules out every solution. Otherwise we may add the minimizing discrepancy to $p$ and try again.
+
+For assignments a row chooses a column and we price excess demand on each column. Try an ordinary matching at the selected row costs. If that fails we can obtain a set of columns with too many requesting rows. Repeat the minimization using this set's indicator to test **every** exact-cost profile. The program tries both orientations and allows six further price updates per table. An inconclusive test allows the next stage to proceed.
+
+The [proof and limits](agreement.md) explain why this finds the missing count in `budget`, why a bounded-size integer separating vector can be found in polynomially many rounds, and how two inconsistent selections can cancel each other's discrepancies even when there is no actual solution.
 
 ## 5. The alternating walk test
 

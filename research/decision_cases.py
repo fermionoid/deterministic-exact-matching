@@ -367,6 +367,25 @@ def separate_grid():
     return dict(n=2 * n, edges=edges, r=41)
 
 
+def shared_columns(prices, free, seed=1):
+    """Each noncentral item can keep its price or move to a common column."""
+    if min(prices) <= 0 or free < 1:
+        raise ValueError("prices and number of free columns must be positive")
+    n = free + len(prices)
+    empty = [(x, n + y, 0) for x in range(n) for y in range(n) if x < free or y < free]
+    local = [(i, n + i, p) for i, p in enumerate(prices, start=free)]
+    rng = Random(seed)
+    rng.shuffle(local)
+    rng.shuffle(empty)
+    empty.sort(key=lambda e: e[1] >= n + free)
+    return 2 * n, empty + local
+
+
+def budget():
+    n, E = shared_columns([5] * 10 + [17] * 7 + [18] * 7, 7)
+    return n, E, 230
+
+
 def binary(weighted):
     n, E, t = weighted[:3]
     size, arcs, shift = lift(n, E)
@@ -375,6 +394,8 @@ def binary(weighted):
 
 def generate(name):
     """All these inputs have independently known answers."""
+    if name == "budget":
+        return binary(budget())
     if name == "periods":
         from joint_counts import three, rings
 
@@ -423,6 +444,7 @@ if __name__ == "__main__":
             "rare",
             "regular",
             "periods",
+            "budget",
             "gated",
             "separate",
             "rows",

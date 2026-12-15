@@ -310,6 +310,57 @@ class DecisionTests(unittest.TestCase):
         for target in (42, 44):
             self.trial(q["n"], q["edges"], target, "yes", False)
 
+    def test_shared_columns(self):
+        import agreement
+        from decision_cases import budget
+
+        n, E, t = budget()
+        self.assertEqual((n, len(E), t), (62, 409, 230))
+        roles = tuple((u, v) for u, v, w in E)
+        sides = d._bipartition(frozenset(range(n)), roles)
+        P, lift0 = agreement.assignment(*sides, roles, [w for u, v, w in E], t)
+        a = agreement.separate(P, 6)
+        P.check(a)
+        self.assertEqual((a.status, a.value), ("cut", 1))
+        self.assertEqual([k for j, k in enumerate(P.demand) if a.prices[j]], [7])
+        q = generate("budget")
+        self.assertEqual((q["n"], len(q["edges"]), q["r"]), (604, 951, 230))
+        for s in (229, 230, 231):
+            expected = "no" if s == t else "yes"
+            result = self.trial(q["n"], q["edges"], s, expected, False)
+            self.assertEqual(result["stats"]["balance_cut" if s == t else "balance_hit"], 1)
+
+    def test_balanced_mixture(self):
+        import agreement
+
+        E = [(0, 2), (0, 3), (1, 2), (1, 3)]
+        P, _ = agreement.assignment((0, 1), (2, 3), E, (1, 0, 0, 1), 1)
+        z = agreement.separate(P, 5)
+        self.assertEqual(z.status, "mixture")
+        self.assertEqual(len(z.mixture), 2)
+        P.check(z)
+        self.trial(4, [(u, v, int(v == u + 2)) for u, v in E], 1, "no", False)
+
+    def test_opposite_errors(self):
+        import local_prices
+
+        self.assertGreater(local_prices.check_trial(2), 0)
+        G = local_prices.Routes(2, 1)
+        q = G.input()
+        self.assertEqual(set(table(q["n"], q["edges"])), {0, 2})
+
+    def test_balancing_oracle(self):
+        from agreement import Paths
+
+        P = Paths([[(0, 0, 1), (1, 1, 1)], [(0, 0, 1), (2, 1, 1)]], 0, [1, 1])
+        z = P.probe(10)
+        self.assertEqual(z.status, "cut")
+        P.check(z)
+        P = Paths([[(0, 0, 1)], [(0, 0, -1)]], 0, [0])
+        z = P.probe(2)
+        self.assertEqual(z.status, "hit")
+        P.check(z)
+
     def test_stopping_rule(self):
         # Exercise the fallback even if the polynomial tests would settle
         # this small graph. Disable only the first pass via the test double.

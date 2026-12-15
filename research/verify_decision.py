@@ -548,6 +548,134 @@ def check_projection(i):
     return counts
 
 
+def check_agreement(i):
+    import agreement
+
+    rng = Random(5228066 + i)
+    n, E = sample("general", i)
+    edges = [(a, b, rng.randrange(7)) for a, b, c in E]
+    A = table(n, edges)
+    stats = Counter()
+    if n:
+        F = tuple(d._edge(x, y, w, (j,)) for j, (x, y, w) in enumerate(edges))
+        V = frozenset(range(n))
+        pot = d.potentials(V, F)
+        parts = d._bipartition(V, tuple((e.u, e.v) for e in F))
+        for t in range(3 * n + 1):
+            state, S = agreement.filter_choices(V, F, t, pot, parts, 6, stats)
+            if state == "accept":
+                assert t in A and valid(dict(n=n, edges=edges, r=t), S)
+            elif state == "reject":
+                assert t not in A
+            stats["answer_" + state] += 1
+    return stats
+
+
+def check_shared(i):
+    from agreement import assignment, separate
+    from decision_cases import shared_columns
+
+    rng = Random(19458 + i)
+    H = rng.randint(1, 6)
+    items = [rng.randint(1, 17) for _ in range(rng.randint(3, 12))]
+    n, E = shared_columns(items, H, i)
+    pairs = tuple((u, v) for u, v, w in E)
+    costs = tuple(w for u, v, w in E)
+    L, R = d._bipartition(frozenset(range(n)), pairs)
+    slots = set()
+    for k in range(min(H, len(items)) + 1):
+        for S in combinations(items, k):
+            slots.add(sum(items) - sum(S))
+    if n <= 16:
+        assert set(table(n, E)) == slots
+    counts = Counter()
+    for t in range(sum(items) + 1):
+        sides = (L, R) if t % 2 else (R, L)
+        P, recover = assignment(*sides, pairs, costs, t)
+        z = separate(P, 6)
+        P.check(z)
+        assert z.rounds <= 2
+        if t in slots:
+            assert z.status == "hit" and valid(dict(n=n, edges=E, r=t), recover(z.choices))
+        else:
+            assert z.status in ("empty", "cut")
+        counts[z.status] += 1
+    return counts
+
+
+def check_balancing(i):
+    from agreement import Paths
+    from itertools import product
+
+    rng = Random(81512 + i)
+    n = rng.randint(2, 6)
+    m = rng.randint(2, 4)
+    menus = [
+        [
+            (rng.randrange(-3, 4), rng.randrange(m), rng.choice((-1, 1)))
+            for _ in range(rng.randint(1, 3))
+        ]
+        for _ in range(n)
+    ]
+    need = [rng.randint(-1, 1) for _ in range(m)]
+    t = rng.randint(-4, 4)
+    P = Paths(menus, t, need)
+    diffs = set()
+    for a in product(*menus):
+        if sum(x for x, j, sign in a) != t:
+            continue
+        diffs.add(tuple(sum(sign for x, j, sign in a if j == h) - need[h] for h in range(m)))
+    stats = Counter()
+    if not diffs:
+        assert P.probe(1).status == "empty"
+        stats["empty_oracle"] += 1
+        return stats
+    K = None
+    for price in product((-1, 0, 1), repeat=m):
+        true = min(sum(a * b for a, b in zip(d, price)) for d in diffs)
+        assert P.best(price)[0] == true
+        stats["linear_prices"] += 1
+        if true > 0:
+            norm = sum(a * a for a in price)
+            K = norm if K is None else min(K, norm)
+    B = max(sum(a * a for a in d) for d in diffs)
+    z = P.probe((K if K is not None else 1) * B + 1)
+    P.check(z)
+    if K is not None:
+        assert z.status == "cut"
+        stats["bounded_separator"] += 1
+    if z.status == "mixture":
+        stats["mixtures"] += 1
+    return stats
+
+
+def check_local_prices(i):
+    from local_prices import check_trial, Routes
+
+    c = Counter()
+    c["opposite_errors"] = int(check_trial(i) > 0)
+    m, b = 2 + i % 6, 1 + i % 4
+    G = Routes(m, b)
+    rng = Random(81928 + i)
+    blocks = [j // b for j in range(2 * G.n)]
+    rng.shuffle(blocks)
+    piv = G.pivots(blocks)
+    for x in range(m):
+        for y in range(m):
+            if x == y:
+                continue
+            z = G.choose(x, y, [0] * m, piv)
+            assert G.check(z, blocks) == (x + m - 1 - y, {})
+            c["exit_pairs"] += 1
+    if i in (0, 12, 24):
+        g = Routes(2 + i // 12, 1)
+        q = g.input()
+        A = set(table(q["n"], q["edges"]))
+        assert A == set(range(2 * g.m - 1)) - {g.m - 1}
+        c["enumerated_routes"] += 1
+    return c
+
+
 def run(family, start, stop):
     if family.startswith("hard_"):
         return hard(family[5:], start, stop)
@@ -557,7 +685,15 @@ def run(family, start, stop):
     ex = {}
     for i in range(start, stop):
         out["cases"] += 1
-        if family == "signed_projection":
+        if family == "agreement":
+            out.update(check_agreement(i))
+        elif family == "shared":
+            out.update(check_shared(i))
+        elif family == "pricing":
+            out.update(check_balancing(i))
+        elif family == "local_sums":
+            out.update(check_local_prices(i))
+        elif family == "signed_projection":
             out.update(check_prices_and_walks(i))
         elif family == "ring_boxes":
             out.update(check_rings(i))
@@ -682,6 +818,10 @@ RANGES = {
     "ring_boxes": 110,
     "joint": 160,
     "torus": 2,
+    "agreement": 240,
+    "shared": 160,
+    "pricing": 1200,
+    "local_sums": 144,
     "digits_translated": 12,
 }
 
