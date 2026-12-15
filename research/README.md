@@ -12,7 +12,7 @@
 
 ### Reading guide
 
-The Markdown notes are in Chinese. English PDFs are linked where available.
+Most Markdown notes are in Chinese. English PDFs are linked where available.
 
 | Notes | Claim and scope | How to check |
 | --- | --- | --- |
@@ -106,6 +106,17 @@ python3 verify_holes.py
 ```
 
 The fallback algorithms can be exponential. In particular, `cycle_step.exact` may use exponential search without the promise on changes, and `fallback=True` permits exponential search in the forbidden-set solver. Small-instance checks alone cannot prove general claims.
+
+### Check the finite certificate in Lean
+
+[Scope and proof](even-cycle.md) · [Source](EvenCycle.lean) · [Runner](verify_lean.py) · [Audit it on paper](../tasks/EM-26.md)
+
+The optional Lean 4.37.0 check covers the even weighted sum in the Birkhoff graph draft. The graph and character arguments still need review. The full replay requires the checker binaries listed in the guide.
+
+```sh
+python3 -B verify_lean.py
+python3 -B verify_lean.py --full
+```
 
 ### Rebuild the English PDFs
 
@@ -244,6 +255,17 @@ python3 verify_holes.py
 ```
 
 复现时请区分代码中的回退搜索和定理给出的复杂度。`cycle_step.exact` 在没有提供改变量承诺时允许指数级搜索。`forbidden` 中显式使用 `fallback=True` 也可能调用指数级算法。小图对照不能代替证明。
+
+### 用 Lean 检查有限判据
+
+[范围与证明](even-cycle.md#中文) · [源文件](EvenCycle.lean) · [脚本](verify_lean.py) · [纸笔复核](../tasks/EM-26.md#中文)
+
+可用 Lean 4.37.0 检查 Birkhoff 图草稿中的偶数加权和。图论和特征标推导仍需审查。完整重放需要说明里列出的检查器。
+
+```sh
+python3 -B verify_lean.py
+python3 -B verify_lean.py --full
+```
 
 ### 重建英文 PDF
 

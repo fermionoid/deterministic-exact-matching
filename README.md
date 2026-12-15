@@ -26,10 +26,10 @@ A perfect matching covers each vertex exactly once. Color the horizontal edges o
 
 [Research notes and reproduction commands](research/README.md) · [Discussions in Issues](https://github.com/fermionoid/deterministic-exact-matching/issues) · [Propose a change](https://github.com/fermionoid/deterministic-exact-matching/compare)
 
-**All research drafts await independent review.** The notes are in Chinese. English PDFs are linked where available.
+**All research drafts await independent review.** Most notes are in Chinese. English PDFs are linked where available.
 
 - **A proof in two parts.** [EM-25](tasks/EM-25.md) checks a proposed proof of [Coregliano and Jeronimo’s Conjecture 1.6](https://arxiv.org/pdf/2007.05841#page=4) on the Birkhoff graph. The [English draft](research/output/pdf/birkhoff.pdf) connects a labeling variant to determinant cancellation. Try [six rows](tasks/EM-24.md) first.
-- **A small example.** In [EM-22](tasks/EM-22.md), count matchings on four points. A second reader can work just on the matrix.
+- **A formal proof to audit.** [EM-26](tasks/EM-26.md) compares a [Lean certificate](research/even-cycle.md) with its use in the short proof. Only the weighted-sum part has been formalized.
 - **A proof to check.** [EM-23](tasks/EM-23.md) asks about changing the zero-cost base. The [draft](research/walks.md) gives a fifth-degree bound for a flow test. A small cut can still occur when a solution exists.
 - **An open step.** [EM-04](tasks/EM-04.md) asks how to optimize the two unknown boundaries in the three-gain case. A counterexample to an attempted method is useful too.
 
@@ -115,7 +115,7 @@ $$|M\cap R|=r\,?$$
 **以下均为待独立复核的研究草稿。** 想从一个具体问题开始，可以挑一项。
 
 - **分头审一份证明。** [EM-25](tasks/EM-25.md#中文) 复核 Birkhoff 图上 [Coregliano 和 Jeronimo 猜想 1.6](https://arxiv.org/pdf/2007.05841#page=4) 的候选证明。[英文稿](research/output/pdf/birkhoff.pdf)也解释了一个边标号变体与行列式相消的关系。可以先试试[六行小题](tasks/EM-24.md#中文)。
-- **手算小题。** [EM-22](tasks/EM-22.md#中文) 只有四个点。一人直接数匹配，另一人算矩阵。
+- **核对形式化。** [EM-26](tasks/EM-26.md#中文) 对照 [Lean 判据](research/even-cycle.md#中文)和它在短证明里的用法。目前只形式化了加权求和部分。
 - **复核证明。** [EM-23](tasks/EM-23.md#中文) 检查更换零费用基准的步骤。[新稿](research/walks.md)给出流量的五次上界。小割和有解仍可能同时出现。
 - **攻开放问题。** [EM-04](tasks/EM-04.md#中文) 问三种改变量时，如何找到两条未知的斜边。能推翻一个尝试的反例也值得记录。
 

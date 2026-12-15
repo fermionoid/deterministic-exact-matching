@@ -2,7 +2,7 @@
 
 > **研究草稿 · 待独立复核**　选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。这里研究一个相关的极值问题和一种固定赋权方法的限制。一般图上的 Deterministic Exact Matching 仍然开放。本文不主张首发。
 
-[英文稿](output/pdf/birkhoff.pdf) · [TeX](birkhoff.tex) · [定量加强](birkhoff-quant.md) · [精确计算](birkhoff.py) · [分拆核对](verify_birkhoff.py) · [级数核对](check_characters.py) · [测试](test_birkhoff.py)
+[英文稿](output/pdf/birkhoff.pdf) · [TeX](birkhoff.tex) · [定量加强](birkhoff-quant.md) · [精确计算](birkhoff.py) · [Lean 与有限判据](even-cycle.md#中文) · [分拆核对](verify_birkhoff.py) · [级数核对](check_characters.py) · [测试](test_birkhoff.py)
 
 ## 1. 要证的界
 
@@ -115,6 +115,8 @@ $$0=\sum_{r\ge0}\sum_{\mu\vdash r} x_\mu
 \sum_{i=0}^r (-1)^i w_{r-i} f^{\mu/(1^i)}.$$
 
 内和非负。因为 $f^{\mu/(1^i)}$ 等于在 $\mu$ 的标准表中最小的 $i$ 个数全在第一列的表数，随 $i$ 不增。与 $w_{r-i}$ 相乘后仍不增，交错和从正项开始。空分拆项至少为 $8/9$，矛盾。定理 A、B 的基本界得证。
+
+**另一种收尾。** [Lean 证明](EvenCycle.lean)给出了同一加权法的有限判据。[配套说明](even-cycle.md#中文)解释怎样先选尾形大小的阈值，再选有限多个循环类别，省去共同子列。形式化只覆盖加权判据及相关权重公式。
 
 ## 6. 只用一个循环长度的显式版本
 

@@ -33,6 +33,7 @@
 | [EM-23](EM-23.md) | Flows | Compare two bases and check the order in which cycles are erased. | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-23%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-23%5D+Cross-check) |
 | [EM-24](EM-24.md) | Six rows | Compare two exponent sums and a determinant coefficient on two boards. | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-24%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-24%5D+Cross-check) |
 | [EM-25](EM-25.md) | Characters | Check the even weighted sum and the uniform tail for the Birkhoff graph. | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-25%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-25%5D+Cross-check) |
+| [EM-26](EM-26.md) | Lean or pencil | Check the quantifiers in a finite weighted-sum certificate. | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-26%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-26%5D+Cross-check) |
 
 Use **Find** first. If a thread already exists, post your approach there. Otherwise **Open** prepares a new issue for your review. Parallel checks using different methods are welcome. A task ID describes a question and does not reserve it for one person.
 
@@ -77,6 +78,7 @@ Substitute your preferred task ID. See [how to submit and retain credit](../CONT
 | [EM-23](EM-23.md#中文) | 流量 | 换基后最大流变多少？消环的先后顺序重要吗？ | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-23%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-23%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
 | [EM-24](EM-24.md#中文) | 六行小题 | 改动一格，比较匹配的两种指数和与行列式系数。 | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-24%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-24%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
 | [EM-25](EM-25.md#中文) | 特征标 | 复核 Birkhoff 图的偶数加权和与一致尾界。 | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-25%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-25%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
+| [EM-26](EM-26.md#中文) | Lean 或纸笔 | 核验有限加权判据的量词与尾界。 | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-26%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-26%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
 
 先点**找讨论**。有现成的 Issue 就在里面说一句自己要试的方法。没有再点**开讨论**，检查预填内容后提交。欢迎多人用不同方法复核同一个命题，编号只标记问题，任何人都可以参与。
 
