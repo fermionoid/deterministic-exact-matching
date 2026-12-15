@@ -1,65 +1,78 @@
-# 固定有限阿贝尔群上的二分图完美匹配
+# Bipartite perfect matchings over fixed finite abelian groups
 
-> **研究草稿 · 待独立复核**　选题来自[许超的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。本文研究同余版本。一般图上的 Deterministic Exact Matching 仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[英文稿](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) · [Python 实现](fixed_group.py) · [测试](test_fixed_group.py) · [端点引理核验](verify_transfer.py) · [有向墙核验](verify_wall.py) · [匹配核验](verify_groups.py)
+[PDF](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) · [Python implementation](fixed_group.py) · [Tests](test_fixed_group.py) · [Terminal lemma checks](verify_transfer.py) · [Wall checks](verify_wall.py) · [Matching checks](verify_groups.py)
 
-## 1. 结果与范围
+## 1. Result and scope
 
-**定理 1。** 对任意**固定**的有限阿贝尔群 $G$，给定二分多重图及边标号 $w:E\to G$，可以确定性多项式时间求出所有完美匹配的可达标号和，并为每个和构造一个匹配。
+**Theorem 1.** For any **fixed** finite abelian group $G$, given a bipartite multigraph and labels $w:E\to G$, a deterministic polynomial-time algorithm finds all attainable perfect matching sums and constructs one matching per sum.
 
-将目标群取为 $\mathbb Z/m\mathbb Z$，红边标 1，蓝边标 0，就得到了 [Christian Nöbel 在 Cargèse 2024 第 6 题](https://www.cargese.org/2024/open-problems.pdf#page=2)中**每个固定模数**的情形。几个固定模数的约束也可以直接取群的直积。证明独立于本仓库分别处理模 3、模 4 和 Klein 四元群的草稿。
+With $G=\mathbb Z/m\mathbb Z$, red edges labeled 1 and blue edges labeled 0, this gives the case of **every fixed modulus** of [Christian Nöbel's Problem 6 at Cargèse 2024](https://www.cargese.org/2024/open-problems.pdf#page=2). Several fixed modular constraints can be handled by a direct product. This proof is independent of the separate drafts on modulo three, modulo four and the Klein four-group.
 
-多项式的次数可以依赖群。把 $m$ 选得大于图的顶点数，确实能把同余变为精确计数，但此时 $m$ 随输入增长，本文的时间界不能解答原题。以下证明也不提供实用的最坏时间估计。
+The polynomial degree may depend on the group. A modulus larger than the vertex count would distinguish exact counts, but then the modulus grows with the input. The bound here gives neither a uniform polynomial algorithm for the original question nor a practical worst-case estimate.
 
-**证明路线。** 取一个参考完美匹配，收缩后其余匹配由有向图中两两顶点不交的环组成。若某个和取不到，就能删去有界数目的点，使所有剩余环的和落进同一个真子群。这样可以在强连通分量内对更小的群递归。
+**Proof plan.** Contract a reference perfect matching. Other perfect matchings correspond to vertex-disjoint directed cycles. If some sum is missing, deleting a bounded number of vertices puts all remaining cycle sums in one proper subgroup. This permits recursion with smaller groups inside strongly connected components.
 
-最关键的是上述删点结论。先允许若干条路径有自由端点，用行列式的子式和矩阵秩证明一个小分隔集引理。再在有向图中留出一块有向墙，用它把路径接回去。接回时可能多出一个群元素，第 6 节给出了精确补偿。算法本身不计算符号矩阵，也不搜索有向墙。
+The main challenge is the deletion statement. First allow paths with free terminals and use minors and matrix rank to prove a small separator lemma. Then reserve part of a directed wall to close the paths. Closure can add a group element. Section 6 shows how to correct it exactly. The algorithm itself never computes symbolic matrices or searches for a wall.
 
-## 2. 定义和主结构定理
+## 2. Definitions and the structural theorem
 
-有向图允许自环和平行弧。下文的环均指简单有向环。标号沿行进方向相加，闭游走按重数计。**环组**是若干两两顶点不交的环，可为空。记
+Allow loops and parallel arcs in a digraph. Cycles are simple directed cycles. Add labels in traversal order and count multiplicities in walks. A **cycle collection** consists of mutually vertex-disjoint cycles, possibly none. Put
+
 $$
-A_G(D)=\{w(\mathcal C):\mathcal C\text{ 是 }D\text{ 中的环组}\}.
+A_G(D)=\{w(\mathcal C):\mathcal C\text{ is a cycle collection in }D\}.
 $$
-若 $G$ 非平凡，记
-$$
-\lambda_G(D)=\min\big\{|Z|:\langle w(C): C\text{ 是 }D-Z\text{ 的环}\rangle\ne G\big\}.
-$$
-这里 $\langle\cdot\rangle$ 表示生成子群。
 
-**定理 2。** 存在只依赖 $G$ 的常数 $b_G$，使得
+For nontrivial $G$ let
+
+$$
+\lambda_G(D)=\min\big\{|Z|:\langle w(C): C\text{ is a cycle in }D-Z\rangle\ne G\big\}.
+$$
+
+where angle brackets denote the generated subgroup.
+
+**Theorem 2.** There is a constant $b_G$ depending only on $G$ such that
+
 $$
 A_G(D)\ne G\quad\Longrightarrow\quad\lambda_G(D)\le b_G.
 $$
 
-若所有环取值于子群 $K$，则所有闭游走也如此，因为可以拆成环。在一个强连通分量中，从根出发为每个顶点 $v$ 取一条到它的路，路的标号和记为 $\pi_v$。对内部弧 $uv$ 有
+If all cycle values are in a subgroup $K$, every closed walk has value in $K$ by cycle decomposition. In a strongly connected component choose a root and for each $v$ a path from the root to $v$, of value $\pi_v$. For each internal arc $uv$ we have
+
 $$
 w'(uv)=w(uv)+\pi_u-\pi_v\in K.
 $$
-证明时把到 $u$ 的路加上 $uv$，与到 $v$ 的路接上同一条回根的路相比较即可。反过来，这些 $w'$ 生成的子群包含所有环的值，因为势函数在闭游走上相消。所以汇总所有强连通分量的内部弧，恰好得到全部环值生成的子群。这个结论也给出一个直接的计算方法。
 
-## 3. 自由端点的路径与环
+Indeed compare the path to $u$ followed by $uv$ with the path to $v$, appending the same return path to the root. Conversely the shifted labels generate a subgroup containing all cycle values, since the potentials telescope on a closed walk. Thus the internal arcs across all strongly connected components, after the shift, generate exactly the subgroup of all cycle values. This is a direct way to compute it.
 
-先在有限阿贝尔群 $Q$ 上工作，$q=|Q|\ge2$。给有向图两个不相交的端点集 $S,T$，$S$ 无入弧，$T$ 无出弧。其余顶点组成 $I$。允许选若干条从 $S$ 到 $T$ 的路径和若干个环，整组两两顶点不交。路径的起点和终点都可自由选择，配对方式也自由。下文称为**路径环组**。
+## 3. Paths with free terminals and cycles
 
-群的复特征标指同态 $\chi:Q\to\mathbb C^\times$，平凡特征标恒为 1。有限阿贝尔群有 $q$ 个不同的特征标，由循环分解和等比级数求和得到正交公式
+First work over a finite abelian group $Q$ with $q=|Q|\ge2$. Take disjoint terminal sets $S,T$ in a digraph with no incoming arcs at $S$ and no outgoing arcs at $T$. Let $I$ consist of the other vertices. Allow a collection of paths from $S$ to $T$ together with cycles, all mutually vertex-disjoint. The endpoints and their pairing may be chosen freely. Call this a **path and cycle collection**.
+
+A complex character is a homomorphism $\chi:Q\to\mathbb C^\times$. The trivial character is identically 1. A finite abelian group has $q$ distinct characters, with the following orthogonality relation from cyclic decomposition and geometric summation.
+
 $$
 \frac1q\sum_{\chi}\chi(g-t)=\mathbf 1_{g=t}.
 $$
 
-**引理 3。** 如果有某个 $t\in Q$ 不能由至多 $q-1$ 条路径及任意多个环的路径环组实现，就存在非平凡特征标 $\chi$ 和至多 $2(q-2)$ 个顶点，删去这些点后，剩余图中所有从 $S$ 到 $T$ 的**游走** $P$ 都满足 $\chi(w(P))=1$。允许删除端点。
+**Lemma 3.** If some $t\in Q$ is unattainable by a collection with at most $q-1$ paths and any number of cycles, there is a nontrivial character $\chi$ and a set of at most $2(q-2)$ vertices whose deletion ensures every remaining $S$-to-$T$ **walk** $P$ satisfies $\chi(w(P))=1$. Terminals may be deleted.
 
-### 3.1 行列式和特征标
+### 3.1 Determinants and characters
 
-给每个内部顶点另加一个标号 0 的自环，不改变可达性。给包括这些自环在内的每条弧 $e$ 独立的变量 $z_e$，在复数上的有理函数域工作。对每个特征标 $\eta$，将弧的权设为 $z_e\eta(w(e))$，同端点的弧相加。按 $I\to I,I\to T,S\to I,S\to T$ 四块记为 $B_\eta,C_\eta,D_\eta,E_\eta$。令
+Add a zero loop at each internal vertex without changing attainability. Give every arc $e$, including the new loops, an independent variable $z_e$. Work over the rational function field over $\mathbb C$. For character $\eta$ give the arc weight $z_e\eta(w(e))$, summing parallel entries. Denote the four blocks $I\to I,I\to T,S\to I,S\to T$ by $B_\eta,C_\eta,D_\eta,E_\eta$. Set
+
 $$
 d_\eta=\det(1-B_\eta),\qquad
 P_\eta=E_\eta+D_\eta(1-B_\eta)^{-1}C_\eta.
 $$
-这里矩阵中的 $1$ 表示单位矩阵。$d_\eta$ 常数项为 1。将 $P_\eta$ 展成形式幂级数，恰好枚举端点间所有游走。
 
-对 $U\subseteq S,V\subseteq T$，$|U|=|V|=k$，由分块行列式公式
+The matrix 1 is the identity. The constant term of $d_\eta$ is 1. Expanding $P_\eta$ as a formal power series enumerates all walks between terminals.
+
+For $U\subseteq S,V\subseteq T$ with $|U|=|V|=k$, the block determinant identity gives
+
 $$
 d_\eta \det P_\eta[U,V]=
 \det\begin{pmatrix}
@@ -67,203 +80,226 @@ d_\eta \det P_\eta[U,V]=
 D_\eta[U,:]&E_\eta[U,V]
 \end{pmatrix}.
 $$
-按排列展开，内部顶点选单位项就是未用，否则恰有一条入弧和一条出弧。每个 $U$ 中的点送出一条弧，每个 $V$ 中的点收到一条弧。因此每一项来自路径环组，包含的特征标因子恰为 $\eta$ 作用于总和，符号与 $\eta$ 无关。
 
-由缺少 $t$ 和正交公式，对于每个 $0\le k\le q-1$，
+In the permutation expansion an internal vertex choosing the identity term is unused. Every other internal vertex has one incoming and one outgoing arc. Each vertex of $U$ sends one arc and each vertex of $V$ receives one. Every term thus comes from a path and cycle collection. Its character factor is $\eta$ of the total, with sign independent of $\eta$.
+
+By the missing value $t$ and orthogonality, for $0\le k\le q-1$,
+
 $$
 \sum_\eta \eta(-t)d_\eta\det P_\eta[U,V]=0. \tag{1}
 $$
-包括 $k=0$ 时的空子式。所有系数 $\eta(-t)d_\eta$ 均非零。
 
-### 3.2 低秩差
+This includes the empty minor at $k=0$. Every coefficient $\eta(-t)d_\eta$ is nonzero.
 
-以 $P_1$ 表示平凡特征标的矩阵。必有一个非平凡 $\chi$ 满足
+### 3.2 A low-rank difference
+
+Write $P_1$ for the trivial character matrix. There must be a nontrivial $\chi$ with
+
 $$
 r=\operatorname{rank}(P_\chi-P_1)\le q-2.
 $$
-反设每个这样的差的秩都至少 $q-1$。把非平凡特征标排成 $\eta_1,\ldots,\eta_{q-1}$。依次选择列向量 $v_j$，使 $(P_1-P_{\eta_j})v_j$ 线性无关。每次已有向量的张成空间维数小于该差的秩，所以可以选到。
 
-在使上述列向量组成的矩阵有非零方阵子式的 $q-1$ 行上，考察列为
+Suppose each difference has rank at least $q-1$. Order the nontrivial characters as $\eta_1,\ldots,\eta_{q-1}$. Choose columns $v_j$ successively so that the vectors $(P_1-P_{\eta_j})v_j$ are independent. The previous span always has smaller dimension than the current difference's rank.
+
+Choose $q-1$ rows where these vectors give a nonzero square minor. On those rows form the determinant $F(P)$ with columns
+
 $$
 Pv_j-P_{\eta_j}v_j,\qquad 1\le j\le q-1
 $$
-的行列式 $F(P)$。依列展开，再用 Cauchy–Binet 公式，$F(P)$ 是 $P$ 的至多 $q-1$ 阶子式的线性组合，包括常数项。系数可依赖所有 $P_{\eta_j}$，但对代入的 $P$ 相同。$F(P_1)\ne0$，而每个 $F(P_{\eta_j})$ 都有一列为零。将该组合应用到 (1) 就得到矛盾。
 
-### 3.3 从秩得到分隔集
+Expanding in columns and applying Cauchy–Binet expresses $F(P)$ as a linear combination of minors of $P$ of orders at most $q-1$, including a constant. Coefficients may depend on all the fixed $P_{\eta_j}$ but are common to every substituted $P$. Now $F(P_1)\ne0$, whereas each $F(P_{\eta_j})$ has a zero column. Applying this combination to (1) is a contradiction.
 
-令 $R=P_\chi-P_1$。用左零空间的一组基构成矩阵 $L$ 的行，用右零空间的一组基构成矩阵 $N$ 的列。对任一变量 $z_e$ 作形式求导，有
+### 3.3 From rank to a separator
+
+Let $R=P_\chi-P_1$. Take rows of $L$ forming a basis of the left nullspace and columns of $N$ forming a basis of the right nullspace. For each $z_e$, formal differentiation gives
+
 $$
 L\left(\frac{\partial R}{\partial z_e}\right)N=0.
 $$
-这是直接对 $LRN=0$ 求导，因为 $LR=RN=0$，落在 $L,N$ 上的两项都消失。所有空间和导数均在同一个有理函数域中。
 
-对每个 $u\in S\cup I$，记 $a_u^\eta$ 为从各源点到 $u$ 的游走生成列向量。对每个 $v\in I\cup T$，记 $b_v^\eta$ 为从 $v$ 到各汇点的游走生成行向量。源点的前缀和汇点的后缀用相应标准基表示。导数标出一次使用 $e=uv$ 的位置，因而
+Differentiate $LRN=0$. The terms differentiating $L,N$ vanish by $LR=RN=0$. All spaces and derivatives are over the same rational function field.
+
+For $u\in S\cup I$ let $a_u^\eta$ be the column generating walks from each source to $u$. For $v\in I\cup T$ let $b_v^\eta$ be the row generating walks from $v$ to the sinks. At sources and sinks the corresponding prefixes and suffixes are unit vectors. The derivative marks one occurrence of $e=uv$. Hence
+
 $$
 \chi(w(e)) (L a_u^\chi)(b_v^\chi N)=(L a_u^1)(b_v^1 N). \tag{2}
 $$
 
-令 $X$ 为满足 $L a_u^1=0$ 的顶点集，$Y$ 为满足 $b_v^1 N=0$ 的顶点集。前者的列全部落在 $R$ 的列空间中，后者的行全部落在其行空间中。不存在 $r+1$ 条顶点不交的 $S$ 到 $X$ 的路径。否则只把这些路上的变量置 1，其余置 0，取对应的源点和终点，就在前缀矩阵中得到 $r+1$ 阶置换子矩阵。此时代入合法，保留下来的弧无环。源点本身属于 $X$ 时允许零长度路径。同理，$Y$ 到 $T$ 也没有这么多不交路径。由 Menger 定理，共删去至多 $2r$ 个点就能同时截断这两种路径。
+Let $X$ consist of vertices with $L a_u^1=0$ and $Y$ of those with $b_v^1 N=0$. The corresponding columns for $X$ lie in the column space of $R$ and the rows for $Y$ in its row space. There are no $r+1$ vertex-disjoint paths from $S$ to $X$. Otherwise set the variables on just those paths to one and the rest to zero. The indicated sources and ends give a permutation submatrix of order $r+1$ in the prefix matrix. This evaluation is valid since the retained arcs are acyclic. A source in $X$ allows length zero. The same bound holds from $Y$ to $T$. By Menger's theorem at most $2r$ vertices in total suffice to cut both families.
 
-剩下任意 $S$ 到 $T$ 的游走避开 $X,Y$。在它经过的内部顶点 $v$ 上，对新加的零自环应用 (2)，左右均为非零秩一矩阵，故存在非零标量 $c_v$，满足
+Every surviving $S$-to-$T$ walk avoids $X,Y$. At an internal vertex $v$ of that walk apply (2) to the extra zero loop. Both sides are nonzero rank-one matrices, giving a nonzero scalar $c_v$ with
+
 $$
 L a_v^\chi=c_v L a_v^1,\qquad b_v^\chi N=c_v^{-1} b_v^1 N.
 $$
-在所用源点和汇点取 $c=1$。再把 (2) 用于游走上的每条弧，即知 $\chi(w(uv))=c_v/c_u$。连乘消去所有内部因子，得到 1。引理 3 得证。
 
-## 4. 若删点界失败，非零环集中在哪里
+Take $c=1$ at the used source and sink. Applying (2) along each arc of the walk gives $\chi(w(uv))=c_v/c_u$. The product telescopes to 1, proving Lemma 3.
 
-以下证明定理 2。固定群 $G$，$m=|G|\ge2$。按群的阶、再按 $h=|A_G(D)|$ 作字典序归纳。$h=1$ 时所有环的值为零。若 $A=A_G(D)$ 有非平凡平移稳定子群 $J$，即 $A+J=A$，则 $A\ne G$ 保证 $G/J$ 非平凡且 $A$ 在商群中的像仍不满。商群的删点集也适用于原群，归纳就够了。以下设 $A$ 的平移稳定子群平凡。
+## 4. Concentration of nonzero cycles if the deletion bound fails
 
-用 $B\ge1$ 统一盖住所有更小归纳情形的删点界。对任一诱导子图 $F$，只要 $\lambda_G(F)>B$，便有 $A_G(F)=A$，否则其可达值更少，归纳给出矛盾。于是 **$F$ 以外不能有与它顶点不交的非零环**。否则把这个环加到 $F$ 的每个环组上，其非零标号 $x$ 满足 $A+x\subseteq A$，由有限性必等于 $A$。
+We now prove Theorem 2. Fix $G$ with $m=|G|\ge2$. Induct lexicographically on group order and then $h=|A_G(D)|$. If $h=1$, every cycle has value zero. Suppose $A=A_G(D)$ has a nontrivial stabilizer $J$ under translation, so $A+J=A$. Since $A\ne G$, the quotient $G/J$ is nontrivial and the image of $A$ is still proper. A deletion set for the quotient also works upstairs, so induction suffices. Assume henceforth that the stabilizer is trivial.
 
-现在任选一个只依赖于 $m$ 的整数 $b$。反设
+Choose $B\ge1$ bounding the deletion constants in all smaller induction cases. For any induced subgraph $F$ with $\lambda_G(F)>B$, we must have $A_G(F)=A$. Otherwise it has fewer attainable values and induction is a contradiction. Thus **there can be no nonzero cycle disjoint from $F$**. Adding such a cycle of value $x$ to every collection of $F$ would give $A+x\subseteq A$ and hence equality by finiteness.
+
+Let $b$ be an integer depending only on $m$ to be specified below. Suppose
+
 $$
 \lambda_G(D)>b+m^2 2^m B. \tag{3}
 $$
 
-**集中结论。** 每删去 $|Z|\le b$ 个顶点，$D-Z$ 都有一个强连通分量 $F$ 满足 $\lambda_G(F)>B$。其余分量的每个环都取值零。$F$ 内部的环值一起生成 $G$。
+**Concentration claim.** After any deletion $|Z|\le b$, some strongly connected component $F$ of $D-Z$ has $\lambda_G(F)>B$. Every cycle in any other component has value zero. The cycle values inside $F$ generate $G$.
 
-证明时假设没有这样的分量。按各分量的环值生成的子群 $K$ 分组。若同一组至少有 $m$ 个分量，它们合起来能得到 $K$ 中的全部值。因为每个分量的可达集含零并生成 $K$，从 $\{0\}$ 开始逐个取和集，尚未填满时每次必严格增大。若不增大，当前非空集合便对整个 $K$ 平移不变。
+Suppose no such component exists. Group components by the subgroup $K$ generated by their cycle values. If a group contains at least $m$ components, together they realize every element of $K$. Each component's attainable set contains zero and generates $K$. Starting from $\{0\}$, add the sets one by one. The sumset strictly grows until full, since failure to grow would mean invariance of a nonempty set under all translations by $K$.
 
-其他组的分量总数小于 $m2^m$。对其中每个分量，若其可达集已包含整个当前生成子群就停。否则，若当前群是 $G$，用假设 $\lambda_G\le B$。若当前群更小，使用归纳。每次至多删 $B$ 个点，使生成子群严格变小。递降时在各强连通分量用第 2 节的势函数把内部标号移进该子群，忽略分量间的弧，它们不在任何环上。删点后也不会出现新环。至多 $m$ 步就停，原来这个分量能够实现终止子群的所有值。
+All other groups contain fewer than $m2^m$ components in total. In each such component, stop if its attainable set already contains the entire currently generated subgroup. Otherwise, if the current group is $G$, use the assumption $\lambda_G\le B$. For a smaller group use induction. Each step deletes at most $B$ vertices and strictly decreases the generated subgroup. At a decrease use Section 2 in each strongly connected component to move internal arc labels into that subgroup. Ignore arcs between components, which lie on no cycle. Deletion creates no new cycles. After at most $m$ steps the process stops. The original component can realize every element of the final subgroup.
 
-所有保留下来的子群若一起生成 $G$，则从彼此不交的分量组分别取环组可以实现整个 $G$。否则加上 $Z$ 总共至多删了 $b+m^2 2^m B$ 个顶点就使所有环值落入真子群，与 (3) 矛盾。因此必有 $F$。前述平移论证说明其他分量只有零环。由 (3)，$D-Z$ 的环值仍生成 $G$，所以 $F$ 的环值也生成 $G$。
+If the retained subgroups together generate $G$, take collections in their disjoint groups of components to realize all of $G$. Otherwise at most $b+m^2 2^m B$ deletions including $Z$ have moved all cycle values into a proper subgroup, contradicting (3). This proves existence of $F$. The translation argument forces all other components to contain only zero cycles. By (3), after deleting $Z$ the cycle values of $D-Z$ still generate $G$, so those of $F$ generate $G$.
 
-取最小的击中全部非零环的点集 $T_0$。有 $|T_0|\ge\lambda_G(D)>b$，并且
+Choose a smallest set $T_0$ meeting every nonzero cycle. Then $|T_0|\ge\lambda_G(D)>b$ and
+
 $$
 |T_0\setminus V(F)|\le |Z|.
 $$
-因为 $Z\cup(T_0\cap V(F))$ 仍击中全部非零环。特别地，$T_0$ 中任何至多 $b$ 个点构成良连通集。这里良连通指其中任意两个等大子集之间有等势的顶点不交有向路径，两方向分别成立。若两子集大小为 $s$，删去小于 $s$ 个点，二者都还和同一个 $F$ 相交，用 Menger 定理即可。
 
-## 5. 有向墙和标号归一化
+because $Z\cup(T_0\cap V(F))$ still meets every nonzero cycle. In particular any subset of at most $b$ vertices of $T_0$ is well-linked. Here this means that any two equal-sized subsets admit that many vertex-disjoint directed paths from one to the other, separately in either direction. If each has size $s$, deleting fewer than $s$ vertices leaves both meeting the same $F$. Apply Menger's theorem.
 
-使用 [Kawarabayashi 与 Kreutzer 的有向网格定理，下述形式见 Kawarabayashi、Kreutzer、Kwon、Xie 的定理 2.4](https://arxiv.org/pdf/2007.12257#page=6)，简称 KKKX。足够大的良连通集 $T_1$，大小 $f_{\rm wall}(w_0)$，保证存在一面阶为 $w_0$ 的圆柱形有向墙。从墙上任选 $w_0$ 个钉点，都有 $w_0$ 条顶点不交的路到 $T_1$，反方向也有这样的路。若外部定理要求简单有向图，可以在第 4 节的证明开始前，把每条弧细分成三条，内部点专用，总标号不变。环组一一对应，且删点参数不变，因为删去细分点的效果可以由删去原弧的起点覆盖。
+## 5. A directed wall and normalization of labels
 
-墙有 $w_0$ 条顶点不交的有向环，称为列，方向向下，底端接回顶端。另有 $2w_0$ 条顶点不交的行，奇数行从左向右，偶数行从右向左。各列以相同的循环次序遇到各行。每行与每列相交于一条至少含一条弧的同向公共段，其首尾两端称为钉点。各行的端点在首末两列。墙只取这些行列的并。下文在同一个交叉位置入、出时，总是按方向经过公共段。
+Use the directed grid theorem of Kawarabayashi and Kreutzer in the form of [Kawarabayashi, Kreutzer, Kwon and Xie, Theorem 2.4](https://arxiv.org/pdf/2007.12257#page=6), abbreviated KKKX. A sufficiently large well-linked set $T_1$ of size $f_{\rm wall}(w_0)$ gives a cylindrical directed wall of order $w_0$. Any $w_0$ nails on the wall have $w_0$ vertex-disjoint paths to $T_1$ and a linkage of the same size in reverse. If a simple digraph is required, before Section 4 subdivide each arc into three using private internal vertices and keeping its total label. Cycle collections correspond bijectively. The deletion parameter is unchanged because deletion of an internal subdivision vertex can be covered by deleting the original tail.
 
-先给出常数的选择顺序，留出余量方便检验。取
+The wall has $w_0$ vertex-disjoint directed cycles, called columns, running downwards from top to bottom and back to the top. Its $2w_0$ disjoint rows run to the right on odd indices and to the left on even indices. Each column meets the rows in the same cyclic order. A row and column share a directed segment of at least one arc with both directions agreeing. Its two ends are nails. Rows end at the first and last columns. Use just the union of these rows and columns. On entering and leaving a crossing, traverse the shared segment in its forward direction.
+
+Choose the constants in the following order, with room to spare.
+
 $$
 R=4m(m+12),\quad J=6(6R^2)^2,\quad L=mJ,\quad r=100m(L+1).
 $$
-令 $h_c=2(m+2)+(m+1)m$，$h_r=2m+4$。取
+
+Put $h_c=2(m+2)+(m+1)m$, $h_r=2m+4$ and take
+
 $$
 w=100(r+1)(h_c+h_r+10),\quad w_0=w m^{2w}+10r,\quad
 b\ge\max\{w_0,f_{\rm wall}(w_0)\}.
 $$
-第 4 节的 $b$ 就用这个数。由 (3) 和良连通性，从 $T_0$ 取 $T_1$，得到上述墙。
 
-**保留同一标号模式。** 选前 $2w$ 行，用势函数把这些行上所有弧的标号变为零，这是可行的，因为各行顶点不交。对原墙的每一列，按顺序记录从每个保留行的首钉点沿该列到下一保留行首钉点的标号和，包括最后回到第一行的一段。最多有 $m^{2w}$ 种记录。选记录相同的 $w$ 列，将行截到所选首末列，得到阶 $w$ 的墙 $W$。没有保留的交叉位置若还在所选行或列上，就作为相应路段的内部点。
+Use this $b$ in Section 4. By (3) and well-linkedness choose $T_1$ from $T_0$ and obtain the wall.
 
-再给每条保留行一个常数势，依次抵消前 $2w-1$ 段标号。剩余列段内部可以逐点赋势，不影响行。于是 $W$ 内部除每列最后一次回绕上的一条弧外，其余标号均为零。这些回绕弧全具有同一标号 $g\in G$。所有势都可延拓到图的其余部分，环值不变。
+**Retaining a common label pattern.** Keep the first $2w$ rows. By potentials zero every arc along them, possible since the rows are disjoint. For each original column record in order the label sum from the first nail of each retained row down to the first nail of the next, including the final return to row one. There are at most $m^{2w}$ records. Choose $w$ columns with identical records and trim the rows to their first and last chosen columns. This gives a wall $W$ of order $w$. Any unretained crossing still lying on a retained row or column is now internal to the corresponding segment.
 
-记 $K=\langle g\rangle$。若 $K=G$，取若干个整列环就能实现 $G$，矛盾。故 $Q=G/K$ 非平凡。在 $Q$ 上看，墙的每条弧都已是零。
+Give each retained row a constant potential to cancel the first $2w-1$ segment sums successively. The remaining column interiors can be normalized vertex by vertex without affecting rows. Every arc of $W$ is now zero except one on the last wraparound of each column. These exceptional arcs all have the same label $g\in G$. Extend potentials to the rest of the graph. Cycle values are unchanged.
 
-**与大分量的联系。** 任意删去少于 $r$ 个点，原墙中所有完好的列都在同一强连通分量，因为每个方向都有完好的行在它们之间通行。这些整列含有至少 $w_0$ 个原钉点。取其中 $w_0$ 个，利用两组到 $T_1$ 以及从 $T_1$ 来的不交路。每组至多 $|Z|$ 条被删点打断，至多另有 $|Z|$ 条的 $T_1$ 端落在第 4 节的 $F$ 之外，故两方向都能接通 $F$。保留的 $w$ 列中至少一整列完好，因而 $F$ 含有 $W$ 的钉点。
+Let $K=\langle g\rangle$. If $K=G$, some number of full column cycles realizes any group element, a contradiction. Hence $Q=G/K$ is nontrivial and every wall arc projects to zero.
 
-对 $Q$ 的任一非平凡特征标 $\chi$，$F$ 内有一个环的值被 $\chi$ 映到非 1 的数，因为其环值在投影前生成 $G$。从所述钉点走到这个环，再走回，沿环走零次或一次，总有一种使整条游走的特征标值不是 1。称这样的游走为 **$\chi$ 非零游走**。因此，少于 $r$ 个点不能截断所有两端在 $W$ 钉点上的 $\chi$ 非零游走。
+**Connection with the large component.** Delete fewer than $r$ vertices. All intact columns of the original wall lie in one strongly connected component, since an intact row remains in each direction. These whole columns contain at least $w_0$ original nails. Choose $w_0$ and use the two linkages to and from $T_1$. In each linkage at most $|Z|$ paths are interrupted by deletions and at most another $|Z|$ have their $T_1$ endpoints outside the component $F$ of Section 4. Thus there are connections to $F$ in both directions. At least one of the $w$ retained columns is intact, so $F$ contains a nail of $W$.
 
-## 6. 预留一块能接回路径的区域
+For each nontrivial character $\chi$ of $Q$ some cycle in $F$ has projected value with character different from 1, since before projection the cycle values generate $G$. Go from the nail to that cycle and back, traversing it zero or one time. At least one choice has character different from 1 on the whole walk. Call it a **$\chi$-nontrivial walk**. Thus fewer than $r$ vertices cannot cut all $\chi$-nontrivial walks with both ends at nails of $W$.
 
-先说明需要怎样的预留区及其用途。称一段连续的 $h_c$ 列为列带，另取一段连续的 $h_r$ 行为行带。两带都在墙的内部，行带不跨回绕处。用 $W_*$ 表示这些**完整**的列和行的并，形如十字。下一节才选择具体位置。
+## 6. Reserving a region to close paths
 
-路径在 $W_*$ 外部从出发点 $S$ 出发，到回收点 $T$ 结束。允许的出发点和回收点如下。
+We first describe the region and its use. Choose an interior band of $h_c$ consecutive columns and another of $h_r$ consecutive rows avoiding the wraparound. Write $W_*$ for the cross formed by the union of these **whole** columns and rows. The next section chooses its location.
 
-| 位置 | $S$，离开预留区 | $T$，进入预留区 |
+Exterior paths start at exit points $S$ of $W_*$ and end at return points $T$ as follows.
+
+| Position | $S$, leaving the reserved region | $T$, entering the reserved region |
 | --- | --- | --- |
-| 列带以外的列 | 该列与行带末行公共段的尾钉点 | 该列与行带首行公共段的首钉点 |
-| 行带以外的行 | 沿行方向经过列带时最后一个公共段的尾钉点 | 沿行方向进入列带时第一个公共段的首钉点 |
+| Column outside the column band | Last nail of its shared segment with the last row of the row band | First nail of its shared segment with the first row of the row band |
+| Row outside the row band | Last nail of the last shared segment when traversing the column band in the row direction | First nail of the first shared segment upon entering the column band |
 
-两类位置互不相交，$S,T$ 不交。同一外列上每种端点至多一个，同一外行上也如此。
+The two types of position are disjoint and $S,T$ do not meet. Each exterior column has at most one endpoint of each kind, and likewise each exterior row.
 
-**引理 4。** 任取相同数量 $k\le m$ 的 $T$ 点和 $S$ 点，可在 $W_*$ 内从前者到后者走 $k$ 条顶点不交的路径，配对方式自由。允许再加入与这些路径及彼此不交的环，整组的标号和可取 $K$ 中任意值。
+**Lemma 4.** Choose any $k\le m$ points of $T$ and $k$ points of $S$. Within $W_*$ there are $k$ vertex-disjoint paths from the former to the latter, with pairing free. Allowing extra cycles mutually disjoint and disjoint from the paths, the total label can be prescribed arbitrarily in $K$.
 
-**分成左右两侧。** 列带左右各留 $m+2$ 列作为侧区，余下 $(m+1)m$ 列为中区。左侧再包括行带向左延展的部分，右侧同理。设左侧所选 $T$ 点数减去 $S$ 点数为 $f$。若 $f>0$，需要 $f$ 条路径向右通过中区。若 $f<0$，方向向左。取 $|f|$ 条行带内方向合适的行作通道，同方向还至少有一条备用行。把通道与中区相接的端口在送出侧作为额外终点，在接收侧作为额外起点。端口用相邻侧区那列的尾钉点或首钉点，行上两侧区之间的弧段留给下一步。每侧的起点、终点等多，均至多 $k$ 个。
+**Left and right regions.** Reserve $m+2$ columns at each side of the column band. The remaining $(m+1)m$ columns form its middle. Include the left extension of the row band in the left region and similarly on the right. Let $f$ be the number of chosen left $T$ points minus the number of left $S$ points. For $f>0$ route $f$ paths to the right across the middle, and for $f<0$ route $-f$ to the left. Choose $|f|$ rows in the row band with the correct direction as channels. At least one more row in that direction is spare. Treat their ports at the middle as extra ends on the sending side and extra starts on the receiving side. Use the last or first nail in the adjacent side column, leaving the horizontal segment between the side regions for the next step. Each side now has equal numbers of starts and ends, at most $k$.
 
-**每侧单独连通。** 设该侧有 $d>0$ 个起点和 $d$ 个终点。删去任意少于 $d$ 个点，说明总有某个起点能走到某个终点。对每个起点分配一段初始通路。
+**Linking each side.** Suppose one side has $d>0$ starts and $d$ ends. After deleting any fewer than $d$ vertices we show some start reaches some end. Give each start an initial route.
 
-* 外列上的起点用自己的外列在行带内的整段。
-* 外行上的起点用自己的外行穿过本侧 $m+2$ 列的那一段。
-* 中区端口用所在行穿过本侧 $m+2$ 列的那一段。
+* From an exterior column use its entire segment within the row band.
+* From an exterior row use that row's segment across the $m+2$ columns of this side.
+* From a middle port use its row across the $m+2$ side columns.
 
-这 $d$ 段互不相交。因而至少一段完好。若完好段在外列上，在行带中选一条完好且朝本侧列带方向的行，沿它进入侧区。若完好段本来横过侧区，直接使用。两种情况都能走到一条完整保留的侧区列。在反图对终点做同一论证。所有完整保留的侧区列靠行带中两方向各一条完整行彼此可达。每种方向有至少 $m$ 条候选行，足够避开删点。故 Menger 定理给出所需不交路径。删点只用于论证，构造路径时在未删点的预留区内操作。
+These $d$ routes are disjoint, so at least one is intact. If it is on an exterior column, take an intact row in the row band pointing toward the side columns and follow it into the region. If it already crosses the side region, use it directly. In either case an intact whole side column can be reached. Apply the reverse argument to the ends. Intact side columns reach each other via intact rows of the row band, one in each direction. Each direction has at least $m$ candidates, enough to avoid the deletions. Menger's theorem now gives the disjoint paths in the original undeleted region. The deletions were only for the argument.
 
-**补偿标号。** 若 $f=0$，中区未使用，加入适当数量的整列即可。若 $f\ne0$，先沿通道平直穿过中区。可以用 $|f|+1$ 列做一次调整。按向下的循环次序列出 $|f|$ 条占用行及一条备用行，以备用行为最后一条。沿通行方向每经过一列只让一条路径向下换行。
+**Correcting the label.** If $f=0$ the middle is unused, so add the appropriate number of entire column cycles. Otherwise start with straight channels across the middle. One adjustment uses $|f|+1$ columns. List the $|f|$ occupied rows and one spare in downward cyclic order ending with the spare. In successive columns along the direction of travel, let only one path change rows downwards at each column.
 
-1. 最末一条占用行上的路径移到备用行。
-2. 依次向前处理其余占用行，让各路径移到刚空出的下一行。
-3. 备用行上的路径向下绕回第一条占用行。
+1. Move the last occupied row's path to the spare row.
+2. In reverse order move each earlier path into the next row just vacated.
+3. Move the path on the spare row down and around to the first occupied row.
 
-所走的每个列段内部都没有其他占用行，终点行已空。故路径仍顶点不交。调整后的占用行集合不变，只改变配对。所有换行段在循环行序中合起来恰绕一周，回绕标号正好增加 $g$。即使备用行和第一条占用行之间跨过其他未选行也一样。沿通行方向重复至多 $\operatorname{ord}(g)-1\le m-1$ 次，列数足够，因此可任意补偿 $K$ 中的差。引理 4 得证。
+No column segment so used has another occupied row in its interior, and its destination is already vacant. The paths remain vertex-disjoint. The occupied row set is restored, with only the pairing changed. Together the vertical shifts make exactly one full turn in cyclic row order and add precisely $g$, including when unselected rows intervene between the spare and first occupied rows. Repeat up to $\operatorname{ord}(g)-1\le m-1$ times along the direction of travel. The middle has enough columns to correct any discrepancy in $K$, proving Lemma 4.
 
-## 7. 让每个特征标都能用同一预留区
+## 7. One reserved region for all characters
 
-下面的截短与接入步骤改写自 [KKKX 的命题 5.3，尤其是 Claim 1 和图 7–8](https://arxiv.org/pdf/2007.12257#page=14)。这里允许游走，也只要求点负载有界。几个特征标共享同一个预留区。
+The following trimming and attachment argument adapts [KKKX Proposition 5.3, especially Claim 1 and Figures 7–8](https://arxiv.org/pdf/2007.12257#page=14). We allow walks with bounded vertex load and use a common region for several characters.
 
-**从提升图取游走。** 固定 $Q$ 的非平凡特征标 $\chi$。用 $V(D)\times Q$ 为点集，每条弧 $uv$ 造成 $(u,a)\to(v,a+\overline w(uv))$，其中横线表示投影到 $Q$。起点集是钉点的零层，终点集是钉点的 $\chi(a)\ne1$ 层。若少于 $r$ 个提升图顶点可以截断所有路径，将删点投影到原图就与第 5 节矛盾。由 Menger 定理得到 $r$ 条顶点不交的提升路径。投影后得到 $r$ 条 $\chi$ 非零游走，每个原顶点在这批游走中合计至多出现 $|Q|\le m$ 次。
+**Obtaining walks in a lift.** Fix a nontrivial character $\chi$ of $Q$. On $V(D)\times Q$ give arc $uv$ the transitions $(u,a)\to(v,a+\overline w(uv))$, with the bar indicating projection to $Q$. Start from nails at level zero and end at nails in levels with $\chi(a)\ne1$. A cut of fewer than $r$ vertices in the lift would project to a forbidden deletion set from Section 5. By Menger there are $r$ vertex-disjoint lifted paths. They project to $r$ $\chi$-nontrivial walks with each original vertex occurring at most $|Q|\le m$ times in this batch.
 
-**限制游走触及的墙段。** 将 $W$ 在钉点处分成基本段，即相邻钉点间不含内部钉点的墙路。每个点至多在三条基本段上。对每个非平凡 $\chi$ 依次选 $J$ 条游走，每次先截短，所有特征标合计不超过 $L$ 条。每次仅标记新端点所在的全部基本段，保留以前的标记。记已标记的闭段的顶点并为 $B_0$。若选了 $j$ 条，保持已标记段数至多 $6j$。
+**Limiting wall contacts.** Divide $W$ at its nails into basic segments between consecutive nails with no internal nail. Each vertex belongs to at most three segments. For each nontrivial $\chi$ select and trim $J$ walks successively, at most $L$ walks over all characters. Each time mark every basic segment containing either new endpoint, keeping all previous marks. Let $B_0$ be the union of vertices in the marked closed segments. After $j$ walks at most $6j$ segments are marked.
 
-$B_0$ 至多含 $12j$ 个钉点。第 5 节选择的 $r$ 足够大，所以当前批里能选到一条两端都在 $B_0$ 之外的游走。按每次到达 $V(W)\setminus B_0$ 的位置把它切开，得到的分段至少有一段为 $\chi$ 非零。保留这一段，记其首尾为 $p_i,q_i$，允许两者相同。内部若遇到墙点，它都在 $B_0$ 中。
+At most $12j$ nails are in $B_0$. The value of $r$ in Section 5 allows a walk from the current batch with both ends outside $B_0$. Cut it at all visits to $V(W)\setminus B_0$. Some resulting segment is $\chi$-nontrivial. Keep that segment with endpoints $p_i,q_i$, possibly identical. Its interior can meet the wall only inside $B_0$.
 
-标记这两个端点所在的全部基本段，每次至多新增六段。内部若经过旧钉点，虽可能同时落在别的未标记段上，但该点已经被旧标记覆盖。因此全部保留游走所遇到的墙点都被最终的已标记段覆盖。每次从当前特征标尚未选过的提升路径中挑选。即使把已选的至多 $L$ 条也排除，$r$ 仍有余量。
+Mark all basic segments containing these endpoints, at most six additional segments. An old nail visited internally may also belong to an unmarked segment, but the old marks already cover the vertex. Thus the final marked segments cover every wall contact of every retained walk. Each selection uses a previously unselected lifted path of the current character. The bound $r$ allows even the additional exclusion of all at most $L$ previously chosen paths.
 
-**选择预留区。** 最后至多标记 $6L$ 条基本段。排除每条标记段两端钉点的行列坐标，并排除相邻编号。每一维至多排除 $36L$ 个编号。由 $w$ 的选择，在余下的编号中可以找到连续 $h_c$ 列及连续 $h_r$ 行，距边界至少一格，行带不跨回绕处。确实，在长度 $w$ 的序列中去掉至多 $36L+2$ 项，余项至多分为 $36L+3$ 段，最长段已足够。在这些位置取第 6 节的 $W_*$，它与保留游走完全不交。
+**Locating the reserved region.** At most $6L$ basic segments are marked. Exclude the row and column indices of the nail endpoints of each marked segment and their neighboring indices. This excludes at most $36L$ indices in either dimension. The choice of $w$ permits $h_c$ consecutive columns and $h_r$ consecutive rows with at least one index of clearance from the boundary and no row wraparound. Indeed removing at most $36L+2$ indices from a length-$w$ sequence leaves at most $36L+3$ runs and the longest suffices. Choose $W_*$ here. It misses all retained walks.
 
-**安排接入通路。** 若 $p_i$ 不是钉点，取所在基本段的起始钉点 $p_i^*$，待会儿从那里走到 $p_i$。若是钉点就取自身。$q_i^*$ 对称地取终止钉点或自身。不同游走的 $p_i^*$ 落在同一个交叉位置的次数至多六，因为这个位置只有两个钉点，各至多关联三条基本段。作为新端点时关联的段必须尚未标记，并会立即标记。对 $q_i^*$ 同理。
+**Attaching paths.** If $p_i$ is not a nail, take $p_i^*$ to be the initial nail of its basic segment and later follow it to $p_i$. Otherwise use $p_i$ itself. Symmetrically take $q_i^*$ to be the final nail or $q_i$ itself. At most six starred starts occur at one crossing. It has two nails each incident with at most three basic segments. A segment used for a new endpoint must be unmarked and is immediately marked. The same holds for starred ends.
 
-在每个特征标自己的 $J$ 条候选中先按起点、再按终点各筛一次。每轮从至少 $6t^2$ 条可以保留 $t$ 条，使对应的星号钉点满足以下两种条件之一。
+For the $J$ candidates of each character, first thin by starts, then by ends. From at least $6t^2$ candidates each step can keep $t$ whose corresponding starred nails satisfy one of two conditions.
 
-* 所在的列两两不同。
-* 所在的列相同，所在的行两两不同。
+* Their columns are pairwise distinct.
+* They are in one column on pairwise distinct rows.
 
-若不足 $t$ 列又没有哪一列达到 $t$ 行，至多有 $6(t-1)^2$ 条，矛盾。两次筛选后每个特征标仍有 $R$ 条。
+If fewer than $t$ columns occur and none has $t$ rows, there are at most $6(t-1)^2$ candidates. Thus both steps together leave $R$ walks per character.
 
-给每条保留游走从 $S$ 接到 $p_i^*$，末端从 $q_i^*$ 接到 $T$。
+Attach each retained walk from $S$ to $p_i^*$ and from $q_i^*$ to $T$ as follows.
 
-* 起点列不同时，从该列在行带的出口出发，沿列向下，必要时绕过末行，到达 $p_i^*$。终点列不同时，从 $q_i^*$ 沿列向下到行带入口。
-* 起点列相同时，取 $p_i^*$ 所在行或其上一行，使行的方向从列带朝着该列。从列带出口沿行过去，在该列至多再走一行的间隔到达 $p_i^*$。终点列相同时，取 $q_i^*$ 所在行或下一行，使方向朝着列带，沿列再沿行走到列带入口。行号以循环次序计算。预留区外的一格余量保证用到的行仍在行带外。
+* For distinct start columns, leave the row band on that column and travel down to $p_i^*$, wrapping around if necessary. For distinct end columns travel down from $q_i^*$ to the entrance to the row band.
+* For a common start column choose the row of $p_i^*$ or its predecessor so the direction is from the column band toward that column. Travel along the row from the band exit and then at most one row gap down that column to $p_i^*$. For a common end column choose the row of $q_i^*$ or its successor pointing toward the column band. Follow the column and then that row to the band entrance. Row indices are cyclic. The one-index clearance keeps all these rows outside the row band.
 
-加上头尾的短基本段，这些通路除了在 $S,T$ 的端点，完全不碰 $W_*$。它们在 $Q$ 上的标号都是零。每个特征标的起点侧通路在任一点至多有五条经过。列不同的情形列段互不相交。列相同的情形，每条横行只可能被对应行及相邻一行选用，至多两次，每处短列段也至多来自两个相邻行。头部的基本段内部互不相交，钉点处可接续同一条通路。终点侧有同样的界。因此每个特征标单独计，每点经过的保留游走至多 $m+10$ 条，包括接入通路。
+After adding the short initial and final basic segments, these attachments meet $W_*$ only at their endpoints in $S,T$. All have label zero in $Q$. For each character at most five start attachments pass through any vertex. Distinct columns have disjoint vertical segments. With one column, a horizontal row is used only by its own row and an adjacent one, at most twice, and each short vertical segment is likewise used by at most two adjacent rows. Interiors of the initial basic segments are disjoint, with a nail possibly continuing the same route. The same bound holds at the other end. Thus at most $m+10$ retained walks of any one character use a vertex, including the attachments.
 
-**完成定理 2。** 取所有接好以后的游走的并为外部图。用实际用到的 $S,T$ 点为源汇。除起点和终点外，游走不碰预留区，所以源无入弧，汇无出弧。对每个非平凡 $\chi$，有 $R$ 条 $\chi$ 非零游走，每点最多遇到其中 $m+10$ 条。由于
+**Finishing Theorem 2.** Use the union of all attached walks as the exterior graph, with their actual $S,T$ endpoints as sources and sinks. They have no other visits to the reserved region, so sources have no entering arcs and sinks no leaving arcs. For each nontrivial $\chi$ we have $R$ $\chi$-nontrivial walks with at most $m+10$ of them through each vertex. Since
+
 $$
 R>2(|Q|-2)(m+10),
 $$
-引理 3 所述的分隔集不存在。因此对 $Q$ 中每个目标，都有一个至多用 $|Q|-1$ 条路径的路径环组实现它。用引理 4 在预留区中将使用的汇点接回使用的源点，并补偿原群 $G$ 中的差。外部路径端点的配对可以改变，接成的仍是顶点不交的环组。这样 $A_G(D)=G$，矛盾。
 
-故 (3) 不成立，归纳完成。证明只需要有向墙定理给出一个有限上界，实际算法不用知道上界的数值。
+the separator in Lemma 3 cannot exist. Every target in $Q$ is therefore attained by a path and cycle collection with at most $|Q|-1$ paths. In $W_*$ use Lemma 4 to reconnect the chosen sinks to the chosen sources and correct the discrepancy in the original group $G$. Pairings may change, but the closed result is a vertex-disjoint cycle collection. This gives $A_G(D)=G$, a contradiction.
 
-## 8. 回到匹配，如何得到可执行的算法
+Thus (3) fails and the induction is complete. The algorithm needs only existence of a finite bound from the directed wall theorem, without its numerical value.
 
-左右顶点数不同时无解。否则设每侧有 $n$ 个点。先求任意完美匹配，没有就结束。按参考匹配把右侧重新编号，参考匹配为 $i\mapsto i$，相应边的标号记为 $a_i$。每条边 $(i,j)$ 在有向图里变成弧 $i\to j$，标号为原标号减去 $a_i$，保留参考边产生的零自环。完美匹配对应排列，等价于环组加上未选点处的零自环。求得环组值集合后，加上 $\sum_i a_i$ 即可。
+## 8. An executable matching algorithm
 
-### 8.1 一个总是给出上界集合的过程
+Unequal part sizes are infeasible. Otherwise let each side have $n$ vertices. Find any perfect matching or stop if there is none. Reindex columns so the reference is $i\mapsto i$, of edge labels $a_i$. Each edge $(i,j)$ becomes arc $i\to j$ labeled by its original label minus $a_i$, keeping the zero reference loops. A matching is a permutation, equivalently a cycle collection completed by zero loops at unused vertices. Add $\sum_i a_i$ to the cycle-collection values for the matching totals.
 
-给定整数预算 $k\ge0$。过程返回一个集合 $U_k$，保证包含全部真实可达值。
+### 8.1 A procedure that always returns a superset
 
-1. 没有匹配时返回空集。有匹配且群平凡时只返回零。
-2. 对收缩图枚举大小至多 $k$ 的删点集 $Z$。按第 2 节计算剩余所有环值生成的子群。只要找到一个真子群 $H$ 就停止枚举。若未找到，**返回整个群作为候选集**。
-3. 把 $D-Z$ 的强连通分量按拓扑序处理。先安排 $Z$ 中的行，再逐块安排行。状态是已占用而列所属的行块尚未处理的列编号集合，以及当前标号和。$Z$ 的列一直留到最后再核对。安排完 $Z$ 的行后，待处理列集合大小为 $|Z|$。
-4. 进入分量 $C$ 时，设其中已占用的列为 $I$。当前块行和列数相等，必须恰好选 $|I|$ 个行 $J$ 送往别的块或 $Z$ 的列。枚举这些行与目的列及边，排除目的列重复或已被占用的情形。没有指向更早分量的弧。待处理列集合删去 $I$，加入新目的列，大小不变。
-5. 分量内部剩余行 $C\setminus J$ 和列 $C\setminus I$。用第 2 节的势重新标号，每条内部弧此时都取值于 $H$，在 $H$ 中对这个二分图递归，使用同一预算 $k$。把内部可达和的上界集合中每个值加上
+For integer budget $k\ge0$, return a set $U_k$ containing every actually attainable value.
+
+1. Return the empty set for no matching and just zero for a matchable graph over the trivial group.
+2. Enumerate deletion sets $Z$ of size at most $k$ in the contraction. Compute the subgroup generated by the remaining cycle values by Section 2. Stop at the first proper subgroup $H$. If none is found, **return the entire group as a candidate set**.
+3. Process the strongly connected components of $D-Z$ in topological order. Assign the rows of $Z$ first and then rows of each component. A state records the set of occupied columns whose row blocks are not yet processed and the accumulated label. Check the columns of $Z$ at the very end. After assigning the rows of $Z$, there are $|Z|$ reserved columns.
+4. Entering component $C$, let $I$ be its occupied columns. Equal block sizes require exactly $|I|$ rows $J$ to go to later blocks or the columns of $Z$. Enumerate the rows, destinations and edges, rejecting repeated or previously occupied destinations. There are no arcs to earlier components. Remove $I$ from the reserved set and add the new destinations, preserving its size.
+5. The internal rows and columns left are $C\setminus J$ and $C\setminus I$. Apply the potentials of Section 2 so every internal arc label lies in $H$. Recurse on this bipartite subgraph in $H$ with the same budget $k$. Correct each returned candidate sum by adding
+
 $$
 \sum_{v\in C\setminus I}\pi_v-\sum_{u\in C\setminus J}\pi_u
 $$
-并与外部已选边的值相加。保留所有得到的状态。终点核对待处理列集合恰为 $Z$，再加回参考匹配的标号和。
 
-每个真实匹配必能沿上述状态前进。若所有递归调用都精确，则任何保留到终点的状态也能按边界条件拼成一个匹配。因而上界性质对任意预算均成立。取 $k$ 至少为定理 2 在原群和全部非平凡子群上的界的最大值时，第 2 步一旦没有真子群可用，整个群就确实可达。按群阶归纳得此时每次调用都精确。
+and combine it with the labels of selected exterior edges. Retain all resulting states. At the end require the reserved set to be exactly $Z$ and add back the reference matching sum.
 
-### 8.2 不用知道常数
+Every genuine matching follows a state path. When all recursive calls are exact, each surviving final state also assembles into a matching by the boundary conditions. Thus the superset property holds at every budget. Once $k$ is at least the maximum deletion bound from Theorem 2 over the group and all its nontrivial subgroups, failure to find a proper subgroup in Step 2 implies that every value really is attainable. Induction on group order now makes each call exact.
 
-从 $k=0$ 开始。对仍在候选集中的目标，依次处理每一行。按固定次序试边，删去其两端，把目标减去此边标号，用同一个 $k$ 检查余图的目标是否仍在上界集合中。选第一条通过的边。若某一步没有这样的边，说明这次尝试没有得到见证，**不能据此判为否**。把 $k$ 加一，从原图重试。
+### 8.2 Avoiding the unknown constant
 
-已经核实的匹配可以保留。先前某次上界集合外的值可以永久排除。每个预算都尝试构造所有未决目标的见证，输出前直接核验原边、覆盖和标号。只要每个目标已经有见证或已被排除，就可以终止。
+Start with $k=0$. For each target still in the candidate set, process rows in order. Try edges in a fixed order, delete the endpoints, subtract the edge label from the target and ask at the same budget whether the remaining target is still in the superset. Keep the first passing edge. Getting stuck means this attempt did not produce a witness. **It cannot justify a negative answer.** Increase $k$ and retry from the original graph.
 
-固定 $k,G$ 时，枚举删点集、边界状态和转移各自只需要输入规模的 $O(k+1)$ 次方时间。递归时子群严格变小，深度至多 $\lfloor\log_2|G|\rfloor$。自归约只增加多项式因子。前述统一预算适用于所有余图，故尝试到一个只依赖 $G$ 的常数就足够。这证明定理 1。即使暂不接受定理 2，给出的程序至迟在 $k=n$ 时也会精确终止，缺少的只是固定群时的多项式时间保证。
+Retain witnesses already verified and permanently rule out values absent from any earlier superset for the original graph. At each budget try to construct witnesses for all unresolved targets. Check original edges, coverage and total before returning any witness. Stop when every target has a witness or is excluded.
 
-### 8.3 示例与有限复核
+For fixed $k,G$, enumerating deletion sets, boundary states and transitions at one level each costs an $O(k+1)$-th power of the input size. Each recursive call strictly reduces the group order, giving depth at most $\lfloor\log_2|G|\rfloor$. Self-reduction adds only a polynomial factor. The uniform budget above applies to all residual graphs, so some constant depending only on $G$ suffices. This proves Theorem 1. Even independently of Theorem 2, the program terminates exactly by $k=n$. The structural theorem supplies the fixed-group polynomial time bound.
 
-[程序](fixed_group.py)用循环群的直积表示 $G$，每条边给出行号、列号、整数元组。行列编号从零开始。比如群为 $\mathbb Z/3\mathbb Z\times\mathbb Z/2\mathbb Z$ 时，可以运行
+### 8.3 Example and finite checks
+
+The [program](fixed_group.py) represents $G$ as a product of cyclic groups. Each edge supplies a zero-based row, a zero-based column and an integer tuple. For $\mathbb Z/3\mathbb Z\times\mathbb Z/2\mathbb Z$ try
 
 ~~~python
 from fixed_group import Group
@@ -275,9 +311,9 @@ print(sorted(group.witnesses(2, edges)))
 print(group.find_matching(2, edges, (2, 0)))
 ~~~
 
-第一行输出两个可达值 $(1,1),(2,0)$。第二行应给出两条非对角边。只检查模 $m$ 时用 $\texttt{Group((m,))}$，标号也写成单元素元组。程序显式枚举群的元素，适合小群。
+The first call prints the two values $(1,1),(2,0)$ and the second returns both off-diagonal edges. For one modulus use `Group((m,))` and singleton label tuples. The program explicitly enumerates the group and is intended for small groups.
 
-在本目录运行以下命令，只需 Python 3.10+ 标准库，保留断言。
+Run in this directory with the Python 3.10 or newer standard library and assertions enabled.
 
 ~~~sh
 python3 -B -m unittest -v test_fixed_group
@@ -286,14 +322,14 @@ python3 -B verify_transfer.py
 python3 -B verify_wall.py
 ~~~
 
-* 直接枚举对照了 10,883 个每侧两点的输入与 168 个较大样本，逐预算检查上界集合，核对最终匹配。单元测试还覆盖了固定低预算时贪心走错、随后重试成功的例子。
-* 在 360 个带端点网络上，用有限域 $\mathbb F_{241}$ 进行 83,340 次带符号行列式核对。出现缺失值的 42 个网络还做了直接删点核查。有限域代入不用于证明有理函数域的秩下界。
-* 小型有向墙检查了 510 种侧区端点条件和 2,560 种绕行调整。这些检查只覆盖小例子，无法代替第 4 至 7 节的一般性论证。
+* Direct enumeration checked 10,883 inputs with two vertices per side and 168 larger samples, including the supersets at each budget and the final matchings. Unit tests include a wrong greedy turn at a low budget followed by a successful retry.
+* On 360 terminal networks, 83,340 signed determinant checks were performed over $\mathbb F_{241}$. The 42 networks with missing values were checked by direct vertex deletion as well. Finite-field evaluations are separate from the proof over the rational function field.
+* Small directed walls were tested on 510 side-region terminal conditions and 2,560 wraparound adjustments. These checks cannot replace the general arguments in Sections 4–7.
 
-## 9. 建议独立复核的三处
+## 9. Three points for independent review
 
-1. **端点引理。** 验证子式线性组合的系数与所代入的矩阵无关。再独立推导自环给出的比例是否沿每条剩余的源汇游走相消。
-2. **墙的连接。** 允许不同特征标的接入通路共用节点。真正需要不交的是选中的路径环组和后来接回的路径。检查首尾钉点、预留区和同向绕行调整。
-3. **固定群与统一预算。** 检查归纳中删掉稀少分量内的点后，生成子群的值能否在互不干扰的原分量中分别实现。再看上界搜索在遇到错误的贪心分支时是否会误报无解。
+1. **Terminal lemma.** Check that the coefficients of the linear combination of minors do not depend on the matrix being substituted. Derive separately whether the proportionality factors from the loops telescope along every surviving source-to-sink walk.
+2. **Wall routing.** Attachments for different characters may share vertices. The selected path and cycle collection and the subsequent closing paths must be disjoint apart from the specified joints. Check the first and last nails, the reserved region and the adjustment in a common direction.
+3. **Fixed group and uniform budget.** After deletions in the sparse component groups, check whether all elements of the final subgroups can be realized independently in the original components. Check that a wrong greedy branch of the superset procedure never certifies infeasibility.
 
-本稿由 AI 辅助整理。尚未完成独立复核和对既有结果的优先权核查。
+This draft was prepared with AI assistance. Independent review and a priority check remain outstanding.
