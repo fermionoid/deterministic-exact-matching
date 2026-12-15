@@ -41,6 +41,8 @@ The [JSON format](../oracle.py) uses `n`, `r` and an array `edges` of triples `[
 | `crossing` | 4,004 | 227 | No | A missing residue is invisible in the list of price differences. |
 | `translated` | 4,446 | 255 | No | The same obstruction requires checking two projected totals. |
 | `optional` | 22,812 | 227 | No | Every tested residue occurs, but an extra price can only raise the total. |
+| `regular` | 15,920 | 1,799 | No | Pairwise consistency brings the profile count within the limit. |
+| `rows` | 22,866 | 227 | No | Four copies share three private columns. |
 | `blocks` | 264 | 43 | No | Exactly one crossing between blocks would be needed. |
 | `odd` | 50 | 5 | No | Each odd block contributes an even count. |
 | `ring` | 46 | 7 | No | The total displacement cannot be zero modulo 23. |
@@ -86,6 +88,18 @@ For that last case number cells 0 through 8 in row order, before the vertex perm
 
 The [previous version](https://github.com/fermionoid/deterministic-exact-matching/blob/0f845f3b5074cff65c29db69419c3018af24d4fc/research/decision.py) returned `unknown` here. Section 4.1 explains how to retain the direction of a price change.
 
+### 2.2 A missing weight on a sparse regular graph
+
+The generator `regular` forms the union of four edge-disjoint permutations of order 14, then puts an integer from 0 to 299 at each occupied position. It uses a fixed seed. The 56 prices include 0 and 1 and have maximum 292. The small board has 7,512 perfect matchings and 1,154 distinct totals from 1,178 to 2,826. Eight matchings have price 1,798 and ten have price 1,800. **None has price 1,799.** The reference recurrence for a row set in its fixed order and remaining columns $C$ is
+
+$$P(C)=\sum_{j\in C:\,ij\text{ allowed}} z^{w_{ij}} P(C\setminus\{j\}),\qquad i=14-|C|,\quad P(\varnothing)=1.$$
+
+This recurrence independently specifies the counts in the example. It has exponentially many possible states as the order grows. Every modulus between 2 and 292 has some actual matching with the target residue.
+
+After expansion this gives 15,920 vertices and 15,948 edges. The [previous probe](https://github.com/fermionoid/deterministic-exact-matching/blob/f49c0a80ccfd126bf99710120c5a88822254138b/research/decision.py) returned `unknown` on this literal input despite 58,341 joint projections. The smallest number of target profiles in its initial endpoint tests was 1,705. Section 4 adds compatibility checks between pairs of vertices. In our run the count dropped to 681, within the same limit of $29^2=841$. All 681 matching tests failed. This is one finite comparison. Pairing alone gives no general bound on the number of profiles.
+
+**Replacing parallel prices with distinct vertices.** In `rows` replace each row of the board in `optional` by four copies adjacent to three new private columns at cost zero. For every old neighbor, assign its four prices to the four copies, one per copy. Exactly one copy must go outside. Every old perfect matching now has $(3!)^9$ completions of the same cost. There are no parallel edges between any row copy and any column. The analogous three-copy example uses both base prices and a surcharge on just one of them. The unit suite compares the full cost tables after shrinking each gadget to one vertex.
+
 ## 3. Matching-preserving operations
 
 Work with a residual graph $H=(V,E)$, nonnegative integer costs $w$, and the remaining target $t$. Each current edge carries a list of original edges to emit if it is chosen. Equal-cost parallel edges may be merged by keeping one witness. Whenever the algorithm requires an ordinary minimum-cost perfect matching, it uses the Hungarian algorithm on bipartite graphs and a maximum-cardinality weighted matching on other graphs, negating the optimization costs and checking coverage. In a single optimization, keep the best parallel copy for its scalar objective.
@@ -97,6 +111,8 @@ Work with a residual graph $H=(V,E)$, nonnegative integer costs $w$, and the rem
 
 For the last operation, one way to find $X$ is to delete one or two vertices and find a component $C$ of the remainder. If $C$ is odd take $X=C$. If $C$ is even bring one deleted vertex into $X$. In both cases two vertices cover all crossing edges, so a matching crosses at most twice, and parity gives exactly one. For a disconnected even component one may instead leave one of its vertices outside the shore. Another search considers vertices exposable after deleting one vertex. For components proposed by this search the implementation explicitly verifies a maximum crossing count of one. Completeness of either search for shores is unnecessary.
 
+On a bipartite graph, fix an assignment and identify each column with its assigned row. Direct each edge from its row to the row of its column. Delete one vertex $j$ of this digraph. If $S$ is a sink strongly connected component of what remains, the rows in $S$ can use only the $|S|+1$ columns of $S\cup\{j\}$. Every matching uses $|S|$ of them and leaves just one to be matched from outside. Together these rows and columns give a shore with exactly one crossing. A source component gives the same test with rows and columns exchanged. The size limit still applies.
+
 ## 4. Arithmetic and endpoint checks
 
 Compute the extreme totals and reject a target outside the interval. The symmetric difference of the two extreme matchings splits into alternating cycles, including two-edge cycles of parallel copies. Any subset can be switched. A subset-sum table on their gains can produce a witness. A miss here only means these two matchings did not suffice.
@@ -107,7 +123,11 @@ $$x_e=2w_e-p_u-p_v,\qquad T=2t-\sum_v p_v.$$
 
 We have $\sum_{e\in M}x_e=T$ in any solution. Thus the gcd of the $x_e$ must divide $T$. For gcd zero we require $T=0$.
 
-**Endpoint choices.** Use either $(w,t)$ or $(x,T)$. Split each edge cost into two integer charges, one for each endpoint. The code tries several orientations. At a vertex, list the distinct charges offered by its incident edges. An actual matching chooses one charge per vertex with the required total. A suffix sumset table counts the charge profiles up to a cap of $(|V|+1)^2$ plus one. An empty table proves impossibility.
+**Endpoint choices.** Use either $(w,t)$ or $(x,T)$. Split each edge cost into two integer charges, one for each endpoint. The code tries several orientations. At a vertex, list the distinct charges offered by its incident edges. An actual matching chooses one charge per vertex with the required total.
+
+Take two vertices $u,v$ and a proposed pair of charges $a,b$. Keep the pair if an edge between them offers precisely those charges, or if $u$ and $v$ can each choose a different neighbor outside the pair with their respective charges. In the second test the two outside neighbor lists must be nonempty and their union must have size at least two. These are the only two ways the proposed choices can appear in a matching.
+
+Partition the vertices into pairs and singletons. The implementation favors pairs with a large proportion of incompatible choices by a maximum-weight matching on an auxiliary graph. Any partition is sound. For each group list the retained assignments along with their local sums. Preserve repeated sums coming from different assignments. A suffix sumset table counts the surviving profiles up to a cap of $(|V|+1)^2$ plus one. An empty table proves impossibility.
 
 If the count is within the cap, enumerate these profiles. For each one keep exactly the edges meeting its prescribed charge at **both** ends. Every perfect matching in this graph works, and every solution occurs in some such graph. If the count exceeds the cap, traverse the viable prefix sums to remove charges with no completion. In this case a successful sum alone gives no witness. The two endpoints might have made inconsistent choices.
 
@@ -216,4 +236,4 @@ The default verifier is a short sample. The full run includes separate tests of 
 | Independent choices, removed diagonal entries and block examples | 645 | 645 | 1 | 644 |
 | **Total** | **39,669** | **153,431** | **128,819** | **24,612** |
 
-The probe alone resolved these queries in our run. All returned matchings were checked on the actual inputs. Additional checks compared 3,065 Pfaffian coefficients to signed enumeration and 6,616 bounds to explicit pairs of points. The walk filter retained all 275,306 tested edge occurrences in solutions and rejected 5,792 examples by modular displacement. The 74 tests with family names starting with `digits_` also ruled out their targets without branching. They include the two regression cases for modulus 47 and eight with optional surcharges. As a standalone test, Section 4.1 was also run on 3,135 targets in 200 weighted multigraphs. It produced 2,116 verified witnesses, 679 correct exclusions and 340 undecided results. Those 340 refer to that one test in isolation. The comparisons were written within this project and cover only the stated inputs.
+The probe alone resolved these queries in our run. All returned matchings were checked on the actual inputs. Additional checks compared 3,065 Pfaffian coefficients to signed enumeration and 6,616 bounds to explicit pairs of points. The walk filter retained all 275,306 tested edge occurrences in solutions and rejected 5,792 examples by modular displacement. The 74 tests with family names starting with `digits_` also ruled out their targets without branching. They include the two regression cases for modulus 47 and eight with optional surcharges. As a standalone test, Section 4.1 was also run on 3,135 targets in 200 weighted multigraphs. It produced 2,121 verified witnesses, 679 correct exclusions and 335 undecided results. Those 335 refer to that one test in isolation. The `residual` group separately exercises the regular board and both expanded-row inputs. The comparisons were written within this project and cover only the stated inputs.

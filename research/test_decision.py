@@ -10,6 +10,8 @@ from decision_cases import (
     crossing,
     translated,
     optional,
+    regular,
+    expanded_rows,
     grid,
     generate,
     BOARD,
@@ -202,6 +204,66 @@ class DecisionTests(unittest.TestCase):
         state, item = d.cheaper_options(frozenset(range(6)), F, 18, 101, Counter())
         self.assertEqual(state, "accept")
         self.assertTrue(valid(dict(n=6, edges=E, r=18), item))
+
+    def test_regular_gap(self):
+        n, E, t = regular()
+        A = table(n, E)
+        self.assertEqual(
+            (len(A), min(A), max(A), sum(k for k, _ in A.values())), (1154, 1178, 2826, 7512)
+        )
+        self.assertEqual((A[t - 1][0], A[t + 1][0]), (8, 10))
+        self.assertNotIn(t, A)
+        self.assertTrue(all(any((w - t) % m == 0 for w in A) for m in range(2, 293)))
+        V = frozenset(range(n))
+        F = tuple(d._edge(a, b, w, (j,)) for j, (a, b, w) in enumerate(E))
+        before = []
+        for price, plan in d.charge_plans(V, F, t):
+            opts = [set() for _ in V]
+            for e, (a, b) in zip(F, plan):
+                opts[e.u].add(a)
+                opts[e.v].add(b)
+            before.append(d._frontiers(opts, price, 10**7)[0].get(price, 0))
+        self.assertEqual(min(before), 1705)
+        q = generate("regular")
+        self.assertEqual((q["n"], len(q["edges"]), q["r"]), (15920, 15948, 1799))
+        result = self.trial(q["n"], q["edges"], q["r"], "no", False)
+        self.assertGreater(result["stats"]["profile_checks"], 0)
+        self.assertLessEqual(result["stats"]["profile_checks"], (n + 1) ** 2)
+
+    def test_joint_choice(self):
+        # Two distinct pairs of charges have equal sums. Keep both. Either
+        # end can have alternatives pointing at other vertices instead.
+        E = [(0, 1, 2), (0, 1, 2), (0, 2, 1), (1, 3, 2), (2, 3, 0)]
+        F = tuple(d._edge(u, v, c, (i,)) for i, (u, v, c) in enumerate(E))
+        pairs = ((1, 1), (0, 2), (1, 0), (2, 0), (0, 0))
+        groups = d.charge_groups(range(4), F, pairs)
+        front = d._frontiers([[s for s, _ in row] for row in groups], 2, 10)
+        labels = list(d._profiles(groups, 2, front))
+        self.assertEqual(front[0][2], 2)
+        self.assertEqual({(p[0], p[1]) for p in labels}, {(1, 1), (0, 2)})
+
+    def test_expanded_rows(self):
+        for size in (3, 4):
+            n, E, t, compact = expanded_rows(size)
+            self.assertEqual(len({(a, b) for a, b, c in E}), len(E))
+            V = frozenset(range(n))
+            F = tuple(d._edge(a, b, w, (j,)) for j, (a, b, w) in enumerate(E))
+            for _ in range(9):
+                M = d.optimize(V, F, [0] * len(F))
+                X = d._assignment_shore(V, F, M)
+                self.assertEqual(len(X), 2 * size - 1)
+                cross = [int((e.u in X) != (e.v in X)) for e in F]
+                H = d.optimize(V, F, [-c for c in cross])
+                self.assertEqual(sum(cross[j] for j in H), 1)
+                V, F = d._shrink(V, F, X)
+            self.assertEqual((len(V), len(F)), (18, len(compact)))
+            renumber = {v: i for i, v in enumerate(sorted(V))}
+            A = table(18, [(renumber[e.u], renumber[e.v], e.value) for e in F])
+            B = table(18, compact)
+            self.assertEqual(
+                {c: num for c, (num, _) in A.items()}, {c: num for c, (num, _) in B.items()}
+            )
+            self.assertNotIn(t, A)
 
     def test_stopping_rule(self):
         # Exercise the fallback even if the polynomial tests would settle

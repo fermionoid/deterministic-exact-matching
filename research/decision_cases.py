@@ -269,6 +269,65 @@ def optional(i):
     return n, E + [(u, v, k + fee) for u, v, k in add], t
 
 
+def regular():
+    """A sparse 14 by 14 weighted assignment with a missing middle total."""
+    rng = Random(800567)
+    choices = {}
+    for _ in range(4):
+        while True:
+            p = rng.sample(range(14), 14)
+            if all((u, v) not in choices for u, v in enumerate(p)):
+                break
+        for u, v in enumerate(p):
+            choices[u, v] = rng.randrange(300)
+    edges = [(u, v + 14, w) for (u, v), w in choices.items()]
+    rng.shuffle(edges)
+    return 28, edges, 1799
+
+
+def expanded_rows(size=4):
+    """Make the possible prices at each row mutually exclusive, without parallels."""
+    if size not in (3, 4):
+        raise ValueError(size)
+    n, E, t, _ = crossing(7)
+    # Reconstruct the two sides of the shuffled graph.
+    side = {0: 0}
+    adj = [[] for _ in range(n)]
+    for a, b, c in E:
+        adj[a].append(b)
+        adj[b].append(a)
+    todo = [0]
+    for u in todo:
+        for v in adj[u]:
+            if v not in side:
+                side[v] = 1 - side[u]
+                todo.append(v)
+            assert side[u] != side[v]
+    row = {u: i for i, u in enumerate(sorted(u for u in side if not side[u]))}
+    col = {u: i for i, u in enumerate(sorted(u for u in side if side[u]))}
+    choices = {}
+    for a, b, c in E:
+        if a not in row:
+            a, b = b, a
+        choices.setdefault((row[a], col[b]), []).append(c)
+    rng = Random(612165)
+    width = 9 * size
+    edges = [
+        (u * size + j, width + 9 + u * (size - 1) + k, 0)
+        for u in range(9)
+        for k in range(size - 1)
+        for j in range(size)
+    ]
+    compact = []
+    for (u, v), prices in sorted(choices.items()):
+        extras = [rng.choice(prices)] if size == 3 else prices
+        for j, c in enumerate(prices + [a + 103 for a in extras]):
+            edges.append((u * size + j, width + v, c))
+            compact.append((u, 9 + v, c))
+    rng.shuffle(edges)
+    return 2 * width, edges, t, compact
+
+
 def binary(weighted):
     n, E, t = weighted[:3]
     size, arcs, shift = lift(n, E)
@@ -277,6 +336,10 @@ def binary(weighted):
 
 def generate(name):
     """All these inputs have independently known answers."""
+    if name == "regular":
+        return binary(regular())
+    if name == "rows":
+        return binary(expanded_rows())
     if name == "rare":
         return rare()
     if name == "grid":
@@ -310,6 +373,8 @@ if __name__ == "__main__":
         "name",
         choices=[
             "rare",
+            "regular",
+            "rows",
             "grid",
             "stacked",
             "shifted",

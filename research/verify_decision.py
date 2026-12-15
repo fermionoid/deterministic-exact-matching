@@ -23,6 +23,8 @@ from decision_cases import (
     flip_digits,
     crossing,
     optional,
+    regular,
+    expanded_rows,
     translated,
     shifted,
     ring,
@@ -447,7 +449,20 @@ def run(family, start, stop):
     ex = {}
     for i in range(start, stop):
         out["cases"] += 1
-        if family == "prices":
+        if family == "residual":
+            if i == 0:
+                n, E, t = regular()
+                A = table(n, E)
+            else:
+                n, E, t, compact = expanded_rows(i + 2)
+                A = table(18, compact)
+            assert t not in A
+            N, L, h = lift(n, E)
+            ans = d.solve(dict(n=N, edges=L, r=t + h), exact=False)
+            assert ans["verdict"] == "no"
+            out["no"] += 1
+            ex[str(i)] = [N, len(L), t + h, ans["stats"]]
+        elif family == "prices":
             out.update(check_price_reduction(i))
         elif family == "filters":
             out.update(checks(*sample("general", i), i))
@@ -537,6 +552,7 @@ RANGES = {
     "digits_cross": 16,
     "digits_optional": 8,
     "prices": 200,
+    "residual": 3,
     "digits_translated": 12,
 }
 

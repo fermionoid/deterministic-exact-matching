@@ -584,33 +584,71 @@ def _frontiers(options, t, cap):
     return front
 
 
-def _profiles(options, target, front):
-    """Emit exactly the charge profiles recorded in the suffix tables."""
-    stack = [(target, ())]
+def charge_groups(vertices, E, pairs):
+    """Partition the sites into singletons and compatible pairs.
+
+    Two prescribed local choices can use the same edge with its two charges,
+    or two disjoint edges. This is necessary for any perfect matching. The
+    auxiliary matching only chooses which pairs to check simultaneously.
+    """
+    by = {u: defaultdict(set) for u in vertices}
+    shared = set()
+    for e, (a, b) in zip(E, pairs):
+        by[e.u][a].add(e.v)
+        by[e.v][b].add(e.u)
+        shared.add((e.u, e.v, a, b))
+    active = [u for u in vertices if len(by[u]) > 1]
+    aux = nx.Graph()
+    aux.add_nodes_from(active)
+    for u, v in combinations(active, 2):
+        options = []
+        for a, neighbors in by[u].items():
+            L = neighbors - {v}
+            for b, others in by[v].items():
+                R = others - {u}
+                if (u, v, a, b) in shared or (L and R and len(L | R) > 1):
+                    options.append((a + b, ((u, a), (v, b))))
+        total = len(by[u]) * len(by[v])
+        if len(options) < total:
+            loss = total - len(options)
+            aux.add_edge(
+                u, v, weight=(len(E) ** 2 * loss + total - 1) // total, options=options
+            )
+    groups = []
+    taken = set()
+    for a, b in sorted(nx.max_weight_matching(aux)):
+        taken.update((a, b))
+        groups.append(aux[a][b]["options"])
+    for v in vertices:
+        if v not in taken:
+            groups.append([(c, ((v, c),)) for c in sorted(by[v])])
+    return groups
+
+
+def _profiles(groups, target, front):
+    """Emit all compatible profiles from an untruncated root count."""
+    stack = [(0, target, {})]
     while stack:
-        k, prefix = stack.pop()
-        j = len(prefix)
-        if j == len(options):
-            yield prefix
-        else:
-            for v in options[j]:
-                if k - v in front[j + 1]:
-                    stack.append((k - v, prefix + (v,)))
+        j, k, choices = stack.pop()
+        if j == len(groups):
+            yield choices
+            continue
+        for cost, labels in groups[j]:
+            if k - cost in front[j + 1]:
+                stack.append((j + 1, k - cost, choices | dict(labels)))
 
 
 def endpoint_filter(V, E, t, stats, cap):
     """Certify feasibility, infeasibility, or a smaller edge domain."""
     vertices = sorted(V)
-    index = {v: j for j, v in enumerate(vertices)}
     keep = set(range(len(E)))
     for target, pairs in charge_plans(V, E, t):
-        options = [set() for _ in vertices]
-        for e, (a, b) in zip(E, pairs):
-            options[index[e.u]].add(a)
-            options[index[e.v]].add(b)
-        if not all(options):
+        groups = charge_groups(vertices, E, pairs)
+        if not all(groups):
+            stats["pair_cutoff"] += 1
             return "reject", None
-        options = tuple(tuple(sorted(x)) for x in options)
+        # Different local decisions with equal sums remain distinct.
+        options = [[c for c, _ in row] for row in groups]
         front = _frontiers(options, target, cap)
         total = front[0].get(target, 0)
         stats["charge_tables"] += 1
@@ -618,11 +656,9 @@ def endpoint_filter(V, E, t, stats, cap):
             stats["charge_cutoff"] += 1
             return "reject", None
         if total <= cap:
-            for profile in _profiles(options, target, front):
+            for profile in _profiles(groups, target, front):
                 sub = tuple(
-                    e
-                    for e, (a, b) in zip(E, pairs)
-                    if a == profile[index[e.u]] and b == profile[index[e.v]]
+                    e for e, (a, b) in zip(E, pairs) if a == profile[e.u] and b == profile[e.v]
                 )
                 stats["profile_checks"] += 1
                 witness = optimize(V, sub, [0] * len(sub))
@@ -632,24 +668,18 @@ def endpoint_filter(V, E, t, stats, cap):
                     return "accept", emit(sub, witness)
             stats["profile_cutoff"] += 1
             return "reject", None
-        # Walk the viable prefix sums to identify charges with no completion.
         todo = {target}
-        live = []
-        for i, row in enumerate(options):
-            used = set()
+        live = {v: set() for v in vertices}
+        for i, row in enumerate(groups):
             rest = set()
-            for a in row:
+            for cost, labels in row:
                 for u in todo:
-                    if u - a in front[i + 1]:
-                        used.add(a)
-                        rest.add(u - a)
-            live.append(used)
+                    if u - cost in front[i + 1]:
+                        for v, a in labels:
+                            live[v].add(a)
+                        rest.add(u - cost)
             todo = rest
-        keep = {
-            j
-            for j in keep
-            if pairs[j][0] in live[index[E[j].u]] and pairs[j][1] in live[index[E[j].v]]
-        }
+        keep = {j for j in keep if pairs[j][0] in live[E[j].u] and pairs[j][1] in live[E[j].v]}
     return "unknown", tuple(e for j, e in enumerate(E) if j in keep)
 
 
@@ -813,6 +843,46 @@ def _shore(V, E):
                     X = comp if len(comp) % 2 else comp | {sep[0]}
                     if 3 <= len(X) <= min(limit, len(block) - 3):
                         return X
+    return None
+
+
+def _assignment_shore(V, E, matching):
+    """Find a small tight odd set in a bipartite component via an assignment.
+
+    Contract the matched pairs and direct edges from rows to matched columns.
+    A sink component after deleting pair j can send its rows only to its own
+    columns or the extra column j. In the source case reverse the shores.
+    """
+    parts = _bipartition(frozenset(V), tuple((e.u, e.v) for e in E))
+    if not parts or len(V) < 6:
+        return None
+    rows, cols = parts
+    inv = {}
+    for pos in matching:
+        e = E[pos]
+        inv[e.u] = e.v
+        inv[e.v] = e.u
+    A = nx.DiGraph()
+    A.add_nodes_from(rows)
+    for e in E:
+        a, b = (e.u, e.v) if e.u in rows else (e.v, e.u)
+        if inv[b] != a:
+            A.add_edge(a, inv[b])
+    limit = len(V).bit_length()
+    for block in nx.weakly_connected_components(A):
+        if len(block) < 3:
+            continue
+        for j in sorted(block):
+            D = A.subgraph(block - {j})
+            for T in nx.strongly_connected_components(D):
+                if len(T) > limit or len(T) >= len(block) - 1:
+                    continue
+                # Every row in T stays within the larger column set, or
+                # every column in T stays within the larger row set.
+                if all(v in T for u in T for v in D[u]):
+                    return frozenset(T | {inv[u] for u in T} | {inv[j]})
+                if all(v in T for u in T for v in D.pred[u]):
+                    return frozenset(T | {inv[u] for u in T} | {j})
     return None
 
 
@@ -1231,6 +1301,10 @@ def _gaps(V, E, t, p, stats, probes=True, deep=True, residues=True, options=True
         if status == "accept":
             return status, fixed + emit(E, r)
         X = _shore(V, E)
+        if X is None:
+            X = _assignment_shore(V, E, r[0])
+            if X is not None:
+                stats["assignment_shores"] += 1
         if X is not None:
             if not X:
                 return "reject", None
