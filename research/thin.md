@@ -1,103 +1,107 @@
-# 保持函数非仿射性的 thin edge 引理
+# A thin-edge lemma preserving failure of affinity
 
-> **研究草稿 · 待独立复核**　选题来自[许超的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。一般图的 Deterministic Exact Matching 仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[应用到模 5](five.md) · [删边拼接引理](mod3.md) · [原图论方法](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v22i4p14)
+[Application modulo five](five.md) · [Deletion and gluing](mod3.md) · [Original graph-theoretic method](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v22i4p14)
 
-这里给出一个带函数的分解论证。秩的选择、找两条相邻候选边和最后的删四点矛盾借鉴 de Carvalho、Lucchesi、Murty 在 [Thin Edges in Braces, Theorem 26](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v22i4p14/pdf#page=16) 的证明。该文保留一个给定的 matching minor。本问题还须保留依赖匹配标号的仿射关系。为此下文给出投影、交叉紧割的相容性及完整增秩证明。
+We adapt a decomposition argument to functions on matchings. The choice of rank, the search for two adjacent candidate edges and the final four-vertex deletion follow ideas of de Carvalho, Lucchesi and Murty in [*Thin Edges in Braces*, Theorem 26](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v22i4p14/pdf#page=16). Their proof preserves a given matching minor. Here we must also preserve information about affine relations of a matching function. We give the projection argument, the compatibility for crossing tight cuts and the full rank comparison.
 
-## 1. 命题与术语
+## 1. Statement and terminology
 
-图均为二分图。称连通且每条边均可用于完美匹配的图为匹配覆盖图。两侧 $U,V$ 各有 $n$ 点。称 $f$ 为完美匹配上的**二项相容函数**，若它取实值，且
+All graphs below are bipartite, with shores of the bipartition $U,V$ of size $n$ each. A connected graph in which every edge belongs to a perfect matching is matching covered. Call a real function $f$ on perfect matchings **compatible with two-term relations** if for the edge incidence vectors $\chi$,
 
 $$\chi_P+\chi_Q=\chi_R+\chi_S\ \Longrightarrow\
-f(P)+f(Q)=f(R)+f(S),$$
+f(P)+f(Q)=f(R)+f(S).$$
 
-其中 $\chi$ 是边关联向量。$\ f$ 仿射指 $f(M)=c+\sum_{e\in M}a_e$。平行边各自占一维。
+An affine function has the form $f(M)=c+\sum_{e\in M}a_e$. Each parallel copy has its own coordinate.
 
-割的一侧叫作岸。每个完美匹配恰用一条割边时称为紧割。非平凡紧割要求两岸都多于一个点。在匹配覆盖图上，紧割每岸有一侧二分点多一个，称多数侧，所有割边都从各岸的多数侧出发。反过来，一个岸若满足这个点数差，且少数侧没有出边，则该割紧。收缩一岸为其多数侧的一个点，保留割边和各副本身份。收缩仍给出匹配覆盖图。
+A shore of a cut is one side of its vertex partition. A cut is tight if every perfect matching contains exactly one cut edge. It is nontrivial if both shores have more than one vertex. In a matching-covered graph, each shore of a tight cut has one more vertex of one bipartition class, called its majority class. All cut edges leave the majority class at each shore. Conversely, if a shore has that imbalance and no edge leaves its minority class, the cut is tight. Contract a shore to one vertex of its majority class, retaining cut edges and their copy identities. The contraction is still matching covered.
 
-没有非平凡紧割的匹配覆盖二分图称为 brace。等价地，对任一侧的 $1\le|S|\le n-2$，有 $|N(S)|\ge|S|+2$，并满足每个非空真子集的严格 Hall 条件。这是因为严格 Hall 下非平凡等式 $|N(S)|=|S|+1$ 正好给出一个岸 $S\cup N(S)$。反过来从紧岸取其少数侧也得到该等式。每侧至少三点时最小度至少 3，删任意两行两列后仍有完美匹配。
+A matching-covered bipartite graph without a nontrivial tight cut is a brace. Equivalently, strict Hall holds on nonempty proper subsets, with $|N(S)|\ge |S|+2$ whenever $1\le|S|\le n-2$ on either side. Under strict Hall an equality $|N(S)|=|S|+1$ in that range gives precisely the tight shore $S\cup N(S)$. Conversely take the minority class in a nontrivial tight shore. With at least three vertices per side, a brace has minimum degree at least three and still has a perfect matching after deleting any two rows and two columns.
 
-**引理。** 设 $G$ 是简单 brace，每侧至少四点，$f$ 是二项相容的非仿射函数。则存在一条边 $e=uv$，使得从 $G-e$ 收缩零个、一个或两个互不相交的三点紧岸后得到一个 brace，而且 $f$ 在这个 brace 上的投影仍非仿射。每个被收缩的岸由 $e$ 的一个端点和该端点在 $G-e$ 中仅有的两个邻点组成。将同端点的平行边任取一条作代表，非仿射性仍保留。
+**Lemma.** Let $G$ be a simple brace with at least four vertices per side. Suppose $f$ is compatible with two-term relations and is non-affine. There is an edge $e=uv$ such that after deleting $e$ and contracting zero, one or two disjoint tight shores of size three, the graph is a brace and the projection of $f$ to it remains non-affine. Each contracted shore consists of an endpoint of $e$ and its only two neighbors in $G-e$. Choosing any one representative of each parallel class also preserves non-affinity.
 
-## 2. 投影与紧割的交叉
+## 2. Projections and crossing tight cuts
 
-固定紧岸 $X$。对每条割边，任选其在 $X$ 内的一个补全，将 $Q/X$ 上的匹配补全为 $Q$ 上的匹配，给出投影函数。一个投影匹配只使用一条割边。两对匹配逐边总重数相同时，各补全被使用的次数相同，故投影仍二项相容。改变某条割边对应的补全改变的函数值只依赖该边。事实上，取两种外部匹配和两种补全，交叉配对后两对逐边总重数相同。因此投影在加一个仿射函数的意义下唯一。对不交的紧岸可独立选择补全，逐次收缩与同时收缩相容。
+Fix a tight shore $X$ in a graph $Q$. For each cut edge choose a completion inside $X$. Lift matchings of $Q/X$ to matchings of $Q$ by these choices and evaluate $f$ to obtain the projected function. A matching uses one cut edge. Two pairs of matchings with equal total edge multiplicities use each fixed completion equally often, so compatibility is preserved.
 
-二项相容性还有三个直接后果。
+Changing the completion for one cut edge alters the function by an amount depending only on that edge. Indeed, pairing two exterior matchings with two completions in the two possible orders gives equal total edge multiplicities. Hence the projection is unique up to adding an affine function. For disjoint tight shores one may choose completions independently, and successive contraction agrees with simultaneous contraction.
 
-* 若一个紧割的两个收缩图上的投影都仿射，原函数也仿射。固定割边后两边可以独立组合。全函数等于两边各用基准补全的函数之和，减去两边都取基准的值，最后一项只依赖割边。
-* 若平行边交换，函数增量只依赖被换的那一对边，理由是同一个矩形恒等式。故合并平行边不影响是否仿射。
-* 若从匹配覆盖图再删除一条内部边，所得图仍匹配覆盖，且该边完全位于以后要收缩的岸中，则收缩后的投影仿射性不变。在删边前后选取同一套不使用该边的补全即可。若删除的是保留的边，则投影就是原投影在剩余匹配上的限制，上述说法均允许相差仿射函数。
+Three further consequences will be used.
 
-**交叉交换。** 设匹配覆盖图 $Q$ 中的紧岸 $X,Y$ 都以 $U$ 为少数侧，且四块
+* If both projections of a tight cut are affine, so is the original function. Once the cut edge is fixed, the sides combine independently. Add the functions obtained by fixing a reference completion on each side in turn and subtract the value with both reference completions. The last value depends only on the cut edge.
+* Switching parallel copies changes the function by a constant depending only on the pair of copies, by the same rectangle identity. Merging parallel edges thus preserves the answer to the affinity question.
+* Suppose deleting an internal edge leaves a matching-covered graph and the edge is inside a shore to be contracted. For both projections use the same completions avoiding that edge. Affinity of the projection is unchanged. If the deleted edge survives contraction instead, the new projection is the restriction of the old one to the remaining matchings, again up to an affine function.
+
+**Crossing exchange.** In a matching-covered graph $Q$, suppose $X,Y$ are tight shores with minority class $U$. Assume all four parts
 
 $$A=X\cap Y,\quad B=X\setminus Y,\quad C=Y\setminus X,\quad D=\overline{X\cup Y}$$
 
-都非空，$A$ 含一个行点。则 $A$ 是以 $U$ 为少数侧的紧岸，$D$ 是以 $V$ 为少数侧的紧岸，$B,C$ 各自平衡。事实上 $A$ 与 $X\cup Y$ 的行点均无向外邻点，严格 Hall 迫使各自的列点数至少多一个。若并集含全部行点则它必含全部列点，与 $D$ 非空矛盾。由容斥，两处点数差相加为 2，故均取等号。
+are nonempty and $A$ contains a row. Then $A$ is tight with minority class $U$, $D$ is tight with minority class $V$, and $B,C$ are balanced. Indeed no row of $A$ or $X\cup Y$ has a neighbor outside the respective set. Strict Hall forces an excess of at least one column in each. If the union contained all rows it would contain every column as well, contradicting nonempty $D$. By inclusion-exclusion the two excesses sum to two, so both are exactly one.
 
-下列两图的简单支撑同构，且投影是否仿射也相同，
+The following graphs have isomorphic simple supports, and their projections are affine simultaneously,
 
 $$Q/X/D,\qquad Q/A/\overline{Y}.$$
 
-单点岸的收缩按恒等操作理解。两图均保留 $C$，左端为一列，右端为一行。$C$ 的行点只能连向 $C$ 或 $A$ 的列点，$C$ 的列点只能从 $C$ 或 $D$ 的行点得到匹配。类似地 $B$ 只与 $A,D$ 相连，和 $C$ 之间无边。由连通性与可用性，$B$ 可以被一条从 $D$ 来的边和一条去 $A$ 的边同时经过，$C$ 也可以。并且可以取一个 $B$ 内的完美匹配，因为在经过 $C$ 时 $B$ 内部须匹配完毕。
+Treat a singleton contraction as the identity. Both graphs retain $C$ and have a column at one end and a row at the other. Rows in $C$ see columns only in $C$ or $A$, and columns in $C$ can be matched only from rows in $C$ or $D$. Likewise $B$ has external neighbors only in $A,D$. There are no edges between $B$ and $C$. Connectivity and usability give a matching passing through $B$ by an edge from $D$ and an edge to $A$, and another passing through $C$. In the latter matching $B$ is matched internally, so we can fix an internal perfect matching of $B$.
 
-因此，对于两端不直接匹配的情形，两图均取同一个 $B$ 内完美匹配，并为通向 $C$ 的各边选相同的 $A,D$ 内补全。两端直接匹配时，若有从 $D$ 到 $A$ 的边，固定一条即可。若无则固定一次经过 $B$ 的上述补全，第一图保留从 $D$ 入 $B$ 的边，第二图保留从 $B$ 入 $A$ 的边。两种情形都能作为各自收缩图的固定端边代表。这样在忘记多余副本后，两个投影由同一批原匹配给出。交叉交换得证。此论证交换行列也成立。
+When the two ends are not matched to each other, use this same internal matching of $B$ in both graphs and the same completions in $A,D$ for edges incident to $C$. For a direct match of the ends, fix an edge from $D$ to $A$ if one exists. Otherwise fix one completion through $B$ as above. The first graph retains the edge entering $B$ from $D$, the second the edge from $B$ to $A$. These give fixed representatives of the end edge in the respective contractions. After discarding extra copies, both projections now come from the same original matchings. This proves the exchange, also with rows and columns reversed.
 
-## 3. 选择秩最大的投影
+## 3. A maximum-rank projection
 
-任意删一条边 $e=uv$ 后图仍匹配覆盖，由扩张不等式即可验证。约定 $u\in U,v\in V$。$G-e$ 中每个非平凡紧割都把 $u,v$ 分开，而且两端各在其岸的少数侧。否则加回 $e$ 后仍是紧割，违反 $G$ 是 brace。
+Deleting any edge $e=uv$ of $G$ leaves a matching-covered graph by the expansion inequalities. Write $u\in U,v\in V$. Every nontrivial tight cut of $G-e$ separates $u,v$ and has each endpoint in the minority class on its own shore. Otherwise restoring $e$ would preserve tightness in the brace $G$.
 
-至少有一个 $e$ 使 $G-e$ 上的函数非仿射。这是[基础证明第 2.2 节](mod3.md)删边拼接论证的逆否命题。那里从“每个删边面上都仿射”推出“全局仿射”的步骤对任何实函数有效。
+For at least one $e$ the restriction to $G-e$ is non-affine. This is the contrapositive of the [deletion and gluing argument in Section 2.2 of the base proof](mod3.md). The implication from affinity on all deletion faces to global affinity there holds for any real function.
 
-对这样的 $G-e$ 反复取非平凡紧割并保留投影非仿射的一侧，直至得到 brace $H$。收缩图的紧割总能提回原图，因为匹配投影是满射。各割都分开 $u,v$，故任一时刻最多只有两个已收缩的岸，分别包住 $u,v$。若新割舍去一侧，其中至多包含一个收缩点。这给出
+For such a deletion, take a nontrivial tight cut and retain a non-affine projection, repeating until reaching a brace $H$. Every tight cut of a contraction lifts to the original graph because matching projection is surjective. Since the lifted cuts separate $u,v$, at any stage there are at most two contracted shores, one containing each endpoint. A discarded side can contain at most one previously contracted vertex. Thus
 
 $$H=(G-e)/X/Z,$$
 
-其中可缺一岸或两岸，存在的岸不交、非平凡，分别含 $u,v$。若只有一岸，可交换二分侧令它为 $X$。$H$ 每侧至少三点，因为两行以内的简单图没有非仿射函数。
+where either shore or both may be absent. Present shores are disjoint and nontrivial, containing $u,v$ respectively. If there is only one we can interchange the bipartition classes to make it $X$. The graph $H$ has at least three vertices per side, since every function on a simple graph with at most two rows is affine.
 
-在所有边和所有这些非仿射 brace 投影中，最大化
+Over all deletions and all resulting non-affine brace projections maximize
 
-$$\rho=|V(H)|+\mathbf 1_{\{\text{两个非平凡岸}\}}.$$
+$$\rho=|V(H)|+\mathbf 1_{\{\text{two nontrivial shores}\}}.$$
 
-若两岸大小均至多 3，引理成立。否则选取达到最大值且一个岸 $X$ 尽可能大的实例，交换行列使 $u$ 为该岸少数侧，$|X|\ge5$。
+If the shores have at most three vertices each, the result follows. Otherwise break ties by making one shore $X$ as large as possible, interchanging rows and columns so that $u$ lies in its minority class. Then $|X|\ge5$.
 
-取 $s\in X\cap U$ 异于 $u$。它在 $G$ 中不邻接 $v$。有至少两条不同的 $p=st$，使 $Q=G-e-p$ 仍匹配覆盖。以下是简短的验证。若两个 $p_i$ 均使严格 Hall 失败，则有行集 $W_i$ 在删 $e,p_i$ 后的邻集 $T_i$ 满足 $|T_i|=|W_i|$。大小 $n-1$ 的行集没有损失，其他大小至多损失两点。故 $u,s\in W_i$ 且 $v\notin T_i$。在仅删 $e$ 时，$W_1\cup W_2$ 的邻集包含于 $T_1\cup T_2$，且该并集不能为全部行点。由严格 Hall，
+Choose $s\in X\cap U$ distinct from $u$. It is not adjacent to $v$ in $G$. There are at least two choices of $p=st$ for which $Q=G-e-p$ is still matching covered. To see this, suppose two choices $p_i$ destroy strict Hall. Then there are row sets $W_i$ whose neighborhoods $T_i$ after deletion of $e,p_i$ have size $|W_i|$. Sets of $n-1$ rows lose no columns and smaller sets can lose at most two. Thus $u,s\in W_i$ and $v\notin T_i$. With only $e$ deleted the neighborhood of $W_1\cup W_2$ lies in $T_1\cup T_2$, and the union cannot be all rows. Strict Hall gives
 
 $$|T_1\cap T_2|\le |W_1\cap W_2|-1.$$
 
-若 $W_1\cap W_2$ 有除 $u,s$ 以外的点，删这两点再用原扩张性即矛盾。否则 $u$ 除 $v$ 以外至少两个邻点都在 $T_1\cap T_2$，也矛盾。因此至多一条边不合适。取两条合适的 $p_1,p_2$，它们完全位于 $X$ 中。
+If the row intersection contains vertices besides $u,s$, remove those two and use the original expansion to contradict the inequality. Otherwise at least two neighbors of $u$ other than $v$ lie in $T_1\cap T_2$, again a contradiction. At most one edge is unsuitable. Choose two suitable edges $p_1,p_2$, both internal to $X$.
 
-## 4. 增秩
+## 4. Raising the rank
 
-固定其中一条 $p=st$。$Q=G-e-p$ 匹配覆盖。从 $G-e$ 删除 $p$ 后，$X$ 仍为紧岸，收缩 $X$ 后投影仍能产生 $H$ 的非仿射投影。考察 $G-p$ 的紧割。
+Fix either $p=st$. The graph $Q=G-e-p$ is matching covered. After deleting $p$ from $G-e$, the shore $X$ remains tight and its contraction still permits the non-affine projection to $H$. Consider the tight cuts of $G-p$.
 
-**无交叉。** 若 $G-p$ 的非平凡紧割都不交叉 $X$，则每个割有一岸包含于 $X$，因为 $s,t$ 都在 $X$ 内且须分开。在分解中保留 $\overline X$ 一侧，可得到 brace $F$，收缩的各岸都在 $X$ 内。$X$ 在 $G-p$ 中不紧，否则加回内部边 $p$ 后仍紧。因此 $X$ 在 $F$ 中不可能只余一个点。由点数奇偶性，$|V(F)|\ge|\overline X|+3$。从 $F$ 删去 $e$，再收缩 $X$ 的剩余部分和存在的 $Z$，就得到 $H$ 的投影。所有步骤可用 $Q$ 的匹配见证，故 $F-e$ 匹配覆盖，投影均相容。于是 $F$ 上投影非仿射。其秩严格大于 $\rho$，矛盾。
+**No crossing.** If no nontrivial tight cut of $G-p$ crosses $X$, each has a shore contained in $X$, since it must separate $s,t$ inside $X$. In the decomposition retain the side containing $\overline X$ to obtain a brace $F$ whose contracted shores lie in $X$. The shore $X$ is not tight in $G-p$, since adding back the internal edge $p$ would preserve tightness. Thus $X$ cannot have shrunk to one vertex in $F$. Parity gives $|V(F)|\ge|\overline X|+3$. Delete $e$ from $F$ and contract the rest of $X$ and any $Z$ to obtain the projection to $H$. All steps have matching witnesses in $Q$, so $F-e$ is matching covered and the projections are compatible. Therefore the projection on $F$ is non-affine and its rank strictly exceeds $\rho$, a contradiction.
 
-**有交叉。** 选 $G-p$ 中分开 $s,t$、交叉 $X$、包含 $s$ 的极小紧岸 $Y$。在 $Q$ 内用第 2 节的 $A,B,C,D$ 记号。$A$ 含 $s$，$B$ 含 $t$，$X,Y$ 均以 $U$ 为少数侧，故交叉交换适用。特别地 $|A|\ge3$，而 $D$ 即使加回 $p$ 仍是 $G-e$ 中的紧岸。
+**Crossing.** Choose an inclusion-minimal tight shore $Y$ of $G-p$ that contains $s$, separates $s,t$ and crosses $X$. In $Q$ use $A,B,C,D$ from Section 2. We have $s\in A$, $t\in B$, and both $X,Y$ have minority class $U$. The crossing exchange applies. In particular $|A|\ge3$ and $D$ remains tight in $G-e$ after restoring $p$.
 
-在 $G-p$ 中严格包含于 $Y$ 且含 $s$ 的所有非平凡紧岸均包含于 $A$，否则它们与 $X$ 交叉，违反极小性。若这些岸存在，其并 $S$ 仍是一个这样的紧岸。这由交叉交换证明中同一套严格 Hall 及容斥论证可得，注意并仍在 $A$ 内而交含 $s$。若不存在，则省略 $S$ 的收缩。因此
+Every nontrivial tight shore of $G-p$ properly contained in $Y$ and containing $s$ lies in $A$. Otherwise it crosses $X$, contrary to minimality. If these shores exist their union $S$ is another such tight shore, by the strict Hall and inclusion-exclusion argument above. Their union stays in $A$ and the intersection contains $s$. Omit the contraction of $S$ if none exist. Hence
 
 $$F=(G-p)/\overline Y/S$$
 
-是 brace，因为进一步的非平凡紧割会提回一个严格位于 $S$ 与 $Y$ 之间的岸。且 $|V(F)|\ge |C|+2$，取等仅当 $S=A$，此时两个收缩岸都非平凡。
+is a brace, since a further nontrivial tight cut would lift to a shore strictly between $S$ and $Y$. Also $|V(F)|\ge |C|+2$, with equality only if $S=A$, when both contracted shores are nontrivial.
 
-从 $F$ 删去 $e$ 的像（若已收缩掉则无须删除），再收缩 $A$ 的残部，就得到 $Q/\overline Y/A$。这里 $e$ 若已在收缩岸内，则可用 $Q$ 的补全处理，见第 2 节。由交叉交换，这个投影是否非仿射等价于 $Q/X/D$，也等价于 $(G-e)/X/D$。下面说明后者仍可产生 $H$ 的非仿射投影。
+Delete the image of $e$ from $F$ if still present, then contract the remainder of $A$ to obtain $Q/\overline Y/A$. If $e$ was internal to a contracted shore, choose completions from $Q$ as in Section 2. The crossing exchange identifies the affinity question with that for $Q/X/D$, and thus for $(G-e)/X/D$. We show that this last graph still yields the non-affine projection to $H$.
 
-* 若 $D$ 是单点，此事直接成立。此时 $|V(F)|\ge|C|+2=|\overline X|+1\ge |V(H)|$。若两端取等，则 $H$ 只有一个非平凡收缩岸，$F$ 有两个，秩仍严格提高。若阶数不等，则至少差 2，秩也严格提高。
-* 若 $D$ 非平凡，它在 $G-e$ 中含 $v$ 且以 $V$ 为少数侧。此时 $Z$ 必须存在，否则 $D$ 在 $H$ 中仍为非平凡紧岸。这里 $|C|\ge2$。下面证明 $D\subseteq Z$。若 $Z\subsetneq D$，收缩后 $D$ 的残部仍给 $H$ 一个非平凡紧割。若 $D,Z$ 互不包含，则二者交含 $v$，并仍在 $\overline X$ 内。并、交均为紧岸。其并只能是整个 $\overline X$，否则并的残部在 $H$ 中给出非平凡紧割。当 $D\cup Z=\overline X$ 时，对 $Z,D$ 用交换行列后的交叉交换，得到 $(G-e)/X/Z$ 与 $(G-e)/\overline D/(D\cap Z)$ 的简单支撑同构且都非仿射。交含少数侧点 $v$，故至少三点。新投影仍有两个非平凡收缩岸，秩不变，但 $\overline D$ 严格包含 $X$，与选取矛盾。这证明了包含关系。
+* If $D$ is a singleton this is immediate. We have $|V(F)|\ge|C|+2=|\overline X|+1\ge |V(H)|$. Equality throughout means $H$ has one nontrivial contracted shore and $F$ has two, so the rank strictly increases. Unequal orders differ by at least two and also increase the rank.
+* Otherwise $D$ is a nontrivial tight shore in $G-e$, containing $v$ in its minority class $V$. Then $Z$ must exist or $D$ would remain nontrivial and tight in $H$. Here $|C|\ge2$. We claim $D\subseteq Z$. If $Z\subsetneq D$, the remainder of $D$ still defines a nontrivial tight cut of $H$. If neither contains the other, their intersection contains $v$ and their union lies in $\overline X$. Both are tight. The union must be all of $\overline X$, since otherwise its remainder would give a nontrivial tight cut in $H$. For $D\cup Z=\overline X$, apply the row-column reversed crossing exchange to $Z,D$. The graphs $(G-e)/X/Z$ and $(G-e)/\overline D/(D\cap Z)$ have isomorphic simple supports and non-affine projections. Their intersecting shore contains the minority vertex $v$ and therefore at least three vertices. The new projection still has two nontrivial contracted shores and unchanged rank, but $\overline D$ strictly contains $X$. This contradicts the tie-breaking choice and proves the claim.
 
-在后一种情形，$(G-e)/X/D$ 继续收缩 $Z$ 的残部就得到 $H$。故 $F$ 上投影非仿射，且
+In the second case contract the remainder of $Z$ in $(G-e)/X/D$ to obtain $H$. Thus the projection to $F$ is non-affine, and
 
 $$|V(F)|\ge |C|+2=|\overline X|-|D|+2\ge|\overline X|-|Z|+2=|V(H)|.$$
 
-若全部取等，则 $D=Z,S=A$，两个投影都有两个非平凡收缩岸，秩相同。否则秩提高。
+Equality throughout gives $D=Z,S=A$, with two nontrivial contracted shores in both projections and the same rank. Otherwise the rank rises.
 
-**排除同时取等。** 由最大性，两条 $p_i=st_i$ 必须都取等。对应的 $Y_i$ 均满足
+**Ruling out simultaneous equality.** Maximality now forces equality for both $p_i=st_i$. The corresponding shores satisfy
 
 $$Y_i\setminus X=\overline{X\cup Z}.$$
 
-在 $Z$ 中取 $v$ 除 $u$ 外的两个行邻点，它们位于两个 $Y_i$ 之外。在 $\overline{X\cup Z}$ 中取一个列点，另取 $s$ 的一个异于 $t_1,t_2$ 的列邻点。前者存在因为 $H$ 每侧至少三点，后者位于 $X$，两者均在两个 $Y_i$ 内。删去这两行两列，$G$ 仍有完美匹配。但 $Y_i$ 原来列多一，现在行多一，唯一能从其行侧向外的边是 $p_i$。该匹配必须同时用两条同端边，矛盾。
+Choose two row neighbors of $v$ other than $u$ in $Z$. Both lie outside both $Y_i$. Choose one column in $\overline{X\cup Z}$ and one column neighbor of $s$ distinct from $t_1,t_2$. The first exists since $H$ has at least three vertices per side, and the second lies in $X$. Both columns belong to both $Y_i$. Delete the two rows and two columns. The brace $G$ still has a perfect matching. But each $Y_i$ originally had one extra column and now has one extra row. Its only possible edge from an internal row to an external column is $p_i$. The matching must use both edges incident to $s$, a contradiction.
 
-故最大秩的非仿射投影无需收缩五点或更大的岸。每个三点岸中的少数侧只有被删边的一个端点，在简单图 $G-e$ 中恰好度 2。引理得证。
+The maximum-rank non-affine projection therefore needs no contracted shore of size five or more. In each three-vertex shore the sole minority vertex is an endpoint of the deleted edge, of degree exactly two in the simple graph $G-e$. This proves the lemma.

@@ -1,18 +1,20 @@
-# 模 5 避开三个值，只需枚举三种小例外
+# Three exceptions for avoiding three residues modulo five
 
-> **研究草稿 · 待独立复核**　选题来自[许超的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。一般图的 Deterministic Exact Matching 仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[带函数的 thin edge 引理](thin.md) · [有限分类复核](verify_five.py) · [判定与构造](forbidden.py) · [条件表](sidon.py) · [测试](test_five.py)
+[Thin-edge lemma for functions](thin.md) · [Classification checker](verify_five.py) · [Decision and construction](forbidden.py) · [Conditional tables](sidon.py) · [Tests](test_five.py)
 
-**定理。** 在二分多重图上，对任意三个给定的模 5 禁值，可以确定性多项式时间判定是否存在一个完美匹配避开它们，并在肯定情形构造一个这样的匹配。结合[三个禁值归约](sidon.md)，对任意阿贝尔群，若禁值至多三个，剩下的情形只涉及四阶子群。两个四阶子群的草稿分别见[模 4](mod4.md)和 [Klein 四元群](klein.md)。
+**Theorem.** On a bipartite multigraph, one can deterministically decide in polynomial time whether a perfect matching avoids three given forbidden residues modulo 5, and construct a witness. Together with the [three-value reduction](sidon.md), this leaves only subgroups of order four for at most three forbidden values in arbitrary abelian groups. See the drafts for [cyclic order four](mod4.md) and the [Klein four-group](klein.md).
 
-在模 5 中，任意三元素集都是一个三项等差数列。可乘一个单位并平移为 $B=\{0,1,2\}$，平移只需在同一行所有边上加常数。这里问的是是否能命中**另外两个**余数中的任一个。单个指定余数要求避开四个值。
+Every three-element set modulo 5 is a three-term arithmetic progression. Multiplication by a unit and translation reduce it to $B=\{0,1,2\}$. To translate all matching weights, add the same constant to every edge of one row. The question is whether **either of the two remaining residues** can be attained. A single prescribed residue would require avoiding four values.
 
-## 1. 结构分类
+## 1. Structural classification
 
-在所有完美匹配的余数都属于 $B$ 的假设下，取普通整数 $f(M)\in\{0,1,2\}$ 等于该余数。二项和介于 0 与 4 之间，故 $f$ 是[二项相容函数](thin.md)。一个主要困难是三项和可以在模 5 下相同而整数不同。
+Assume all perfect matching residues lie in $B$ and take the ordinary integer representative $f(M)\in\{0,1,2\}$. Two-term sums range from 0 to 4, so $f$ is [compatible with two-term relations](thin.md). Three-term sums can agree modulo 5 while differing as integers.
 
-**分类。** 若 $G$ 为简单 brace，且 $f$ 非仿射，则在任意行列置换、转置和整体取 $2-f$ 的等价关系下，支撑和匹配函数恰为下列三例之一。行列都从 0 开始。星号表示无边。矩阵给出一种模 5 边标号表示。
+**Classification.** If $G$ is a simple brace and $f$ is non-affine, the support and matching function are equivalent to one of the following three examples, allowing row and column permutations, transposition and global replacement by $2-f$. Indices start at zero, and stars denote absent edges. The matrices give representative edge labels modulo 5.
 
 $$
 H_3=\begin{pmatrix}
@@ -28,36 +30,36 @@ H_4=\begin{pmatrix}
 \end{pmatrix}.
 $$
 
-$H_5$ 的行和列均用模 5 下标，支撑为 $j=i-1,i,i+1$，标号为
+For $H_5$, use row and column indices modulo 5, support $j=i-1,i,i+1$ and labels
 
 $$w_{ij}=2[i=0]-[j=i+1]\pmod5.$$
 
-这三个例子各有 6、11、13 个匹配，余数 $0,1,2$ 的出现次数分别为 $(2,1,3),(4,3,4),(5,5,3)$。三例均有两组三个匹配，逐边总重数相同，但两组 $f$ 的和相差 5。程序直接找出相应关系。$H_5$ 还说明了单纯删边的困难。每条边都能出现在全部三个余数的匹配里。
+The three examples have 6, 11 and 13 perfect matchings. The frequencies of $0,1,2$ are $(2,1,3),(4,3,4),(5,5,3)$ respectively. In each case there are two triples of matchings with the same total edge multiplicities whose $f$ sums differ by 5. The checker finds the relations directly. In $H_5$ every edge occurs in matchings of all three residues, which complicates an argument by edge deletion alone.
 
-**证明。** 每侧至多两点时所有函数都仿射。每侧三点的简单 brace 只能是 $K_{3,3}$。唯一独立的仿射关系是三个偶排列之和等于三个奇排列之和。若它被破坏，两边的 $f$ 和只能为 0 与 5 或 1 与 6。取 $2-f$ 及置换行列后，即得一组三个 2，另一组两个 0 和一个 1。把取 1 的排列移到恒等排列即得 $H_3$。
+**Proof.** On a simple brace with at most two vertices per side every function is affine. With three per side the brace is $K_{3,3}$. Its only independent affine relation equates the sum of the three even permutations with the sum of the three odd ones. If violated, the two $f$ totals must be 0 and 5 or 1 and 6. Applying $2-f$ and permuting rows or columns gives one triple with three 2s, the other with two 0s and one 1. Move the permutation of value 1 to the identity to obtain $H_3$.
 
-一般情形对顶点数加边数归纳。由[带函数的 thin edge 引理](thin.md)，可以删一条边 $e$，收缩零个、一个或两个三点紧岸，合并平行边，得到更小的非仿射 brace。紧岸内有两条内部边，给定所用的外边后，内部补全唯一。把这条内部补全边的标号加到对应外边上即可表示投影。因此投影继续有模 5 边标号，取值仍在 $B$ 内。归纳假设表明，选定各平行类的一条代表后，小图是表中的某一例。
+Induct on the number of vertices plus edges. The [thin-edge lemma for functions](thin.md) permits deleting an edge $e$, contracting up to two three-vertex tight shores and merging parallel copies to obtain a smaller non-affine brace. Each contracted shore has two internal edges. The chosen external edge determines a unique internal completion, so adding that completion's label to the external edge represents the projected function. The projection retains labels modulo 5 with values in $B$. By induction, selecting representatives of parallel classes gives one of the listed examples.
 
-下面的有限枚举证明仅有表内的图可以从这些小图反向扩张得到。为说明使用标准标号不会遗漏，先记两个事实。
+The finite enumeration below shows that only listed examples can arise by reversing the reduction. Two facts justify using standard labels.
 
-1. 同一匹配覆盖二分图上，若两个模 5 标号在所有完美匹配上给出同一总和，它们之差是顶点势之和，全部顶点势总和为零。收缩参考匹配后每个有向环的差为零，沿根路积分即可，见[基础证明第 4 节](mod3.md)。
-2. 三点岸可把两条内部边的权变成零。若两个多数侧点为 $a,b$、中心为 $s$，给 $a,b$ 的势分别加 $w(sb),w(sa)$，给 $s$ 的势加 $-w(sa)-w(sb)$。三者之和为零，外边相应计入了另一条内部边的标号。这样做也改变被删边 $e$ 的权，枚举时允许它任取五个值。小图上一个顶点的势 $p$ 还能拉回为两个多数侧点各 $p$、中心 $-p$，内部两边保持零，势总和仍为 $p$。
+1. On a matching-covered bipartite graph, two modulo-five labelings with identical sums on every perfect matching differ by a sum of vertex potentials whose total is zero. Contract a reference matching and integrate the difference along root paths, since every directed cycle has difference zero. See [Section 4 of the base proof](mod3.md).
+2. The two internal edges of a three-vertex shore can be made zero. For majority vertices $a,b$ and center $s$, add potentials $w(sb),w(sa),-w(sa)-w(sb)$ at $a,b,s$ respectively. Their total is zero, and external edges acquire the appropriate other internal label. This changes the deleted edge $e$ as well, so try all five labels for it. A potential $p$ on a contracted vertex lifts to $p$ on both majority vertices and $-p$ on the center. The two internal labels stay zero and the total potential is still $p$.
 
-因此在两种图中可同时使用表内的标准代表。若须整体取 $2-f$，可先在大图上取负并在任意一行加 2，这一操作与限制到删边面相容。
+The standard representatives may therefore be used consistently on both graphs. To apply $2-f$, negate all labels in the large graph and add 2 on any one row. The operation respects restriction to the deletion face.
 
-## 2. 有限步骤的完整枚举
+## 2. The complete finite enumeration
 
-[verify_five.py](verify_five.py) 只使用 Python 标准库和整数运算。枚举步骤如下。
+[verify_five.py](verify_five.py) uses integer arithmetic and the Python standard library.
 
-1. 任选至多一个旧行点和至多一个旧列点分别拆开。一个被拆的点由两个同侧副本和一个异侧中心代替，中心与两个副本各连一条零边。新边 $e$ 在该侧对应的端点是中心，若另一侧没有拆点，就在已有点中任选合法端点。两侧都没有拆点时，只补一条原来没有的边。正好覆盖引理的所有逆操作。
-2. 对每个旧边位置 $(i,j)$，可能的新位置为行、列副本的笛卡尔积，大小为 1、2 或 4。每个位置可以缺边，或有一条标号为 $w_{ij}+d$ 的边。至少一条边的 $d=0$，这就是所选代表。若存在使用旧边的旧匹配 $P$ 使 $f(P)+d\notin B\pmod5$，可以舍弃这个 $d$，因为只换该边的副本已经给出一个越界匹配。其余不同位置的选择取全笛卡尔积。
-3. 遍历每个非空行子集检验 brace 扩张不等式并检查两侧最小度。对于留下的图，设 $e$ 的权暂为 0。枚举全部完美匹配。若有不用 $e$ 的匹配越界，即舍弃。对于经过 $e$ 且和为 $s$ 的匹配，将 $e$ 的候选权集合与 $\{-s,1-s,2-s\}\pmod5$ 取交。最终剩下的每个权都是一次合法扩张。
-4. 对每个合法扩张枚举行列置换、转置和 $2-f$，比较整个匹配函数，不以余数频数代替等价性。每条边可用，所以完整匹配列表也确定支撑。
+1. Split at most one old row vertex and at most one old column vertex. A split replaces a vertex by two copies on its side and a center on the opposite side with two zero edges to the copies. Each center is an endpoint of $e$. Choose any legal old endpoint for an unsplit end. With no split simply add a missing edge. This covers all inverse operations of the lemma.
+2. An old position $(i,j)$ gives a Cartesian product of row and column copies of size 1, 2 or 4. Each position is absent or has an edge of label $w_{ij}+d$. At least one edge must have $d=0$ as the chosen representative. Discard a shift $d$ when some old matching $P$ using that edge has $f(P)+d\notin B\pmod5$, since changing that copy alone would leave $B$. Take the full Cartesian product of remaining choices across positions.
+3. Check the brace expansion inequalities on row subsets and the minimum degrees on both sides. Set $e$ temporarily to zero and enumerate all perfect matchings. Reject if one avoiding $e$ has sum outside $B$. For each matching using $e$ with current sum $s$, intersect the possible labels of $e$ with $\{-s,1-s,2-s\}\pmod5$. Each surviving label gives one valid expansion.
+4. For each valid expansion enumerate row and column permutations, transposition and $2-f$. Compare the entire matching function. Frequencies alone cannot certify equivalence. The matching list determines the support because every edge is usable.
 
-下表中“检查数”含拆分位置、代表标号和新边位置，已通过支撑的 brace 检验，尚未决定新边的标号。“通过数”包含每个合法的新边标号。均未除同构。
+The checked column counts choices of split positions, representative labels and new-edge positions after the brace test but before choosing the new label. The accepted column counts every valid new label. Counts are before quotienting by isomorphisms.
 
-|原图|新图每侧点数|检查数|通过数|通过者等价于|
-|---|---:|---:|---:|---|
+| Starting graph | New side size | Checked | Accepted | Equivalent to |
+| --- | ---: | ---: | ---: | --- |
 |$H_3$|3|0|0| |
 |$H_3$|4|324|24|$H_4$|
 |$H_3$|5|18,525|12|$H_5$|
@@ -68,21 +70,21 @@ $$w_{ij}=2[i=0]-[j=i+1]\pmod5.$$
 |$H_5$|6|520|0| |
 |$H_5$|7|8,635|0| |
 
-由引理，每个更大的非仿射例子都必须经过表中某次扩张。表外没有通过者，归纳完成。这是一个带有限计算步骤的证明，计算只覆盖上表列出的固定规模。多重图先任选平行代表。换副本对二项相容函数的增量是常数，所以大于五行时的仿射结论也适用于多重图。
+The lemma forces every larger non-affine example through one of these expansions. No other type survives, completing the induction. This proof includes a finite computation on exactly the sizes in the table. For multigraphs first choose any parallel representatives. Changing copies has a constant increment for a two-term compatible function, so the affine conclusion above five rows also holds for multigraphs.
 
-## 3. 算法
+## 3. Algorithm
 
-使用[边界表递归](sidon.md)分解紧割。每侧最多 5 点的 brace 直接枚举。其余在所有表项都能分别平移到 $B$ 内的假设下，给标记边设相应平移量。分类定理保证此时普通高度函数仿射。
+Use the [boundary-table recursion](sidon.md) at tight cuts. Enumerate directly in braces with at most five vertices per side. In a larger brace assume each entry translates separately into $B$. Assign these translations to the marked edges. By the classification the ordinary height is affine.
 
-无需知道平移量。每个表项任选一个样本 $s_v$，标记边改为 $-s_v$。未知的正确平移下的高度减去同一表项中该样本的高度，必是 $[-2,2]$ 中的唯一模 5 代表元。这些差仍仿射，且同一表项内极差至多 2。按[闭游走差构造](forbidden.md)求整数辅助权，再在每个表项内分别求极小、极大和可能的中间值。这与[模 6 相邻三元组](sidon.md)的计算完全一致。若出现极差超限，便知道至少一个表项不可容纳。否则辅助权所给的所有极值和中间值取模后都精确对应原标号，最终再检验每张表。
+The translations need not be known. Choose a sample $s_v$ per entry and reset the marked edge to $-s_v$. Under a correct translation, subtracting the sample height in that entry leaves the unique signed representative in $[-2,2]$ modulo 5. These differences are still affine and each entry has width at most two. Obtain integer auxiliary weights by [closed-walk differences](forbidden.md), then compute the minimum, maximum and possible middle value in each entry as for [three consecutive residues modulo six](sidon.md). Excess width certifies a nontranslatable entry. Otherwise reducing the recovered extrema and middle values modulo 5 and restoring the sample offsets gives the exact original labels. Test the tables for translatability at the end.
 
-这同时给出了避免任意三个余数的模 5 判定和见证构造。对大模数，先用[三个禁值归约](sidon.md)把问题送到差值生成的子群或较小禁集。程序实现循环群。
+This decides avoidance of any three residues modulo five and recovers witnesses. For larger moduli first apply the [three-value reduction](sidon.md) to the difference subgroup or a smaller forbidden set. The program implements the cyclic case.
 
-## 4. 复核
+## 4. Checks
 
 ~~~bash
 python3 -B verify_five.py
 python3 -B -m unittest -v test_five.py test_sidon.py test_forbidden.py
 ~~~
 
-第一条命令逐项检查分类证明。第二条用另外的匹配枚举器对照判定、表值和构造，覆盖三种例外、跨紧割的细分、二分多重图、系数放大后嵌入大模数的五阶子群及不同的相邻三元组。
+The first command checks the classification. The second compares decisions, table entries and constructions to a separate matching enumerator. The cases include all three exceptions, subdivisions crossing tight cuts, bipartite multigraphs, order-five subgroups embedded by scaling in larger moduli and different consecutive triples.

@@ -1,97 +1,99 @@
-# 避开多个余数的二分图完美匹配
+# Bipartite perfect matchings outside a forbidden set of residues
 
-> **研究草稿 · 待独立复核**　选题来自[许超的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。一般图的 Deterministic Exact Matching 仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[算法实现](forbidden.py) · [独立枚举测试](test_forbidden.py) · [模 3 与两个禁值的证明](mod3.md)
+[Implementation](forbidden.py) · [Enumeration tests](test_forbidden.py) · [Modulo three and two forbidden values](mod3.md)
 
-给定二分多重图，边权在 $\mathbb Z/m\mathbb Z$ 中，问是否存在完美匹配 $M$ 使 $w(M)\notin B$。把 $B$ 叫作禁集，$t=|B|$。约定 $m\ge1$，输入数字可以用二进制。
+Given a bipartite multigraph with weights in $\mathbb Z/m\mathbb Z$, ask whether some perfect matching $M$ satisfies $w(M)\notin B$. Write $t=|B|$ for the size of the forbidden set. We allow $m\ge1$ and binary-encoded inputs.
 
-**结论 1**　对每个固定的 $t$，若 $m$ 的每个素因子都大于 $3^{t-1}$，则有确定性多项式时间算法。一般模数也能确定性归约到一些同类实例，剩余模数 $q$ 满足 $q\mid m$，且 $q\le 3^{t-1}$。递归只需考虑更小的禁集或更少的匹配位置。$t\le2$ 已由[模 3 方法](mod3.md)对所有模数解决。
+**Result 1.** For each fixed $t$, there is a deterministic polynomial-time algorithm when all prime factors of $m$ exceed $3^{t-1}$. For arbitrary $m$, a deterministic reduction leaves instances with modulus $q\mid m$, $q\le 3^{t-1}$. Recursive steps use fewer forbidden values or a smaller matching instance. For $t\le2$ the [modulo-three method](mod3.md) covers every modulus.
 
-**结论 2**　如果禁集是一段连续余数 $\{a,a+1,\ldots,a+L\}$，且 $3L<m$，只需输入 $m,a,L$，即使 $L$ 很大也有确定性多项式时间算法。
+**Result 2.** If $B$ is a consecutive arc $\{a,a+1,\ldots,a+L\}$ with $3L<m$, the three inputs $m,a,L$ suffice for a deterministic polynomial-time algorithm even when $L$ is large.
 
-这两个结论问的是“避开禁集”。要用模数超过匹配大小的模问题直接编码单个精确目标，禁集大小通常要达到 $m-1$。上述参数界本身无法完成这一步。
+These results concern avoidance. Encoding one exact red count by a modulus larger than the matching size usually requires forbidding $m-1$ values. The parameter bounds alone cannot do this uniformly.
 
-**补充。** 现在[固定群算法草稿](fixed-group.md)已覆盖结论 1 的全部剩余情形。因此只需固定禁值数目 $t$，模数可以任意增长。第 6 节说明程序如何处理降阶实例。另见[一般阿贝尔群的双向压缩](small-support.md)，那里不要求输入群为循环群，也允许整数坐标。
+**Follow-up.** The [fixed-group draft](fixed-group.md) covers all residual cases of Result 1, so the modulus can grow arbitrarily when $t$ is fixed. Section 6 explains how the code handles reduced instances. The [two-way compression for general abelian groups](small-support.md) also permits integer coordinates.
 
-## 1. 三项相加的关系为什么足够
+## 1. Why three-term relations suffice
 
-称 $h:B\to\mathbb Z$ 保留三项关系，如果对任意 $b_1,\ldots,b_6\in B$，允许重复，有
+A function $h:B\to\mathbb Z$ preserves three-term relations if for all $b_1,\ldots,b_6\in B$, with repetitions allowed,
 
 $$b_1+b_2+b_3=b_4+b_5+b_6\pmod m\ \Longrightarrow\
 h(b_1)+h(b_2)+h(b_3)=h(b_4)+h(b_5)+h(b_6).$$
 
-当 $B$ 非空，这个条件自动包含二项关系，只须在两侧各补同一项。
+For nonempty $B$ this includes two-term relations by adding the same term to each side.
 
-**引理**　如果全部匹配和都在 $B$ 中，那么 $f(M)=h(w(M))$ 是匹配关联向量的仿射函数。
+**Lemma.** If every matching sum is in $B$, then $f(M)=h(w(M))$ is affine on the incidence vectors of perfect matchings.
 
-一种证明是应用 [Yamaguchi、Ogawa、Takemura 定理 2.1](https://www.keisu.t.u-tokyo.ac.jp/data/2013/METR13-05.pdf#page=5)。完全二分图中，同一边多重集的任意两种完美匹配分解，都可通过每步替换至多三个匹配相互转化。每步保持逐边重数，所以不会用到多重集以外的边。由此也适用于任意简单二分子图。重边可先忘掉副本编号，每步再分配相应副本。若最后所差的只是副本编号，交换两个匹配中同一端点对的副本即可。
+One proof uses [Yamaguchi, Ogawa and Takemura, Theorem 2.1](https://www.keisu.t.u-tokyo.ac.jp/data/2013/METR13-05.pdf#page=5). Any two decompositions of an edge multiset in a complete bipartite graph into perfect matchings can be connected by steps replacing at most three matchings. Edge multiplicities are preserved, so no step uses an edge outside the multiset. This works for any simple bipartite subgraph. For parallel edges, forget the copy numbers, redistribute the corresponding copies at each step and finally exchange any remaining mislabeled copies between pairs of matchings.
 
-每步中被替换的 $f$ 值之和保持不变。将任一有理仿射关系清除分母，正负项分到两边，恰好是同一边多重集的两种分解。故所有有理仿射关系均被保留。关联矩阵是整数矩阵，因而 $f$ 有有理仿射表示。空图情形也直接成立。
+Each step preserves the sum of the affected $f$ values. Clear denominators of a rational affine relation and move negative terms to the opposite side to get two decompositions of the same multiset. All rational affine relations are therefore respected. Since the incidence matrix is integral, $f$ has a rational affine representation. The empty graph is immediate.
 
-也可用[模 3 证明第 2 节](mod3.md)的删边拼接论证。唯一可能的三对三关系在 $K_{3,3}$ 上，由三项条件直接保证。这个步骤利用了二分性。在[一般图的双中心构造](unbounded.md)中，所需关系次数可以任意大。
+One can also use [the deletion and gluing proof in Section 2 of the modulo-three note](mod3.md). The only possible three-against-three relation is on $K_{3,3}$ and follows directly from the three-term condition. Bipartiteness matters. In the [two-hub construction for general graphs](unbounded.md), the degree of the required relations can be arbitrarily large.
 
-## 2. 如何构造整数辅助权
+## 2. Constructing integer auxiliary weights
 
-先找一个参考匹配 $M_0$，令 $b_0=w(M_0)$。若不存在匹配，答案为否。若 $b_0$ 不在禁集中，已经找到见证。删掉所有不可用边，把参考边收缩，非参考边从行指向列。每条弧 $e:i\to j$ 赋原标号减去第 $i$ 行参考边标号，记为 $g_e$。参考边可视作权 0 的环。此图各个弱连通分量都强连通，因为任意可用弧均在一个有向环中。
+Find a reference matching $M_0$ and put $b_0=w(M_0)$. Reject if no matching exists. If $b_0\notin B$ we already have a witness. Delete unusable edges, contract the reference edges and orient the others from row to column. Give an arc $e:i\to j$ the original label minus that of the reference edge in row $i$, denoted by $g_e$. Treat reference edges as zero loops. Each weak component is strongly connected, since every usable arc lies on a directed cycle.
 
-在每个分量任选根，分别取从根到 $i$ 的简单路 $P_i$ 及从 $i$ 回根的简单路 $Q_i$。对每条弧构造两个闭游走
+Choose a root per component, with simple paths $P_i$ from the root to $i$ and $Q_i$ from $i$ back. For each arc form the closed walks
 
 $$P_i e Q_j,\qquad P_j Q_j.$$
 
-把它们各自拆成简单有向环。每个环 $C$ 可以单独从 $M_0$ 翻转，得到标号 $b_C=b_0+g(C)$。只要哪个 $b_C\notin B$，原问题的答案立即为是。否则，对闭游走 $W$ 的这次分解定义
+Decompose each into simple directed cycles. Each cycle $C$ can be flipped separately from $M_0$, giving label $b_C=b_0+g(C)$. Accept immediately if any $b_C\notin B$. Otherwise, for the chosen decomposition of a walk $W$, put
 
-$$H(W)=\sum_{C\text{ 在该次分解中}}\big(h(b_C)-h(b_0)\big),\qquad
+$$H(W)=\sum_{C\text{ in the decomposition}}\big(h(b_C)-h(b_0)\big),\qquad
 c_e=H(P_i e Q_j)-H(P_jQ_j).$$
 
-**若全部匹配和都在禁集中**，引理保证存在某个实仿射表示。减去每行的参考系数后，该表示的每个环和恰是 $h(b_C)-h(b_0)$。上述构造只给这些实弧权加上了根路势差，在匹配上消去。因此对全部匹配都成立
+**If every sum is forbidden**, the lemma provides a real affine representation. After subtracting the reference coefficient in each row, its cycle sums are $h(b_C)-h(b_0)$. The construction adds only a difference of root-path potentials to these real arc weights. Those potential terms cancel on every matching, giving
 
 $$h(w(M))=h(b_0)+c(M).$$
 
-这里直接得到了整数 $c_e$，不需要先求出实仿射表示。实际运行时无须预知全部匹配和是否落在禁集中。后续的检查一旦出现违反上述必要条件的情况，便能反推出存在禁集外的匹配。
+Thus we obtain integer $c_e$ without first computing the real representation. The algorithm need not know whether every sum lies in $B$. Failure of any such necessary condition certifies existence of a matching outside $B$.
 
-**无条件的版本**　若在采样中没有提前找到见证，而且对每个采样值 $b$ 有 $b-b_0=d(h(b)-h(b_0))\pmod m$，则对所有匹配均有
+**Unconditional identity.** Suppose sampling has not found a witness and every sampled value $b$ satisfies $b-b_0=d(h(b)-h(b_0))\pmod m$. Then for every matching,
 
 $$w(M)-b_0=d\,c(M)\pmod m.$$
 
-直接把两次闭游走的原标号和相减，得到 $g_e+g(P_i)-g(P_j)$，对匹配求和时根路项抵消。该结论不需要假设任何三项关系。
+Subtracting the original labels of the closed walks gives $g_e+g(P_i)-g(P_j)$. The path terms cancel on summation. This identity requires no three-term hypothesis.
 
-## 3. 有非恒定辅助权时逐层处理
+## 3. Processing levels of a nonconstant auxiliary function
 
-把 $B$ 排序，固定第一项的 $h$ 为 0。枚举全部带重复的三元组，按三项之和的余数分组，每组的 $h$ 和相等，得到齐次整数线性方程。若有非零有理解，清除分母取一个非恒定的整数 $h$。
+Order $B$ and fix the first value of $h$ at zero. Group all triples, with repetition, by the residue of their sum. Equating the sums of their $h$ values in each group yields homogeneous integer equations. If there is a nonzero rational solution, clear denominators to obtain a nonconstant integer $h$.
 
-用第 2 节构造 $c$。先求辅助权 $h(b_0)+c(M)$ 的最小值 $y$。若 $y\notin h(B)$，说明不可能所有匹配和都在 $B$ 内。否则在最低层上递归判断是否存在禁集 $B_y=\{b\in B:h(b)=y\}$ 以外的匹配。由二分图最小费用完美匹配的对偶性，所有最优匹配恰为只使用零松弛边的全部完美匹配，所以这仍是普通二分图子问题。此处 $|B_y|<t$。
+Construct $c$ as in Section 2. Minimize the auxiliary total $h(b_0)+c(M)$ and call its minimum $y$. If $y\notin h(B)$, some original sum escapes. Otherwise, on the minimum level recursively test avoidance of $B_y=\{b\in B:h(b)=y\}$. Bipartite matching duality says the optimal matchings are exactly the perfect matchings using only zero-slack edges. This gives an ordinary bipartite subproblem with $|B_y|<t$.
 
-若最低层的递归未找到解，对每条正松弛边各开一支，强制这条边并删除两端。所有较高层都由这些分支覆盖。把该边的辅助权记入固定偏移，在每个分支继续用同一个 $c$ 求下一层。只需保留 $h$ 值严格大于 $y$ 的剩余禁值，并把它们各自减去强制边的原权。这样分支内保留的辅助层号仍对应强制之前的总值。
+If the minimum-level test does not accept, branch on each positive-slack edge, requiring it and deleting its endpoints. Every higher matching is covered. Add its auxiliary weight to the fixed offset and continue minimizing with the same $c$. Keep only forbidden values whose $h$ values exceed $y$, subtracting the required edge's original label from each. The offset keeps the auxiliary levels indexed by the total before forcing that edge.
 
-这里有一个容易忽略的逻辑点。若小问题发现的匹配落在 $B\setminus B_y$，它也足以给出肯定判定。因为这时“所有匹配和都在 $B$”会推出该匹配的辅助值不可能是 $y$。反过来，如果所有递归检查都通过，每个匹配都被某个最低层子问题覆盖，实际原权一定在对应禁集内。最后用原始判定问题逐行自归约，可构造真正的见证。
+A subtle point is that finding a matching on the minimum level with original sum in $B\setminus B_y$ also suffices for acceptance. If every original sum were forbidden, its auxiliary value could not be $y$. Conversely, if all recursive checks reject, every matching is covered by some minimum-level subproblem and has its original sum in the corresponding forbidden set. Recover an actual witness by row-by-row self-reduction using the original decision test.
 
-沿任何递归路径，每次转入一个最低层或固定一条正松弛边，保留的禁值数都严格下降。每层分支数至多为边数加一。固定 $t$ 下总次数为输入规模的 $O(t)$ 次幂。所需线性代数系数位长有多项式上界。
+Each step restricts to a minimum level or requires a positive-slack edge, strictly reducing the number of retained forbidden values. The branching factor is at most one plus the number of edges. For fixed $t$ the work is an $O(t)$-th power of the input size. Linear algebra uses polynomial bit length.
 
-## 4. 非恒定辅助权不存在时压缩模数
+## 4. Reducing the modulus when no nonconstant function exists
 
-平移禁集使一个元素为 0，其他 $t-1$ 个元素记作 $b_i$。若没有非恒定 $h$，三项方程满列秩。选 $t-1$ 条独立关系作方阵 $A$。每行可写成三个 $e_i-e_j$ 之和，这里代表 0 的 $e_0$ 是零向量，其余是标准单位向量。
+Translate $B$ so one element is zero and call the others $b_i$. Without a nonconstant $h$, the three-term system has full column rank. Choose $t-1$ independent rows to form a square matrix $A$. Each row is a sum of three vectors $e_i-e_j$, taking $e_0=0$ and the other $e_i$ as standard unit vectors.
 
-按行展开行列式共有 $3^{t-1}$ 项，每项是一个删去一列的有向关联矩阵的子式，取值 $0,\pm 1$。故
+The determinant expands into $3^{t-1}$ terms, each a minor of a directed incidence matrix with one column deleted, of value $0,\pm 1$. Thus
 
 $$1\le|\det A|\le3^{t-1}.$$
 
-在原群中，所有 $b_i$ 组成的列向量满足 $Ab=0$。乘伴随矩阵可知每个 $b_i$ 都被 $\det A$ 消去。在循环群中，这意味着禁集差值生成的子群的阶 $q$ 整除 $|\det A|$ 且整除 $m$。对多元素禁集，$q>1$。若 $m$ 的素因子都大于 $3^{t-1}$，这一步不可能发生。单元素禁集只需检查全部环和是否为零。
+In the original group the column $b$ satisfies $Ab=0$. Multiplying by the adjugate shows that $\det A$ annihilates every $b_i$. In a cyclic group, the subgroup generated by forbidden differences therefore has order $q$ dividing both $|\det A|$ and $m$. For multiple forbidden values $q>1$, which cannot happen if every prime factor of $m$ exceeds $3^{t-1}$. For one forbidden value just test whether every cycle sum is zero after normalizing at a forbidden reference.
 
-更一般地，取 $g=\gcd(m,\{b-b_0:b\in B\})$，则 $q=m/g$。对第 2 节的采样使用编码 $h(b)=(b-b_0)/g\bmod q$。由无条件版本，若未提前找到见证，原问题等价于模 $q$、权值 $c_e$、禁集 $\{(b-b_0)/g:b\in B\}$ 的问题。如果禁集已占满该子群则直接返回否。
+In general take $g=\gcd(m,\{b-b_0:b\in B\})$ and $q=m/g$. Encode samples by $h(b)=(b-b_0)/g\bmod q$. If no witness was found earlier, the unconditional identity of Section 2 reduces the problem exactly to modulus $q$, weights $c_e$ and forbidden set $\{(b-b_0)/g:b\in B\}$ modulo $q$. Reject if the forbidden residues fill that subgroup.
 
-对 $t=2$，小模数只可能为 2 或 3，分别由子群覆盖及[模 3 算法](mod3.md)解决。因此对所有模数都成立。对 $t=3$，剩余阶至多 9。[Sidon 集与三个禁值](sidon.md)进一步把剩余情形缩小到阶 4 和 5，并处理任意大小的 Sidon 禁集。[模 5 分析](five.md)再把剩余情形缩至四阶子群。程序对循环群的四阶子问题调用[模 4 算法](mod4.md)，所以 $t\le3$ 无须指数时间回退。非循环的四阶情形另见 [Klein 四元群](klein.md)。
+For $t=2$ the only small orders are 2 and 3, handled by subgroup coverage and the [modulo-three algorithm](mod3.md). For $t=3$ the residual order is at most 9. The [Sidon and three-value argument](sidon.md) narrows this to orders 4 and 5 and also treats Sidon sets of arbitrary size. The [modulo-five analysis](five.md) leaves only order four. The program invokes the [modulo-four algorithm](mod4.md) in the cyclic case, avoiding exponential fallback for $t\le3$. For the noncyclic case see the [Klein four-group](klein.md).
 
-## 5. 禁集是弧段时不枚举禁值
+## 5. Consecutive forbidden arcs without enumeration
 
-设 $B=a+\{0,\ldots,L\}\pmod m$，$3L<m$。把禁值减去 $a$ 后取 $[0,L]$ 内代表元作为 $h$。三个代表元之和在 $[0,3L]$ 内，故模 $m$ 相等必为整数相等。于是三项条件成立。
+Suppose $B=a+\{0,\ldots,L\}\pmod m$ and $3L<m$. Use as $h$ the representative in $[0,L]$ after subtracting $a$. Three representatives sum to a value in $[0,3L]$, so equal sums modulo $m$ are equal as integers.
 
-按第二节采样，若未提前结束，取辅助权总和的最小与最大值。若任一落在 $[0,L]$ 外，由必要条件知答案为是。若均在区间内，无条件版本取 $d=1$，可知所有原匹配和均在 $B$ 内，答案为否。全程不枚举区间内的数。弧段可以跨过模数零点。
+After sampling, if no early answer was obtained, minimize and maximize the auxiliary total. An extremum outside $[0,L]$ certifies an escaping matching. If both are in range, the unconditional identity with $d=1$ places every original sum in $B$. No enumeration of the arc is required. It may wrap around zero.
 
-## 6. 复核与实现边界
+## 6. Checks and implementation boundaries
 
-运行 `python3 -B -m unittest -v test_forbidden.py`。测试用独立递归枚举所有匹配，包括重复边和零点跨越，核查判定与见证。还单独检查有负权的稀疏 Hungarian 对偶、所有 $3\le m\le41$ 的三元素平移禁集、非素数中的 3 阶子群及大整数模数。
+Run `python3 -B -m unittest -v test_forbidden.py`. Independent recursive enumeration checks decisions and witnesses, including parallel edges and intervals wrapping through zero. Additional tests cover sparse Hungarian duals with negative weights, translated triples for $3\le m\le41$, order-three subgroups in composite moduli and large integer moduli.
 
-禁值有四个或更多时，程序默认使用 `fallback="group"`。对第 4 节尚未处理的降阶实例，若 $q\le 2^n$，则调用[固定群算法](fixed-group.md)计算全部可达值，再检查禁集。否则可直接做子集动态规划，在第 $i$ 行记录已经用过的列和当前余数。这时 $2^n<q\le3^{t-1}$，两种状态数均由 $t$ 控制。两种分支在 $t$ 固定时都只需多项式时间。这里的 $n$ 指当前子问题的行数。
+For four or more forbidden values the default is `fallback="group"`. On a remaining reduced instance, if $q\le 2^n$ the program calls the [fixed-group algorithm](fixed-group.md) for all attainable values and compares them with the forbidden set. Otherwise use subset dynamic programming recording the columns used and the current residue after row $i$. In this case $2^n<q\le3^{t-1}$, so both state counts are bounded in terms of $t$. Both branches take polynomial time for fixed $t$. Here $n$ is the row count of the current subproblem.
 
-显式设置 `fallback=False` 可保留只做归约的用法，在这些剩余情形抛出 `ResidualCase`，其中附有降阶后的实例。`fallback=True` 则始终对这些剩余实例使用子集动态规划，可能需要指数时间。
+Use `fallback=False` to stop after reduction and raise `ResidualCase` with the reduced instance. Setting `fallback=True` always uses subset dynamic programming on these residual cases and may take exponential time.

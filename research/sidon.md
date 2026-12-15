@@ -1,85 +1,87 @@
-# 二分图完美匹配避开 Sidon 集与三个禁值
+# Avoiding Sidon sets and three forbidden values in bipartite perfect matchings
 
-> **研究草稿 · 待独立复核**　选题来自[许超的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。一般图的 Deterministic Exact Matching 仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[程序](sidon.py) · [入口](forbidden.py) · [测试](test_sidon.py) · [基础证明](mod3.md) · [三项归约](forbidden.md)
+[Sidon algorithm](sidon.py) · [Entry point](forbidden.py) · [Tests](test_sidon.py) · [Base proof](mod3.md) · [Three-term reduction](forbidden.md)
 
-令 $\Gamma$ 是阿贝尔群，二分多重图的每条边都有一个群标号，$B\subseteq\Gamma$ 是给定的有限集合。问是否存在完美匹配 $M$ 满足 $w(M)\notin B$。下文沿用 [模 3 证明](mod3.md) 的术语和两个图论引理的证明。
+Let $\Gamma$ be an abelian group, let each edge of a bipartite multigraph have a group label and let $B\subseteq\Gamma$ be finite. We ask whether a perfect matching $M$ has $w(M)\notin B$. We use the terminology and two graph lemmas from the [modulo-three proof](mod3.md).
 
-**定理 1**　若 $B$ 是 Sidon 集，即 $a+b=c+d$ 对 $B$ 内元素只可能发生在无序多重集 $\{a,b\}=\{c,d\}$ 时，则有确定性多项式算法。允许 $a=b$ 等重复，$|B|$ 无需固定。使用群加法、取负和判等。
+**Theorem 1.** If $B$ is a Sidon set, the problem has a deterministic polynomial-time algorithm using addition, negation and equality tests in the group. Here Sidon means $a+b=c+d$ in $B$ requires equality of the unordered multisets $\{a,b\}=\{c,d\}$. Repetitions are allowed. The size of $B$ can grow.
 
-**定理 2**　若 $|B|\le3$，有确定性多项式算法将问题归约到同类问题，其中禁集大小为 3，群的阶为 4 或 5。尤其当循环群的阶既不被 4 整除也不被 5 整除时，避开至多三个指定余数可在确定性多项式时间解决。程序实现了循环群版本。
+**Theorem 2.** For $|B|\le3$ there is a deterministic polynomial-time reduction to instances with three forbidden values in a group of order 4 or 5. In particular, a cyclic group whose order is divisible by neither 4 nor 5 admits a deterministic polynomial-time algorithm for up to three forbidden residues. The code implements the cyclic version.
 
-**进一步结果**　[模 5 的例外分类](five.md)已处理五阶子群，余下的四阶子群有[循环群](mod4.md)和 [Klein 四元群](klein.md)两种。结合这些草稿，三个禁值的情形对任意固定有限阿贝尔群都有了候选算法。
+**Follow-up.** The [modulo-five classification](five.md) treats order five. At order four the possibilities are [cyclic](mod4.md) and [Klein](klein.md). Together these drafts give a proposed algorithm for three forbidden values in any fixed finite abelian group.
 
-## 1. 一个通用的局部引理
+## 1. A local lemma
 
-以下都在**所有匹配和均在 $B$ 内**的假设下论证。令 $h:B\to\mathbb Z$ 保留二项等式，亦即群中 $a+b=c+d$ 时有 $h(a)+h(b)=h(c)+h(d)$。置 $f(M)=h(w(M))$。
+For the structural argument assume **every matching sum lies in $B$**. Let $h:B\to\mathbb Z$ respect two-term equalities, meaning $h(a)+h(b)=h(c)+h(d)$ whenever $a+b=c+d$ in the group. Write $f(M)=h(w(M))$.
 
-考虑两个三元组 $A,C$，允许重复，它们在群里的和相同，而 $h$ 值之和不同。假设对每个这样的三元组对均有
+Take two triples $A,C$ with repetition allowed, equal group sums and different sums under $h$. Suppose the following hold for every such pair of triples.
 
-1. 对 $a\in A,b\in C$，使 $a+x,b+x$ 同时在 $B$ 内的群元素 $x$ 只有 0。
-2. 对 $a\in A,b,c\in C$ 有 $b+c-a\notin B$，交换 $A,C$ 后也成立。
+1. For each $a\in A,b\in C$, only $x=0$ has both $a+x,b+x$ in $B$.
+2. For $a\in A,b,c\in C$ we have $b+c-a\notin B$. The same holds with the triples interchanged.
 
-**引理**　在每侧至少四个点的 brace 上，$f$ 对匹配的关联向量是实仿射函数。
+**Lemma.** On a brace with at least four vertices per side, $f$ is real affine in the matching incidence vector.
 
-**证明。** 先按[基础证明第 2 节](mod3.md)归纳。二项等式给出两个可独立部分的矩形恒等式，也给出平行边的常数增量。具体说，若两个匹配都用某条边，将该边换成另一副本，对一个先换、另一个后换，所得两对匹配的逐边总重数相同。
+**Proof.** Begin with the induction in [Section 2 of the base proof](mod3.md). Two-term equalities give the rectangle identity for independent parts and constant increments on parallel edges. For the latter, take two matchings using the same edge and switch to another copy in one or the other. The two resulting pairs have identical total edge multiplicities.
 
-如果 $f$ 非仿射，就有一个外部已完全匹配的 $K_{3,3}$ 奇细分，六个排列按奇偶分成两组三元组，其标号恰满足上述前提。归纳中，删边和 brace 上拼接仿射函数的步骤完全不涉及标号。$K_{3,3}$ 上唯一独立的仿射关系正是两组三元组的和相等。在紧割收缩后还原细分时，每条用到的割边在两组中各有至少一个排列使用它。改变另一侧补全所施加的平移由条件 1 强制为零，故仍能按原证明用至多三条偶长臂还原。
+If $f$ fails to be affine, there is an odd subdivision of $K_{3,3}$ with the exterior perfectly matched. Its six permutations split by parity into two triples of labels as above. The deletion and affine gluing steps for braces are independent of labels. On $K_{3,3}$ the unique independent affine relation is equality of the two triple sums. When lifting through a tight-cut contraction, each used cut edge occurs in at least one permutation of each parity. Condition 1 forces the translation from changing the other side's completion to be zero. The original lifting proof using at most three even arms therefore applies.
 
-再用[基础证明第 3 节](mod3.md)的有向核。避开一条核路或两条行列均不同的核路仍有两种奇偶性的排列，故条件 1 使相应可消去环的权为零。同理，连接段接上前缀、后缀所形成的替换路权一定等于原来的 $L_{kl}$。
+Now use the directed core in [Section 3 of the base proof](mod3.md). Avoiding one core path, or two in distinct rows and columns, still permits permutations of both parities. Condition 1 makes each corresponding removable cycle have weight zero. In the same way a connector joined to a prefix and suffix gives a replacement path of the original weight $L_{kl}$.
 
-若先改变行号进入，再改变列号离开，取最近的一对。替换路权为 $L_{kj}+L_{il}-L_{ij}$。记同用 $(k,l),(i,j)$ 的排列的标号为 $a$，交换两项后为 $c$，使用 $(k,l)$ 但不用 $(i,j)$ 的另一个排列的标号为 $b$。则 $b,c$ 属同一组，$a$ 属另一组。把最后一个排列的路换掉所得标号为 $b+c-a$，与条件 2 矛盾。于是扩张性排除了内部核点。若还有核外点，同样的两源两汇拼接使一个 $2\times2$ 子阵对角和相等，得到奇偶相反而标号相同的两个排列。二项等式使其余两项的 $h$ 和也相同，矛盾。引理得证。
+Suppose an entry changes row and a subsequent exit changes column. Take a closest such pair. The replacement path has weight $L_{kj}+L_{il}-L_{ij}$. Let $a$ be the label of the permutation using both $(k,l),(i,j)$, let $c$ be the label after exchanging these entries and let $b$ be the other permutation label using $(k,l)$ without $(i,j)$. Then $b,c$ are in one triple and $a$ in the other. Replacing the path in the last permutation gives $b+c-a$, contradicting Condition 2. Expansion therefore rules out internal core vertices. If an exterior vertex remains, the same two-source, two-sink splicing gives equal diagonal sums on a $2\times2$ submatrix. Two permutations of opposite parity then have the same label. The two-term equality condition gives equal $h$ sums on the two remaining pairs, another contradiction.
 
-## 2. Sidon 集为何只需要一颗星
+## 2. One star suffices for a Sidon set
 
-对 Sidon 集，任意 $h$ 都保留二项等式。上述三元组对不可能有公共元素，否则约掉这一项即得另外两项也完全相同。条件 1 随即成立，因为非零有序差的表示唯一。条件 2 也成立，否则 $a+(b+c-a)=b+c$ 强迫 $a$ 等于 $b$ 或 $c$。
+For a Sidon set, every $h$ respects two-term equalities. The two offending triples cannot share an element, since canceling it would force the other pairs to coincide. Condition 1 follows from uniqueness of the representation of a nonzero ordered difference. Condition 2 follows because $a+(b+c-a)=b+c$ in $B$ would force $a$ to equal $b$ or $c$.
 
-取一个实际出现的基准值 $b_0$，对每个其他实际出现的 $b$ 令 $h$ 是该值的指示函数。引理和[基础证明第 4 节](mod3.md)的最短路归约把每个指示函数写成若干边的 0/1 权之和。一个匹配至多使用一条带 1 的边，因为指示函数之和至多为 1。同一条可用边也不可能在两套权里都是 1。
+Choose one attained value $b_0$. For each other attained $b$, take its indicator as $h$. By the lemma and the [shortest-path reduction in Section 4 of the base proof](mod3.md), each indicator is a sum of 0/1 edge weights. Their sum on any matching is at most one. Thus a matching uses at most one edge marked 1 across all these systems, and no usable edge can be marked in two systems.
 
-brace 中任何两条不交边都可同时出现在匹配中，因此所有带 1 的边合起来两两相交。在二分图上它们共同属于一颗星。对相应边减去 $b-b_0$ 后所有匹配的标号恒定。沿收缩参考匹配后的有向图积分，得到除该星以外的标号均可写作两端顶点势之和。
+Any two disjoint edges of a brace extend together. Hence all marked edges are pairwise intersecting and in a bipartite graph lie in one star. Subtract $b-b_0$ from each edge marked by the indicator of $b$. All matching labels now agree. Integrating on the digraph obtained by contracting a reference matching gives a representation by sums of vertex potentials on all edges outside that star.
 
-这给出了定理 1 的结构部分。若实际只有一个标号，直接使用常数情形即可。
+This is the structure needed for Theorem 1. With just one attained label, use the constant case directly.
 
-## 3. 边界表如何控制计算量
+## 3. Bounding the boundary tables
 
-称一个集合 $S$ **可容纳**，若存在 $x$ 满足 $S+x\subseteq B$。非空时只需把其中一个固定元素依次移到各个 $b\in B$，最多试 $|B|$ 次。不可容纳性在平移、取超集以及与非空集合求和集时均保留。
+Call $S$ **translatable into $B$** if $S+x\subseteq B$ for some $x$. For nonempty $S$, try translating a fixed element to each $b\in B$. This takes at most $|B|$ trials. Failure persists under translation, passage to a superset and addition of a nonempty set.
 
-在每个连通且所有边可用的部分，标记一行 $r$，求出每个邻点 $v$ 的表项
+In each connected matching-covered part, mark a row $r$ and compute an entry for each neighbor $v$,
 
 $$S_v=\{w(M\setminus\{rv\}):rv\in M\}.$$
 
-子程序或精确返回所有可容纳的表项，或报告至少一个表项不可容纳。若全部可容纳，可以把每个 $rv$ 的标号独立改为一个合适的平移量，使所有匹配和都在 $B$ 内。于是大 brace 在删去 $r$ 和某个点 $z$ 后必须能解出顶点势。并不需要知道这些平移量。枚举 $z$ 并检查势方程即可。找到势后固定 $rv$ 和 $z$ 处所选的边，剩余总和由势给出，每对不交边都能同时使用。若找不到势，必要条件失败。每侧不超过三点直接枚举。
+The subroutine returns all entries exactly if they can each be translated into $B$, or reports that some entry cannot be. If all entries fit, one can relabel each $rv$ independently by a suitable translation so that all matching sums belong to $B$. In a large brace, deleting $r$ and some vertex $z$ must then leave consistent vertex potentials. We need not know the translations. Enumerate $z$ and test the potential equations. Once potentials are found, prescribe the edge $rv$ and the edge at $z$ as needed. The potentials give the remaining sum and every disjoint pair of edges extends together. Failure to find potentials violates a necessary condition. For at most three vertices per side use enumeration.
 
-分割与合并按[基础证明第 5 节](mod3.md)进行。收缩一侧时把内部表项与对应割边标号求和。若同一端点对的可选标号形成不可容纳集，固定一个使用它的匹配，其所有标号选择都有效，故可报告失败。标记边本身的标号不参与表项，若它跨割则按实际端口恢复。内侧某表项不可容纳时，在外侧固定一个兼容补全便能将整项平移上来。最外层恢复标记边的原权，合并各分量的和集，最后判断是否包含禁集外元素。
+Split and combine as in [Section 5 of the base proof](mod3.md). On contracting one side, add the internal entry to the corresponding cut-edge label. If the possible labels of a single endpoint pair cannot be translated into $B$, fix a matching using that pair. Every label choice is possible and failure can be reported. The marked edge's own weight is omitted from its table entry. If it crosses the cut, recover it by the actual port used. When an inner entry fails, a compatible external completion translates that entire entry into the parent. At the top restore the marked-edge weights, combine component sumsets and check for a value outside $B$.
 
-所有存储的可容纳集合大小至多 $|B|$，求和集时一旦超过该界即可停止。递归树只有线性多个结点，因此即便 $|B|$ 可变也为多项式时间。用逐行固定边的自归约即可返回见证。
+Each stored translatable set has size at most $|B|$. Stop forming a sumset as soon as this bound is exceeded. The recursion tree has linearly many nodes, so time is polynomial even for variable $|B|$. Recover a witness by fixing an edge in one row at a time.
 
-## 4. 三个禁值只需考虑哪些小群
+## 4. Which small groups remain for three forbidden values?
 
-至多两个值由[已有算法](mod3.md)解决。设 $B$ 恰有三个元素。若它不是 Sidon 集，取一条不同的二项等式并约去公共项。由于只有三个元素，一侧必须重复。因此有两种可能。
+The [two-value algorithm](mod3.md) handles at most two elements. Suppose $B$ has three elements and is not Sidon. Cancel common terms from a nontrivial two-term equality. With only three elements, one side must have a repeated term. There are two possibilities.
 
-* 三项等差，写作 $a,a+d,a+2d$。若 $d$ 的阶大于 6 或为无穷，令高度为 $0,1,2$，三项和不会回绕。
-* 一对元素相差阶 2 的元素 $u$。在商群 $\Gamma/\langle u\rangle$ 中只剩两点，若其差的阶大于 3 或无穷，可取两点的高度为 0 和 1，再拉回原群，仍保留三项关系。
+* An arithmetic progression $a,a+d,a+2d$. If $d$ has order greater than six or infinite order, the heights $0,1,2$ preserve three-term sums without wraparound.
+* Two elements differing by an element $u$ of order two. In $\Gamma/\langle u\rangle$ there are just two images. If their difference has order greater than three or infinite order, assign heights 0 and 1 and pull them back. Again three-term relations are preserved.
 
-有非恒定高度时用[三项归约第 3 节](forbidden.md)，每个递归叶只需避开至多两个值。否则差值生成的子群 $H$ 阶至多 6。可以直接枚举这个子群。若全部匹配和在 $B$ 中，它们在商群 $\Gamma/H$ 里必恒等于指定陪集。用有向环的势检验这一点。若通过，在收缩参考匹配后，选根路势差把弧权改到 $H$ 内，所有匹配和相对参考匹配的差恰为这些新弧权的和。也可用[三项归约第 2 节](forbidden.md)的闭游走差构造。阶 3 时禁值已经占满子群。阶 6 阿贝尔群必为循环群，下一节处理。故仅余阶 4、5。
+With a nonconstant height use [Section 3 of the three-term reduction](forbidden.md). Each leaf has at most two forbidden values. Otherwise the subgroup $H$ generated by differences has order at most six and can be enumerated. If every sum is forbidden, its image in $\Gamma/H$ must be the prescribed coset. Check this by directed cycle potentials. If it holds, after contracting a reference matching use root-path potentials to move the arc labels into $H$. The new sums are exactly the differences from the reference matching. The [closed-walk construction in Section 2](forbidden.md) also works. At order three the forbidden values fill the coset. Every abelian group of order six is cyclic and is treated below. This leaves orders four and five.
 
-## 5. 阶 6 的两个情形
+## 5. Two cases at order six
 
-在 $\mathbb Z/6\mathbb Z$ 中，若三个禁值的差生成全群，则它们要么在模 3 下恰有两个投影，要么是循环相邻的三个数。若三种投影都出现，枚举每个投影的两个原像得八种选择，两种为阶 3 子群的陪集，其余六种恰为相邻三元组。
+For three forbidden residues generating all of $\mathbb Z/6\mathbb Z$ by their differences, either there are two images modulo 3 or the residues are three consecutive values cyclically. If all three images occur, choosing one lift for each gives eight possibilities. Two are cosets of the order-three subgroup and the remaining six are consecutive triples.
 
-**两个投影。** 若所有表项都可容纳，在模 3 下删去标记点与一个星中心后必须有顶点势。找到势后，固定标记边和必要的星边。所有补全在模 3 下相同，在模 6 下只可能取某个样本值和它加 3 的值。检查补全是否恒值即可求出精确集合。这里不要求删点后的图仍为 brace。找不到势或算出不可容纳的表项时返回失败。
+**Two images.** If every entry can be translated into the forbidden set, then modulo 3 there must be vertex potentials after deleting the marked vertex and a star center. Once found, fix the marked edge and the star edge when needed. All completions agree modulo 3, so modulo 6 the possibilities are a sampled value and that value plus 3. Testing constancy on completions gives the exact set. The graph after deletion need not be a brace. Report failure if no potentials exist or a computed entry does not fit.
 
-**三个相邻值。** 平移到 $B=\{0,1,2\}$，用普通代表元为高度。二项和在 $[0,4]$ 内，二项等式自动成立。仅可能破坏三项关系的两组为 $0,0,0$ 与 $2,2,2$。保持 0 与 2 同时在 $B$ 中的平移只有零，且 $2+2-0$ 和 $0+0-2$ 均等于模 6 的 4。因此第 1 节引理保证在大 brace 上有仿射高度。
+**Three consecutive values.** Translate to $B=\{0,1,2\}$ and take ordinary representatives as heights. Two-term sums lie in $[0,4]$, so the two-term condition holds. The only offending triples are $0,0,0$ and $2,2,2$. Only zero translation keeps both 0 and 2 in $B$, and both $2+2-0$ and $0+0-2$ equal 4 modulo 6. The lemma of Section 1 supplies an affine height on a large brace.
 
-为每个 $v$ 任取一个实际表值 $s_v$，把标记边 $rv$ 的权重置为 $-s_v$。如果所有表项可容纳，存在未知平移 $x_v$ 使 $S_v+x_v\subseteq\{0,1,2\}$。按这些未知平移赋值后的普通高度是仿射的。再按所选的 $rv$ 减去 $s_v+x_v$ 在 $\{0,1,2\}$ 中的代表元，仍为仿射函数。其值均在 $[-2,2]$ 内，对应标记边重置后匹配和的唯一带符号代表元。同一表项内的极差至多 2。
+Choose an actual entry value $s_v$ for each $v$ and reset the weight of $rv$ to $-s_v$. If all entries fit, there are unknown shifts $x_v$ with $S_v+x_v\subseteq\{0,1,2\}$. The ordinary height after applying these shifts is affine. Subtract the representative of $s_v+x_v$ in $\{0,1,2\}$ according to the selected $rv$. This remains affine. Its values lie in $[-2,2]$ and are the unique signed representatives of the reset sums. The range within each entry has width at most two.
 
-利用[闭游走差构造](forbidden.md)将采样值按 $[-2,2]$ 编码。采样中出现 3 即可报告失败。否则构造的整数辅助权总和无条件与重置后的匹配和同余，在所有表项可容纳时则恰等于上述仿射函数。逐一固定 $rv$ 后求辅助权的最小与最大值。极差超过 2 可以报告失败。极差为 2 时，任何大于最小值的匹配都用到正对偶松弛边，逐一强制一条正松弛边再取最小值，就能判断中间值是否可达。这样求出的精确表值取模 6，加回 $s_v$，最后检查可容纳性。
+Encode the samples in $[-2,2]$ using the [closed-walk differences](forbidden.md). A sampled 3 certifies failure. Otherwise the resulting integer auxiliary totals are unconditionally congruent to the reset sums and equal the affine function whenever all entries fit. Fix each $rv$ and minimize and maximize the auxiliary weight. A width above two certifies failure. At width two, every matching above the minimum uses a positive-slack edge in an optimal dual. Force one such edge at a time and minimize again to detect the middle value. Reduce the exact values modulo 6, add back $s_v$ and check translatability.
 
-上述两种处理只改变第 3 节的 brace 叶结点，递归合并完全相同。定理 2 得证。
+Both procedures change only the brace leaves of Section 3. The recursive combination is identical. This proves Theorem 2.
 
-## 6. 核查
+## 6. Checks
 
-在本目录运行 `python3 -B -m unittest -v test_sidon.py test_forbidden.py`。测试将判定、条件表及部分构造与独立的完美匹配穷举比较，包含重边、负权、随机疏图、模 6 的两类禁集、奇细分、模 7、13、31 的 Sidon 集和嵌入大模数的六阶子群。
+Run `python3 -B -m unittest -v test_sidon.py test_forbidden.py` in this directory. Independent enumeration checks decisions, conditional tables and selected constructions. Cases include parallel edges, negative labels, random sparse graphs, both order-six cases, odd subdivisions, Sidon sets modulo 7, 13 and 31, and order-six subgroups embedded in larger cyclic groups.
 
-以上结论本身不能用来求任意给定的精确红边数。若把精确数编码为大模数下的单一目标，补集一般很大且有大量相同二项和。
+These results alone do not give arbitrary exact red counts. Encoding a single target in a large modulus generally leaves a large forbidden complement with many repeated two-term sums.
