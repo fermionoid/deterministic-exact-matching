@@ -1,92 +1,94 @@
-# 一个环、两个公共顶点和两组无法局部互换的匹配
+# One cycle, two hubs and two matching decompositions that resist local changes
 
-> **研究草稿 · 待独立复核**　选题来自[许超的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。一般图的 Deterministic Exact Matching 仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[英文证明与图示](output/pdf/unbounded.pdf) · [TeX](unbounded.tex) · [5-正则简单图的 80 行边表](degree-five.csv) · [独立枚举程序](verify_toric.py)
+[Illustrated proof](output/pdf/unbounded.pdf) · [TeX](unbounded.tex) · [80-edge table for a simple 5-regular graph](degree-five.csv) · [Enumeration](verify_toric.py)
 
-这是研究 [Deterministic Exact Matching](https://chaoxu.prof/pages/open-problems.html) 时发现的一个旁支结果。第 4 节说明它排除了哪一种解题方法。以下为可复核的证明，未做优先权判断，也未经同行评审。
+This side result arose while studying [Deterministic Exact Matching](https://chaoxu.prof/pages/open-problems.html). Section 4 identifies the encoding strategy that it rules out. No priority claim is made.
 
-## 1. 核心只有一个环
+## 1. A cycle at the core
 
-取 $d\ge 3$，下标模 $d$。图 $G_d$ 有 $2d+2$ 个顶点 $a_i,b_i,x,y$，边为
+Fix $d\ge3$, with indices modulo $d$. The graph $G_d$ has $2d+2$ vertices $a_i,b_i,x,y$ and edges
 
 $$a_i a_{i+1},\quad a_i b_i,\quad xb_i,\quad yb_i\qquad(0\le i<d).$$
 
-每个完美匹配中，$x,y$ 必须选两个不同的 $b$ 顶点。其余 $b$ 只能匹配自己的 $a$。最后两个 $a$ 必须在环上相邻。因此总共只有 $2d$ 个完美匹配。用 $P_i^+$ 表示选择 $a_i a_{i+1},xb_i,yb_{i+1}$ 的匹配，$P_i^-$ 交换两个公共顶点的分工。把匹配视为边的关联向量，则
+In any perfect matching, $x,y$ select two different $b$ vertices. Each remaining $b$ must match its own $a$. The last two $a$ vertices must be consecutive on the cycle. Thus there are exactly $2d$ perfect matchings. Write $P_i^+$ for the matching choosing $a_i a_{i+1},xb_i,yb_{i+1}$ and $P_i^-$ for the one exchanging the hubs. As incidence vectors they satisfy
 
 $$\sum_i P_i^+=\sum_i P_i^-=m.$$
 
-两侧每条 $a_i b_i$ 都用了 $d-2$ 次，其他边都只用一次。若有整数关系 $\sum_i(u_iP_i^++v_iP_i^-)=0$，读 $a_i a_{i+1}$ 和 $xb_i$ 两种坐标得到
+Each side uses every $a_i b_i$ exactly $d-2$ times and every other edge once. In any integer relation $\sum_i(u_iP_i^++v_iP_i^-)=0$, the coordinates of $a_i a_{i+1}$ and $xb_i$ give
 
 $$u_i+v_i=0,\qquad u_i+v_{i-1}=0.$$
 
-故所有 $u_i$ 都相同，所有 $v_i$ 是其相反数。于是 $m$ 的任意分解中，$P_i^+,P_i^-$ 的重数必为 $1-t,t$，其中 $t=0$ 或 $1$。这只有两组，且完全不共享匹配。
+All $u_i$ are therefore equal and all $v_i$ their negatives. In any decomposition of $m$ the multiplicities of $P_i^+,P_i^-$ must be $1-t,t$ with $t=0$ or $1$. These two decompositions have no perfect matching in common.
 
-**直观理解**　每条环边上，规定分配给 $x$ 的一端指向分配给 $y$ 的一端。每个顶点出度为 1，整个环只能顺时针或逆时针。一条边的方向就能确定全局方向。
+One can also orient each cycle edge from the end assigned to $x$ toward the end assigned to $y$. Every vertex has outdegree one, so the whole cycle runs clockwise or counterclockwise. The direction of a single edge fixes all others.
 
-## 2. 同时必须改动的颜色数可以任意大
+## 2. Arbitrarily many color classes must change at once
 
-[Asratian 和 Casselgren 的 Problem 1.4](https://arxiv.org/pdf/2512.01614v1#page=3) 问，保持最优颜色数的合法边染色重构，是否有绝对常数能界住每步需要改动的颜色类数。这里按其[第 2 页定义](https://arxiv.org/pdf/2512.01614v1#page=2)，改动是指相应标签下的边集发生变化。
+[Asratian and Casselgren, Problem 1.4](https://arxiv.org/pdf/2512.01614v1#page=3) asks for an absolute bound on the number of color classes that must change in one step when reconfiguring proper edge colorings using the optimal number of colors. Under the [definition on page 2](https://arxiv.org/pdf/2512.01614v1#page=2), a label changes when its edge set changes.
 
-**定理**　对每个 $d\ge 3$ 都存在连通简单 $d$-正则图 $H_d$，使 $\chi'_{\rm trans}(H_d)=\chi'(H_d)=d$。因此该问题的答案为否，也与 [Asratian 1998 文末猜想](https://doi.org/10.1006/jctb.1998.1838) 中 $d\ge5$ 时至多改动四个颜色类的表述矛盾。
+**Theorem.** For every $d\ge3$ there is a connected simple $d$-regular graph $H_d$ with $\chi'_{\rm trans}(H_d)=\chi'(H_d)=d$. This gives a negative answer to the question. For $d\ge5$ it also contradicts the proposed upper bound of four changed classes in [Asratian's 1998 conjecture](https://doi.org/10.1006/jctb.1998.1838).
 
-先把每条 $a_i b_i$ 变成 $d-2$ 条平行边，得 $d$-正则多重图 $B_d$。任一合法 $d$-边染色都是 $d$ 个完美匹配，忽略副本编号后必为第一节的两组之一。反过来两组都能通过任意分配副本得到合法染色。只要有一个颜色类保持不变，方向就不变。
+Replace each $a_i b_i$ by $d-2$ parallel copies to obtain a $d$-regular multigraph $B_d$. Every proper $d$-edge-coloring partitions the graph into $d$ perfect matchings. After forgetting copy identities this must give one of the two decompositions of Section 1. Conversely, distributing the copies extends either decomposition to a coloring. Preserving even one color class preserves the orientation.
 
-去掉平行边的办法如下。取不小于 $d$ 的最小奇数 $q$。用 $q$ 个顶点替换每个 $a_i$，编号为 $\mathbb Z/q\mathbb Z$，把原来 $d$ 条外边分别接在端口 $0,\ldots,d-1$。内部置入
+To remove parallel edges let $q$ be the least odd integer at least $d$. Replace each $a_i$ by $q$ vertices indexed by $\mathbb Z/q\mathbb Z$. Attach its $d$ external edges at ports $0,\ldots,d-1$ separately. Put in the internal matchings
 
 $$F_j=\{\{j-t,j+t\}:1\le t\le(q-1)/2\},\quad 0\le j<d.$$
 
-每组恰好漏掉 $j$，不同组的边有不同的模 $q$ 中点。端口内部度数为 $d-1$，非端口为 $d$。各组顶点的最小内部度数至少 $(q-1)/2$，保证连通。由此得到的简单图有 $dq+d+2$ 个顶点。
+Each $F_j$ misses exactly $j$. Its edges have midpoint $j$ modulo $q$, so the matchings are edge-disjoint. Ports have internal degree $d-1$ and all other vertices have internal degree $d$. The minimum internal degree is at least $(q-1)/2$, guaranteeing connectivity. The resulting simple graph has $dq+d+2$ vertices.
 
-给 $F_j$ 染上端口 $j$ 的外边颜色，便能延拓原来的任一染色。反过来，简单图中每个颜色类是完美匹配，在奇数个顶点形成的这块区域上，跨越边界的次数必为奇数。整个边界只有 $d$ 条边，故每一色恰好跨一次。收缩后得到原多重图上的合法染色。若有一个完整颜色类保留，收缩后的方向就不能变。因此异向染色间必有一步改动全部 $d$ 个颜色类。一步直接替换染色也给出上界。
+Give $F_j$ the color of the external edge at port $j$ to extend any original coloring. Conversely, every color class is a perfect matching and crosses the boundary of this odd cluster an odd number of times. There are only $d$ boundary edges, so each color crosses exactly once. Contraction gives a proper coloring of the multigraph. Preserving an entire class preserves the contracted orientation. Moving between opposite orientations therefore requires some step changing all $d$ classes. Replacing the whole coloring in one step gives the matching upper bound.
 
-平面多重图同样无常数界。删除 $B_d$ 的 $y$ 后剩 $d^2$ 条边和 $2d+1$ 个顶点，每个颜色类至多 $d$ 条边，故恰好 $d$ 条。每类覆盖 $x$ 和所有 $a_i$，只漏一个 $b_i$。每个 $b_i$ 也只漏一种颜色，所以染色唯一延拓回 $B_d$。这个平面例子允许重边。
+There is no constant bound for planar multigraphs either. Deleting $y$ from $B_d$ leaves $d^2$ edges on $2d+1$ vertices. Each color class has at most $d$ edges, hence exactly $d$. Each covers $x$ and all $a_i$, missing one $b_i$. Each $b_i$ misses exactly one color, so the coloring extends uniquely to $B_d$. This planar example allows parallel edges.
 
-## 3. 匹配多面体的 toric ideal
+## 3. Toric ideals of matching polytopes
 
-给每个匹配 $M$ 一个变量 $Z_M$。在任意域上取同态 $Z_M\mapsto s\prod_{e\in M}t_e$ 的核。只用完美匹配时记为 $I_{\rm PM}$，用所有匹配时记为 $I_{\rm M}$。记 $\omega$ 为极小齐次生成元的最大次数。
+Give each matching $M$ a variable $Z_M$. Over any field take the kernel of $Z_M\mapsto s\prod_{e\in M}t_e$. Denote it by $I_{\rm PM}$ for perfect matchings and $I_{\rm M}$ for all matchings. Write $\omega$ for the maximum degree in a minimal homogeneous generating set.
 
-第一节的整数关系表明 $I_{\rm PM}(G_d)$ 是主理想，生成元为
+The integer relation of Section 1 shows that $I_{\rm PM}(G_d)$ is principal with generator
 
 $$\prod_i Z_{P_i^+}-\prod_i Z_{P_i^-}.$$
 
-证明只需按像单项式分组。核是同像二项式的线性张成。每个非零同像二项式约去公因子后，两项分别是上式两项的同次幂，故可被上式整除。
+Group monomials by their images. The kernel is spanned by binomials whose two monomials have equal image. After canceling common factors, the terms of any such nonzero binomial are equal powers of the respective displayed monomials. Their difference is divisible by the generator.
 
-允许所有匹配之后，多重次数 $(d,m)$ 的纤维仍只有上面两项。因为每个顶点在 $m$ 中度数为 $d$，每个因子都必须覆盖它。两个单项式互素，低次同像二项式乘以正次单项式不能在此纤维里产生任何非零项。故 $\omega(I_{\rm PM}(G_d))=d$ 且 $\omega(I_{\rm M}(G_d))\ge d$。这给出 [Mori 等人的猜想 1.5、1.6](https://arxiv.org/pdf/2501.19209v3#page=2) 的反例。
+Even when all matchings are allowed, the fiber of multidegree $(d,m)$ still contains just the two displayed terms. Each vertex has degree $d$ in $m$, so each of the $d$ matching factors must cover it. The two monomials are coprime. A lower-degree binomial of equal images multiplied by a positive-degree monomial cannot give a nonzero difference in this fiber. Hence $\omega(I_{\rm PM}(G_d))=d$ and $\omega(I_{\rm M}(G_d))\ge d$. This contradicts [Conjectures 1.5 and 1.6 of Mori et al.](https://arxiv.org/pdf/2501.19209v3#page=2).
 
-还有两个加强。
+Two strengthenings follow.
 
-- 删去 $y$ 后取大小为 $d$ 且覆盖 $x$ 和所有 $a_i$ 的匹配。此时只漏一个 $b_i$，缺失的坐标 $yb_i$ 是 $1-\deg_M(b_i)$。故等像关系和两项纤维都保留。大小条件在该纤维内自动满足，因为总边数为 $d^2$，每项至多 $d$。把图嵌入 $K_n$，额外边重数全为零，得到 $n\ge7$ 时 $\omega(I_{\rm M}(K_n))\ge\lfloor(n-1)/2\rfloor$，也否定[猜想 6.5](https://arxiv.org/pdf/2501.19209v3#page=11)。
-- 把剩下的 $x$ 换成 $2d-1$ 点的路径，依次将 $b_i$ 接到从 1 开始的奇数位置。取大小 $2d-1$ 且覆盖所有路径点及 $a_i$ 的匹配。所有偶数位置必须在路径内配对，故只剩一个奇数位置接出去，内部匹配唯一。路径边的坐标都是外接选择的线性和。于是即使对路径宽至多 3、最大度为 3 的平面简单图，$\omega(I_{\rm M})$ 仍然无界。路径分解见英文稿第 3 页。对两个公共顶点都作替换，还给出最大度为 3 的完美匹配版本，后者不声称平面性。
+* Delete $y$ and consider size-$d$ matchings covering $x$ and every $a_i$. Exactly one $b_i$ is missed, and the missing coordinate $yb_i$ can be reconstructed as $1-\deg_M(b_i)$. Equal-image relations and the two-term fiber survive. The size condition is automatic in the fiber because the total is $d^2$ and each matching has at most $d$ edges. Embed the graph in $K_n$ with zero multiplicity on all added edges. For $n\ge7$ this yields $\omega(I_{\rm M}(K_n))\ge\lfloor(n-1)/2\rfloor$, contradicting [Conjecture 6.5](https://arxiv.org/pdf/2501.19209v3#page=11).
+* Replace the remaining $x$ by a path on $2d-1$ vertices. Attach the $b_i$ in order to the odd positions, numbered from 1. In a matching of size $2d-1$ covering all path vertices and all $a_i$, every even position needs an internal partner. Exactly one odd position connects externally and the internal matching is unique. Path-edge coordinates are linear sums of external choices. Thus $\omega(I_{\rm M})$ remains unbounded even for planar simple graphs of pathwidth at most three and maximum degree three. The path decomposition is on page 3 of the PDF. Replacing both hubs also gives a maximum-degree-three version for perfect matchings, without a planarity claim.
 
-## 4. 对 Exact Matching 的直接限制
+## 4. A limitation for Exact Matching
 
-仅用三种绝对改变量也可能无法通过有界整数向量边权来重编码。给 $G_d$ 赋权 $w(xb_i)=i$，$w(a_i a_{i+1})=d-1-i$，其他为零。得到
+Even three gain magnitudes may prevent recoding by bounded integer vector weights. On $G_d$ set $w(xb_i)=i$, $w(a_i a_{i+1})=d-1-i$ and all other weights to zero. Then
 
 $$w(P_i^+)=d-1,\quad w(P_i^-)=d\ (i<d-1),\quad w(P_{d-1}^-)=0.$$
 
-每对 $P_i^+,P_i^-$ 的对称差都是一个四环。$P_0^-,P_{d-1}^-$ 的对称差是一个八环。所以单环翻转的非零绝对改变量恰为 $1,d-1,d$。权为 $h\ge1$ 的边换成长度 $2h-1$ 的独立路径，奇数位置红、偶数位置蓝，权为零的边直接染蓝。内部匹配只有两个状态，原边是否选中分别对应取所有奇数或偶数位置。该替换保留完美匹配双射、单环翻转及第一节的关系。
+Each pair $P_i^+,P_i^-$ differs by a four-cycle. The pair $P_0^-,P_{d-1}^-$ differs by an eight-cycle. Thus the nonzero absolute gains of single flips are exactly $1,d-1,d$. Replace an edge of weight $h\ge1$ by a private path of length $2h-1$ with odd positions red and even positions blue. Color zero-weight edges blue. The two states use the odd or the even positions according to whether the original edge is chosen. This gives a bijection of perfect matchings preserving single flips and the relation of Section 1.
 
-假定可以写成 $w(M)=c+\lambda W(M)$，其中 $W$ 是关联向量的仿射函数，在每个匹配上取 $k$ 维整数值，$\lambda$ 为实线性泛函。若每次单环翻转的各坐标变化均不超过 $D$，则
+Suppose $w(M)=c+\lambda W(M)$, with $W$ affine on incidence vectors, integer-valued in dimension $k$ on all matchings and $\lambda$ a real linear functional. If every single-cycle flip changes each coordinate by at most $D$ in absolute value, then
 
 $$d-1\le k\,k!\,D^k.$$
 
-确实，令 $v_i=W(P_i^-)-W(P_i^+)$，有 $\sum_i v_i=0$。前 $d-1$ 个向量的 $\lambda$ 值均为 1，最后一个为 $-(d-1)$。取前者的一个 $r$ 维基，用非奇异的 $r$ 行子式和 Cramer 法则表达最后一个向量。分母为非零整数，每个系数绝对值至多 $r!D^r$。应用 $\lambda$ 即得结论。
+Indeed let $v_i=W(P_i^-)-W(P_i^+)$. Their sum is zero. The first $d-1$ have $\lambda$-value 1 and the last has value $-(d-1)$. Choose a basis of rank $r$ among the first vectors and express the last in it by Cramer's rule on a nonsingular $r$-row minor. The denominator is a nonzero integer, so each coefficient has magnitude at most $r!D^r$. Apply $\lambda$ to get the bound.
 
-这也排除了“把四项关系检查改成更大的固定常数”这一修补方案。取 $\phi(1)=0,\ \phi(d-1)=\phi(d)=1$ 并作奇延拓。若 $a+(d-1)b+dc=0$ 且 $|a|+|b|+|c|<d$，则 $d|b+c|=|b-a|<d$，所以 $b+c=0$。所有这些短关系都保留，但对应的匹配函数只在 $P_{d-1}^-$ 取 0，在其余匹配上取 1，违反了第一节的等式。
+This also rules out repairing a four-term relation test by increasing the length to any larger fixed constant. Let $\phi(1)=0,\ \phi(d-1)=\phi(d)=1$ and extend by oddness. If $a+(d-1)b+dc=0$ and $|a|+|b|+|c|<d$, then $d|b+c|=|b-a|<d$, giving $b+c=0$. All these short relations survive, yet the induced matching function is zero at $P_{d-1}^-$ and one everywhere else. It violates the relation in Section 1.
 
-**范围**　这批图自身只有 $2d$ 个完美匹配，直接枚举即可解决。此处的下界针对上述特定编码。它没有给出一般 Exact Matching 的时间下界。
+**Scope.** These graphs have only $2d$ perfect matchings and can be solved by enumeration. The lower bound applies to this encoding strategy. It gives no general running-time lower bound for Exact Matching.
 
-## 5. 如何复核
+## 5. Reproduction
 
-在本目录执行以下命令。证明对全部 $d\ge3$ 有效，运行程序是额外的有限检查。
+The proof applies to all $d\ge3$. Run the following finite check from this directory.
 
 ~~~bash
 python3 -B verify_toric.py --csv degree-five.csv
 ~~~
 
-脚本使用 Python 标准库，逐一检查 $d=3,\ldots,12$ 的核心图全部完美匹配、两种简单图边染色、收缩后的颜色类、平面子图指定面、路径分解以及实际细分后的全部单环改变量。另用动态规划枚举核心图纤维到 $d=10$，平面子图纤维到 $d=8$。没有穷举扩张后简单图的全部染色，任意染色都可收缩的保证来自奇割证明。
+The Python standard-library script checks all core perfect matchings for $d=3,\ldots,12$, the two simple-graph colorings, contracted classes, the specified face of the planar subgraph, path decompositions and actual single-cycle gains after subdivision. Dynamic programming enumerates the core fiber through $d=10$ and the planar subgraph fiber through $d=8$. It does not enumerate every coloring of the expanded graph. The odd-cut argument covers arbitrary colorings.
 
-边表的两列颜色从 0 开始。$b_i$ 编号为 $i$，$x,y$ 编号为 $5,6$，第 $i$ 簇的端口 $j$ 编号为 $7+5i+j$。在每个顶点处，两种染色各自恰好用完五个颜色。它们在具体边上可以有相同颜色，但没有一个完整的颜色类相同。
+In the edge table both color columns start at zero. The vertex $b_i$ has number $i$, the hubs $x,y$ have numbers $5,6$ and port $j$ of cluster $i$ has number $7+5i+j$. Both colorings use all five colors at every vertex. They can agree on individual edges but share no entire color class.
 
-用带 ReportLab 的 Python 执行 `python3 -B draw_figures.py`，再用有完整字体包的 Tectonic 执行 `tectonic -o output/pdf unbounded.tex` 可重建带插图的短文。
+To rebuild the illustrated note, run `python3 -B draw_figures.py` with ReportLab, followed by `tectonic -o output/pdf unbounded.tex` with the full font bundle.

@@ -1,89 +1,91 @@
-# 模 3 的一般图，固定两条边够不够？
+# Matchings modulo three in general graphs. Do two pinned edges suffice?
 
-> **研究草稿 · 待独立复核**　选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。本文研究一般图的模 3 版本。任意规模下固定两条边的猜想和原题都仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[五对边的枚举](verify_pins.py) · [SAT 公式生成器](pins_cnf.py) · [测试](test_pins.py) · [相关的删点算法](holes.md)
+[Five-pair enumeration](verify_pins.py) · [SAT generator](pins_cnf.py) · [Tests](test_pins.py) · [Related vertex-deletion algorithm](holes.md)
 
-## 1. 可以独立尝试的问题
+## 1. The question
 
-边权属于 $\mathbb Z/3\mathbb Z$。允许无向重边，不允许自环。记 $A(G)$ 为所有完美匹配的权值和组成的集合。称一组边 $P$ 是**证书**，如果至少有一个完美匹配包含 $P$，且所有包含 $P$ 的完美匹配都同权。允许 $P$ 为空。
+Give edges weights in $\mathbb Z/3\mathbb Z$. Allow undirected parallel edges but no loops. Write $A(G)$ for the set of perfect matching sums. An edge set $P$ is a **certificate** if some perfect matching contains $P$ and all perfect matchings containing $P$ have the same sum. The certificate may be empty.
 
-**猜想。** 若 $1\le |A(G)|\le2$，则存在大小至多 2 的证书。匹配可以自行选择，无需适用于事先指定的参考匹配。
+**Conjecture.** If $1\le |A(G)|\le2$, a certificate of size at most two exists. We may choose the matching freely. The statement for arbitrary orders remains open.
 
-* **不能把 2 改成 1。** $K_{3,3}$ 两侧编号 $0,1,2$，边权 $w_{ij}=[j-i\equiv1\pmod3]$。六个排列中偶排列的权为 0，奇排列的权为 1。固定任一条边，余下两种排列的奇偶性相反。
-* **为什么值得试。** 删掉证书的端点后，余图有完美匹配且同权。若猜想成立，按[删点算法](holes.md)枚举不超过 4 个点即可。找到了就计算原图完整的余数表。已知有完美匹配但找不到，则三种余数全可达。即使只证明某个绝对常数上界也够。此处只涉及模 3，不能用来判定任意精确红边数。
-* **当前范围。** 第 3 节给出了最多 10 个顶点的手工证明，并对任意图给出一个局部限制。第 4 节把有限计算扩到 12 个顶点。第 5 节给出几条不限规模的归约。判断证书和判断猜想分别是两个问题。
+* **One edge is insufficient.** In $K_{3,3}$ number both sides $0,1,2$ and set $w_{ij}=[j-i\equiv1\pmod3]$. Of the six permutations, the even ones have weight 0 and the odd ones weight 1. Prescribing a single edge leaves two permutations of opposite parity.
+* **Motivation.** Removing the certificate endpoints leaves a graph with a perfect matching and a constant matching weight. If the conjecture holds, enumerate up to four vertices with the [deletion algorithm](holes.md). If successful, recover the original graph's full residue table. If a matching exists but no such deletion works, all three residues must occur. Any absolute constant bound would suffice. This concerns modulo three alone.
+* **Progress.** Section 3 gives a hand proof through ten vertices and a local restriction for arbitrary graphs. Section 4 extends the finite check to twelve vertices. Section 5 gives reductions valid at all sizes. Testing one proposed certificate and proving the conjecture are separate questions.
 
-## 2. 所有反例都要满足什么
+## 2. Necessary properties of a counterexample
 
-设有反例。把一个完美匹配的权记为 0，另一个余数记为 1。这可通过顶点势和必要时将全部边权取负实现。给每条边 $uv$ 加 $\pi_u+\pi_v$ 会让所有完美匹配平移同一个数。对固定的参考匹配 $M$，可把它每条边都调成 0。
+Assume a counterexample. Normalize one matching sum to 0 and the other residue to 1 using vertex potentials and, if needed, negating all weights. Adding $\pi_u+\pi_v$ to each edge $uv$ shifts every perfect matching by the same total. For a fixed reference matching $M$ we can set every edge of $M$ to zero.
 
-**互斥。** 顶点集分为 $X,Y$ 时，$A(G[X])+A(G[Y])\subseteq A(G)$。模 3 中两个至少含两个元素的集合相加必得全部余数。所以一边有两种权值，另一边只要能完美匹配就一定同权。
+**Mutual exclusion.** For a partition of the vertices into $X,Y$, we have $A(G[X])+A(G[Y])\subseteq A(G)$. Two sets of at least two elements each sum to the entire group modulo 3. If one side has two values and the other side is matchable, the other side must have constant weight.
 
-称一个偶环**可补全**，若删去整个环的顶点后余图仍有完美匹配。称它**变权**，若环上两种交替取法的权不同。两条同端重边也算长 2 的环。对称差分解保证存在可补全的变权环。
+Call an even cycle **conformal** if its vertex deletion leaves a perfect matching, and **weight-changing** if its two alternating edge sets have different weights. Two parallel edges count as a cycle of length two. Symmetric differences guarantee a conformal weight-changing cycle.
 
-* 变权环的一种交替取法本身就是证书，余图同权由互斥性得到。故反例中这样的环长度至少为 6。可用于完美匹配的同端重边都同权，可以只留一个副本。
-* 固定 $M$ 的任意两条边，还有权不同的完美匹配保留它们。与 $M$ 取对称差，至少有一个变权环避开这两条边。实际上正好一个，因为两个不交的变权交替环可以独立翻转。
-* 若最短可补全变权环长 $2s$，则 $3\le s\le |V(G)|/2-2$。且此环上不存在连接相反奇偶位置的非环弦。若有，弦两侧各有一段奇长路。用弦并在两段内部匹配，得到第三种匹配。它与原来的两种交替匹配分别只差一个更短的可补全偶环，二者不可能都不变权。
+* One alternating choice on such a cycle is a certificate, since the exterior has constant weight by mutual exclusion. Every such cycle in a counterexample has length at least six. Usable parallel edges therefore have identical weights and can be merged.
+* Prescribe any two edges of $M$. A matching of different weight still contains them. Its symmetric difference with $M$ contains a weight-changing cycle avoiding them. There is exactly one, since two disjoint weight-changing alternating cycles could be flipped independently.
+* If a shortest conformal weight-changing cycle has length $2s$, then $3\le s\le |V(G)|/2-2$. There is no chord between opposite parities of positions on it. Such a chord splits the cycle into two odd-length paths. Match the chord and the interiors of the paths to obtain a third matching. It differs from the two original choices by shorter conformal even cycles, which cannot both preserve weight.
 
-## 3. 五对参考边的限制
+## 3. A restriction on five reference edges
 
-**命题。** 假设可补全的二环、四环都不变权，且图有恰好两种完美匹配权值。在任一完美匹配中，不可能有五条边，满足任取其中三条都恰好是一个变权交替六环的参考边。
+**Proposition.** Suppose every conformal cycle of length two or four preserves weight and there are exactly two perfect matching sums. No perfect matching can contain five edges such that every three of them are the reference edges of a weight-changing alternating six-cycle.
 
-**证明。** 将五条参考边叫作五对，每对有两个端点。反设每组三对都有这样的六环，将参考边权调成 0，所有这些替换的增量均为 1。只保留参考边及这些六环用到的边。任意两对 $i,j$ 间至少有一条连接边。
+**Proof.** Call the five reference edges pairs, each with two endpoints. Suppose every triple has such a cycle. Normalize the reference weights to zero so every replacement has gain 1. Keep only the reference edges and edges used in those cycles. Each pair of distinct pairs $i,j$ has at least one connecting edge.
 
-若连接边 $uv$ 出现在一个这样的六环中，则把 $u,v$ 都换成各自的参考伴点得到的那条边不可能存在。它会是六环上连接相反奇偶位置的弦。四种可能连接分成两组互为这种对边的组合，因此能用的连接至多两条，两条时必共享一个端点。
+If a connector $uv$ occurs in one of these cycles, the edge joining the reference mates of $u,v$ cannot exist. It would be a chord between opposite parities of a shortest conformal weight-changing cycle. The four possible connectors split into two opposite pairs. At most two can be retained and two retained ones must meet.
 
-称一对 $i$ 对另一对 $j$ **固定**，如果它们之间所有保留的连接在 $i$ 处用的是同一个端点。每两对至少有一侧固定。每个端点至多固定给一对，否则相应三对的六环会两次使用同一个端点。因此至少需要 $\binom52=10$ 个固定端点，实际只有 10 个，必处处取等。每两对间恰有两条连接，从固定的一侧指向另一侧画箭头。每对发出两箭，使用不同端点，同时收到两箭。
+Say $i$ is **fixed toward** $j$ if all retained connectors between them use the same endpoint at $i$. At least one side of each pair of pairs is fixed. Each endpoint can be fixed toward at most one other pair, or the six-cycle on the corresponding triple would use the endpoint twice. We need at least $\binom52=10$ fixed endpoints and have exactly ten. Equality holds throughout. Every pair of pairs has two connectors. Direct an arrow from the fixed side to the other. Each pair sends two arrows from distinct endpoints and receives two.
 
-任取三对。若箭头围成有向三角形，每对的出边端点已定，入边只能用剩余端点，恰有一种替换。若呈传递方向，收两箭的那一对可交换入边落点，恰有两种替换。这两种只差一个可补全四环，故增量都是 1。
+In any triple of pairs, if the arrows form a directed triangle, the outgoing endpoint at each pair is prescribed and the incoming arrow must use the remaining endpoint. There is a unique replacement. In a transitive triple the two incoming arrows at the sink can exchange endpoints, giving two replacements. These differ by a conformal four-cycle, so both gains are 1.
 
-每组三对都记两种替换，有唯一选择时重复记两次。看一条箭 $i\to j$ 对应的两条实际边。第三对可有三个选择。
+Record two replacements for each triple, repeating the unique choice when necessary. Fix the two physical edges of an arrow $i\to j$ and consider the three choices of the third pair.
 
-* 选 $j$ 的另一入邻居时，两种落点各记一次。
-* 选 $j$ 的任一出邻居时，入边占用其出边剩下的端点，两次记录相同。两个出邻居用的是不同端点。
+* With the other in-neighbor of $j$, each landing endpoint is used once.
+* With an out-neighbor of $j$, the incoming arrow uses the endpoint left over by the outgoing one, twice. The two out-neighbors use distinct endpoints.
 
-所以每条实际连接边共计三次。所有替换的总增量应为 0，另一方面它等于 $2\binom53=20\equiv2\pmod3$，矛盾。
+Every physical connector is therefore counted three times. The total gain must be zero modulo 3. But it is also $2\binom53=20\equiv2\pmod3$, a contradiction.
 
-**推论。** 至多 10 个顶点时猜想成立。否则由第 2 节，只有 $|V|=10,s=3$ 可能。任意固定五对中的两对，剩余三对上恰好要有变权六环，与命题矛盾。
+**Corollary.** The conjecture holds through ten vertices. Otherwise Section 2 leaves only $|V|=10,s=3$. After any two of the five pairs are fixed, the remaining three must support a weight-changing six-cycle, contrary to the proposition.
 
-[枚举程序](verify_pins.py)不假定箭头结构。直接为每组三对选一种六环，剪去出现互为对边的选择。留下 24,576 种列表，去重得到 768 张带编号的并图。每一张上都核对了替换次数和边重数。
+The [enumerator](verify_pins.py) does not assume the arrow structure. It chooses a six-cycle for each triple and rejects opposite connectors. The 24,576 surviving lists give 768 distinct labeled union graphs. Replacement counts and edge multiplicities were checked on every one.
 
-## 4. 十二点的有限计算
+## 4. Finite computation on twelve vertices
 
-在所有反例中取顶点最少的一张。丢掉从不用于完美匹配的边，并合并同端同权边，不影响猜想。图连通，因为不连通时，由互斥性只有一个分量能变权。在它上面找到的证书也适用于原图。由第 2 节，只需考虑简单图，且在十二点时只有 $s=3,4$ 两种情况。
+Take a counterexample of minimum order. Remove unusable edges and coalesce equal parallel copies. It is connected, since mutual exclusion leaves just one component with varying weight, and a certificate there would also work in the original graph. By Section 2 it suffices to examine simple graphs and, at order twelve, $s=3,4$.
 
-[公式生成器](pins_cnf.py)使用布尔可满足性（SAT）作穷尽检查。一个反例应当让相应的合取范式（CNF）可满足。下面给出全部归一化和约束，便于另写程序检验。
+The [formula generator](pins_cnf.py) performs an exhaustive Boolean satisfiability (SAT) check. A counterexample would make the corresponding conjunctive normal form (CNF) satisfiable. Here are the normalizations and constraints for independent checking.
 
-### 编号和权值
+### Numbering and weights
 
-1. 将最短可补全变权环依次编号为 $0,\ldots,2s-1$。固定一个环外完美匹配。参考匹配由相邻的偶、奇编号组成，即 $\{2i,2i+1\}$。可令 0 是有环外邻点的环点，因为图连通，环两种交替取法可以交换。
-2. 用顶点势调零环上除闭合边外的整条路，再将环外参考边调零。最后一条闭合边只能为 1 或 2，必要时乘 $-1$，即成为 1。相反奇偶位置间的非环弦必须缺失。
-3. 给环外匹配边逐对编号。每次取一个与未编号点相邻的最小已编号点 $b$，将与它相邻的一对编号为 $a,a+1$，约定它与 $a$ 相邻。这种选择总能继续，且第一对满足 $b=0$。各轮选到的 $b$ 不下降。给新的一对加互为相反数的势，使边 $ba$ 权为 0，以前固定的边不受影响。
-4. 其余每条候选边可缺失或取三种权之一。每条实际边 $uv$ 要求 $G-u-v$ 有完美匹配。
+1. Number a shortest conformal weight-changing cycle consecutively $0,\ldots,2s-1$. Fix an exterior perfect matching. Use the adjacent pairs $\{2i,2i+1\}$ as the reference matching. We may take 0 to be a cycle vertex with an exterior neighbor by connectivity and the freedom to interchange the alternating choices.
+2. Set the entire cycle path except its closing edge to zero by vertex potentials, then zero the exterior reference edges. The closing edge has value 1 or 2, made 1 by negation if necessary. Forbid noncycle chords joining opposite parities of cycle positions.
+3. Number the exterior matching edges pair by pair. At each step choose the least numbered vertex $b$ adjacent to an unnumbered vertex. Give an adjacent new pair numbers $a,a+1$, with $a$ adjacent to $b$. Connectivity permits continuation and the first pair has $b=0$. The chosen $b$ values are nondecreasing. Add opposite potentials on the new pair to make $ba$ have weight zero, preserving previously fixed weights.
+4. Each remaining possible edge is absent or has one of three weights. For every present $uv$ require that $G-u-v$ have a perfect matching.
 
-第 3 步只消除一部分对称性，不需要每个同构类只有一个代表。
+Step 3 removes some symmetry. Unique representatives of isomorphism classes are unnecessary.
 
-### 子集和逻辑约束
+### Subset recurrence and logical constraints
 
-对每个偶点集 $X$ 和余数 $i$，令 $D_{X,i}$ 表示 $G[X]$ 有权为 $i$ 的完美匹配。空集只有 0。非空时取最小点 $u$，对 $v\in X-\{u\}$ 和 $a\in\mathbb Z/3\mathbb Z$ 作析取，
+For every even vertex set $X$ and residue $i$, let $D_{X,i}$ mean that $G[X]$ has a perfect matching of weight $i$. The empty set admits only 0. For nonempty $X$, choose its least vertex $u$ and disjoin over $v\in X-\{u\}$ and $a\in\mathbb Z/3\mathbb Z$,
 
 $$
 D_{X,i}\ \longleftrightarrow\
 \bigvee_{v,a} \big([w(uv)=a]\wedge D_{X-\{u,v\},i-a}\big).
 $$
 
-缺边时三个边标志全假。电路中所有与、或门都编码为双向等价。将 $V$ 分为偶点集 $X,Y$，施加以下约束。
+All three edge flags are false for an absent edge. Encode all AND and OR gates by equivalences in both directions. For each partition into even sets $X,Y$ impose the following.
 
-* 禁止 $D_{X,i}$ 和 $D_{Y,2-i}$ 同真。
-* $|X|<2s$ 且 $Y$ 可匹配时，$X$ 至多有一个可达值。否则 $X$ 内有更短的变权环可补全。
-* $|X|\le4$ 且 $D_{X,i}$ 真，若 $Y$ 可匹配，则 $D_{Y,-i}$ 和 $D_{Y,1-i}$ 都必须真。因为 $X$ 内这一匹配固定了至多两条边，且可以补全。
+* Forbid simultaneous truth of $D_{X,i}$ and $D_{Y,2-i}$.
+* If $|X|<2s$ and $Y$ is matchable, $X$ has at most one attainable value. Otherwise $X$ contains a shorter conformal weight-changing cycle.
+* If $|X|\le4$, $D_{X,i}$ holds and $Y$ is matchable, both $D_{Y,-i}$ and $D_{Y,1-i}$ must hold. The matching on $X$ fixes at most two edges and is extendible.
 
-后两条也交换 $X,Y$ 使用。程序按不含顶点 0 的那一边枚举无序划分。约束对反例是必要的。反过来，任一满足赋值给出一张权值恰有 0 和 1 的图，第三条排除了每个可延伸的零条、一条或两条固定边。找到满足赋值时程序还会另用子集递推检查候选图。
+Apply the last two conditions also with $X,Y$ exchanged. The generator enumerates unordered partitions by the part not containing vertex 0. The conditions are necessary. Conversely a satisfying assignment gives exactly weights 0 and 1, with the third condition excluding every extendible certificate of size zero, one or two. A separate subset recurrence tests any candidate obtained from a satisfying assignment.
 
-### 如何复算
+### Reproduction
 
-在本目录以 Python 3.10+ 执行。默认测试和生成 DIMACS 文件只用标准库。每次写入使用新文件名。
+Use Python 3.10 or newer in this directory. The default tests and DIMACS generation use only the standard library. Use a new output filename on each run.
 
 ~~~sh
 python3 -B -m unittest -v test_pins
@@ -91,7 +93,7 @@ python3 -B verify_pins.py
 python3 -B pins_cnf.py 12 3 --cnf example.cnf
 ~~~
 
-完整计算可用 [PySAT](https://pysathq.github.io/docs/html/api/solvers.html) 和 [DRAT-trim](https://github.com/marijnheule/drat-trim)。先在虚拟环境安装求解器，并使独立检查器可从命令行调用。下列命令以 CaDiCaL 1.9.5 为后端。十二点六环一项较慢。较大的公式和证明文件在本地按需生成。
+Full verification uses [PySAT](https://pysathq.github.io/docs/html/api/solvers.html) and [DRAT-trim](https://github.com/marijnheule/drat-trim). Install the solver in a virtual environment and put the independent checker on the executable path. The following commands use CaDiCaL 1.9.5. The twelve-vertex, six-cycle case is the slowest. Large formulas and proofs are generated locally on demand.
 
 ~~~sh
 python3 -m pip install 'python-sat==1.9.dev27'
@@ -103,49 +105,54 @@ python3 -B pins_cnf.py 12 3 --cnf q123.cnf --solve --proof q123.drat
 drat-trim q123.cnf q123.drat
 ~~~
 
-| 顶点数 | 最短变权环 | 变量 | 子句 | DIMACS 文件 SHA-256（LF 换行） |
+| Vertices | Shortest changing cycle | Variables | Clauses | DIMACS SHA-256 with LF endings |
 | --- | --- | --- | --- | --- |
 | 10 | 6 | 13,001 | 55,928 | `c5641e073d8643a725bcb80b45e1a83d67731d5918f20368b4c5b9e0dbe18b26` |
 | 12 | 8 | 63,340 | 265,822 | `81c34261f9dcc250d67657dd62f75f547489d13879250c43dcb040bd7dfeb106` |
 | 12 | 6 | 73,181 | 296,974 | `ed35ab45d9641677b2365fad24e72da86b8adc4cd2d0b2ee2ff0dd6aeced1ca6` |
 
-三个公式均得到 `UNSAT`，三个证明文件经独立程序 DRAT-trim 检查均得到 `s VERIFIED`。本次检查器所用 `drat-trim.c` 的 SHA-256 为 `d834b649f437e091597f5347f259b9f681087f89ca0844d0cee250a1a1a0c2ee`。十二点六环一项的核中有 72,729 个原子句，检查器报告 13,935,672 步归结。检查器验证的是各公式不可满足。还要独立核对从图到公式的每一条限制，特别是第 3 步的编号和调权。有限计算无法排除更大规模的反例。
+All three formulas returned `UNSAT` and all three separate DRAT-trim proof checks returned `s VERIFIED`. The SHA-256 of `drat-trim.c` used here was `d834b649f437e091597f5347f259b9f681087f89ca0844d0cee250a1a1a0c2ee`. In the twelve-vertex, six-cycle case the core contained 72,729 original clauses and the checker reported 13,935,672 resolution steps. The checker establishes unsatisfiability of the formulas. The graph-to-formula reduction still needs separate review, especially the numbering and normalization in Step 3. Larger counterexamples are not excluded by this computation.
 
-## 5. 不限规模的归约
+## 5. Reductions for arbitrary orders
 
-### 5.1 一个简单的充分条件
+### 5.1 A sufficient condition
 
-设两种余数分别记作 $0,1$，把每个匹配的余数读作普通实数 $f(M)\in\{0,1\}$。若在所有完美匹配上存在实仿射表示
+Name the two residues $0,1$ and read them as ordinary real values $f(M)\in\{0,1\}$. If there is a real affine representation
+
 $$
 f(M)=c+\sum_{e\in M}a_e,
 $$
-则有两边证书。事实上所有取 0 的匹配构成完美匹配多面体的一个非空真面。由 Edmonds 的完美匹配多面体描述（见[删点笔记第 6 节](holes.md)），必有一条在该面上取等、在某个取 1 的匹配上不取等的不等式。也可以直接看所有取 0 的匹配的平均点。若它满足所有非恒等不等式且全部严格，就能从取 1 的点沿平均点方向延长一点，产生负值。
 
-若这条不等式是非负性，固定对应的边即可。若是奇割下界，则某个取 1 的匹配用了至少三条割边，任选其中两条，就排除了所有取 0 的匹配。这个充分条件不能涵盖第 1 节的例子。三个偶排列和三个奇排列的边向量之和相等，$f$ 的两边总和却不同。
+then a certificate of at most two edges exists. The zero-valued matchings form a nonempty proper face of the perfect matching polytope. By Edmonds' description, recalled in [Section 6 of the deletion note](holes.md), some inequality is tight on the face and slack on a matching of value 1. Equivalently, if the average of all zero-valued matchings were strict for every nonidentical inequality, we could extend the line from a value-1 point through that average a little farther, producing a negative value.
 
-### 5.2 叶子和二度点
+For a nonnegativity inequality, pin the corresponding edge. For an odd-cut lower bound, a value-1 matching uses at least three cut edges, and pinning any two rules out all value-0 matchings. This sufficient condition misses the example of Section 1. The three even permutations and three odd ones have equal sums of incidence vectors but different sums of $f$.
 
-一个顶点最少的反例中，可用边构成的简单图最小度至少 3。若有度 1 的点，删去必选边的两个端点即可归约。若 $v$ 只有邻点 $u,w$，则将 $u,v,w$ 缩成一个点。每条原来从 $u$ 通向外部的边，加上 $vw$ 的权。每条原来从 $w$ 通向外部的边，加上 $uv$ 的权。保留副本身份，丢掉收缩产生的自环。匹配一一对应且保权，缩图的证书逐边还原仍是原图的证书。平行边可以按第 2 节处理。
+### 5.2 Leaves and degree-two vertices
 
-### 5.3 即使猜想失败，怎样缩小模 3 算法要处理的范围
+The simple support of usable edges in a minimum-order counterexample has minimum degree at least three. For a leaf, delete both endpoints of the forced edge. For a vertex $v$ with just two neighbors $u,w$, contract $u,v,w$ to a single vertex. Add the weight of $vw$ to each external edge formerly leaving $u$ and the weight of $uv$ to each formerly leaving $w$. Retain copy identities and discard loops. This gives a weight-preserving bijection of matchings. Lifting the edges of a certificate gives a certificate in the original graph. Parallel copies are handled as in Section 2.
 
-**命题。** 若能在三连通双临界图上确定性多项式时间求出完美匹配的全部模 3 余数，那么一般图也可以。双临界指删去任意两个不同顶点后仍有完美匹配。这里用到[删点草稿](holes.md)的等权检查及两个删点的查询，以及[二分图模 3 草稿](mod3.md)。此命题讨论算法，不要求把任意删点得到的证书原样提升回去。
+### 5.3 Reducing the algorithmic problem even if the conjecture fails
 
-先判无解、去掉不用的边。多个分量的余数表直接相加。若连通图有非平凡紧割，记两岸为 $L,R$。每个匹配用恰好一条跨边 $e=xy$，其中 $x\in L,y\in R$。这条边能实现的余数表为
+**Proposition.** If the full modulo-three spectrum of perfect matchings can be computed in deterministic polynomial time on 3-connected bicritical graphs, it can be computed in the same complexity class on general graphs. A graph is bicritical if deleting any two distinct vertices leaves a perfect matching. The proof uses the constant-weight test and two-vertex queries in the [deletion draft](holes.md), and the [bipartite modulo-three draft](mod3.md). It does not require lifting a certificate through an arbitrary deletion.
+
+Reject graphs with no matching and discard unusable edges. Combine separate components by adding their residue sets. In a connected graph with a nontrivial tight cut of shores $L,R$, each matching uses just one crossing edge $e=xy$, $x\in L,y\in R$. Its attainable residues are
+
 $$
 w(e)+A(G[L]-x)+A(G[R]-y).
 $$
 
-先检查每个端点对应的内部图是否等权。若某条边两端都不等权，三种余数全可达。若某一岸所有端点对应的图都等权，就把该岸缩成一个点，给跨边加上该端点的内部公共权。匹配权集合保持不变，只须对严格更小的图递归一次。
+Check the internal graph at each possible endpoint for constant weight. If both ends of one edge vary, all residues occur. If one shore has constant weight at each endpoint, contract it to a single vertex and add the internal constant for each endpoint to its crossing edges. This preserves the spectrum and requires just one recursive call on a smaller graph.
 
-余下情况中每一岸各有一个端点使内部图等权。以左岸的 $a$ 为例，置 $H=G[L]-a$。要计算不同端点 $x$ 对应的表，枚举匹配中占用 $a$ 的内部边 $az$，其中 $z\ne x$，则
+In the remaining case each shore has some endpoint with a constant internal graph. On the left choose such an $a$ and put $H=G[L]-a$. To compute the table at $x\ne a$, enumerate the internal matching edge $az$ with $z\ne x$. Then
+
 $$
 A(G[L]-x)=\bigcup_{az}\big(w(az)+A(H-\{x,z\})\big).
 $$
-右岸同理。只用两点删除即可得到所有表，无须在每条割边上递归。
 
-**怎样找到割。** 在非双临界图上用[障碍集分解](holes.md)得到 $X$ 以及 $|X|$ 个奇分量。若这些分量全是单点，去掉不可用边后图二分。否则任一非单点奇分量给出非平凡紧割。双临界图若有二点割 $u,v$，删去两者所得分量全是偶阶，选一个分量 $C$，则 $C\cup\{u\}$ 给出非平凡紧割。因为每个完美匹配要么让 $C$ 在内部匹配，要么让 $u,v$ 都进入 $C$。剩下的情况就是小图或三连通双临界图。
+The right shore is symmetric. Two-vertex queries give all tables without recursing on every crossing edge.
 
-整个归约只调用多项式次基本操作及等权、删点和二分图算法。若只实现了判定，想取回指定余数的匹配，可逐步固定一条边并对删去两端后的余图重复判定。若递归中有三连通双临界重图，检查同端副本是否同权。出现异权副本时，其端点删除后的图若还变权，则原图三个值全有。若不变权，直接对原图用两点删除的算法即可。于是只需要简单三连通双临界图上的子程序。
+**Finding a cut.** For a graph that is not bicritical use the [barrier decomposition](holes.md) to find $X$ and $|X|$ odd components. If they are all singletons, removing unusable edges leaves a bipartite graph. Otherwise any nonsingleton component gives a nontrivial tight cut. In a bicritical graph with a two-vertex cut $u,v$, every component after deletion has even order. Choose one such component $C$. Then $C\cup\{u\}$ gives a nontrivial tight cut, since a matching either covers $C$ internally or sends both $u,v$ into it. Only small graphs and 3-connected bicritical graphs remain.
 
-**下一处具体问题。** 是否每个缺失一个余数的三连通双临界图都能删至多常数个点，使余图有完美匹配且等权？即使这些点不能两两配成原图里的边，也足以结合上面的归约解决模 3 判定。
+This takes polynomially many basic operations and calls to the constant-weight, deletion and bipartite procedures. For a witness, fix edges one at a time and retest after deleting their endpoints. In a 3-connected bicritical multigraph, check whether parallel copies have equal weight. If two differ and the complement of their endpoints also has varying weight, all three residues occur. Otherwise that complement has constant weight and the two-vertex deletion algorithm applies to the original graph. A subroutine for simple 3-connected bicritical graphs thus suffices.
+
+**Next question.** In every 3-connected bicritical graph missing a residue, can we delete at most a constant number of vertices to leave a matchable constant-weight graph? Even without pairing the deleted vertices by original edges, this would suffice for modulo-three decision using the reduction above.
