@@ -28,6 +28,7 @@ A perfect matching covers each vertex exactly once. Color the horizontal edges o
 
 **All research drafts await independent review.** The notes are in Chinese. English PDFs are linked where available.
 
+- **A proof in two parts.** [EM-25](tasks/EM-25.md) checks a proposed proof of [Coregliano and Jeronimo’s Conjecture 1.6](https://arxiv.org/pdf/2007.05841#page=4) on the Birkhoff graph. The [English draft](research/output/pdf/birkhoff.pdf) connects a labeling variant to determinant cancellation. Try [six rows](tasks/EM-24.md) first.
 - **A small example.** In [EM-22](tasks/EM-22.md), count matchings on four points. A second reader can work just on the matrix.
 - **A proof to check.** [EM-23](tasks/EM-23.md) asks about changing the zero-cost base. The [draft](research/walks.md) gives a fifth-degree bound for a flow test. A small cut can still occur when a solution exists.
 - **An open step.** [EM-04](tasks/EM-04.md) asks how to optimize the two unknown boundaries in the three-gain case. A counterexample to an attempted method is useful too.
@@ -41,6 +42,7 @@ A perfect matching covers each vertex exactly once. Color the horizontal edges o
 | [Local relations beyond bipartite graphs](research/solid.md) · [English PDF](research/output/pdf/solid.pdf) | Fixed numbers of distinct changes on Birkhoff–von Neumann graphs. Can a rank calculation miss an integer obstruction? [Try 24 permutations](tasks/EM-18.md). |
 | [Two pins modulo 3](research/two-pins.md) | Can two required edges force a single matching sum? Try [a proof or a SAT audit](tasks/EM-17.md). The question is open beyond the finite checks. |
 | [Deleting vertices in general graphs](research/holes.md) · [English PDF](research/output/pdf/holes.pdf) | Can a previously unusable edge become essential? [Try the eight-cycle](tasks/EM-15.md), or [audit the proof](tasks/EM-16.md). The exponent depends on how many vertices must be removed to make all perfect matchings have equal weight. |
+| [Birkhoff graph](research/birkhoff.md) · [English PDF](research/output/pdf/birkhoff.pdf) | Check the [weighted sum](tasks/EM-25.md) and the [stronger bound](research/birkhoff-quant.md) separately. When can [two opposite terms](tasks/EM-24.md) defeat a fixed determinant test? |
 | [Hitting walks](research/walks.md) · [English PDF](research/output/pdf/walks.pdf) | Try [two choices of base](tasks/EM-23.md) or the joint rank proof for several coefficients. |
 | [Skew corners and matching extensions](research/skew.md) · [English PDF](research/output/pdf/skew.pdf) | [Two four-point sets](tasks/EM-22.md), a matching count and a rank bound whose exponent is sharp. |
 | [One extra row and column](research/layered.md) · [English PDF](research/output/pdf/layered.pdf) | Try the [odd ring](tasks/EM-20.md) with no setup or [check a rank bound](tasks/EM-21.md). Many disjoint walks in cost layers suffice for a matching extension. |
@@ -112,6 +114,7 @@ $$|M\cap R|=r\,?$$
 
 **以下均为待独立复核的研究草稿。** 想从一个具体问题开始，可以挑一项。
 
+- **分头审一份证明。** [EM-25](tasks/EM-25.md#中文) 复核 Birkhoff 图上 [Coregliano 和 Jeronimo 猜想 1.6](https://arxiv.org/pdf/2007.05841#page=4) 的候选证明。[英文稿](research/output/pdf/birkhoff.pdf)也解释了一个边标号变体与行列式相消的关系。可以先试试[六行小题](tasks/EM-24.md#中文)。
 - **手算小题。** [EM-22](tasks/EM-22.md#中文) 只有四个点。一人直接数匹配，另一人算矩阵。
 - **复核证明。** [EM-23](tasks/EM-23.md#中文) 检查更换零费用基准的步骤。[新稿](research/walks.md)给出流量的五次上界。小割和有解仍可能同时出现。
 - **攻开放问题。** [EM-04](tasks/EM-04.md#中文) 问三种改变量时，如何找到两条未知的斜边。能推翻一个尝试的反例也值得记录。
@@ -125,6 +128,7 @@ $$|M\cap R|=r\,?$$
 | [非二分图上的局部关系](research/solid.md) · [English PDF](research/output/pdf/solid.pdf) | 在 Birkhoff–von Neumann 图上，限制改变量的种数。只算秩会漏掉什么？[试试 24 个排列](tasks/EM-18.md#中文)。 |
 | [固定两条边的模 3 猜想](research/two-pins.md) | 两条必选边足以确定匹配的余数吗？可以[一人试证明，一人核对 SAT 编码](tasks/EM-17.md#中文)。更大规模仍然开放。 |
 | [一般图的删点算法](research/holes.md) · [English PDF](research/output/pdf/holes.pdf) | 原来用不上的边会变成必选边吗？可以[试八环](tasks/EM-15.md#中文)或[复核证明](tasks/EM-16.md#中文)。多项式次数依赖删去多少个点才能让余图所有完美匹配同权。 |
+| [Birkhoff 图](research/birkhoff.md) · [English PDF](research/output/pdf/birkhoff.pdf) | [加权求和](tasks/EM-25.md#中文)和[定量加强](research/birkhoff-quant.md)可以单独检查。什么情况下[两个异号项](tasks/EM-24.md#中文)就能让一组行列式检测失效？ |
 | [截住指定权值的游走](research/walks.md) · [English PDF](research/output/pdf/walks.pdf) | 试试[两组基准匹配](tasks/EM-23.md#中文)，或检查同时控制多个系数的秩证明。 |
 | [斜角与匹配扩展](research/skew.md) · [English PDF](research/output/pdf/skew.pdf) | 从[两组四个点](tasks/EM-22.md#中文)出发，看看为什么二次秩界的指数不能再降。 |
 | [多一行、一列的精确匹配](research/layered.md) · [English PDF](research/output/pdf/layered.pdf) | 不用安装就能玩的[奇数环](tasks/EM-20.md#中文)，以及[秩界复核](tasks/EM-21.md#中文)。费用分层后，足够多条不交路径保证可以扩展匹配。 |

@@ -1,0 +1,660 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{526873}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Independent sets in the Birkhoff graph and balanced cycles}]{hyperref}
+\setlength{\emergencystretch}{1em}\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 15 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Independent sets in the Birkhoff graph and balanced cycles}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{accent}\fontsize{15}{17}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\pic}[3]{\par\nobreak\IfFileExists{tmp/pdfs/#1.pdf}{\centerline{\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}}}{}\nobreak
+{\small\color{muted}#3\par}}
+\newcommand{\gr}{\Gamma}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wn}{\operatorname{ord}}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\RR}{\mathbf R}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13.2}{13.2}{8.6}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{13.2}{18.8}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\ch}[1]{\chi^\lambda((#1))}
+\newcommand{\sd}{\sigma^{-1}\pi}
+\newcommand{\ts}{\textstyle}
+{\fontsize{24}{28}\selectfont\bfseries Independent sets in the Birkhoff graph\\
+and balanced cycles of length $0\bmod 4$\par}
+\vspace{6pt}
+Two permutations are adjacent in the Birkhoff graph $B_n$ if their quotient
+has just one nontrivial cycle. Equivalently, the corresponding perfect
+matchings of $K_{n,n}$ differ on one simple cycle. Write $\alpha(B_n)$ for
+the maximum size of an independent set.
+
+\claim{Theorem A}
+For some absolute $\eta>0$ and all sufficiently large $n$,
+\[
+                \alpha(B_n)\le n!\,2^{-n}\exp(-\eta\sqrt n).
+\]
+In particular, $\chi(B_n)\ge 2^n\exp(\eta\sqrt n)$ for the chromatic number.
+
+\claim{Theorem B}
+Label the edges of $K_{n,n}$ in any abelian group. Suppose no simple cycle
+of length divisible by four has zero alternating sum. Let $w(\pi)$ be the
+sum of the labels of the matching $\pi$. For independent uniform
+$\pi,\sigma\in S_n$, and the same range of $n$,
+\[
+          \PP\big(w(\pi)=w(\sigma)\big)
+                \le 2^{-n}\exp(-\eta\sqrt n).
+\]
+In particular there are at least $2^n\exp(\eta\sqrt n)$ distinct sums.
+
+\sect{How to read the argument}
+Pages 2--4 develop common identities. Pages 5--6 give a short proof with
+$O_C(C^{-n})$ in place of $2^{-n}\exp(-\eta\sqrt n)$ for every $1<C<2$.
+This already implies \href{https://arxiv.org/pdf/2007.05841#page=4}
+{Conjecture 1.6 of Coregliano and Jeronimo}. Pages 7--12 prove the stronger
+bounds directly. Pages 13--15 discuss consequences and checks.
+
+The motivation is \href{https://chaoxu.prof/pages/open-problems.html}
+{Chao Xu's Problem 1}, deterministic Exact Matching. Theorem B explains
+a limitation of some fixed determinant tests. The general algorithmic
+question remains open. Both proofs await independent review.
+
+\newpage
+\sect{1 \quad A probability distribution on partitions}
+
+We start with odd $n$ in A and even $n$ in B. Write $p$ for the density of
+a nonempty independent set in A, or for the collision probability in B.
+In A, choose $\pi,\sigma$ independently and uniformly in the set.
+In B, condition two uniform permutations on $w(\pi)=w(\sigma)$. All
+expectations below use the indicated sampling unless specified otherwise.
+
+Let $\theta=\sd$. For $\lambda\vdash n$, let $\chi^\lambda$ be the
+irreducible character of $S_n$ indexed by $\lambda$, and $f^\lambda$ its
+dimension. Put
+\[
+ X_\lambda=\EE\chi^\lambda(\theta),\qquad
+ \Pi_\lambda=p f^\lambda X_\lambda.
+\]
+The coefficients $X_\lambda$ are nonnegative. Conditional on the common
+class, the two permutations are independent with the same law. For a
+unitary representation the conditional expectation is the squared Frobenius
+norm of its mean matrix. The regular character gives
+\[
+ \sum_\lambda f^\lambda X_\lambda=n!\,\PP(\theta=1)=1/p .
+\]
+Thus $\Pi$ is a probability measure with $\Pi_{(n)}=p$.
+
+\claim{Missing classes}
+Write $(c)$ for a $c$-cycle with all other points fixed. For $2\le c\le n$
+of the same parity as $n$, the element $\theta$ cannot lie in that class.
+In B the alternating sum around the corresponding $2c$-cycle would be zero.
+Column orthogonality gives
+\[
+ \sum_{\lambda} X_\lambda \ch c=0,\qquad
+ \EE_\Pi\frac{\ch c}{f^\lambda}=0.                       \tag{1}
+\]
+For A, $\chi^{\lambda'}((c))=(-1)^{c-1}\ch c=\ch c$ for the transpose.
+We may combine each pair into a representative with $\lambda_1\ge\lambda'_1$,
+breaking ties arbitrarily and counting self-transposes once. Then
+$\Pi_{(n)}\ge p$. In B this operation would reverse the sign.
+
+\claim{The other parity}
+Fix the image of one row. In A one restriction has at least the original
+relative density. In B the original law of the sum is a mixture of translates
+of the smaller laws. Convexity of the squared norm gives a submatrix with
+collision probability at least $p$. A constant factor can be absorbed by
+reducing $\eta$.
+
+\newpage
+\sect{2 \quad Why long columns are rare in B}
+Write $F$ for the number of fixed points of $\theta$ and
+$(z)_j=z(z-1)\cdots(z-j+1)$. Let $f^{\lambda/\nu}$ count standard tableaux
+of a skew diagram, with value zero for invalid shapes. A single integer in
+the denominator of a skew shape denotes a row of that length.
+
+The action on ordered tuples of $m$ distinct points has character $(F)_m$.
+Branching, followed by twisting by the sign character for the second identity,
+gives, before combining any transpose pairs,
+\[
+ \EE(F)_m=\sum_\lambda f^{\lambda/(n-m)}X_\lambda,\qquad
+ \EE[\sg(\theta)(F)_m]=\sum_\lambda f^{\lambda/(n-m)}X_{\lambda'}.
+                                                               \tag{2}
+\]
+
+In B fix $m$ positions and their common images. On the remaining $b=n-m$
+rows and columns let $N_g$ be the signed number of permutations of sum $g$.
+Then
+\[
+  \sum_g |N_g|^2
+  =\EE_{\xi}\left|\det\big(\xi(w_{ij})\big)_{i,j=1}^b\right|^2\le b^b .
+\]
+Here $w_{ij}$ denotes an edge label. For a finite group the equality is
+Fourier orthogonality over uniform characters $\xi$. The bound is Hadamard's
+inequality. In general the labels generate a finitely generated abelian
+group. Reduce its free coordinates modulo a sufficiently large integer to
+preserve all relevant equalities of sums.
+
+There are $\binom nb^2$ choices of the remaining sets, $m!$ common
+bijections on the complement and $m!$ orderings of its positions. The
+common sign factors disappear in pairs. Dividing by $(n!)^2p$ gives
+\[
+       0\le\EE[\sg(\theta)(F)_m]\le b^b/((b!)^2p).             \tag{3}
+\]
+If $\lambda=(b,\mu)$, the multiplicity in (2) is $f^\mu$ and
+$f^\lambda\le\binom nb f^\mu$. By nonnegativity, for every fixed $d>0$,
+\[
+ \Pi\{\nu'_1\ge dn\}\le
+ \sum_{b\ge dn}\binom nb \frac{b^b}{(b!)^2}
+        =\exp(-\Omega_d(n\log n))                              \tag{4}
+\]
+for $0<d\le1$. This is where additivity enters the proof. A general coloring
+could use the two signs of permutations to separate every even exchange.
+
+\newpage
+\sect{3 \quad The contribution from the first row}
+Let $\ell=n-c$, $r=n-\lambda_1$, and $\mu=(\lambda_2,\lambda_3,\ldots)$.
+A removable ribbon is a connected skew diagram with no $2$-by-$2$ block
+whose removal leaves a partition. Group the terms for $\ch c$ by the
+topmost row of the ribbon. The contribution of row one is
+\[
+  U_\lambda(\ell)=
+       \sum_{i=0}^{r}(-1)^i\binom{\ell}{r-i} f^{\mu/(1^i)} .     \tag{5}
+\]
+When $\lambda_1>\ell$ this is the entire character, since leaving the top
+row intact would leave too many boxes.
+
+\claim{Derivation}
+Apply $c\,\partial/\partial p_c$ to the Jacobi--Trudi determinant
+$s_\lambda=\det(h_{\lambda_i-i+j})$, where $p_c$ is a power sum and
+$h_k$ is complete homogeneous, with $h_0=1$ and $h_k=0$ for $k<0$.
+Set $p_1=1$ and the other power sums to zero, then multiply by $\ell!$.
+By the Frobenius character formula this gives $\ch c$ for $c\ge2$.
+
+The derivative replaces one row at a time by the row with its index
+$\lambda_i-i$ decreased by $c$. Equal row indices give zero. Otherwise
+sort the indices back into decreasing order. A negative final part gives
+zero, and a valid move gives the dimension of the remaining diagram with
+the sign of the sorting permutation. In fact, if the row moves from $i$
+to $j$, each intermediate row $k$ from $i$ through $j-1$ now has length
+$\lambda_{k+1}-1$. This is exactly the ribbon rule with sign $(-1)^{j-i}$.
+
+Expand the differentiated first row. Its entry in column $i+1$ becomes
+$1/(\ell-r+i)!$, taking the reciprocal of a negative factorial as zero.
+The minor is the skew Jacobi--Trudi determinant of $\mu/(1^i)$, with
+value $f^{\mu/(1^i)}/(r-i)!$. This proves (5). \finish
+
+\claim{Monotonicity}
+The number $f^{\mu/(1^i)}$ counts standard tableaux of $\mu$ in which
+the smallest $i$ entries all lie in the first column. Hence it is
+nonincreasing in $i$. The case $i=0$ includes every tableau.
+
+\newpage
+\sect{4 \quad A short proof for every base below two}
+
+Suppose $p=O_{C_0}(C_0^{-n})$ fails for some $1<C_0<2$. Along an
+unbounded sequence we can assume $p\ge C_0^{-n}$. Reduce to the indicated
+parity as on page 2. In A retain only the larger sign class. These
+constant losses can be covered by first increasing $C_0$ slightly.
+
+Choose $C_0<C<2$. Among restrictions of the same size parity, maximize
+$p_s C^s$, where $s$ is the remaining size. In A fix any partial bijection,
+and in B take any square submatrix. The maximum tends to infinity, hence
+so does the selected size. Rename it $n$. Now $p\ge C^{-n}$, and for
+each even $m<n$,
+\[
+                        \EE(F)_m\le C^m.                         \tag{6}
+\]
+Indeed, in A the probability of any images of a fixed ordered $m$-tuple
+is at most $C^m/(n)_m$, bounding also its collision probability.
+In B uniform permutations agree there with probability $1/(n)_m$,
+after which the probability of equal sums is at most $pC^m$.
+Sum over the $(n)_m$ tuples.
+
+For A combine transpose pairs in (1). Before combining,
+$X_{\lambda'}=X_\lambda$ since the relative sign is positive. In B
+discard shapes with $\lambda_1<\lambda'_1$. For fixed even $\ell$,
+a contribution to (1) with $c=n-\ell$ requires
+$\lambda_1+\lambda'_1-1\ge n-\ell$. Thus the discarded contribution in
+absolute value is at most $\Pi\{\lambda'_1\ge n/3\}/p=o(1)$ by (4).
+
+For the retained potential contributors,
+$r\le(n+\ell-1)/2$ and $\mu_1\le\ell+1$ when $\mu$ is nonempty.
+For each $r$ choose the largest even $m\le\min(2r,n-\ell-1)$.
+Then $m\ge r$ for large $n$, and $m=2r-O_\ell(1)$.
+The skew shape after removing $n-m$ initial boxes of the top row has
+that row separated from $\mu$ in columns. Its multiplicity is exactly
+$\binom mr f^\mu$. Equations (2) and (6) therefore give
+\[
+ \sum_{\mu} f^\mu X_{(n-r,\mu)}
+ \le 2C^m/\binom mr=O_\ell\big((r+1)(C/2)^{2r}\big),             \tag{7}
+\]
+summing over these shapes. The factor two covers the combination in A.
+
+\newpage
+\sect{5 \quad An even weighted sum}
+Pass to a common subsequence on which every fixed tail $\mu$ has
+$X_{(n-|\mu|,\mu)}\to x_\mu$. The limits are nonnegative,
+$x_\varnothing\ge1$, and
+\[
+                  \sum_{\mu\vdash r} f^\mu x_\mu
+                  \le 2C^{2r}/\binom{2r}r.
+\]
+For fixed $r$ the same argument with $m=2r$ applies to all tails once
+$n$ is large. These bounds also justify the diagonal subsequence.
+
+For fixed even $\ell$ every retained potential contributor has
+$\lambda_1>\ell$ eventually. Equation (5) is bounded by $2^\ell f^\mu$
+in absolute value. Thus (7) controls the tail uniformly in $n$. Taking
+limits in (1) gives for each even $\ell\ge0$
+\[
+       0=\sum_{r\ge0}\sum_{\mu\vdash r} x_\mu
+              \sum_{i=0}^r(-1)^i\binom{\ell}{r-i} f^{\mu/(1^i)}.
+\]
+
+\claim{Choice of weights}
+Multiply by $\ell\,2^{-\ell}$ and sum over even $\ell$. The coefficient
+of the binomial transform is
+\[
+ w_j=\sum_{\ell\ {\rm even}}\ell\,2^{-\ell}\binom\ell j
+        =2j+1+\frac{(-1)^j(2j-1)}{3^{j+2}} .                   \tag{8}
+\]
+Apply $x\,d/dx$ to $x^j/(1-x)^{j+1}$ and average at $x=\pm1/2$.
+We have $w_0=8/9$ and $w_{j+1}-w_j>1$. The sum of absolute values
+is finite by $w_j=O(j+1)$ and the exponential decay of the weighted
+tail in $r$. We obtain
+\[
+        0=\sum_{r\ge0}\sum_{\mu\vdash r} x_\mu
+                \sum_{i=0}^r(-1)^i w_{r-i} f^{\mu/(1^i)}.
+\]
+
+The factors in the inner sum are nonincreasing and nonnegative before
+the alternating signs. Every inner sum is nonnegative. The empty tail
+contributes at least $8/9$, a contradiction. This proves both claims
+with $O_C(C^{-n})$ for each $1<C<2$. \finish
+
+\newpage
+\sect{6 \quad Quantitative proof. Diagram coordinates}
+We restart from (1)--(5), without a density increment. The first step is
+to show that shapes with a linear row or column carry very little mass.
+Then a truncated version of (8) pays for the remaining errors.
+
+Let $L=\lambda'_1$ and let $D$ denote the number of diagonal boxes.
+For $1\le i\le D$ write $a_i=\lambda_i-i$, $b_i=\lambda'_i-i$ and
+$\beta_i=b_i+1$. Thus $D\le\sqrt n$ and $\sum_i(a_i+\beta_i)=n$.
+With $l_i=\lambda_i+L-i$ for $1\le i\le L$ and
+$\Delta(t)=\prod_{i<j}(t_i-t_j)$, the two dimension formulas we use are
+\[
+ f^\lambda=n!\frac{\Delta(l)}{\prod_i l_i!}
+     =n!\frac{\Delta(a)\Delta(b)}
+      {\prod_i a_i! b_i!\ \prod_{i,j}(a_i+b_j+1)}.               \tag{9}
+\]
+For the first equality multiply row $i$ of the specialized Jacobi--Trudi
+determinant by $l_i!$. The columns now consist of monic falling factorials
+of degrees $L-1$ down to zero, giving the Vandermonde determinant.
+
+To see the second equality, start with $0,\ldots,L-1$. Delete
+$h_i=L-\beta_i$ and insert $L+a_i$ for $1\le i\le D$ to get the set of
+$l_i$. Indeed $\lambda_k-k>-\beta_i$ if $k\le\lambda'_i$ and is strictly
+smaller otherwise. This identifies all missing positions.
+
+Initially the absolute Vandermonde divided by the factorial product is
+one. Deletion multiplies it by $\Delta(b)/\prod b_i!$ since the distances
+from $h_i$ to the other original points multiply to $h_i!b_i!$ and each
+distance between deleted points should be removed only once. The product
+of distances from $L+a_i$ to the full original set is $(L+a_i)!/a_i!$.
+Divide out the distances to deleted points and include the distances
+between inserted points. This proves (9).
+
+\claim{Exceptional shapes}
+In A fold as on page 2. In B call $\lambda'_1\ge n/8$ exceptional.
+By (4) the exceptional mass is $\exp(-\Omega(n\log n))$. No shape in A
+is exceptional.
+
+\newpage
+\sect{7 \quad A short cycle}
+Put $M=\max(\lambda_1,\lambda'_1)$, $m=\max(M,n/4)$, and
+$T_\lambda(c)=(n)_c\ch c/f^\lambda$. Uniformly for $2\le c\le \sqrt n$,
+\[
+ T_\lambda(c)=
+       \sum_{i=1}^D \big(a_i^c-(-\beta_i)^c\big)+O(c^2/n)m^c.   \tag{10}
+\]
+We give the details because the range of $c$ affects the final exponent.
+
+\claim{Coefficient formula}
+By the row moves on page 4 and the first equality of (9), including
+the sorting sign,
+\[
+ T_\lambda(c)=\sum_{i=1}^L(l_i)_c\prod_{j\ne i}
+                  \frac{l_i-l_j-c}{l_i-l_j}
+   =-\frac1c[z^{-1}]\,(z)_c\prod_{i=1}^L\frac{z-l_i-c}{z-l_i}.
+\]
+The sum of finite residues gives the coefficient at infinity. Invalid
+moves vanish. Translation by $L$ preserves this coefficient, and the
+product for the empty diagram telescopes against $(z+L)_c$ to give
+$(z)_c$. The substitutions on page 7 now yield
+\[
+ T_\lambda(c)=-\frac1c[z^{-1}]\,(z)_c
+      \prod_{i=1}^D(1-cR_i(z)),\qquad
+ R_i(z)=\frac{a_i+\beta_i}{(z-a_i)(z+\beta_i-c)}.                \tag{11}
+\]
+
+\claim{Linear terms}
+Set $s_i=a_i+\beta_i$. For $h\ge2$ we have
+$|[z^{-h}]R_i|\le6s_i m^{h-2}$. When $s_i\ge m/2$ the poles are
+separated by at least $m/3$, so use partial fractions. Otherwise both
+poles have modulus at most $m/2$ and $(h-1)2^{2-h}\le2$. Here and
+below $n$ is large enough that $c\le m/6$.
+
+The coefficient of $z^{c-t}$ in $(z)_c$ has modulus at most
+$(c^2/2)^t/t!$. Replacing $(z)_c$ by $z^c$ in terms with one $R_i$
+thus costs at most $6nm^{c-1}(e^{c^2/(2m)}-1)$. Next replace $R_i$ by
+$R_i^0=s_i/((z-a_i)(z+\beta_i))$. Since $R_i-R_i^0=cR_i/(z+\beta_i)$,
+this costs at most $6c(c-1)nm^{c-2}$. The resulting coefficient
+$[z^{-c-1}]R_i^0$ is $a_i^c-(-\beta_i)^c$.
+
+\newpage
+\sect{8 \quad The mass of long rows and columns}
+
+\claim{Higher terms of (11)}
+For $j\ge2$, the number of ways to split $c+1-t$ into $j$ ordered
+parts each at least two is at most $\binom{c-j}{j-1}$. There are no
+terms when $2j>c+1$. Use $\sum s_i=n$ and multiply the coefficient
+bounds on page 8. All terms involving $j$ factors $R_i$ contribute at most
+\[
+ c^{j-1}\frac{(6n)^j}{j!}\binom{c-j}{j-1}
+                m^{c+1-2j}e^{c^2/(2m)}
+\]
+in absolute value. After division by $m^c$ this sums to at most
+\[
+              e^2\sum_{j\ge2}
+              \frac{24^j (c^2/m)^{j-1}}{j!(j-1)!}
+                    =O(c^2/n)
+\]
+since $n/m\le4$ and $c^2/m\le4$. This proves (10). \finish
+
+\claim{A sign at one length}
+Choose $c=\delta\sqrt n+O(1)$ of the prescribed parity for sufficiently
+small fixed $\delta>0$. Make the error in (10) at most $m^c/8$.
+All shapes satisfy $|T_\lambda(c)|\le5m^c$ since $\sum_i s_i=n$.
+Outside the exceptional set, when $M\ge n/4$,
+\[
+                         T_\lambda(c)\ge M^c/2.
+\]
+Indeed in A the powers add, with a base at least $M-1$. In B all
+$\beta_i<n/8$, so the negative part of the main term is bounded by
+$n(n/8)^{c-1}$ while $a_1=M-1$. In either case $(1-1/M)^c=1-o(1)$.
+
+Now $\EE_\Pi T_\lambda(c)=0$ by (1). Writing $E$ for the exceptional set,
+\[
+ \tfrac12(n/3)^c\Pi(\{M\ge n/3\}\setminus E)
+          \le 5(n/4)^c+5n^c\Pi(E).
+\]
+As $\Pi(E)\le e^{-\Omega(n\log n)}$, some absolute $\gamma>0$ satisfies
+\[
+                  \Pi\{M\ge n/3\}\le e^{-\gamma\sqrt n}.         \tag{12}
+\]
+
+\newpage
+\sect{9 \quad Long cycles. The top row}
+
+Fix $A>0$ with $4A^2<\gamma/2$, and let $W=A n^{3/4}$. Define
+\[
+ \Psi_\lambda=\sum_{\substack{2\le\ell\le n-W\\ \ell\ {\rm even}}}
+           \ell\,2^{-\ell}\ch{n-\ell}.
+\]
+We have $\Psi_{(n)}\ge1/2$, and $|\Psi_\lambda|/f^\lambda\le 2$.
+This last bound handles the exceptional set. Outside it, let
+$\Psi_{\lambda,1}$ be the first-row contribution. By (5) this is
+\[
+ \sum_{i=0}^r(-1)^i w_{r-i}^* f^{\mu/(1^i)},\qquad
+ w_j^*=\sum_{\substack{2\le\ell\le n-W\\ \ell\ {\rm even}}}
+                 \ell\,2^{-\ell}\binom\ell j.
+\]
+
+\claim{When $r\le n/2-W$}
+Uniformly for $j\le r$, the tail $w_j-w_j^*$ in (8) is $o(1)$.
+For $n-W<\ell\le2n$ the binomial tail bound gives
+\[
+  2^{-\ell}\binom\ell j
+       \le e^{-(\ell-2j)^2/(2\ell)}
+       \le e^{-W^2/(4n)} .
+\]
+For $\ell>2n$ use $e^{-\ell/8}$ instead. Multiply by $\ell$ and sum.
+Thus $w_j^*$ is increasing in this range and $\Psi_{\lambda,1}\ge0$.
+
+\claim{When $|r-n/2|\le W$}
+By $w_j^*\le w_j$, $|\Psi_{\lambda,1}|\le O(n^2)f^\mu$.
+Set $h=n-r\ge n/3$. The hook formula and the opposite order of
+$\mu'_j$ and $1/(h-j+1)$ give
+\[
+ \frac{f^\mu}{f^\lambda}
+ =\binom nr^{-1}\prod_{j=1}^h\left(1+\frac{\mu'_j}{h-j+1}\right)
+ \le \binom nr^{-1}\exp\left(\frac rh\sum_{j=1}^h\frac1j\right).
+\]
+Write $H(t)=-t\log t-(1-t)\log(1-t)$. A binomial law with mean $r$
+has a mode at $r$, so $\binom nr\ge e^{nH(r/n)}/(n+1)$, and
+$\log 2-H(t)\le(2t-1)^2$ by $\log x\le x-1$. Thus the normalized
+loss is at most $2^{-n}\exp(4W^2/n+O(\log n))$. Multiply by (12).
+Its expectation is at most $2^{-n}e^{-\Omega(\sqrt n)}$.
+
+\newpage
+\sect{10 \quad Long cycles. The remaining ribbons}
+Consider a valid move of length $c=n-\ell\ge W$ starting in row $i$,
+leaving a diagram $\tau$. Assume $i\ge2$, or $i=1$ with
+$\lambda_1<n/2-W$. We claim
+\[
+                      2^c f^\tau/f^\lambda
+                          \le e^{-\Omega_A(\sqrt n)} .          \tag{13}
+\]
+\pic{ribbons}{.93}{Three moves of length five in $(9,6,5,3,3,2,1)$.
+The marked boxes form the ribbon. Below each diagram is the change of
+the row coordinate $\lambda_i-i$.}
+
+\claim{A single arm or leg shortens}
+A move between nonnegative coordinates changes one arm $u=a_i$.
+By (9),
+\[
+ \frac{f^\tau}{f^\lambda}
+ =\frac{(u)_c}{(n)_c}
+    \prod_{j\ne i}\frac{|u-c-a_j|}{|u-a_j|}
+    \prod_j\frac{u+b_j+1}{u-c+b_j+1}.
+\]
+For a move between negative coordinates the missing positions on page 7
+show that a leg shortens. Exchange $a,b$ in the formula. In both cases
+$u\le n/2$. For arms this follows from the condition on $i$. For legs use
+$\lambda'_1\le\lambda_1$ and $\lambda_1+\lambda'_1\le n+1$ in A,
+and $\lambda'_1<n/8$ in B. Thus
+\[
+ 2^c\frac{(u)_c}{(n)_c}\le\prod_{t=0}^{c-1}
+          \left(1-\frac{t}{n-t}\right)\le e^{-c(c-1)/(2n)}.
+\]
+If $u\le n/4$ we also have $2^{-c}$ as an upper bound. When $u\le n/4$
+or $c\ge n/10$ this absorbs even the crude bound $(2n)^{2\sqrt n}$ for
+the two products, since $W\gg\sqrt n\log n$.
+
+\newpage
+\sect{11 \quad Crossing zero and completing the proof}
+For the remaining single-coordinate moves, $u>n/4$ and $c<n/10$.
+At most eight coordinates of the same type are at least $n/8$, costing
+at most $(2n)^8$. The smaller ones are below $u-c$ and contribute
+factors at most one. Opposite coordinates cost at most
+$(1+7c/n)^{\sqrt n}$. The logarithmic cost is
+$O(\log n+c/\sqrt n)=o(c^2/n)$, proving (13) for these moves.
+
+\claim{An arm and a leg disappear}
+Crossing zero deletes an arm $a$ and a leg $b$, where $c=a+b+1$.
+Writing $\mathcal A,\mathcal B$ for the two original coordinate sets, (9) gives
+\[
+ \frac{f^\tau}{f^\lambda}
+ =\frac{c\,a!\,b!}{(n)_c}
+   \prod_{u\in\mathcal A\setminus\{a\}}\frac{u+b+1}{|u-a|}
+   \prod_{v\in\mathcal B\setminus\{b\}}\frac{a+v+1}{|v-b|}
+ \le\frac{(2n)^{2\sqrt n}}{\binom nc\binom{c-1}a}.
+\]
+For $c\le2n/3$, $H(t)/t$ decreases and $H(2/3)/(2/3)>\log 2$.
+Hence $\binom nc\ge 2^c e^{\Omega(c)}/(n+1)$, proving (13).
+
+If $i\ge2$, then $c\le n-\lambda_1$. In A we also have
+$c\le 2\lambda_1$, hence $c\le 2n/3$. In B, when $\lambda_1<n/3$,
+use $c\le\lambda_1+\lambda'_1-1$ instead.
+
+Thus $c>2n/3$ requires $i=1$ and $\lambda_1<n/2-W$. Both $a,b$
+are at most $n/2-W$. Put $s=n-c$. Then $2W-1\le s<n/3$ and
+$|a-b|\le s+1$. The entropy bound from page 10 gives
+\[
+ \log\binom ns\ge s\log(n/s)\ge s\log 3,\quad
+ \log\frac{2^c}{\binom{c-1}a}\le O(\log n)+\frac{(s+1)^2}{c-1}.
+\]
+The last fraction is at most $(1/2+o(1))s$, proving (13).
+
+Each normalized remaining term costs $\ell\,2^{-n}$ times (13).
+There are at most $n^2$ choices of length and row. Together with page 10
+and (1) we get
+\[
+ 0=\EE_\Pi\,\Psi_\lambda/f^\lambda
+       \ge p/2-2^{-n}e^{-\Omega_A(\sqrt n)}.
+\]
+This proves Theorems A and B. \finish
+
+\newpage
+\sect{12 \quad A finite bound with a long witness}
+Here is a separate estimate that avoids unspecified constants. Suppose
+the sums of full matchings use at most $R$ values. Let $N$ be the largest
+even integer at most $n$. If
+\[
+                        N-2\log_2R\ge64 ,
+\]
+then some balanced simple cycle has length divisible by four and at least
+$2(N-2\log_2R)$. This assertion allows shorter balanced cycles as well.
+
+\claim{Proof}
+Any $N$-square submatrix still has at most $R$ sums, by extending with
+a fixed complement. Its collision probability is at least $1/R$.
+Maximize $p_m 2^{m/2}$ over its even square submatrices, where $p_m$
+is collision probability. Thus $m\ge N-2\log_2R$, $p_m\ge2^{-m/2}$,
+and (6) holds with $C=\sqrt2$.
+
+An $m$-cycle has nonzero character only on hooks $(m-j,1^j)$, with
+value $(-1)^j$. Denote the corresponding $X_\lambda$ by $H_j$.
+Here $H_0=1$. Taking two fixed points in (2) gives $H_1\le(2-1)/2=1/2$.
+For odd $3\le j\le(m-4)/2$, take $2j+2$ fixed points. The remaining
+part of the first row is separated from the column, hence
+\[
+                      H_j\le 2^{j+1}/\binom{2j+2}j .
+\]
+The first bound is $2/7$. The ratio at step two is
+$(j+1)(j+4)/((2j+3)(2j+5))<1/3$, giving a sum at most $3/7$.
+
+The other odd $j$ have $b=j+1\ge m/2$. By (3) with $m-b$ fixed
+points and $b!\ge(b/e)^b$, their sum is at most
+\[
+  \sum_{b\ge m/2}^{m}2^{m/2}(e^2/b)^b
+                   \le m(30/m)^{m/2}<1/14 .
+\]
+Thus $\sum_j(-1)^jH_j>0$. By column orthogonality there are two equal
+sums differing by an $m$-cycle. The corresponding $2m$-cycle has the
+claimed length. \finish
+
+\newpage
+\sect{13 \quad A limitation of fixed determinant tests}
+Fix a target of $r$ red edges in an $n$-square bipartite graph.
+A test places a fixed nonzero factor times $z^{[ij\ {\rm red}]}$
+on each present edge and zero on absent edges. A factor may depend on
+$n,r,i,j$ and that edge's color, and lies in the multiplicative group of
+a field, possibly a rational function field. Accept if at least one test
+has a nonzero coefficient of $z^r$ in its determinant.
+
+Let $m=\min(r,n-r)$ and $k=n-m$. Call the color required $m$ times
+the minority color, choosing red in a tie. Use the majority factors on
+the first $k$ rows and columns. Record a permutation's products jointly
+across the tests, using the direct product group. If there are $R$ possible
+joint values, correctness on all inputs requires, for large $k$,
+\[
+                          R\ge 2^k e^{\eta\sqrt k}.
+\]
+Indeed, if the bound fails, the collision probability is at least $1/R$.
+Theorem B supplies a balanced cycle of length divisible by four. Extend
+its two alternating matchings by the same complement. This gives two
+permutations of opposite signs with identical joint products.
+
+On the complete board use the majority color exactly on their union,
+and the minority color everywhere else. A target matching must use the
+majority color on all first $k$ rows. These allow exactly the two chosen
+prefixes. Each has $m!$ completions. Pair terms with the same suffix.
+All target coefficients vanish, including in characteristic two.
+
+If we delete the off-diagonal edges in the last $m$-square block there
+are just two solutions. Every nonempty set $S$ on either side still has
+at least $\min(n,|S|+k)$ neighbors. A set meeting the first block sees the
+whole other side, and a set in the last block sees the first block and
+its own diagonal partners.
+
+\claim{Scope}
+Polynomially many products per test force $\Omega(n/\log n)$ tests.
+This includes signed monomials with polynomially bounded exponents.
+Low-degree polynomials can have many products. The argument leaves
+input-dependent factors open. The target in this construction is an
+extreme value, decidable by optimization alone.
+
+\newpage
+\sect{14 \quad A six-row check}
+Index rows and columns from zero. Use the two factors $t^{ij}$ and
+$t^{ij^2}$ in separate tests, with the same red marker $z$. Each of
+the two highlighted permutations uses exactly one red edge.
+
+\pic{birkhoff-pair}{1}{Each cell is a blue (B) or red (R) edge.
+The two permutations differ on one eight-cycle. Their joint exponents
+on all six rows are $(50,200)$, so the two target coefficients vanish.}
+
+The blue prefixes are $(0,2,4,1,3)$ and $(1,0,4,3,2)$. Every solution
+uses the last red row, leaving only blue choices in the first five rows.
+Those choices force the last column for the last row.
+
+\sect{15 \quad Sources and independent checks to try}
+\href{https://arxiv.org/abs/1702.05773}{Kane, Lovett and Rao}
+introduced the representation-theoretic approach and the link to grid
+codes. \href{https://arxiv.org/abs/2007.05841}{Coregliano and Jeronimo}
+obtained the $1.97$ bound in Theorem 1.3 and proposed Conjecture 1.6.
+We use their framework of missing cycles and fixed-point constraints.
+For background see their Section 3, the
+\href{https://www.symmetricfunctions.com/schur.htm}{Schur function identities}
+and the \href{https://www.symmetricfunctions.com/murnaghanNakayama.htm}
+{ribbon rule}.
+
+\href{https://github.com/fermionoid/deterministic-exact-matching/tree/main/research}
+{The companion code} uses standard Python. The script
+\texttt{verify\_birkhoff.py} compares connected skew diagrams and row
+moves on 3,505 partitions through size 21. The series calculation in
+\texttt{check\_characters.py} covers 24,164 values through size 18 and
+larger samples. The board, moment and weight tests are in
+\texttt{test\_birkhoff.py}.
+
+These are internal finite checks. They cannot certify the asymptotic
+bounds or establish priority. Reviewers can check pages 2--6 and
+pages 7--12 separately, with pages 2--4 as common input.
+\end{document}
