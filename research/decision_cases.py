@@ -1,0 +1,255 @@
+"""Deterministic graphs for the general Exact Matching decision test.
+
+The command-line examples are literal red and blue graphs. Some are generated
+from short weighted descriptions by replacing each edge with an odd path.
+"""
+
+from random import Random
+
+
+def lift(n, arcs, padding=0):
+    """Encode signed weights as a shift of the red count on disjoint paths."""
+    edges = []
+    shift = 0
+    N = n
+    for u, v, d in arcs:
+        q = max(0, -d, d - 1) + (padding if not d else 0)
+        path = [u] + list(range(N, N + 2 * q)) + [v]
+        N += 2 * q
+        shift += max(0, -d)
+        for i, (a, b) in enumerate(zip(path, path[1:])):
+            red = int((d > 0 and not i % 2 and i // 2 < d) or (d < 0 and i % 2 and i // 2 < -d))
+            edges.append((a, b, red))
+    return N, tuple(edges), shift
+
+
+BOARD = (
+    (0, None, -5, -1, None, -1, None),
+    (-1, 0, 2, None, 2, None, None),
+    (3, 3, 0, -5, -1, -1, -5),
+    (3, -5, 3, 0, -1, 3, -5),
+    (None, -5, 3, -1, 0, None, None),
+    (-5, 3, None, None, 3, 0, -5),
+    (None, None, -5, -1, -5, None, 0),
+)
+
+
+def board_graph(board):
+    return [
+        (i, j + len(board), w)
+        for i, r in enumerate(board)
+        for j, w in enumerate(r)
+        if w is not None
+    ]
+
+
+def rare():
+    n, E, k = lift(14, board_graph(BOARD), 4)
+    return dict(n=n, edges=E, r=k)
+
+
+def triple_blocks(q=4):
+    n = q * 3
+    return [[0 if i == j else 6 if i // 3 == j // 3 else 1 for j in range(n)] for i in range(n)]
+
+
+def petstar(m=6):
+    E = []
+    for a in range(m):
+        z = 9 * a
+        for i in range(5):
+            for x, y, r in [(i, (i + 1) % 5, 1), (i, i + 5, 0), (5 + i, 5 + (i + 2) % 5, 0)]:
+                if y == 9 or x == 9:
+                    v = z + x + y - 9
+                    for b in range(m):
+                        E.append((v, 9 * m + b, 0))
+                else:
+                    E.append((z + x, z + y, r))
+    return dict(n=10 * m, r=m - 1 + (m % 2), edges=E)
+
+
+def pet(m=6, connect=False):
+    edges = []
+    for j in range(m):
+        p = j * 10
+        for i in range(5):
+            edges.extend(
+                [
+                    (p + i, p + (i + 1) % 5, 1),
+                    (p + i, p + 5 + i, 0),
+                    (p + 5 + i, p + 5 + (i + 2) % 5, 0),
+                ]
+            )
+    if connect:
+        for j in range(m - 1):
+            p = j * 10
+            edges.remove((p + 1, p + 6, 0))
+            edges.remove((p + 10, p + 15, 0))
+            edges.extend([(p + 1, p + 10, 0), (p + 6, p + 15, 0)])
+    return dict(n=m * 10, edges=edges, r=m - (m % 2 == 0))
+
+
+def grid(m=3):
+    n = m * m
+    d = n - 2
+    E = []
+    for i in range(n):
+        for j in range(n):
+            if i == j:
+                continue
+            if i // m == j // m:
+                w = 0
+            elif i % m == j % m:
+                w = 1
+            else:
+                continue
+            E.extend([(i, j + n, w), (i, j + n, w + d)])
+    return 2 * n, E, 1 + (n // 2) * d
+
+
+def stacked(i):
+    n, E, t = grid(3)
+    D = [47, 52, 61, 48, 46, 54, 58, 60][i // 6]
+    r = Random([0, 1, 3, 4, 5, 7][i % 6])
+    p = r.sample(range(n), n)
+    extra = [(x, y, w + D) for x, y, w in E]
+    return n, [(p[x], p[y], w) for x, y, w in E + extra], t + 4 * D
+
+
+def digit_grid(i, rows=3, cols=4):
+    # Rows and columns of the assignment graph both use the same rectangular grid.
+    # Candidate edges change exactly one coordinate. Assign a bit only for
+    # changing the first coordinate, then hide it behind independent higher digits.
+    r = Random(414590 + i)
+    n = rows * cols
+    q = n - 2
+    s = n // 2
+    t0 = 1 + q * s
+    H = max(t0, n * (q + 1) - t0) + 2 + r.randrange(6)
+    E = []
+    for a in range(n):
+        for b in range(n):
+            if a == b:
+                continue
+            if a // cols == b // cols:
+                z = 0
+            elif a % cols == b % cols:
+                z = 1
+            else:
+                continue
+            E.append((a, n + b, z + r.randrange(2) * q + r.randrange(2) * H))
+    p = r.sample(range(2 * n), 2 * n)
+    r.shuffle(E)
+    return 2 * n, [(p[x], p[y], w) for x, y, w in E], t0 + H * s, (q, H)
+
+
+def flip_digits(i, cols=3):
+    r = Random(98277 + i)
+    n = 3 * cols
+    q = n - 2
+    s = n // 2
+    target_low = 1 + q * s
+    high = max(target_low, n * (q + 1) - target_low) + 1 + r.randrange(5)
+    edges = []
+    for a in range(n):
+        for b in range(n):
+            if a == b:
+                continue
+            if a // cols == b // cols:
+                z = 0
+            elif a % cols == b % cols:
+                z = 1
+            else:
+                continue
+            shift = r.randrange(2)
+            edges.extend(((a, n + b, z + q * shift), (a, n + b, z + high + q * (1 - shift))))
+    p = r.sample(range(2 * n), 2 * n)
+    r.shuffle(edges)
+    return 2 * n, [(p[x], p[y], w) for x, y, w in edges], target_low + high * s, (q, high)
+
+
+def shifted(i, cols=3):
+    # Add costs at the vertices. Every perfect matching pays each shift once.
+    # An algorithm should be able to forget these even if the input has
+    # already encoded the prices in paths.
+    n, E, t, info = flip_digits([0, 3, 5, 9][i % 4], cols)
+    r = Random(41077 + i)
+    p = [r.randrange(4 + i % 3 * 6) for u in range(n)]
+    return n, [(a, b, v + p[a] + p[b]) for a, b, v in E], t + sum(p), info
+
+
+def ring(family, i):
+    r = Random(804201 + i)
+    n = r.randint(13, 43)
+    z = r.randint(1, 3)
+    a = r.randint(2, n - z - 1)
+    multiplicity = 1 if family in ("order", "simple") else r.choice([2, 2, 3])
+    if family == "circles":
+        n = r.randint(7, 21)
+        z = r.choice([1, 1, 2])
+        a = r.randint(2, n - z - 1)
+    if family == "blow":
+        n = r.randint(7, 17)
+        z = 1
+        a = r.randint(2, n - 2)
+    m = n * multiplicity
+    allowed = [
+        t
+        for t in range(4, min(n // z + 1, m - 1))
+        if (t * a - 1) // n + 1 > (a + z) * t // n and (t * a - 1) // n >= 1
+    ]
+    if not allowed:
+        return None
+    t = r.choice(allowed)
+    # Every perfect matching must have total column displacement 0 modulo n.
+    assert (-t * a) % n > z * t
+    E = []
+    for x in range(m):
+        for y in range(m):
+            residue = (y - x) % n
+            if residue == 0 or a <= residue <= a + z:
+                choose = family != "blow" or x == y or r.random() < 0.85
+                if choose:
+                    E.append((x, m + y, int(residue != 0)))
+    if family != "simple":
+        p = r.sample(range(2 * m), 2 * m)
+        E = [(p[x], p[y], z) for x, y, z in E]
+        r.shuffle(E)
+    return 2 * m, E, t, (n, multiplicity, a, z)
+
+
+def binary(weighted):
+    n, E, t = weighted[:3]
+    size, arcs, shift = lift(n, E)
+    return dict(n=size, r=t + shift, edges=arcs)
+
+
+def generate(name):
+    """All these inputs have independently known answers."""
+    if name == "rare":
+        return rare()
+    if name == "grid":
+        return binary(grid())
+    if name == "stacked":
+        return binary(stacked(0))
+    if name == "shifted":
+        return binary(shifted(0))
+    if name == "blocks":
+        return binary((24, board_graph(triple_blocks()), 43))
+    if name == "odd":
+        return petstar(5)
+    if name == "ring":
+        n, E, t, _ = ring("order", 1923)
+        return dict(n=n, edges=E, r=t)
+    raise ValueError(name)
+
+
+if __name__ == "__main__":
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "name", choices=["rare", "grid", "stacked", "shifted", "blocks", "odd", "ring"]
+    )
+    print(json.dumps(generate(parser.parse_args().name), separators=(",", ":")))

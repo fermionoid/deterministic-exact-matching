@@ -10,6 +10,12 @@
 
 [Problem and small-instance oracle](../README.md) · [Contributors and sources](../reviews/README.md) · [@NickGuAI’s proposal on the three-gain case](https://github.com/fermionoid/deterministic-exact-matching/pull/1)
 
+### The general decision problem
+
+[What the solver proves](decision.md) · [Solver](decision.py) · [Examples](decision_cases.py) · [Tests](test_decision.py) · [Checks](verify_decision.py)
+
+The polynomial probe can stop with `unknown`. The full decision procedure may need exponential search. [Section 9](decision.md#9-reproduction) gives the verification ranges and distinguishes full graph decisions from checks of individual filters.
+
 ### Algorithms and special cases
 
 | Notes | Claim and scope | How to check |
@@ -123,7 +129,8 @@ The general graph tests and the small-increment tests also use NetworkX. Run the
 
 ```sh
 python3 -m pip install 'networkx>=3,<4'
-python3 -m unittest -v test_cycle_step test_hexagon test_spread test_holes test_layered test_skew test_walks test_profiles test_gammoid test_cut_covers
+python3 -m unittest -v test_cycle_step test_hexagon test_spread test_holes test_layered test_skew test_walks test_profiles test_gammoid test_cut_covers test_decision
+python3 verify_decision.py
 python3 profiles.py
 python3 verify_profiles.py --extended
 python3 verify_gammoid.py
@@ -202,6 +209,12 @@ tectonic --outdir output/pdf unbounded.tex
 > 这里记录大家和各自的 AI 助手共同推进的数学研究，选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。这些材料由 AI 辅助整理，未经过同行评审，也未完成优先权核查。一般图上的原问题仍然开放。
 
 [题目与小图验证器](../README.md#中文) · [贡献者与来源](../reviews/README.md#中文) · [@NickGuAI 关于三种改变量的提案](https://github.com/fermionoid/deterministic-exact-matching/pull/1)
+
+### 一般图上的原题
+
+[原理和边界](decision.md) · [判定程序](decision.py) · [算例](decision_cases.py) · [测试](test_decision.py) · [复核](verify_decision.py)
+
+多项式时间的检查可能返回 `unknown`，完整判定过程最坏可能需要指数时间。[第 9 节](decision.md#9-reproduction)列出复算范围，并区分整张图的判定和单项判据的核对。
 
 ### 算法与特殊情形
 
@@ -316,7 +329,8 @@ python3 verify_bvn3.py
 
 ```sh
 python3 -m pip install 'networkx>=3,<4'
-python3 -m unittest -v test_cycle_step test_hexagon test_spread test_holes test_layered test_skew test_walks test_profiles test_gammoid test_cut_covers
+python3 -m unittest -v test_cycle_step test_hexagon test_spread test_holes test_layered test_skew test_walks test_profiles test_gammoid test_cut_covers test_decision
+python3 verify_decision.py
 python3 profiles.py
 python3 verify_profiles.py --extended
 python3 verify_gammoid.py

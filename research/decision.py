@@ -1,0 +1,1281 @@
+"""Exact Matching for loopless graphs with a separate polynomial probe.
+
+Each input edge is (u,v,color). The public entry point takes colors 0 and 1.
+A nonzero Pfaffian coefficient certifies existence. A zero never rules it out.
+In probe mode a remaining gap returns UNKNOWN. Exact mode branches on an
+unmatched vertex when the probe is inconclusive and can take exponential time.
+"""
+
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from functools import lru_cache
+from itertools import combinations, count
+from math import gcd, isqrt
+
+import networkx as nx
+
+
+@dataclass(frozen=True)
+class Edge:
+    u: int
+    v: int
+    value: int
+    ids: tuple
+
+    def other(self, x):
+        if x == self.u:
+            return self.v
+        if x == self.v:
+            return self.u
+        raise ValueError("not incident")
+
+
+def _edge(u, v, value, ids):
+    return Edge(min(u, v), max(u, v), value, tuple(sorted(ids)))
+
+
+def _dedup(arcs):
+    kept = {}
+    for e in arcs:
+        kept.setdefault((e.u, e.v, e.value), e)
+    return tuple(kept.values())
+
+
+def _without(V, E, e):
+    new = V - {e.u, e.v}
+    return new, tuple(f for f in E if f.u in new and f.v in new)
+
+
+def _incident(V, E):
+    adj = {v: [] for v in sorted(V)}
+    for e in E:
+        adj[e.u].append(e)
+        adj[e.v].append(e)
+    return adj
+
+
+def contract_paths(V, E, stats):
+    """Compress odd paths whose interior vertices have degree two.
+
+    The even-position edges form the default completion of an unused path.
+    Store that cost and its edge indices at one endpoint on every alternative
+    choice there. All new costs stay nonnegative and no global shift is needed.
+    """
+    adj = {v: [] for v in V}
+    for i, e in enumerate(E):
+        adj[e.u].append(i)
+        adj[e.v].append(i)
+    walked = set()
+    removed = set()
+    middle = set()
+    enabled = {}
+    defaults = defaultdict(list)
+    for u in sorted(V):
+        if len(adj[u]) == 2:
+            continue
+        for i in adj[u]:
+            if i in walked:
+                continue
+            path = []
+            v = u
+            j = i
+            while True:
+                path.append(j)
+                walked.add(j)
+                v = E[j].other(v)
+                if len(adj[v]) != 2:
+                    break
+                x, y = adj[v]
+                j = x if j != x else y
+            if v == u or len(path) == 1 or not len(path) % 2:
+                continue
+
+            def combine(steps):
+                return (
+                    sum(E[r].value for r in steps),
+                    tuple(a for r in steps for a in E[r].ids),
+                )
+
+            removed.update(path[1:])
+            for k in path:
+                middle.update([E[k].u, E[k].v])
+            middle.difference_update((u, v))
+            enabled[i] = _edge(u, v, *combine(path[::2]))
+            defaults[u].append((i, *combine(path[1::2])))
+    if not enabled:
+        return V, E
+    arcs = []
+    for k, e in enumerate(E):
+        if k in removed:
+            continue
+        e = enabled.get(k, e)
+        price = e.value
+        ids = list(e.ids)
+        for endpoint in [e.u, e.v]:
+            for match, fee, witness in defaults.get(endpoint, ()):
+                if match != k:
+                    price += fee
+                    ids.extend(witness)
+        arcs.append(_edge(e.u, e.v, price, ids))
+    stats["paths"] += len(enabled)
+    stats["path_vertices"] += len(middle)
+    return V - middle, _dedup(arcs)
+
+
+def reduce_graph(V, E, t, stats):
+    """Remove forced edges and merge the two neighbors of a degree-two site.
+
+    Each surviving edge stores exactly the original edges to emit if chosen.
+    At a vertex v with neighbors a,b the chosen external edge at a consumes
+    the old pair vb, and an external edge at b consumes va. No matching can
+    take both an external edge at a and one at b in this configuration.
+    """
+    fixed = []
+    while V:
+        if len(V) % 2 or t < 0:
+            return None
+        adj = _incident(V, E)
+        simple = {v: sorted({e.other(v) for e in inc}) for v, inc in adj.items()}
+        v = min(V, key=lambda x: (len(simple[x]), len(adj[x]), x))
+        if not adj[v]:
+            return None
+        if len(adj[v]) == 1:
+            f = adj[v][0]
+            fixed.extend(f.ids)
+            t -= f.value
+            V, E = _without(V, E, f)
+            stats["forced"] += 1
+            continue
+        if len(simple[v]) == 1:
+            # Multiple costs on a forced pair. Keep the pair, erase other
+            # incidences at its only neighbor, and proceed elsewhere.
+            other = simple[v][0]
+            kept = tuple(f for f in E if other not in (f.u, f.v) or v in (f.u, f.v))
+            if len(kept) != len(E):
+                E = kept
+                continue
+            todo = [x for x in sorted(V) if len(simple[x]) == 2]
+            leaves = [
+                x for x in sorted(V) if len(simple[x]) == 1 and len(simple[simple[x][0]]) > 1
+            ]
+            if leaves:
+                x = leaves[0]
+                y = simple[x][0]
+                E = tuple(f for f in E if y not in (f.u, f.v) or x in (f.u, f.v))
+                continue
+            if not todo:
+                break
+            v = todo[0]
+        if len(simple[v]) != 2:
+            break
+        a, b = simple[v]
+        fill_a = [f for f in adj[v] if f.other(v) == b]
+        fill_b = [f for f in adj[v] if f.other(v) == a]
+        rest = V - {v, a, b}
+        combined = [e for e in E if e.u in rest and e.v in rest]
+        for u, fill in ((a, fill_a), (b, fill_b)):
+            for f in adj[u]:
+                x = f.other(u)
+                if x not in rest:
+                    continue
+                for aux in fill:
+                    combined.append(_edge(a, x, f.value + aux.value, f.ids + aux.ids))
+        V, E = rest | {a}, _dedup(combined)
+        stats["merged"] += 1
+    return V, E, t, tuple(fixed)
+
+
+def potentials(V, E):
+    """Use degree equations on a forest and one odd chord per component.
+
+    The charge t becomes 2t-sum(p). Every reduced cost is divisible by the
+    gcd of the reduced edge costs, even on a disconnected graph.
+    """
+    adj = _incident(V, E)
+    sign = {}
+    p = {}
+    for root in sorted(V):
+        if root in sign:
+            continue
+        sign[root] = 1
+        base = {root: 0}
+        queue = [root]
+        z = None
+        for u in queue:
+            for e in adj[u]:
+                v = e.other(u)
+                if v not in sign:
+                    sign[v] = -sign[u]
+                    base[v] = 2 * e.value - base[u]
+                    queue.append(v)
+                elif sign[v] == sign[u] and z is None:
+                    z = sign[u] * (2 * e.value - base[u] - base[v]) // 2
+        for u in queue:
+            p[u] = base[u] + sign[u] * (z or 0)
+    return p, tuple(2 * e.value - p[e.u] - p[e.v] for e in E)
+
+
+@lru_cache(maxsize=512)
+def _bipartition(V, pairs):
+    adj = {v: [] for v in V}
+    for u, v in pairs:
+        adj[u].append(v)
+        adj[v].append(u)
+    color = {}
+    impossible = False
+    for root in sorted(V):
+        if root in color:
+            continue
+        color[root] = 0
+        scan = [root]
+        for u in scan:
+            for v in adj[u]:
+                if v not in color:
+                    color[v] = 1 - color[u]
+                    scan.append(v)
+                elif color[v] == color[u]:
+                    return None
+        if 2 * sum(color[v] for v in scan) != len(scan):
+            impossible = True
+    if impossible:
+        return False
+    sides = [{}, {}]
+    for v in sorted(color):
+        side = sides[color[v]]
+        side[v] = len(side)
+    return tuple(sides)
+
+
+def optimize(V, E, cost):
+    """Return one minimum-cost perfect matching as a tuple of local indices."""
+    if not V:
+        return ()
+    parts = _bipartition(frozenset(V), tuple((e.u, e.v) for e in E))
+    if parts is False:
+        return None
+    if parts:
+        from span_flow import assignment
+
+        rows, cols = parts
+        directed = [
+            (rows[e.u], cols[e.v], cost[i]) if e.u in rows else (rows[e.v], cols[e.u], cost[i])
+            for i, e in enumerate(E)
+        ]
+        result = assignment(len(rows), directed)
+        return None if result is None else result.ids
+    graph = nx.Graph()
+    graph.add_nodes_from(sorted(V))
+    for i, e in enumerate(E):
+        if not graph.has_edge(e.u, e.v) or graph[e.u][e.v]["weight"] < -cost[i]:
+            graph.add_edge(e.u, e.v, weight=-cost[i], i=i)
+    pairs = nx.max_weight_matching(graph, maxcardinality=True)
+    if 2 * len(pairs) != len(V):
+        return None
+    return tuple(sorted(graph[u][v]["i"] for u, v in pairs))
+
+
+def val(E, matching):
+    return sum(E[i].value for i in matching)
+
+
+def emit(E, matching):
+    return tuple(sorted(x for i in matching for x in E[i].ids))
+
+
+def switches(E, M, N, t):
+    """A subset sum on the alternating components of two known completions."""
+    remain = set(M) ^ set(N)
+    at = defaultdict(list)
+    for i in remain:
+        at[E[i].u].append(i)
+        at[E[i].v].append(i)
+    ways = {val(E, M): frozenset(M)}
+    while remain and t not in ways:
+        cycle = set()
+        todo = [min(remain)]
+        for i in todo:
+            if i in cycle:
+                continue
+            cycle.add(i)
+            for v in (E[i].u, E[i].v):
+                todo.extend(j for j in at[v] if j not in cycle)
+        remain -= cycle
+        shift = val(E, cycle - set(M)) - val(E, cycle & set(M))
+        for k, w in list(ways.items()):
+            ways.setdefault(k + shift, w ^ cycle)
+    return tuple(sorted(ways[t])) if t in ways else None
+
+
+def strip(V, E, b, t, sense):
+    """Lower bound on sense*b in the convex slice w=t, rounded up.
+
+    Only integer comparisons are used. E must admit a perfect matching and
+    t must lie between the extreme values. Return the bound, and a witness
+    if any optimization encountered an original matching of weight t.
+    """
+    n = len(V) // 2
+    scale = 2 * n * max(map(abs, b), default=0) + 1
+
+    def get(x, y):
+        match = optimize(V, E, [x * e.value + y * sense * b[i] for i, e in enumerate(E)])
+        return val(E, match), sense * sum(b[i] for i in match), match
+
+    lo, u, L = get(scale, 1)
+    hi, v, H = get(-scale, 1)
+    if t == lo:
+        return u, L
+    if t == hi:
+        return v, H
+    if not lo < t < hi:
+        raise ValueError("target outside primary interval")
+    while True:
+        span = hi - lo
+        k, q, Z = get(u - v, span)
+        if k == t:
+            return q, Z
+        area = span * (q - u) - (k - lo) * (v - u)
+        if area >= 0:
+            return u + ((t - lo) * (v - u) + span - 1) // span, None
+        if k < t:
+            lo, u = k, q
+        else:
+            hi, v = k, q
+
+
+def prime_above(bound):
+    if bound < 2147483647:
+        return 2147483647
+    for p in count(bound + 1 + (bound & 1), 2):
+        if all(p % q for q in range(3, isqrt(p) + 1, 2)):
+            return p
+
+
+def pfaffian(A, p):
+    """Numerical Pfaffian modulo an odd prime. A is consumed."""
+    n = len(A)
+    if n % 2:
+        return 0
+    value = 1
+    for i in range(0, n, 2):
+        u = i + 1
+        j = next((j for j in range(u, n) if A[i][j]), None)
+        if j is None:
+            return 0
+        if j != u:
+            A[j], A[u] = A[u], A[j]
+            for row in A:
+                row[j], row[u] = row[u], row[j]
+            value = -value
+        a = A[i][u]
+        value = value * a % p
+        inv = pow(a, -1, p)
+        X, Y = A[i], A[u]
+        for r in range(i + 2, n):
+            if X[r] or Y[r]:
+                x, y = X[r] * inv % p, Y[r] * inv % p
+                for s in range(r + 1, n):
+                    if X[s] or Y[s]:
+                        A[r][s] = (A[r][s] - x * Y[s] + y * X[s]) % p
+                        A[s][r] = (-A[r][s]) % p
+    return value
+
+
+@lru_cache(maxsize=512)
+def interpolation(D, k, p):
+    """Weights expressing coefficient k as a sum of samples at 0..D."""
+    if not 0 <= k <= D:
+        raise ValueError("invalid coefficient")
+    # Product of (z-i), in ascending powers.
+    Q = [1]
+    for i in range(D + 1):
+        Q = [(v - i * u) % p for v, u in zip([0] + Q, Q + [0])]
+    fact = [1]
+    for i in range(1, D + 1):
+        fact.append(fact[-1] * i % p)
+    row = []
+    for i in range(D + 1):
+        a = 1
+        for j in range(D, k, -1):
+            a = (i * a + Q[j]) % p
+        denom = (-1 if (D - i) % 2 else 1) * fact[i] * fact[D - i] % p
+        row.append(a * pow(denom, -1, p) % p)
+    return tuple(row)
+
+
+def signed(V, E, factors, t, p, stats):
+    """Target coefficient after specializing each edge variable to its factor."""
+    if not V:
+        return int(t == 0)
+    D = sum(max((e.value for e in inc), default=0) for inc in _incident(V, E).values()) // 2
+    if not 0 <= t <= D:
+        return 0
+    if D >= p:
+        raise ValueError("field smaller than interpolation range")
+    pos = {v: i for i, v in enumerate(sorted(V))}
+    lines = [(pos[e.u], pos[e.v], e.value, factors[e]) for e in E]
+    acc = 0
+    for x, factor in enumerate(interpolation(D, t, p)):
+        if not factor:
+            continue
+        A = [[0] * len(V) for _ in V]
+        powers = {w: pow(x, w, p) for w in {u[2] for u in lines}}
+        for a, b, w, f in lines:
+            A[a][b] = (A[a][b] + f * powers[w]) % p
+            A[b][a] = (-A[a][b]) % p
+        acc = (acc + factor * pfaffian(A, p)) % p
+        stats["numeric_pfaffians"] += 1
+    return acc
+
+
+def recover(V, E, factors, t, p, stats):
+    """Self-reduction given a nonzero specialized coefficient."""
+    picked = []
+    while V:
+        inc = _incident(V, E)
+        i = min(inc, key=lambda v: len(inc[v]))
+        for e in inc[i]:
+            if not factors[e] % p or e.value > t:
+                continue
+            W, F = _without(V, E, e)
+            if signed(W, F, factors, t - e.value, p, stats):
+                picked.extend(e.ids)
+                t -= e.value
+                V, E = W, F
+                break
+        else:
+            raise ArithmeticError("nonzero Pfaffian did not give an edge")
+    if t:
+        raise ArithmeticError("incorrect recovered weight")
+    return tuple(sorted(picked))
+
+
+def _bezout(a, b):
+    """Combine a,b into their nonnegative gcd."""
+    u, v, r, s = 1, 0, 0, 1
+    while b:
+        q, a, b = a // b, b, a % b
+        u, r = r, u - q * r
+        v, s = s, v - q * s
+    return (a, u, v) if a >= 0 else (-a, -u, -v)
+
+
+def allowed_tags(V, E, t, b, lo, hi, first=None):
+    """An integral test on two degree-reduced coordinates.
+
+    If (g,h) has minimal positive first coordinate in the lattice generated
+    by the reduced edge vectors, every vector differs from a multiple of
+    (g,h) by a vertical vector. This supplies a necessary congruence for b.
+    """
+    if lo > hi:
+        return ()
+    if first is None:
+        first = potentials(V, E)
+    p, x = first
+    aux = tuple(Edge(e.u, e.v, v, e.ids) for e, v in zip(E, b))
+    q, y = potentials(V, aux)
+    T = 2 * t - sum(p.values())
+    g = h = 0
+    for a, u in zip(x, y):
+        g, j, k = _bezout(g, a)
+        h = j * h + k * u
+    if not g:
+        if T:
+            return ()
+        B = gcd(*y)
+        vertical = 0
+    else:
+        if T % g:
+            return ()
+        B = gcd(*(s - h * (r // g) for r, s in zip(x, y)))
+        vertical = h * (T // g)
+    offset = sum(q.values()) + vertical
+    if not B:
+        return (offset // 2,) if not offset % 2 and lo <= offset // 2 <= hi else ()
+    return tuple(v for v in range(lo, hi + 1) if (2 * v - offset) % B == 0)
+
+
+def charge_plans(V, E, t):
+    """Several ways to assign the edge cost to its two endpoints.
+
+    A vertex in a genuine solution picks one charge from its incident list.
+    Use both the original costs and the common degree-adjusted costs. In
+    each case try collecting them at either end of a spanning forest, and
+    at vertices with repeated incident values.
+    """
+    adj = _incident(V, E)
+    side = {}
+    for first in sorted(V):
+        if first in side:
+            continue
+        side[first] = 0
+        component = [first]
+        for x in component:
+            for e in adj[x]:
+                y = e.other(x)
+                if y not in side:
+                    side[y] = 1 - side[x]
+                    component.append(y)
+    p, d = potentials(V, E)
+    seen = set()
+    for target, values in ((t, tuple(e.value for e in E)), (2 * t - sum(p.values()), d)):
+        pop = Counter((v, c) for e, c in zip(E, values) for v in (e.u, e.v))
+        for j in range(4):
+            pairs = []
+            for e, c in zip(E, values):
+                a, b = e.u, e.v
+                if j < 2:
+                    left = (side[a], a) < (side[b], b)
+                    if j:
+                        left = not left
+                elif j == 2:
+                    left = (pop[a, c], -a) > (pop[b, c], -b)
+                else:
+                    left = True
+                pairs.append((c, 0) if left else (0, c))
+            pairs = tuple(pairs)
+            if pairs not in seen:
+                seen.add(pairs)
+                yield target, pairs
+
+
+def _frontiers(options, t, cap):
+    """Suffix count tables truncated above cap. The support is exact."""
+    n = len(options)
+    front = [None] * (n + 1)
+    front[n] = {0: 1}
+    lo = [0]
+    hi = [0]
+    for row in options:
+        lo.append(lo[-1] + min(row))
+        hi.append(hi[-1] + max(row))
+    for i in reversed(range(n)):
+        ways = {}
+        for k, count_k in front[i + 1].items():
+            for j in options[i]:
+                s = k + j
+                if lo[i] <= t - s <= hi[i]:
+                    ways[s] = min(cap + 1, ways.get(s, 0) + count_k)
+        front[i] = ways
+    return front
+
+
+def _profiles(options, target, front):
+    """Emit exactly the charge profiles recorded in the suffix tables."""
+    stack = [(target, ())]
+    while stack:
+        k, prefix = stack.pop()
+        j = len(prefix)
+        if j == len(options):
+            yield prefix
+        else:
+            for v in options[j]:
+                if k - v in front[j + 1]:
+                    stack.append((k - v, prefix + (v,)))
+
+
+def endpoint_filter(V, E, t, stats, cap):
+    """Certify feasibility, infeasibility, or a smaller edge domain."""
+    vertices = sorted(V)
+    index = {v: j for j, v in enumerate(vertices)}
+    keep = set(range(len(E)))
+    for target, pairs in charge_plans(V, E, t):
+        options = [set() for _ in vertices]
+        for e, (a, b) in zip(E, pairs):
+            options[index[e.u]].add(a)
+            options[index[e.v]].add(b)
+        if not all(options):
+            return "reject", None
+        options = tuple(tuple(sorted(x)) for x in options)
+        front = _frontiers(options, target, cap)
+        total = front[0].get(target, 0)
+        stats["charge_tables"] += 1
+        if not total:
+            stats["charge_cutoff"] += 1
+            return "reject", None
+        if total <= cap:
+            for profile in _profiles(options, target, front):
+                sub = tuple(
+                    e
+                    for e, (a, b) in zip(E, pairs)
+                    if a == profile[index[e.u]] and b == profile[index[e.v]]
+                )
+                stats["profile_checks"] += 1
+                witness = optimize(V, sub, [0] * len(sub))
+                if witness is not None:
+                    if val(sub, witness) != t:
+                        raise ArithmeticError("wrong endpoint sum")
+                    return "accept", emit(sub, witness)
+            stats["profile_cutoff"] += 1
+            return "reject", None
+        # Walk the viable prefix sums to identify charges with no completion.
+        todo = {target}
+        live = []
+        for i, row in enumerate(options):
+            used = set()
+            rest = set()
+            for a in row:
+                for u in todo:
+                    if u - a in front[i + 1]:
+                        used.add(a)
+                        rest.add(u - a)
+            live.append(used)
+            todo = rest
+        keep = {
+            j
+            for j in keep
+            if pairs[j][0] in live[index[E[j].u]] and pairs[j][1] in live[index[E[j].v]]
+        }
+    return "unknown", tuple(e for j, e in enumerate(E) if j in keep)
+
+
+def _test_point(V, E, t, stats):
+    """A first filter. Output labels are infeasible, feasible or unclassified."""
+    if not V:
+        return ("accept", ()) if not t else ("reject", None)
+    if t < 0 or len(V) % 2:
+        return "reject", None
+    p, d = potentials(V, E)
+    residue = 2 * t - sum(p.values())
+    g = gcd(*d)
+    if residue % g if g else residue:
+        stats["degree_lattice"] += 1
+        return "reject", None
+    w = tuple(e.value for e in E)
+    L = optimize(V, E, w)
+    if L is None or val(E, L) > t:
+        stats["minimum_cutoff"] += 1
+        return "reject", None
+    if val(E, L) == t:
+        return "accept", L
+    H = optimize(V, E, [-u for u in w])
+    if val(E, H) < t:
+        stats["maximum_cutoff"] += 1
+        return "reject", None
+    S = switches(E, L, H, t)
+    if S is not None:
+        stats["switches"] += 1
+        return "accept", S
+    return "unknown", (L, H, (p, d))
+
+
+def tags(E, brackets):
+    L, H, (_, d) = brackets
+    w = tuple(e.value for e in E)
+    seen = set()
+    for seq in (w, d):
+        if not seq:
+            continue
+        for m in range(2, max(map(abs, seq)) + 2):
+            for off in (0, m // 2):
+                entry = tuple((x + off) // m for x in seq)
+                if max(entry) > min(entry) and entry not in seen:
+                    seen.add(entry)
+                    yield entry
+    for basis in (set(L), set(H), set(L) ^ set(H)):
+        a = tuple(int(i in basis) for i in range(len(E)))
+        if a not in seen and max(a) > min(a):
+            seen.add(a)
+            yield a
+
+
+def _project(V, E, t, b, first, stats):
+    stats["projections"] += 1
+    lo, S = strip(V, E, b, t, 1)
+    if S is not None:
+        return S, None
+    neg, S = strip(V, E, b, t, -1)
+    if S is not None:
+        return S, None
+    return None, allowed_tags(V, E, t, b, lo, -neg, first)
+
+
+def _examine(V, E, t, stats, full=False):
+    state, z = _test_point(V, E, t, stats)
+    if state != "unknown":
+        return state, z
+    if full:
+        for b in tags(E, z):
+            S, poss = _project(V, E, t, b, z[2], stats)
+            if S is not None:
+                stats["projection_witness"] += 1
+                return "accept", S
+            if not poss:
+                stats["projection_cutoff"] += 1
+                return "reject", None
+    return state, z
+
+
+def _pf_probe(V, E, t, bracket, p, stats):
+    """Try deterministic points, then all first derivatives at the unit point."""
+    L, H, _ = bracket
+    for mode in range(4):
+        if mode == 0:
+            factors = dict.fromkeys(E, 1)
+        elif mode == 1:
+            factors = {e: i + 1 for i, e in enumerate(E)}
+        else:
+            base = set(L if mode == 2 else H)
+            factors = {
+                e: 1 if i in base else (i + 2) ** (mode + 1) % p for i, e in enumerate(E)
+            }
+        if signed(V, E, factors, t, p, stats):
+            stats["nonzero"] += 1
+            return recover(V, E, factors, t, p, stats)
+    base = dict.fromkeys(E, 1)
+    for e in E:
+        if e.value > t:
+            continue
+        W, F = _without(V, E, e)
+        if signed(W, F, base, t - e.value, p, stats):
+            stats["derivative"] += 1
+            return e.ids + recover(W, F, base, t - e.value, p, stats)
+    stats["all_zero"] += 1
+    return None
+
+
+def _shore(V, E):
+    """Find a small odd shore with every crossing covered by at most two sites.
+
+    Any perfect matching crosses it once by parity. Candidate shores come from
+    connected components after deleting at most two vertices. Only use proper
+    separations. The logarithmic size limit keeps the local tables polynomial.
+    """
+    if len(V) < 6:
+        return None
+    limit = 2 * len(V).bit_length() + 1
+    adj = {u: set() for u in V}
+    for e in E:
+        adj[e.u].add(e.v)
+        adj[e.v].add(e.u)
+
+    def parts(left):
+        left = set(left)
+        while left:
+            first = min(left)
+            left.remove(first)
+            todo = [first]
+            for v in todo:
+                new = adj[v] & left
+                left.difference_update(new)
+                todo.extend(new)
+            yield frozenset(todo)
+
+    for block in parts(V):
+        if len(block) % 2:
+            return frozenset()
+        if len(block) < 4:
+            continue
+        if len(block) < len(V) and len(block) - 1 <= limit:
+            return block - {min(block)}
+        for nsep in (1, 2):
+            for sep in combinations(sorted(block), nsep):
+                pieces = list(parts(block - set(sep)))
+                if len(pieces) < 2:
+                    continue
+                for comp in sorted(pieces, key=len):
+                    if len(comp) > limit:
+                        break
+                    # If the component is odd, only the two separator vertices
+                    # can receive its exits. If even, bring one of them inside.
+                    # The new exits all touch that vertex or the other one.
+                    X = comp if len(comp) % 2 else comp | {sep[0]}
+                    if 3 <= len(X) <= min(limit, len(block) - 3):
+                        return X
+    return None
+
+
+def _exposed_shore(V, E):
+    """Search for a small shore crossed once, including large edge boundaries.
+
+    In G-u find all vertices that can be exposed by a maximum matching.
+    Try their connected components. Verify every contraction with an
+    independent ordinary optimization of the number of crossing edges.
+    """
+    if len(V) < 6:
+        return None
+    G = nx.Graph()
+    G.add_nodes_from(sorted(V))
+    G.add_edges_from((e.u, e.v) for e in E)
+    if nx.is_bipartite(G):
+        # For a bipartite G, all exposed vertices within the affected
+        # connected component lie on the same side.
+        return None
+    limit = min(len(V) - 3, 2 * len(V).bit_length() + 1)
+    for u in sorted(V, key=lambda v: (-G.degree(v), v)):
+        D = set()
+        for v in V - {u}:
+            H = G.subgraph(V - {u, v})
+            if 2 * len(nx.max_weight_matching(H, maxcardinality=True)) == len(H):
+                D.add(v)
+        if len(D) == len(V) - 1 and len(D) > limit:
+            continue
+        for comp in nx.connected_components(G.subgraph(D)):
+            if 3 <= len(comp) <= limit and len(comp) % 2:
+                cost = [-int((e.u in comp) != (e.v in comp)) for e in E]
+                test = optimize(V, E, cost)
+                if test is not None and sum(cost[i] for i in test) == -1:
+                    return frozenset(comp)
+    return None
+
+
+def _shrink(V, E, X):
+    """Replace a one-crossing shore by a vertex and all possible entry prices."""
+    marker = min(X)
+    inside = _incident(X, tuple(e for e in E if e.u in X and e.v in X))
+
+    @lru_cache(None)
+    def sums(U):
+        if not U:
+            return {0: ()}
+        x = min(U)
+        out = {}
+        for e in inside[x]:
+            y = e.other(x)
+            if y in U:
+                for t, m in sums(U - {x, y}).items():
+                    out.setdefault(t + e.value, m + e.ids)
+        return out
+
+    arcs = []
+    for e in E:
+        if e.u in X and e.v in X:
+            continue
+        if e.u not in X and e.v not in X:
+            arcs.append(e)
+            continue
+        u, v = (e.u, e.v) if e.u in X else (e.v, e.u)
+        for t, m in sums(X - {u}).items():
+            arcs.append(_edge(marker, v, t + e.value, m + e.ids))
+    sums.cache_clear()
+    return (V - X) | {marker}, _dedup(arcs)
+
+
+def _mod_image(V, E, t, modulus):
+    P = _dedup(_edge(e.u, e.v, e.value % modulus, e.ids) for e in E)
+    L = optimize(V, P, [e.value for e in P])
+    if L is None:
+        return P, range(0), 0
+    H = optimize(V, P, [-e.value for e in P])
+    lo, hi = val(P, L), val(P, H)
+    return P, range(lo + (t - lo) % modulus, hi + 1, modulus), hi - lo
+
+
+def _residue_proof(V, E, t, stats):
+    """Reduce the price alphabet and keep the exact target residue.
+
+    If there is a solution, every projected instance must have one at some
+    level congruent to the target. Excluding all levels for a single
+    modulus proves infeasibility. No projected witness is assumed to lift.
+    """
+    prices = defaultdict(list)
+    for e in E:
+        prices[e.u, e.v].append(e.value)
+    freq = Counter(
+        abs(a - b) for row in prices.values() for a, b in combinations(row, 2) if abs(a - b) > 1
+    )
+    checked = set()
+
+    def rejected(P, r):
+        stats["residue_layers"] += 1
+        # Reuse only the rejection side. Nested modular calls are disabled.
+        state, _ = _gaps(V, P, r, 0, stats, False, True, False)
+        return state == "reject"
+
+    # Follow a single chain of forced levels. Each step merges two distinct
+    # prices, so the length is bounded by the initial alphabet size.
+    G, target = E, t
+    while True:
+        values = sorted({e.value for e in G})
+        candidates = {b - a for a, b in combinations(values, 2) if b - a > 1}
+        choices = []
+        for mod in sorted(candidates):
+            P, levels, span = _mod_image(V, G, target, mod)
+            if not levels:
+                stats["empty_residue_interval"] += 1
+                return True
+            if len(levels) != 1:
+                continue
+            active = {e.value for e in P}
+            key = len(active), span, -mod
+            choices.append((key, mod, P, levels[0]))
+        if not choices:
+            break
+        # Test every singleton at this node, but descend along just one.
+        for _, mod, P, r in sorted(choices):
+            if G is E:
+                checked.add(mod)
+            stats["forced_layers"] += 1
+            if rejected(P, r):
+                stats["residue_cutoff"] += 1
+                return True
+        _, mod, P, r = min(choices)
+        G, target = P, r
+    # In addition try price differences on parallel edges, without
+    # requiring a unique compatible level.
+    for mod in sorted(set(freq) - checked, key=lambda x: (-freq[x], -x)):
+        P, levels, span = _mod_image(V, E, t, mod)
+        if all(rejected(P, r) for r in levels):
+            stats["residue_cutoff"] += 1
+            return True
+    return False
+
+
+def common_tags(V, E, t, bracket, stats):
+    """Use the same auxiliary total at every pinned edge.
+
+    For a tag b and an integer j, put edge i in G_j only if pinning i
+    still allows the joint pair (t,j). A genuine solution must belong to
+    one whole G_j. Cuts in distinct G_j may use different arguments.
+    """
+    pins = []
+    keep = set()
+    for i, e in enumerate(E):
+        W, F = _without(V, E, e)
+        state, sub = _test_point(W, F, t - e.value, stats)
+        if state == "accept":
+            stats["pinned_witness"] += 1
+            return "accept", e.ids + emit(F, sub)
+        if state == "unknown":
+            pins.append((i, W, F, sub[2]))
+            keep.add(i)
+    if len(keep) < len(E):
+        return "unknown", tuple(E[i] for i in sorted(keep))
+    position = {e: i for i, e in enumerate(E)}
+    for b in tags(E, bracket):
+        match, poss = _project(V, E, t, b, bracket[2], stats)
+        if match is not None:
+            stats["projection_witness"] += 1
+            return "accept", emit(E, match)
+        if not poss:
+            stats["projection_cutoff"] += 1
+            return "reject", None
+        groups = {k: [] for k in poss}
+        for i, W, F, P in pins:
+            e = E[i]
+            aux = tuple(b[position[x]] for x in F)
+            M, possible = _project(W, F, t - e.value, aux, P, stats)
+            if M is not None:
+                stats["pinned_witness"] += 1
+                return "accept", e.ids + emit(F, M)
+            for val0 in possible:
+                j = val0 + b[i]
+                if j in groups:
+                    groups[j].append(i)
+        if any(len(indices) == len(E) for indices in groups.values()):
+            continue
+        keep = set()
+        for j, indices in groups.items():
+            if 2 * len(indices) < len(V):
+                continue
+            stats["tag_cells"] += 1
+            subedges = tuple(E[k] for k in indices)
+            state, ans = _test_point(V, subedges, t, stats)
+            if state == "reject":
+                continue
+            if state == "accept":
+                return "accept", emit(subedges, ans)
+            aux = tuple(b[k] for k in indices)
+            hit, allow = _project(V, subedges, t, aux, ans[2], stats)
+            if hit is not None:
+                return "accept", emit(subedges, hit)
+            if j not in allow:
+                continue
+            chk, smaller = endpoint_filter(V, subedges, t, stats, (len(V) + 1) ** 2)
+            if chk == "reject":
+                continue
+            if chk == "accept":
+                return "accept", smaller
+            keep.update(position[f] for f in smaller)
+        if not keep:
+            stats["tag_cell_cutoff"] += 1
+            return "reject", None
+        if len(keep) < len(E):
+            stats["tag_cell_discarded"] += len(E) - len(keep)
+            return "unknown", tuple(E[k] for k in sorted(keep))
+    return "unknown", E
+
+
+def _records(bits, stride):
+    # Split large integers before iterating their set bits.
+    stack = [(bits, 0)]
+    while stack:
+        n, base = stack.pop()
+        if n.bit_length() > 4096:
+            mid = n.bit_length() // 2
+            stack.append((n >> mid, base + mid))
+            stack.append((n & ((1 << mid) - 1), base))
+            continue
+        while n:
+            bit = n & -n
+            yield divmod(base + bit.bit_length() - 1, stride)
+            n -= bit
+
+
+def closed_walk_filter(V, E, t, base, stats):
+    """Keep all possible changed edges after dropping disjointness.
+
+    Relative to base, a change follows directed walks alternating candidate and
+    reference edges. We budget the number of changes, the weight put in and
+    the weight taken out. Repeating a reference edge is allowed only in this
+    relaxation. One bit represents an ordered pair (put in, taken out).
+    """
+    stats["walk_tests"] += 1
+    m = len(base)
+    original = val(E, base)
+    delta = t - original
+    if delta == 0:
+        return E
+    matched = set(base)
+    mate = {}
+    for i in base:
+        e = E[i]
+        mate[e.u] = e.v, e.value
+        mate[e.v] = e.u, e.value
+    # Want 0 <= a <= t, 0 <= b <= original. Padding prevents wrap from
+    # an over-budget b into the next value of a.
+    stride = 2 * original + 1
+    valid = ((1 << (original + 1)) - 1) * (
+        ((1 << ((t + 1) * stride)) - 1) // ((1 << stride) - 1)
+    )
+    outgoing = defaultdict(list)
+    incoming = defaultdict(list)
+    for i, e in enumerate(E):
+        if i in matched or e.value > t:
+            continue
+        for u, v in ((e.u, e.v), (e.v, e.u)):
+            y, cost = mate[v]
+            step = stride * e.value + cost
+            outgoing[u].append((y, step))
+            incoming[y].append((u, step, i))
+
+    by_edge = defaultdict(lambda: [0] * (m + 1))
+    cycles = [0] * (m + 1)
+    for root, ends in incoming.items():
+        frontier = {root: 1}
+        for length in range(1, m + 1):
+            if not frontier:
+                break
+            for x, step, i in ends:
+                if x in frontier:
+                    closed = (frontier[x] << step) & valid
+                    if closed:
+                        by_edge[i][length] |= closed
+                        cycles[length] |= closed
+            if length == m:
+                break
+            nxt = {}
+            for x, amounts in frontier.items():
+                for y, step in outgoing[x]:
+                    a = (amounts << step) & valid
+                    if a:
+                        nxt[y] = nxt.get(y, 0) | a
+            frontier = nxt
+
+    # For the unrestricted remainder a shortest realization of each
+    # amount pair suffices. It leaves at least as much length for the rest.
+    atoms = []
+    seen = 1
+    for length, bits in enumerate(cycles):
+        for a, b in _records(bits & ~seen, stride):
+            atoms.append((length, a * stride + b))
+        seen |= bits
+    bags = [1]
+    light = [{0: 0}]
+    for length in range(1, m + 1):
+        bset = bags[-1]
+        for size, step in atoms:
+            if size > length:
+                break
+            bset |= bags[length - size] << step
+        bset &= valid
+        best = light[-1].copy()
+        for a, b in _records(bset & ~bags[-1], stride):
+            best[a - b] = min(best.get(a - b, original + 1), b)
+        bags.append(bset)
+        light.append(best)
+    if delta not in light[-1]:
+        stats["walk_cutoff"] += 1
+        return None
+
+    good = set(matched)
+    for i, options in by_edge.items():
+        for length, bits in enumerate(options):
+            cost = light[m - length]
+            if any(
+                cost.get(delta - (a - b), original + 1) + b <= original
+                for a, b in _records(bits, stride)
+            ):
+                good.add(i)
+                break
+    if good == matched:
+        stats["walk_cutoff"] += 1
+        return None
+    return tuple(e for i, e in enumerate(E) if i in good)
+
+
+def _gaps(V, E, t, p, stats, probes=True, deep=True, residues=True):
+    """Eliminate edges that cannot contribute to the target, rechecking to closure."""
+    fixed = ()
+    while True:
+        V, E = contract_paths(V, E, stats)
+        node = reduce_graph(V, E, t, stats)
+        if node is None:
+            return "reject", None
+        V, E, t, pins = node
+        fixed += pins
+        status, r = _test_point(V, E, t, stats)
+        if status == "reject":
+            return status, None
+        if status == "accept":
+            return status, fixed + emit(E, r)
+        X = _shore(V, E)
+        if X is not None:
+            if not X:
+                return "reject", None
+            V, E = _shrink(V, E, X)
+            stats["shrunk_shores"] += 1
+            continue
+        feedback, sub = endpoint_filter(V, E, t, stats, (len(V) + 1) ** 2)
+        if feedback == "reject":
+            return "reject", None
+        if feedback == "accept":
+            return "accept", fixed + sub
+        if len(sub) < len(E):
+            stats["charge_discarded"] += len(E) - len(sub)
+            E = sub
+            continue
+        if residues and _residue_proof(V, E, t, stats):
+            return "reject", None
+        filtered = closed_walk_filter(V, E, t, r[0], stats)
+        if filtered is not None and len(filtered) == len(E):
+            filtered = closed_walk_filter(V, E, t, r[1], stats)
+        if filtered is None:
+            return "reject", None
+        if len(filtered) < len(E):
+            stats["walk_discarded"] += len(E) - len(filtered)
+            E = filtered
+            continue
+        if probes:
+            cert = _pf_probe(V, E, t, r, p, stats)
+            if cert is not None:
+                return "accept", fixed + cert
+        X = _exposed_shore(V, E)
+        if X is not None:
+            V, E = _shrink(V, E, X)
+            stats["exposed_shores"] += 1
+            continue
+        if deep:
+            state, feedback = common_tags(V, E, t, r, stats)
+            if state == "accept":
+                return "accept", fixed + feedback
+            if state == "reject":
+                return "reject", None
+            if len(feedback) < len(E):
+                stats["discarded"] += len(E) - len(feedback)
+                E = feedback
+                continue
+        for b in tags(E, r):
+            S, poss = _project(V, E, t, b, r[2], stats)
+            if S is not None:
+                stats["projection_witness"] += 1
+                return "accept", fixed + emit(E, S)
+            if not poss:
+                stats["projection_cutoff"] += 1
+                return "reject", None
+        keep = []
+        for e in E:
+            W, F = _without(V, E, e)
+            state, sub = _examine(W, F, t - e.value, stats, deep)
+            if state == "accept":
+                stats["pinned_witness"] += 1
+                return "accept", fixed + e.ids + emit(F, sub)
+            if state == "unknown":
+                keep.append(e)
+        if len(keep) == len(E):
+            return "unknown", (V, E, t, fixed)
+        stats["discarded"] += len(E) - len(keep)
+        E = tuple(keep)
+
+
+def _search(n, edges, t, p, stats, exact, probes, deep):
+    V = frozenset(range(n))
+    E = _dedup(_edge(a, b, d, (i,)) for i, (a, b, d) in enumerate(edges))
+    pending = [(V, E, t, ())]
+    while pending:
+        V, E, t, past = pending.pop()
+        stats["nodes"] += 1
+        decision, z = _gaps(V, E, t, p, stats, probes, deep)
+        if decision == "accept":
+            return tuple(sorted(past + z))
+        if decision == "unknown":
+            if not exact:
+                return "unknown"
+            V, E, t, pins = z
+            adj = _incident(V, E)
+            u = min(adj, key=lambda i: len(adj[i]))
+            stats["splits"] += 1
+            for e in adj[u]:
+                W, F = _without(V, E, e)
+                pending.append((W, F, t - e.value, past + pins + e.ids))
+    return None
+
+
+def solve(instance, *, exact=True, probes=True, deep=True):
+    """Return yes and an input-edge witness, no, or unknown in probe mode.
+
+    The deterministic polynomial probe is conclusive on some inputs.
+    With exact=True, branching completes the decision on all inputs.
+    """
+    if not isinstance(instance, dict) or set(instance) != {"n", "r", "edges"}:
+        raise ValueError("expected n, r and edges")
+    n, t = instance["n"], instance["r"]
+    if type(n) is not int or n < 0 or type(t) is not int:
+        raise ValueError("expected a nonnegative graph size and integer target")
+    if not isinstance(instance["edges"], (list, tuple)) or any(
+        not isinstance(e, (list, tuple)) or len(e) != 3 for e in instance["edges"]
+    ):
+        raise ValueError("expected a list of triples")
+    E = tuple(tuple(e) for e in instance["edges"])
+    for u, v, w in E:
+        if (
+            any(type(x) is not int for x in (u, v, w))
+            or u == v
+            or min(u, v) < 0
+            or max(u, v) >= n
+            or w not in (0, 1)
+        ):
+            raise ValueError("expected two distinct in-range endpoints and a red bit")
+    stats = Counter()
+    if n % 2 or t < 0 or t > n // 2 or n > 2 * len(E):
+        result = None
+    else:
+        p = prime_above(n * n + len(E) + 1)
+        result = _search(n, E, t, p, stats, exact, probes, deep)
+    verdict = "unknown" if result == "unknown" else "no" if result is None else "yes"
+    if verdict == "yes":
+        if (
+            sorted(x for j in result for x in E[j][:2]) != list(range(n))
+            or sum(E[j][2] for j in result) != t
+        ):
+            raise ArithmeticError("witness failed verification on the original input")
+    return {
+        "verdict": verdict,
+        "witness": list(result) if verdict == "yes" else None,
+        "stats": dict(stats),
+    }
+
+
+def main():
+    import argparse
+    import json
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("instance", type=Path)
+    parser.add_argument("--probe", action="store_true", help="stop before any branching")
+    args = parser.parse_args()
+    print(json.dumps(solve(json.loads(args.instance.read_text()), exact=not args.probe)))
+
+
+if __name__ == "__main__":
+    main()

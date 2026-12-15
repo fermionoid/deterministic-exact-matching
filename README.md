@@ -14,7 +14,18 @@ Even a square shows why the exact count matters. Color its two horizontal edges 
 
 The README files are bilingual. We use English for technical notes, proofs and reproducible checks.
 
-### Research so far
+### Testing the original question
+
+The [general-graph solver](research/decision.py) takes a graph and one target. Its deterministic polynomial-time checks can return a matching, rule the target out, or stop with `unknown`. The default mode resolves any remaining uncertainty by branching. **We have no polynomial bound for that last step.**
+
+The checks alone settled 153,431 target queries on 39,669 graph inputs in our [enumeration comparison](research/decision.md#9-reproduction). The [argument and limits](research/decision.md) explain what each check can establish. To try a case with exactly one solution among 424 perfect matchings, run the following from the repository root with Python 3.10+ and NetworkX 3.x.
+
+```sh
+python3 research/decision_cases.py rare > rare.json
+python3 research/decision.py --probe rare.json
+```
+
+### Other research
 
 | Direction | Result and limit |
 | --- | --- |
@@ -57,7 +68,18 @@ $$|M\cap R|=r\,?$$
 
 各级 README 提供中英文介绍。研究笔记、证明和复现材料统一用英文。
 
-### 目前的进展
+### 直接检验原题
+
+[一般图判定程序](research/decision.py)接受一张图和一个目标值。确定性多项式时间内的检查可以给出匹配、排除目标，或者返回 `unknown`。默认模式用分支搜索处理剩余情况。**我们还没有证明最后这步能在多项式时间内完成。**
+
+在[枚举对照](research/decision.md#9-reproduction)中，程序无需分支搜索就判定了 39,669 个图实例上的 153,431 个目标。[英文说明](research/decision.md)给出各步的证明和局限。下面这个例子有 424 个完美匹配，其中恰好一个符合目标。在仓库根目录运行，需要 Python 3.10 以上版本和 NetworkX 3.x。
+
+```sh
+python3 research/decision_cases.py rare > rare.json
+python3 research/decision.py --probe rare.json
+```
+
+### 其他进展
 
 | 方向 | 结果与边界 |
 | --- | --- |

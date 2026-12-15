@@ -1,0 +1,178 @@
+"""Checks for the separate decision and certificate-only modes."""
+
+import unittest
+from collections import Counter
+
+import decision as d
+from verify_decision import table, valid
+from decision_cases import (
+    petstar,
+    grid,
+    generate,
+    BOARD,
+    board_graph,
+    lift,
+    rare,
+    triple_blocks,
+)
+
+
+class DecisionTests(unittest.TestCase):
+    def trial(self, n, E, t, want, exact=True):
+        q = dict(n=n, r=t, edges=E)
+        z = d.solve(q, exact=exact)
+        self.assertEqual(z["verdict"], want)
+        if want == "yes":
+            self.assertTrue(valid(q, z["witness"]))
+        else:
+            self.assertIsNone(z["witness"])
+        if not exact:
+            self.assertNotIn("splits", z["stats"])
+        return z
+
+    def test_empty_and_short(self):
+        self.trial(0, [], 0, "yes")
+        self.trial(2, [], 0, "no")
+        self.trial(3, [(0, 1, 0), (1, 2, 0)], 0, "no")
+        self.trial(0, [], -1, "no")
+        self.trial(0, [], 1, "no")
+
+    def test_bad_input(self):
+        for edge in [(0, 0, 0), (1, 2, 0), (0, 1, 2), (0, 1), (1, 0, False)]:
+            with self.assertRaises(ValueError):
+                d.solve(dict(n=2, r=0, edges=[edge]))
+
+    def test_forced_chain(self):
+        E = [(1, 0, 1), (1, 2, 0), (3, 2, 0), (3, 4, 1), (5, 4, 0)]
+        self.trial(6, E, 1, "yes")
+        self.trial(6, E, 2, "no")
+
+    def test_parallel_forced_pair(self):
+        E = [(0, 1, 0), (0, 1, 1), (0, 1, 1), (1, 2, 1), (2, 3, 1)]
+        for c in range(3):
+            self.trial(4, E, c, "yes" if c else "no")
+
+    def test_parallel_contraction(self):
+        E = [(0, 1, 0), (0, 1, 1), (0, 2, 1), (1, 2, 1), (1, 3, 0), (2, 3, 1), (2, 3, 0)]
+        for c in range(3):
+            self.trial(4, E, c, "yes")
+
+    def test_cycle_gap(self):
+        E = [(j, (j + 1) % 6, j % 2) for j in range(6)]
+        for t in range(4):
+            self.trial(6, E, t, "yes" if t in (0, 3) else "no", False)
+
+    def test_general_graph(self):
+        E = [(i * 3 + j, i * 3 + (j + 1) % 3, 0) for i in range(2) for j in range(3)]
+        E.extend((j, j + 3, 1) for j in range(3))
+        for k in range(4):
+            self.trial(6, E, k, "yes" if k % 2 else "no")
+
+    def test_singular_pivot(self):
+        self.assertEqual(d.pfaffian([[0, 0], [0, 0]], 101), 0)
+        self.assertEqual(d.pfaffian([], 101), 1)
+        A = [[0, 0, 5, 7], [0, 0, 11, 13], [-5, -11, 0, 0], [-7, -13, 0, 0]]
+        self.assertEqual(d.pfaffian(A, 101), 12)
+
+    def test_interpolation(self):
+        for D in (0, 1, 5, 20):
+            for k in range(D + 1):
+                row = d.interpolation(D, k, 97)
+                for j in range(D + 1):
+                    self.assertEqual(
+                        sum(c * pow(x, j, 97) for x, c in enumerate(row)) % 97, int(j == k)
+                    )
+
+    def test_even_cancellation(self):
+        V = frozenset(range(4))
+        E = tuple(d._edge(i, j, 0, (j,)) for i in range(2) for j in (2, 3))
+        self.assertEqual(d.signed(V, E, dict.fromkeys(E, 1), 0, 101, Counter()), 0)
+        self.trial(4, [(a.u, a.v, 0) for a in E], 0, "yes", False)
+
+    def test_forest_reduction(self):
+        V = frozenset(range(4))
+        E = tuple(d._edge(i, (i + 1) % 4, i % 2, (i,)) for i in range(4))
+        p, r = d.potentials(V, E)
+        self.assertEqual(d.gcd(*r), 4)
+        self.assertTrue((2 - sum(p.values())) % 4)
+
+    def test_nonintegral_shadow(self):
+        V = frozenset(range(4))
+        E = tuple(d._edge(i, (i + 1) % 4, (i % 2), (i,)) for i in range(4))
+        b = (0, 1, 0, 0)
+        self.assertEqual(d.strip(V, E, b, 1, 1), (1, None))
+        self.assertEqual(d.strip(V, E, b, 1, -1), (0, None))
+
+    def test_signed_lift(self):
+        E = [(0, 2, -2), (0, 3, 1), (1, 2, 3), (1, 3, 0)]
+        n, arcs, h = lift(4, E)
+        for c in range(7):
+            self.trial(n, arcs, c, "yes" if c - h in (-2, 4) else "no", False)
+
+    def test_unique_interior(self):
+        weights = table(14, board_graph(BOARD))
+        self.assertEqual(sum(x[0] for x in weights.values()), 424)
+        self.assertEqual(weights[0][0], 1)
+        q = rare()
+        self.assertEqual((q["n"], q["r"], len(q["edges"])), (222, 58, 243))
+        z = self.trial(q["n"], q["edges"], q["r"], "yes", False)
+        self.assertEqual(z["stats"]["nodes"], 1)
+        self.assertEqual(
+            z["stats"].get("path_vertices", 0) + 2 * z["stats"].get("merged", 0), 208
+        )
+
+    def test_crossings(self):
+        W = triple_blocks(2)
+        n, E, h = lift(12, board_graph(W))
+        vals = table(12, board_graph(W))
+        self.assertNotIn(19, vals)
+        self.trial(n, E, 19 + h, "no")
+
+    def test_marker_convolution(self):
+        for m in (2, 3):
+            q = petstar(m)
+            self.trial(q["n"], q["edges"], q["r"], "no", False)
+            for k in range(0, 2 * m + 1, 2):
+                self.trial(q["n"], q["edges"], k, "yes", False)
+
+    def test_forced_layer(self):
+        n, E, t = grid()
+        self.assertNotIn(t, table(n, E))
+        q = generate("stacked")
+        self.assertEqual((q["n"], q["r"]), (7686, 217))
+        z = self.trial(q["n"], q["edges"], q["r"], "no", False)
+        self.assertGreater(z["stats"].get("residue_cutoff", 0), 0)
+
+    def test_cyclic_displacement(self):
+        q = generate("ring")
+        z = self.trial(q["n"], q["edges"], q["r"], "no", False)
+        self.assertGreater(z["stats"].get("walk_cutoff", 0), 0)
+
+    def test_crossing_prices(self):
+        E = [(0, 3, 8), (0, 4, 7), (1, 4, 2), (1, 5, 5), (2, 5, -1), (2, 3, 3)]
+        n, F, h = lift(6, E)
+        for k in [9, 11, 15]:
+            self.trial(n, F, k + h, "no" if k == 11 else "yes", False)
+
+    def test_stopping_rule(self):
+        # Exercise the fallback even if the polynomial tests would settle
+        # this small graph. Disable only the first pass via the test double.
+        from unittest.mock import patch
+
+        original = d._gaps
+
+        def stop(V, E, t, p, stats, *args):
+            if stats["nodes"] == 1:
+                return "unknown", (V, E, t, ())
+            return original(V, E, t, p, stats, *args)
+
+        with patch.object(d, "_gaps", side_effect=stop):
+            E = [(0, 1, 1), (2, 3, 1), (1, 2, 0), (3, 0, 0)]
+            self.trial(4, E, 1, "unknown", False)
+            self.trial(4, E, 2, "unknown", False)
+            self.assertEqual(self.trial(4, E, 2, "yes")["stats"]["splits"], 1)
+            self.assertEqual(self.trial(4, E, 1, "no")["stats"]["splits"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

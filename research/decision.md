@@ -1,0 +1,175 @@
+# Deciding one exact red count in a general graph
+
+> **Research draft · Awaiting independent review**
+>
+> We are working on [Chao Xu's Problem 1, Deterministic Exact Matching](https://chaoxu.prof/pages/open-problems.html). The uniform deterministic polynomial-time problem remains open. No priority claim is made.
+
+[Solver](decision.py) · [Input generator](decision_cases.py) · [Unit tests](test_decision.py) · [Reproduction](verify_decision.py) · [Bipartite optimizer](span_flow.py)
+
+## 1. What the program decides
+
+Given a loopless undirected graph on $n$ vertices, with individually indexed edges and red subset $R$, decide whether some perfect matching $M$ satisfies $|M\cap R|=r$. Parallel edges are allowed. No graph class, decomposition, bound on gains or bound on $r$ is assumed.
+
+| Invocation | Answers | Guarantee argued here |
+| --- | --- | --- |
+| `--probe` | `yes`, `no`, `unknown` | Deterministic polynomial time. Every conclusive answer is sound. |
+| Default | `yes`, `no` | Complete deterministic decision. The last step may branch exponentially. |
+
+A positive answer includes the indices of an actual matching, checked on the raw input. A negative answer is obtained by elimination or by exhausting the branches. The statistics are a diagnostic record. The implementation does not export a standalone proof of infeasibility.
+
+**The missing step.** After the last reduction, can a residual graph always be decided or further reduced in polynomial time? A proof that the probe never needs `unknown` would suffice. We have no such proof. A graph returning `unknown` would disprove completeness of this particular probe while leaving the underlying question open.
+
+### Try the two modes
+
+From this directory, with Python 3.10 or newer and NetworkX 3.x installed, run
+
+~~~sh
+python3 decision_cases.py rare > rare.json
+python3 decision.py --probe rare.json
+python3 decision_cases.py grid > grid.json
+python3 decision.py grid.json
+~~~
+
+The [JSON format](../oracle.py) uses `n`, `r` and an array `edges` of triples `[u,v,red]` with zero-based vertices and bits 0 and 1. Edge indices in the result also start at zero. In Python, `solve(instance, exact=False)` selects the probe. A missing `stats.splits` means that the fallback did not open any branches.
+
+| Generator argument | Vertices | Target | Expected | Reason |
+| --- | ---: | ---: | --- | --- |
+| `rare` | 222 | 58 | Yes | One qualifying matching among 424. |
+| `grid` | 486 | 29 | No | One changed row or one changed column is impossible. |
+| `stacked` | 7,686 | 217 | No | The same obstruction survives another choice of price. |
+| `shifted` | 4,044 | 231 | No | Each vertex contributes a fixed offset even though edge costs change. |
+| `blocks` | 264 | 43 | No | Exactly one crossing between blocks would be needed. |
+| `odd` | 50 | 5 | No | Each odd block contributes an even count. |
+| `ring` | 46 | 7 | No | The total displacement cannot be zero modulo 23. |
+
+The large inputs expand small weighted graphs by paths. Their vertex counts alone say little about performance on large, dense inputs.
+
+## 2. How the examples work
+
+Replace an edge of integer cost $c$ by a path of length $2q+1$ with private interior vertices, taking $q\ge\max(0,c-1,-c)$. Its two possible states select all odd positions or all even positions. The former uses both original endpoints, the latter neither. For $c>0$ mark $c$ odd positions red. For $c<0$ mark $-c$ even positions red. This preserves the matching choices bijectively and shifts every total by $\sum_e\max(0,-c_e)$.
+
+**Rare target.** The seven-by-seven board in [the generator](decision_cases.py) has 424 allowed permutations. Summing the seven entries for each of the $7!$ candidates leaves only the identity at weight zero. The shift is 58. The additional path vertices on the zero entries preserve the two states.
+
+**Grid.** Index both sides by the nine cells of a three-by-three square. Each assignment moves from a cell to another in its row or column. Charge zero for changing only the column, one for changing only the row. Each possible move also has a parallel copy costing seven more. A total of 29 requires the number of row changes to be 1 or 8. A permutation preserves the multiset of row indices, so it cannot change exactly one row index. Eight row changes would change precisely one column index, which fails for the same reason. The counts of row changes actually realized without the extra sevens are $0,2,3,4,5,6,7,9$.
+
+**Two further encodings.** In `stacked` each edge gains another option costing 47 more. Ignoring those additions, every total lies between 0 and 72. In that interval only 29 is congruent to 217 modulo 47. In `shifted` a move of base cost $x\in\{0,1\}$ offers $x+7b$ and $x+7(1-b)+45$ for a prescribed bit $b$ at that position. Vertex offsets add a further 22 to every total. The requested unshifted sum is 209. Again only 29 in $[0,72]$ fits, this time modulo 45.
+
+**Blocks.** On a twelve-by-twelve board split the indices into four consecutive triples. Staying at the same index costs zero, another index of the same triple costs six, and a change of triple costs one. With only twelve choices the only way to make 43 is seven sixes and one unit. A single change of triple violates balance.
+
+**Odd blocks.** Delete one vertex from each of five copies of the Petersen graph and join its former neighbors to all five vertices of a new stable set. All outside edges are blue. Mark the outer pentagon edges red in each copy, deleting a vertex of the inner star. Each block needs an odd number of outside attachments. There are only five, so every block has exactly one. Restoring the deleted vertex gives a perfect matching of the Petersen graph, which uses either zero or two pentagon edges. This follows directly by listing its six perfect matchings.
+
+**Ring.** Use a bipartite board with indices in $\mathbb Z/23$. The diagonal is blue. Every red move has forward displacement in $\{10,11,12,13\}$. Seven red moves have total displacement between 70 and 91, strictly between consecutive multiples of 23. A permutation has zero total displacement modulo 23. The generator renumbers vertices and reorders edges.
+
+## 3. Matching-preserving operations
+
+Work with a residual graph $H=(V,E)$, nonnegative integer costs $w$, and the remaining target $t$. Each current edge carries a list of original edges to emit if it is chosen. Equal-cost parallel edges may be merged by keeping one witness. Whenever the algorithm requires an ordinary minimum-cost perfect matching, it uses the Hungarian algorithm on bipartite graphs and a maximum-cardinality weighted matching on other graphs, negating the optimization costs and checking coverage. In a single optimization, keep the best parallel copy for its scalar objective.
+
+* Odd order, an isolated vertex, or failure of an ordinary matching test rules out a completion. An edge forced by a degree-one vertex is paid for and removed with its endpoints. When a vertex has just one neighbor but several possible edge costs, its neighbor cannot match anyone else.
+* On a maximal odd path with distinct endpoints and degree-two interior, charge the odd-position set to its new edge. Assign the even-position set to every alternative edge at one designated endpoint. Exactly one of these choices pays for the path. Marking a common endpoint for several such paths works independently for each path.
+* At a vertex $v$ with two neighbors $a,b$, merge $a,b$ into one site and remove $v$. Any selected exit on the $a$ side is combined with a choice of $vb$, and conversely. Discard edges between $a,b$. All choices are reversible.
+* Suppose an odd set $X$ is crossed once in every perfect matching. For a possible entrance at $v\in X$, tabulate the matching costs inside $X-\{v\}$ and one completion per cost. Contract $X$ and give the crossing edge one copy per cost, adding that cost and its witness. The unique crossing proves the equivalence. A subset recurrence suffices because we only do this for $|X|\le 2\,\mathrm{bitlength}(|V|)+1$.
+
+For the last operation, one way to find $X$ is to delete one or two vertices and find a component $C$ of the remainder. If $C$ is odd take $X=C$. If $C$ is even bring one deleted vertex into $X$. In both cases two vertices cover all crossing edges, so a matching crosses at most twice, and parity gives exactly one. For a disconnected even component one may instead leave one of its vertices outside the shore. Another search considers vertices exposable after deleting one vertex. For components proposed by this search the implementation explicitly verifies a maximum crossing count of one. Completeness of either search for shores is unnecessary.
+
+## 4. Arithmetic and endpoint checks
+
+Compute the extreme totals and reject a target outside the interval. The symmetric difference of the two extreme matchings splits into alternating cycles, including two-edge cycles of parallel copies. Any subset can be switched. A subset-sum table on their gains can produce a witness. A miss here only means these two matchings did not suffice.
+
+Choose integer potentials $p_v$ by solving $p_u+p_v=2w_e$ on a spanning forest and, where possible, one odd chord per component. Tree propagation gives signed copies of the root plus even constants, so the coefficient of the root on an odd chord is $\pm2$ with even right hand side. Define
+
+$$x_e=2w_e-p_u-p_v,\qquad T=2t-\sum_v p_v.$$
+
+We have $\sum_{e\in M}x_e=T$ in any solution. Thus the gcd of the $x_e$ must divide $T$. For gcd zero we require $T=0$.
+
+**Endpoint choices.** Use either $(w,t)$ or $(x,T)$. Split each edge cost into two integer charges, one for each endpoint. The code tries several orientations. At a vertex, list the distinct charges offered by its incident edges. An actual matching chooses one charge per vertex with the required total. A suffix sumset table counts the charge profiles up to a cap of $(|V|+1)^2$ plus one. An empty table proves impossibility.
+
+If the count is within the cap, enumerate these profiles. For each one keep exactly the edges meeting its prescribed charge at **both** ends. Every perfect matching in this graph works, and every solution occurs in some such graph. If the count exceeds the cap, traverse the viable prefix sums to remove charges with no completion. In this case a successful sum alone gives no witness. The two endpoints might have made inconsistent choices.
+
+**Residue layers.** Replacing all costs by their nonnegative residues modulo $d$ preserves every matching total modulo $d$. Compute the exact minimum and maximum of the new totals. A required layer is an integer in this interval congruent to the current target. The absence of such a layer is conclusive. If only one layer is possible, one can repeat this reduction. We try differences $d>1$ of distinct edge prices, so each step decreases the number of prices. We test all singleton options at each step, continuing the chain on just one. For differences of parallel prices we also try all possible layers when several remain.
+
+We call the probe on the relabeled instances with further modular calls and Pfaffian tests disabled. Failure of every possible layer for one modulus proves a negative answer. A matching in a projected layer alone cannot be used as an original witness. This matters when parallel prices coalesce. The number of projected calls, including the single chain, is polynomial.
+
+## 5. The alternating walk test
+
+Let $B$ be a reference perfect matching of $m$ edges, of cost $b$. Let $\bar v$ denote the mate of $v$ in $B$. For every edge $e=uv$ outside $B$, make an arc $u\to\bar v$ carrying the pair of costs $(w_e,w_{v\bar v})$ and the analogous arc with $u,v$ exchanged. Parallel identities are retained, so the second cost is always that of the particular edge of $B$.
+
+A solution $M$ gives alternating cycles in $M\triangle B$. Traverse each by taking an edge of $M$ followed by an edge of $B$. This gives a collection of closed walks of total length at most $m$. If its accumulated pair is $(a,c)$ then
+
+$$a\le t,\qquad c\le b,\qquad a-c=t-b.$$
+
+The first inequality counts added edges of $M$, the second counts removed edges of $B$. In particular, the argument works on nonbipartite graphs and requires no sign condition on the gain of a walk.
+
+**Relaxation.** Permit repeated edges and vertices. Compute the attainable pairs for one closed walk of each positive length through $m$ by extending walks from each starting vertex. Record the input edge of the last arc. Every used edge can be put last by rotating the walk. Discard pairs beyond the two budgets, since their coordinates cannot decrease.
+
+Let $D_j$ be the set of pairs from arbitrary collections of total length at most $j$. Start with $D_0=\{(0,0)\}$. Include $D_{j-1}$ and combine $D_{j-i}$ with any pair attainable on one closed walk of length $i$. When the same pair occurs at different lengths, its shortest length suffices for the unmarked remainder. This step deliberately allows arbitrary repetition.
+
+Reject if $D_m$ contains no pair of the required difference. For an edge outside $B$, test every recorded pair $(a,c)$ ending on that edge at length $i$. In $D_{m-i}$ the remainder must have difference $t-b-(a-c)$. Among all pairs of that difference only the minimum second coordinate matters. If it is at most $b-c$, the first-coordinate budget follows from the required difference. Discard an edge if none of its tests pass. The implementation tries both extreme matchings as references.
+
+This is a one-way check. For example, in a disjoint union of a four-cycle and a ten-cycle, color one alternating choice red and the other blue in each. From the blue matching a walk can traverse the smaller cycle twice for a count of four. The only actual totals are $0,2,5,7$.
+
+## 6. A positive test using the Pfaffian
+
+Index vertices in a fixed order. Make a skew-symmetric matrix $A(z)$ with upper entries $\sum_{e=uv} f_e z^{w_e}$ for $u<v$. Over an odd prime field the Pfaffian expansion gives
+
+$$[z^t]\operatorname{pf} A(z)=
+\sum_{M:\, w(M)=t}\operatorname{sgn}(M)\prod_{e\in M}f_e.$$
+
+A nonzero answer proves existence. The solver tries fixed integer factors, starting with all ones, then factors depending on edge indices and on membership in the extreme matchings. It also tries forcing a single edge at the all-ones point. Forcing an edge means testing its complementary minor at the reduced target, as in differentiating with respect to that edge's factor.
+
+Compute the coefficient by interpolation through degree $\lfloor\frac12\sum_v\max_{e\ni v}w_e\rfloor$, an upper bound by double counting. At each point, simultaneous row and column swaps bring a nonzero first pivot into position, changing the Pfaffian sign per swap. For pivot $a=A_{12}$ the trailing update at $i,j>2$ is
+
+$$A_{ij}\ \longleftarrow\ A_{ij}-(A_{1i}A_{2j}-A_{1j}A_{2i})/a.$$
+
+It clears the first two couplings by determinant-one operations on both axes. Their block contributes the factor $a$. If the first active row is zero the Pfaffian vanishes.
+
+When a coefficient is nonzero, expansion at any vertex has at least one nonzero summand. Find the corresponding edge by the same test on the remaining vertices, fix it and continue. A zero can come from cancellation or reduction modulo the prime. This stage never rejects on that basis. See the [interior example](interior.md) for cancellation even with additional weights.
+
+## 7. Joint integer projections and pinned edges
+
+Assign each edge an additional integer $b_e$, called a tag. We use a few families of tags, including integer quotients of raw and adjusted costs and indicators from the extreme matchings. A single solution must have **one common integer tag sum** $j$. Checking different edges with different choices of $j$ can be too weak.
+
+Let $K$ be the convex hull of all pairs $(w(M),b(M))$. Find lower and upper bounds on $j$ at primary value $t$ by ordinary optimization. To minimize $b$ on this slice, take the two extreme primary points, breaking ties towards smaller $b$. For a lower trial segment with endpoints $(l,u),(h,v)$, minimize
+
+$$(h-l)b(M)-(v-u)w(M).$$
+
+If no point is strictly below the line, interpolate on the segment and round up. Otherwise use the new point on the appropriate side of $t$ and repeat. The endpoints stay on the lower hull. Outside the current interval the lower hull lies at least as high as the extrapolated chord by convexity. A strict improvement is therefore inside the interval and decreases its integer length. If any optimization encounters a matching of primary total $t$, it already supplies a witness. Apply the same procedure to $-b$ for the other bound.
+
+**Lattice restriction.** Compute potentials $p$ for $w$ as before, and $q$ for $b$. If $(t,j)$ is realized, the pair
+
+$$(2t-\sum_v p_v,\ 2j-\sum_v q_v)$$
+
+is in the integer span of the edge vectors $(2w_e-p_u-p_v,2b_e-q_u-q_v)$. To check membership, combine the vectors by the extended Euclidean algorithm into a pair $(g,h)$ whose first coordinate is the positive gcd of all first coordinates. Subtract multiples of this vector to make all other generators vertical. The required first coordinate fixes the multiple of $(g,h)$, and the remaining second coordinate must be divisible by the gcd of the vertical entries. When all first coordinates vanish only the vertical check and a zero first coordinate are required. This gives a necessary lattice test. It does not assert that all lattice points in $K$ are attained.
+
+**Common tag test.** For an edge $e$ that is provisionally required, delete its two endpoints, subtract $w_e$ and perform the same tests there. Add $b_e$ back to the possible tag sums. For each surviving $j$ on the whole graph, form $G_j$ from precisely those edges still permitting that $j$. Every solution lies in its own $G_j$ in full. Apply the interval, lattice and endpoint checks there, preserving the prescribed tag when testing its projection. Any actual matching found of primary weight $t$ is enough to accept. Remove edges excluded in every surviving graph, or reject if none survives. Tags on an individual pinned problem may also be chosen afresh.
+
+## 8. Running time and the open point
+
+In the probe, every restart of the outer loop either removes vertices or deletes edges without adding vertices. A current vertex stands for a block of original vertices. A current edge carries a matching covering its two blocks, so its cost stays between zero and $n/2$. Deduplication leaves polynomially many edges. The same size bound applies in a modular call because taking nonnegative residues only decreases each stored price. The logarithmic shore limit gives polynomially many subsets per local recurrence. The forest potentials, tags, and all table ranges have polynomial magnitude on binary inputs. The gcd computations have polynomial bit length. The field prime is chosen above $n^2+|E_{\rm input}|+1$, with a fixed larger prime used on small inputs. A prime of polynomial magnitude suffices and trial division here takes polynomial time.
+
+An auxiliary tag is handled in a polynomial number of matching optimizations. The number of tags is polynomial. The residual label tests have one chain with a polynomial number of calls per step, and no further such chains are started in those calls. The walk tables and all ordinary matching operations are polynomial. Together these arguments give a polynomial bound for the probe, with potentially large exponents. There is no parameter promise.
+
+In exact mode an unresolved node picks a remaining vertex and tries each incident edge. Every solution uses one of them, and each branch removes both endpoints. This proves termination and completeness. **The number of search nodes is the unresolved issue.** The branch test in [the unit suite](test_decision.py) deliberately forces an undecided first call to check the fallback separately.
+
+## 9. Reproduction
+
+Run with assertions enabled in this directory.
+
+~~~sh
+python3 -B -m unittest -v test_decision
+python3 -B verify_decision.py
+python3 -B verify_decision.py --family verify_six --start 0 --stop 128
+python3 -B verify_decision.py --full
+~~~
+
+The default verifier is a short sample. The full run includes separate tests of the filters on small weighted graphs. Its reference oracle pairs the first remaining vertex recursively. For expanded inputs the oracle uses the small weighted description before subdivision, with the shift from Section 2. Seeds in the verifier specify test data only.
+
+| Main comparison | Graph inputs | Targets | Yes | No |
+| --- | ---: | ---: | ---: | ---: |
+| All four-vertex inputs, each pair absent, blue, red or both | 4,096 | 12,288 | 8,103 | 4,185 |
+| All colorings of the complete graph on six vertices | 32,768 | 131,072 | 114,626 | 16,446 |
+| Seeded general graphs, including parallel edges | 1,800 | 9,066 | 5,998 | 3,068 |
+| Expanded signed graphs | 360 | 360 | 91 | 269 |
+| Independent choices, removed diagonal entries and block examples | 645 | 645 | 1 | 644 |
+| **Total** | **39,669** | **153,431** | **128,819** | **24,612** |
+
+The probe alone resolved these queries in our run. All returned matchings were checked on the actual inputs. Additional checks compared 3,065 Pfaffian coefficients to signed enumeration and 6,616 bounds to explicit pairs of points. The walk filter retained all 275,306 tested edge occurrences in solutions and rejected 5,792 examples by modular displacement. The comparisons were written within this project. They cover only the stated finite inputs.
