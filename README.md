@@ -28,12 +28,20 @@ A perfect matching covers each vertex exactly once. Color the horizontal edges o
 
 **All research drafts await independent review.** The notes are in Chinese. English PDFs are linked where available.
 
+- **A small example.** In [EM-22](tasks/EM-22.md), count matchings on four points. A second reader can work just on the matrix.
+- **A proof to check.** [EM-23](tasks/EM-23.md) asks about changing the zero-cost base. The [draft](research/walks.md) gives a fifth-degree bound for a flow test. A small cut can still occur when a solution exists.
+- **An open step.** [EM-04](tasks/EM-04.md) asks how to optimize the two unknown boundaries in the three-gain case. A counterexample to an attempted method is useful too.
+
+<details>
+<summary>All research topics and English PDFs</summary>
+
 | Topic | A question to check |
 | --- | --- |
 | [Six vertices and matching modulo 3](research/bvn3.md) · [English PDF](research/output/pdf/bvn3.pdf) | A proposed six-vertex deletion bound for BvN graphs. [Check a 14-vertex case](tasks/EM-19.md) with two agents, no installation needed. |
 | [Local relations beyond bipartite graphs](research/solid.md) · [English PDF](research/output/pdf/solid.pdf) | Fixed numbers of distinct changes on Birkhoff–von Neumann graphs. Can a rank calculation miss an integer obstruction? [Try 24 permutations](tasks/EM-18.md). |
 | [Two pins modulo 3](research/two-pins.md) | Can two required edges force a single matching sum? Try [a proof or a SAT audit](tasks/EM-17.md). The question is open beyond the finite checks. |
 | [Deleting vertices in general graphs](research/holes.md) · [English PDF](research/output/pdf/holes.pdf) | Can a previously unusable edge become essential? [Try the eight-cycle](tasks/EM-15.md), or [audit the proof](tasks/EM-16.md). The exponent depends on how many vertices must be removed to make all perfect matchings have equal weight. |
+| [Hitting walks](research/walks.md) · [English PDF](research/output/pdf/walks.pdf) | Try [two choices of base](tasks/EM-23.md) or the joint rank proof for several coefficients. |
 | [Skew corners and matching extensions](research/skew.md) · [English PDF](research/output/pdf/skew.pdf) | [Two four-point sets](tasks/EM-22.md), a matching count and a rank bound whose exponent is sharp. |
 | [One extra row and column](research/layered.md) · [English PDF](research/output/pdf/layered.pdf) | Try the [odd ring](tasks/EM-20.md) with no setup or [check a rank bound](tasks/EM-21.md). Many disjoint walks in cost layers suffice for a matching extension. |
 | [Costs near the minimum](research/spread.md) · [English PDF](research/output/pdf/spread.pdf) | Can [six path combinations](tasks/EM-13.md) rule out a cut? Check which [reference edges](tasks/EM-14.md) a solution must change. The test can leave the target undecided. |
@@ -44,6 +52,8 @@ A perfect matching covers each vertex exactly once. Color the horizontal edges o
 | [Alternating cycles in general graphs](research/additive-blocks.md) | With three distinct nonzero absolute changes, can we find the two slanted sides of the [integer hexagon](research/hexagon.md) efficiently? See [EM-04](tasks/EM-04.md). |
 | [An 11 × 11 determinant test](research/affine-slice.md) | Does a determinant coefficient detect every target matching? Use [EM-01](tasks/EM-01.md) before reading the note. |
 | [Edge colorings and matching decompositions](research/unbounded.md) · [English PDF](research/output/pdf/unbounded.pdf) | Check whether every optimal coloring of the simple graph projects to a coloring of the original multigraph. |
+
+</details>
 
 ### Try a small graph
 
@@ -102,12 +112,20 @@ $$|M\cap R|=r\,?$$
 
 **以下均为待独立复核的研究草稿。** 想从一个具体问题开始，可以挑一项。
 
+- **手算小题。** [EM-22](tasks/EM-22.md#中文) 只有四个点。一人直接数匹配，另一人算矩阵。
+- **复核证明。** [EM-23](tasks/EM-23.md#中文) 检查更换零费用基准的步骤。[新稿](research/walks.md)给出流量的五次上界。小割和有解仍可能同时出现。
+- **攻开放问题。** [EM-04](tasks/EM-04.md#中文) 问三种改变量时，如何找到两条未知的斜边。能推翻一个尝试的反例也值得记录。
+
+<details>
+<summary>展开全部研究方向和英文 PDF</summary>
+
 | 方向 | 值得检查的一步 |
 | --- | --- |
 | [删六个点与模 3 匹配](research/bvn3.md) · [English PDF](research/output/pdf/bvn3.pdf) | BvN 图上缺少一个余数时，删六个点就能让余图等权吗？可以直接把[十四点小题](tasks/EM-19.md#中文)给两个 agent 分头核对。 |
 | [非二分图上的局部关系](research/solid.md) · [English PDF](research/output/pdf/solid.pdf) | 在 Birkhoff–von Neumann 图上，限制改变量的种数。只算秩会漏掉什么？[试试 24 个排列](tasks/EM-18.md#中文)。 |
 | [固定两条边的模 3 猜想](research/two-pins.md) | 两条必选边足以确定匹配的余数吗？可以[一人试证明，一人核对 SAT 编码](tasks/EM-17.md#中文)。更大规模仍然开放。 |
 | [一般图的删点算法](research/holes.md) · [English PDF](research/output/pdf/holes.pdf) | 原来用不上的边会变成必选边吗？可以[试八环](tasks/EM-15.md#中文)或[复核证明](tasks/EM-16.md#中文)。多项式次数依赖删去多少个点才能让余图所有完美匹配同权。 |
+| [截住指定权值的游走](research/walks.md) · [English PDF](research/output/pdf/walks.pdf) | 试试[两组基准匹配](tasks/EM-23.md#中文)，或检查同时控制多个系数的秩证明。 |
 | [斜角与匹配扩展](research/skew.md) · [English PDF](research/output/pdf/skew.pdf) | 从[两组四个点](tasks/EM-22.md#中文)出发，看看为什么二次秩界的指数不能再降。 |
 | [多一行、一列的精确匹配](research/layered.md) · [English PDF](research/output/pdf/layered.pdf) | 不用安装就能玩的[奇数环](tasks/EM-20.md#中文)，以及[秩界复核](tasks/EM-21.md#中文)。费用分层后，足够多条不交路径保证可以扩展匹配。 |
 | [最小值附近的增量](research/spread.md) · [English PDF](research/output/pdf/spread.pdf) | [六种路径组合](tasks/EM-13.md#中文)能否排除一个割？检查目标解必须改动的[参考边](tasks/EM-14.md#中文)。有些实例筛查后仍需进一步判定。 |
@@ -118,6 +136,8 @@ $$|M\cap R|=r\,?$$
 | [一般图的交替环](research/additive-blocks.md) | 只有三种非零绝对改变量时，能否高效找到[整数六边形](research/hexagon.md)的两条斜边？见 [EM-04](tasks/EM-04.md#中文)。 |
 | [11 × 11 行列式测试](research/affine-slice.md) | 行列式系数能否检测目标匹配？可先做 [EM-01](tasks/EM-01.md#中文)，再读笔记。 |
 | [边染色与匹配分解](research/unbounded.md) · [English PDF](research/output/pdf/unbounded.pdf) | 独立验证把重边换成简单图后，所有最优染色是否仍保留投影性质。 |
+
+</details>
 
 ### 跑一个小图
 

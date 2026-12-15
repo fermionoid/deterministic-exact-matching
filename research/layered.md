@@ -2,6 +2,8 @@
 
 > **研究草稿 · 待独立复核**　问题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。本文给出一个充分条件和一个代数必要条件。一般图上的 Deterministic Exact Matching 仍然开放。文中所有程序都是项目内部复算。
 
+**后续改进。** [更小的截集与另一种秩证明](walks.md)将无解时的分层流量上界改进至 $d(d+1)^3(d+2)/12$，另有[近二次下界](skew.md)。本页保留原来基于重接的证明。程序采用两个界中较小的一个。
+
 [英文稿与图示](output/pdf/layered.pdf) · [TeX](layered.tex) · [分层算法](layered.py) · [路径重接](reroute.py) · [秩检验](transfer_cost.py) · [测试](test_layered.py) · [图枚举](verify_layered.py) · [代数枚举](verify_cost_rank.py)
 
 ## 1. 哪一步能得到见证

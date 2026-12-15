@@ -43,7 +43,8 @@ def threshold(d):
         return 1
     if d == 1:
         return 2
-    return (2*d+1)*(400*(d+1)**8 - 1)+1
+    # Stronger pivot bound in walks.md. The earlier list proof is still valid.
+    return 1 + d*(d+1)**3*(d+2)//12
 
 
 def contract(n, s, t, edges):
@@ -70,8 +71,11 @@ def contract(n, s, t, edges):
     return base, steps
 
 
-def layered_flow(n, s, t, steps, d):
-    """Integral packing and a cut of the same size. The cut stores (cell, cost)."""
+def layered_flow(n, s, t, steps, d, *, levels=None):
+    """Integral packing and cut to layer d, or to the listed terminal levels."""
+    levels = (d,) if levels is None else tuple(sorted(set(levels)))
+    if any(not 0 <= level <= d for level in levels):
+        raise ValueError("invalid sink level")
     size = n+s+t
     count = (d+1)*size
     source, sink = 2*count, 2*count+1
@@ -83,7 +87,8 @@ def layered_flow(n, s, t, steps, d):
     for u in range(n, n+s):
         g.add_edge(source, 2*u, capacity=big)
     for v in range(n+s, size):
-        g.add_edge(2*(d*size+v)+1, sink, capacity=big)
+        for level in levels:
+            g.add_edge(2*(level*size+v)+1, sink, capacity=big)
     for e in steps:
         if e.u == e.v and not e.cost:
             continue
@@ -241,9 +246,13 @@ def screen(n, s, t, edges, d):
                     break
             if answer is not None:
                 break
-    if answer is None:
-        if len(walks) >= bound:
+    if answer is None and len(walks) >= bound:
+        # Local import avoids a circular import of the shared graph routines.
+        from ascent import screen as pivot_screen
+        answer = pivot_screen(n, s, t, edges, d).witness
+        if answer is None:
             raise AssertionError("the theoretical flow bound was exceeded")
+    if answer is None:
         return Answer("cut", base, len(walks), cut, None)
     rows = [edges[i][0] for i in answer]
     cols = [edges[i][1] for i in answer]

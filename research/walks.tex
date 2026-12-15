@@ -1,0 +1,344 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{526873}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Hitting walks in matching extensions}]{hyperref}
+\setlength{\emergencystretch}{1em}\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 15 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Hitting walks in matching extensions}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{accent}\fontsize{15}{17}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\pic}[3]{\par\nobreak\IfFileExists{tmp/pdfs/#1.pdf}{\centerline{\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}}}{}\nobreak
+{\small\color{muted}#3\par}}
+\newcommand{\gr}{\Gamma}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wn}{\operatorname{ord}}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\RR}{\mathbf R}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13.2}{13.2}{8.6}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{13.2}{18.8}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+{\fontsize{24}{28}\selectfont\bfseries Hitting walks in matching extensions\par}
+\vspace{4pt}
+\claim{Motivation}
+\href{https://chaoxu.prof/pages/open-problems.html}{Chao Xu's Problem 1}
+asks for a deterministic polynomial algorithm for the exact red count in
+perfect matchings. We strengthen the bounds for a related extension problem.
+The unrestricted problem is still open. This is a research draft.
+
+\sect{1 \enspace Three results}
+
+A digraph has internal vertices, sources $S$ without inputs and sinks $T$
+without outputs. An extension is a single simple path from any source to
+any sink together with optional cycles, all vertex disjoint. A walk may
+repeat vertices. Give each internal vertex a mandatory row and column
+with a free diagonal, each source an optional row and each sink an optional
+column. Include each arc as an edge. Equivalently, match all mandatory
+vertices and one row and column of our choice.
+
+\claim{Theorem 1}
+For nonnegative integer costs and target $d$, we can construct an extension
+of cost $d$ or find a vertex set of size at most
+\[
+ K(d)=\sum_{r=0}^{d-1}(d-r)(r+1)^2
+     =\frac{d(d+1)^2(d+2)}{12}
+\]
+meeting every cost-$d$ source-to-sink walk. Terminal deletions are
+allowed. Time is deterministic polynomial in the input length and $d$.
+This improves the earlier flow bound from degree nine to five.
+
+\claim{Theorem 2}
+If $d$ is missing, let $A\subseteq[0,d]$ consist of attainable costs
+on the mandatory vertices alone. The transfer coefficients $P_{d-h}$
+for $h\in A$ have joint column rank and joint row rank at most
+$d(|A|-1)$. For general graphs the bound is twice this number.
+
+\claim{Theorem 3}
+Over a fixed finite abelian group, if an extension sum is missing,
+a bounded number of vertices hit all walks of that sum. The bound
+depends only on the group. It is at most $q(q-1)$ for a group of
+order $q$ when the attainable cycle-packing sums form a subgroup.
+
+\newpage
+\sect{2 \enspace The cost of a base change}
+
+Conversely, a bipartite extension problem with a cost-zero perfect
+matching on the mandatory vertices becomes a digraph by contracting
+that matching. The remaining edges go from rows to columns. A path
+and cycles tell us which edges to use. Unvisited cells keep the matched
+edge. We always refer back to this initial base when deleting vertices.
+
+In the layer graph vertices are pairs $(v,j)$ for $0\le j\le L$.
+An arc $uv$ of cost $a$ gives $(u,j)\to(v,j+a)$ when $j+a\le L$.
+For a set $B\subseteq[0,L]$ of integers, let the flow be the maximum
+number of disjoint paths from sources at level zero to sinks at any
+of the levels in $B$. Each vertex has capacity one including endpoints.
+A sink has a distinct copy at each permitted level.
+
+\claim{Matching formula}
+Use mandatory rows and columns at every level, optional rows at zero
+and optional columns at the levels in $B$. Make edges advance by
+their costs. With $n$ mandatory pairs, the flow equals the maximum
+matching size in this bipartite graph less $n(L+1)$.
+
+Indeed, disjoint paths give augmentations of the base repeated at
+every level. In the other direction start from that base and augment
+to maximum size. Every vertex it covered remains covered. The
+symmetric difference contains the requisite disjoint augmenting
+paths. Contract the base edges to obtain the layer paths.
+
+\claim{Comparison}
+Take a matching of cost $h$ on just the mandatory vertices. Fix its
+$p$ positive edges and remove their rows and columns. Contract the
+remaining zero-cost edges of this new matching. Call the result the
+residual graph. For the same levels and set $B$,
+\[
+           |\text{new flow}-\text{old flow}|\le p(L+1).\tag{1}
+\]
+The maximum matching size falls by at most $2p(L+1)$, since we
+remove $p(L+1)$ rows and as many columns. The base size falls by
+exactly $p(L+1)$. This argument allows the two bases to differ along
+arbitrarily long paths.
+
+\newpage
+\sect{3 \enspace Finding the costs as we go}
+
+If the current graph contains no cost-$d$ walk from a source to a sink,
+stop. Otherwise open a table of actual mandatory matchings, one per
+cost. Initially it contains the original base at cost zero.
+
+Take the largest known cost $h$ for which the current digraph has a walk
+of cost $r=d-h$. Zero is a candidate. Use Section 2 to fix the $p\le h$
+positive edges of this matching. Put
+\[
+                  B=\{d-f:f>h,\ f\text{ in the table}\}.
+\]
+No walk in the current graph has cost in $B$. If $B$ is nonempty, apply
+(1) with horizon $r-1$ and these terminal levels. The residual flow is at
+most $pr$. Project a minimum layer cut onto at most $pr$ residual vertices
+$X$. Use $X=\varnothing$ if the set of levels is empty.
+
+\claim{A residual walk avoiding $X$}
+If there is such a walk of cost $r$, traverse it, removing each simple
+cycle just as it closes. Discard zero-cost cycles. If no positive cycle
+appears, expand the remaining simple path together with the fixed edges
+and unused base edges. Its total cost is $d$.
+
+Otherwise take the \emph{first} positive cycle, of cost $a$. Removing it
+leaves an $X$-avoiding walk of cost $r-a$. Only zero-cost cycles were
+removed earlier. The cycle gives a mandatory matching of cost $h+a$
+by retaining the fixed edges and flipping the cycle on the residual
+base. That cost is new. Otherwise $r-a\in B$, contrary to the cut.
+Record this matching and choose $h$ again.
+
+\claim{No residual walk avoiding $X$}
+Every residual layer path of cost $r$ hits a copy of $X$, so the residual
+flow is at most $pr(r+1)$. Apply (1) at horizon $r$ for the single level
+$r$. The original flow is at most
+\[
+             pr(r+1)+p(r+1)=p(r+1)^2\le(d-r)(r+1)^2 .
+\]
+It is positive, so $r<d$. In the current graph, project a minimum
+layer cut for cost $r$ and permanently delete its vertices. Use this
+second cut, in the original coordinates. Clear the table and restart.
+
+\newpage
+\sect{4 \enspace Termination and the coefficient identity}
+
+Each permanent deletion kills a distinct cost below $d$ for all later
+walks. Thus we delete at most $K(d)$ vertices. Each round adds at most
+$d$ table entries. Internal deletions remove pairs of the original
+matching and can be restored at zero cost if a solution is found. If a
+cut is returned, all of its layer copies together hit all layer paths of
+cost $d$. On a negative instance, therefore,
+\[
+                     \nu_d\le(d+1)K(d).
+\]
+This proves Theorem 1. To see why the first positive cycle matters,
+take the walk $s,u,v,v,u,t$ with successive costs $0,2,1,0,0$ and no
+other arcs. We erase costs one and two in that order. Subtracting the
+second cost from three would suggest a walk of cost one. None exists.
+
+The earlier sharper bound $\nu_1\le1$ at cost
+one still applies. A small cut alone does not imply a negative answer.
+A solution can spend part of its cost on cycles outside the path.\finish
+
+\sect{The common rank bound}
+
+Give each edge its own variable multiplied by $z$ to the power of its
+cost. Write $M=\left(\begin{smallmatrix}A_0&C\\D&E\end{smallmatrix}\right)$
+with mandatory block $A_0$, where the subscript names the entire
+block. Use the ordinary biadjacency matrix in the bipartite case.
+In general use the mandatory and optional rectangular portion of the
+skew Tutte matrix as in
+\href{https://github.com/fermionoid/deterministic-exact-matching/blob/main/research/output/pdf/layered.pdf}{A layered test for matching extensions}.
+Assume a cost-zero mandatory matching. Let $P=E-DA_0^{-1}C$ and
+$c$ be the mandatory determinant or Pfaffian, without normalization.
+If $d$ is missing, block elimination gives the matrix identity
+\[
+                        \sum_{h\in A} c_h P_{d-h}=0.\tag{2}
+\]
+Subscripts here extract coefficients. The $c_h$ are nonzero polynomials
+in positive-cost edge variables over the rational function field in
+the zero-cost variables. They have disjoint monomial supports because
+their weighted degrees differ. Work in characteristic zero.
+
+For a finite abelian group, use the group algebra over the complex
+numbers, each arc variable carrying its group basis element. In the
+digraph take $A_0=I-B$ for internal adjacency $B$, and signs giving
+the walk series $P$. Its inverse operation is valid as a formal series
+in arc variables, or by evaluating at each character. Now $c_h$ are
+the signed packing polynomials with disjoint supports. Equation (2)
+holds with $d-h$ replaced by $g-h$.
+
+\newpage
+\sect{5 \enspace A few derivatives suffice}
+
+\claim{Lemma}
+If a column $c$ consists of $a$ linearly independent polynomials over a
+field of characteristic zero, mixed partial derivatives in at most $a-1$
+chosen variables, including order zero, span the entire $a$-dimensional
+space over the rational function field.
+
+Start with $c$. If the current span is proper, some derivative of some
+chosen column is outside it. Otherwise the span is closed under every
+derivative by the product rule. Take a reduced echelon basis with an
+identity block in its pivot positions. Each derivative of each basis
+vector has zeros on all pivot positions, so it vanishes. Thus the basis
+is constant and the components of $c$ are linearly dependent over the
+constant field, a contradiction. Adding a dimension costs at most one
+new variable.\finish
+
+Apply these derivatives to (2). Every term except the ones in which
+all derivatives fall on $c$ contains a positive-order derivative of a
+transfer coefficient. The identity
+\[
+ \partial P=\begin{pmatrix}-DA_0^{-1}&I\end{pmatrix}
+   (\partial M)\begin{pmatrix}-A_0^{-1}C\\I\end{pmatrix}
+\]
+locates its columns and rows. Further differentiation still puts a
+column of the same left factor at the far left in each summand, indexed
+by a position of some differentiated variable. Indeed, differentiating
+the left factor multiplies it by the mandatory columns of $\partial M$
+and then by $-A_0^{-1}$, adjoining zero columns. The row argument is
+symmetric. A bipartite variable occupies one position, a skew variable
+at most two.
+
+A positive-cost derivative supplies at least one power of $z$. Only
+coefficients zero through $d-1$ of each selected left-factor column
+can contribute. Solving by the lemma therefore puts all the columns
+of all $P_{d-h}$ in one space of dimension at most $d(|A|-1)$, or
+twice that in general. This proves Theorem 2.\finish
+
+In the group version all arc variables are available. There are at
+most $q$ component columns per selected position, $q$ the group order.
+Thus the common column rank of the $P_{g-h}$ is at most $q(|A|-1)$.
+
+\newpage
+\sect{6 \enspace From rank to a cut when cycles sum to zero}
+
+Let $Q$ be a finite abelian group. Suppose every directed cycle has
+zero sum. A walk matrix of prescribed sum and rank $r$ has a hitting
+set of size at most $|Q|r$ in the original graph.
+
+Use vertex potentials to zero all internal arcs of each strongly
+connected component. Take path sums from a root as potentials and add
+the tail potential less the head potential to each arc. Closing paths
+by a common return shows well-definedness. Keep source and sink
+potentials zero.
+
+Let $a(v,h)$ be the column of walk series from all sources to $v$ at
+sum $h$. At sources include the empty walks. Start with the requested
+states $(t,g)$ for all sinks $t$. Process components in reverse topological
+order, leaving sources for the end. Each surviving walk must have a
+prefix reaching a current request. All columns refer to the original
+graph even after vertices have been chosen for the cut.
+
+Write $W$ for the span of the current columns, of dimension $r_0$.
+In the component under consideration let $T_h$ be the vertices requested
+at sum $h$. An entering arc $e=uv$ of label $b$ has predecessor column
+$a(u,h-b)$. Let $W'$ be spanned by the other components' current
+requests and all predecessor columns already in $W$. Write
+$r_1=\dim W'$. This space has a basis independent of all variables
+entering this component, since its defining columns are upstream.
+
+Project modulo $W'$ by a map $L$ over the upstream field. Let $R_h$
+be the matrix of projected requests for $T_h$. For an entering arc
+whose predecessor column lies outside $W$,
+\[
+       \partial_{x_e}R_h=L a(u,h-b)\,K[v,T_h],
+\]
+where $K$ is the internal walk matrix including empty walks. Each
+walk enters just once and all internal labels vanish.
+
+The displayed column is outside the column space of $R_h$.
+Differentiating $R_h y=0$ for each right null vector $y$ gives
+$K[v,T_h]y=0$. Thus all these rows of $K$ lie in the row space of
+$R_h$, of dimension at most $r_0-r_1$.
+
+\newpage
+\sect{7 \enspace The finite-group separator}
+
+More than $r_0-r_1$ disjoint paths from such bad entrances to $T_h$
+would contradict this rank bound. Keep just the arcs of the paths at
+value one, setting all others to zero. This gives a permutation minor
+of $K$, with valid specialization since the paths are disjoint and
+simple. By Menger take a vertex cut of size at most $r_0-r_1$ for
+each $h$. Push the remaining requirements to the good predecessor
+states. Their span has dimension at most $r_1$. Sum the charges of
+at most $|Q|(r_0-r_1)$ over the components. At the end each nonzero
+source column is a distinct unit vector. This gives the claimed bound.
+
+On a directed acyclic graph a bound of $r$ suffices. At each vertex
+delete it if dropping its requests lowers rank. If the rank stays the
+same, each requested column is already spanned by earlier ones.
+Differentiating in the fresh incoming arc variables then puts every
+predecessor in this same span. Push all requests for free.
+
+\claim{Proof of Theorem 3}
+Suppose the cycle-packing sums form a subgroup $H$ of $\Gamma$.
+Pass to $Q=\Gamma/H$, in which all cycle sums vanish. The walk matrix
+for the target coset is $\sum_{h\in H}P_{g-h}$, of rank at most
+$q(|H|-1)$ by Section 5. The cut just proved has size at most
+\[
+                \frac q{|H|}q(|H|-1)\le q(q-1).
+\]
+If the sums do not form a subgroup, let $K$ be the group generated by
+cycles. Inside each component, zero the labels modulo $K$ by potentials
+and lift those potentials arbitrarily. Apply Theorem 2 of the companion
+\href{https://github.com/fermionoid/deterministic-exact-matching/blob/main/research/fixed-group.md}{fixed-group draft}
+on the internal graph, ignoring arcs between components. A bounded
+deletion reduces $K$ to a proper subgroup. The target remains absent.
+At most $\lfloor\log_2q\rfloor$ reductions suffice.\finish
+
+\claim{Reproduction}
+The \href{https://github.com/fermionoid/deterministic-exact-matching/tree/main/research}{repository}
+contains \texttt{ascent.py} and \texttt{group\_walk.py}. Run
+\texttt{python3 -B verify\_walks.py} for $4000$ integer queries and
+$1008$ finite-group targets. Only the integer test is inconclusive on
+a small cut. The group implementation uses a separate matching
+decision, then projects a minimum cut of the group lift. Its cut may
+be larger by a factor of $q$.
+\end{document}
