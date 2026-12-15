@@ -21,7 +21,7 @@ Even a square shows why the exact count matters. Color its two horizontal edges 
 | [Determinant cancellation](research/interior.md) | On a complete $12\times12$ board every red count occurs. All 1,408 matchings with one red edge cancel in a particular weighted determinant. This rules out that test. |
 | [Birkhoff graph](research/birkhoff.md) · [PDF](research/output/pdf/birkhoff.pdf) | A proposed proof of [Coregliano and Jeronimo’s Conjecture 1.6](https://arxiv.org/pdf/2007.05841#page=4) on independent sets. A [separate bound](research/beyond-two.md) ([PDF](research/output/pdf/beyond-two.pdf)) goes beyond base two for additive edge labels. |
 
-**One example of the collaboration.** Can we find an intermediate count by fixing a few edges and recombining minimum and maximum matchings? Building on the [three-gain question](research/hexagon.md), [@NickGuAI](https://github.com/NickGuAI) proposes a family that limits this approach and a block-counting algorithm for a special case. [PR #1](https://github.com/fermionoid/deterministic-exact-matching/pull/1) contains the argument and experiments, pending verification.
+**One collaboration in progress.** In [PR #1](https://github.com/fermionoid/deterministic-exact-matching/pull/1), [@NickGuAI](https://github.com/NickGuAI) proposes counting red edges by block or their endpoints by type. The [follow-up draft](research/profiles.md) ([PDF](research/output/pdf/profiles.pdf)) finds additional equations shared by every perfect matching. On a 96-vertex example, they reduce seven free counts to zero for a fixed target.
 
 A central difficulty is retaining the exact count as the graph grows. A modulus larger than the number of edges in a perfect matching would distinguish every possible count. The fixed-group running time gives no uniform polynomial bound for that choice.
 
@@ -61,7 +61,7 @@ $$|M\cap R|=r\,?$$
 | [行列式相消](research/interior.md#中文) | 一张 $12\times12$ 的完整棋盘能取到所有红边数。恰用一条红边的 1,408 个匹配，在一组特定赋权下全部相消。这个例子排除了该判据。 |
 | [Birkhoff 图](research/birkhoff.md) · [PDF](research/output/pdf/birkhoff.pdf) | 草稿给出 [Coregliano 和 Jeronimo 猜想 1.6](https://arxiv.org/pdf/2007.05841#page=4) 的候选证明。[另一篇](research/beyond-two.md)（[PDF](research/output/pdf/beyond-two.pdf)）利用边标号的加法结构，把这一变体的指数底数推过了 2。 |
 
-**一个协作例子。** 先固定少量边，再拼接几个红边数最少或最多的匹配，能凑出想要的中间值吗？从[三种改变量问题](research/hexagon.md)出发，[@NickGuAI](https://github.com/NickGuAI) 在 [PR #1](https://github.com/fermionoid/deterministic-exact-matching/pull/1) 中构造了一族例子来说明这种方法的局限，还提出了一种适用于特殊情形的分块计数算法。提案中的论证和实验待复核。
+**一个协作例子。** [@NickGuAI](https://github.com/NickGuAI) 在 [PR #1](https://github.com/fermionoid/deterministic-exact-matching/pull/1) 中提出先按块数红边，或按类型数红边端点。[后续草稿](research/profiles.md)（[PDF](research/output/pdf/profiles.pdf)）沿着这个思路，找出所有完美匹配都满足的额外等式。在一个 96 个顶点的例子里，给定目标后，自由变量由 7 个降到了 0 个。
 
 一个核心难点是，图变大后怎么保留精确计数。只要模数大于一个完美匹配的边数，不同红边数就能靠余数区分。但这样选模数，固定群算法的时间界就无法保证是统一的多项式。
 

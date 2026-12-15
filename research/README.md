@@ -15,6 +15,7 @@
 | Notes | Claim and scope | How to check |
 | --- | --- | --- |
 | [Fixed finite abelian groups](fixed-group.md) · [English PDF](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) | Proposed deterministic algorithm for all attainable sums and witnesses in bipartite graphs. The exponent can depend on the group. Check [terminals](../tasks/EM-09.md), [wall closure](../tasks/EM-10.md) or [adaptive search](../tasks/EM-11.md). | [Code](fixed_group.py) · [Tests](test_fixed_group.py) · [Matching](verify_groups.py) · [Minors](verify_transfer.py) · [Wall](verify_wall.py) |
+| [Red endpoint counts](profiles.md) · [English PDF](output/pdf/profiles.pdf) · [TeX](profiles.tex) | Following [NickGuAI’s proposal](https://github.com/fermionoid/deterministic-exact-matching/pull/1), recover the full affine hull and use its target-slice dimension as the parameter. | [Solver](profiles.py) · [Integer search](integer_sections.py) · [Tests](test_profiles.py) · [Checks](verify_profiles.py) · [Figures](draw_profiles.py) |
 | [Bounded changes](bounded-change.md) | Two proofs using search near the extremes when every single alternating-cycle flip has bounded change. | [Code](cycle_step.py) · [Tests](test_cycle_step.py) |
 | [Additive relations](additive-blocks.md) | In general graphs, the extreme matchings suffice if nonzero absolute changes obey no relation $a+b=c$. The set covering the changes is a promise. | [Code](cycle_step.py) |
 | [Three gains](hexagon.md) | The projected points fill an integer hexagon. Efficient optimization of its slanted boundaries is open. | [Code](hexagon.py) · [Checks](verify_hexagon.py) · [Tests](test_hexagon.py) |
@@ -118,7 +119,9 @@ The general graph tests and the small-increment tests also use NetworkX. Run the
 
 ```sh
 python3 -m pip install 'networkx>=3,<4'
-python3 -m unittest -v test_cycle_step test_hexagon test_spread test_holes test_layered test_skew test_walks
+python3 -m unittest -v test_cycle_step test_hexagon test_spread test_holes test_layered test_skew test_walks test_profiles
+python3 profiles.py
+python3 verify_profiles.py --extended
 python3 verify_hexagon.py
 python3 verify_spread.py
 python3 verify_layered.py
@@ -157,6 +160,7 @@ python3 draw_layered.py
 python3 draw_skew.py
 python3 draw_birkhoff.py
 python3 draw_phase.py
+python3 draw_profiles.py
 python3 draw_holes.py
 python3 draw_bvn3.py
 tectonic --outdir output/pdf bvn3.tex
@@ -169,6 +173,7 @@ tectonic --outdir output/pdf skew.tex
 tectonic --outdir output/pdf walks.tex
 tectonic --outdir output/pdf birkhoff.tex
 tectonic --outdir output/pdf beyond-two.tex
+tectonic --outdir output/pdf profiles.tex
 tectonic --outdir output/pdf fixed-group.tex
 tectonic --outdir output/pdf mod3.tex
 tectonic --outdir output/pdf mod4.tex
@@ -191,6 +196,7 @@ tectonic --outdir output/pdf unbounded.tex
 | 材料 | 草稿中的结论及限制 | 复核入口 |
 | --- | --- | --- |
 | [固定有限阿贝尔群](fixed-group.md) · [English PDF](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) | 在二分图上确定性地构造每个可达和的匹配。多项式次数可以依赖群。复核[端点引理](../tasks/EM-09.md#中文)、[墙内接路](../tasks/EM-10.md#中文)或[自适应搜索](../tasks/EM-11.md#中文)。 | [程序](fixed_group.py) · [测试](test_fixed_group.py) · [匹配](verify_groups.py) · [子式](verify_transfer.py) · [墙](verify_wall.py) |
+| [红端点计数](profiles.md) · [English PDF](output/pdf/profiles.pdf) · [TeX](profiles.tex) | 沿用 [NickGuAI 的提案](https://github.com/fermionoid/deterministic-exact-matching/pull/1)，求出完整仿射包，用加上目标等式后的维数作参数。 | [算法](profiles.py) · [整数搜索](integer_sections.py) · [测试](test_profiles.py) · [核验](verify_profiles.py) · [插图](draw_profiles.py) |
 | [有界改变量](bounded-change.md) | 限制每个可翻转交替环的改变量，两种近端搜索证明。 | [实现](cycle_step.py) · [测试](test_cycle_step.py) |
 | [加法关系分块](additive-blocks.md) | 一般图中若所有非零绝对改变量间均无 $a+b=c$，可由极值匹配插值。上界集合是输入承诺。 | [实现](cycle_step.py) |
 | [三种改变量](hexagon.md) | 可达点填满一个整数六边形。怎样高效优化两条斜边仍然开放。 | [代码](hexagon.py) · [核验](verify_hexagon.py) · [测试](test_hexagon.py) |
@@ -294,7 +300,9 @@ python3 verify_bvn3.py
 
 ```sh
 python3 -m pip install 'networkx>=3,<4'
-python3 -m unittest -v test_cycle_step test_hexagon test_spread test_holes test_layered test_skew test_walks
+python3 -m unittest -v test_cycle_step test_hexagon test_spread test_holes test_layered test_skew test_walks test_profiles
+python3 profiles.py
+python3 verify_profiles.py --extended
 python3 verify_hexagon.py
 python3 verify_spread.py
 python3 verify_layered.py
@@ -333,6 +341,7 @@ python3 draw_layered.py
 python3 draw_skew.py
 python3 draw_birkhoff.py
 python3 draw_phase.py
+python3 draw_profiles.py
 python3 draw_holes.py
 python3 draw_bvn3.py
 tectonic --outdir output/pdf bvn3.tex
@@ -345,6 +354,7 @@ tectonic --outdir output/pdf skew.tex
 tectonic --outdir output/pdf walks.tex
 tectonic --outdir output/pdf birkhoff.tex
 tectonic --outdir output/pdf beyond-two.tex
+tectonic --outdir output/pdf profiles.tex
 tectonic --outdir output/pdf fixed-group.tex
 tectonic --outdir output/pdf mod3.tex
 tectonic --outdir output/pdf mod4.tex

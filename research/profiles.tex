@@ -1,0 +1,408 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{526873}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Exact Matching in the affine hull of red endpoint counts}]{hyperref}
+\setlength{\emergencystretch}{1em}\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 15 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Exact Matching in the affine hull of red endpoint counts}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{accent}\fontsize{15}{17}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\pic}[3]{\par\nobreak\IfFileExists{tmp/pdfs/#1.pdf}{\centerline{\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}}}{}\nobreak
+{\small\color{muted}#3\par}}
+\newcommand{\gr}{\Gamma}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wn}{\operatorname{ord}}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\RR}{\mathbf R}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13.2}{13.2}{8.6}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{13.2}{18.8}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\newcommand{\QQ}{\mathbf Q}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\prone}{\href{https://github.com/fermionoid/deterministic-exact-matching/pull/1}{NickGuAI's PR 1}}
+{\fontsize{24}{28}\selectfont\bfseries Exact Matching in the affine hull\\
+of red endpoint counts\par}
+\vspace{4pt}
+Given a red and blue undirected graph and an integer $k$, we ask for a
+perfect matching with exactly $k$ red edges. This is
+\href{https://chaoxu.prof/pages/open-problems.html}{Chao Xu's Problem 1}.
+The general deterministic polynomial-time question remains open.
+
+\sect{Result}
+Group the possible endpoints of red edges into types, allowing overlaps
+and cliques. For every perfect matching and allocation of its red
+endpoints to compatible types, let $y$ be the vector counting endpoints
+of each type. First take the rational affine hull $P$ of all these
+vectors, without imposing a target. Then set
+\[
+       P_k=P\cap\{y:\textstyle\sum_i y_i=2k\},
+                   \qquad d=\dim P_k.
+\]
+
+\claim{Theorem}
+For an explicit type representation, we can compute $P$, reject an empty
+slice, and otherwise decide feasibility and recover a witness in
+deterministic time $f(d)\operatorname{poly}(N)$, where $N$ is the input
+length. Blue edges are unrestricted. The parameter can grow with the graph.
+
+\sect{Origin and scope}
+\prone{} introduced the block and endpoint counting approach, component
+balances and the parity-specific use of matching deficiency. This draft
+builds on
+\href{https://github.com/NickGuAI/deterministic-exact-matching/blob/8d959bfed8ed1531edefcb7fa4448e12737ad4f9/research/counts/theory.md}{the proposal at revision
+8d959bf} and its
+\href{https://github.com/NickGuAI/deterministic-exact-matching/blob/8d959bfed8ed1531edefcb7fa4448e12737ad4f9/research/counts/deficiency.md}{deficiency identity}.
+See the \href{https://github.com/NickGuAI/deterministic-exact-matching/blob/8d959bfed8ed1531edefcb7fa4448e12737ad4f9/reviews/EM-04/NickGuAI.md}{original contribution record}.
+
+Here we recover the full affine hull using ordinary matching optimization,
+allow interactions between variable classes, and obtain separating
+inequalities at integer trial points. A separate exact implementation
+includes the lattice search in every dimension. This work was developed
+with AI assistance after reading the proposal and awaits independent review.
+
+\newpage
+\sect{1 \quad A graph with many redundant variables}
+Take $t\ge3$ layers in a ring. The left side of layer $i$ consists of
+$s$ disjoint triangles, and the right of $s$ single vertices. Color all
+triangle edges blue. Add all possible blue edges from the left side to
+the right side of the same layer. Add all possible red edges from the
+right side to the left side of the next layer. There are no other edges.
+
+\pic{profiles-ring}{.94}{One possible matching at width three. The drawn
+connections between groups show selected edges. The full blocks allow
+every pair of endpoints across the indicated groups.}
+
+There are $4st$ vertices. Deleting fewer than $s$ leaves each side of
+every layer nonempty and the graph connected. Every edge occurs in
+a perfect matching. Each triangle must have at least one external
+partner. The $st$ triangles have only $st$ potential partners on the
+right, so every triangle has exactly one.
+
+Let $x_i$ count the red edges out of layer $i$. The triangles in that
+layer have $x_{i-1}$ incoming red edges and $s-x_i$ blue partners
+on the right. Thus
+\[
+                 x_{i-1}+s-x_i=s,\qquad x_0=\cdots=x_{t-1}.
+\]
+Every common count in $0,\ldots,s$ occurs. Select the required triangles
+and match their remaining two vertices internally.
+
+\pic{profiles-slice}{.66}{At width three, every adjacent pair of counts
+lies on the diagonal. A target forcing the highlighted common value is
+infeasible by integrality.}
+
+All blue components contain triangles, hence bipartite balances in the
+block model leave $t-1$ dimensions after the target. Our parameter is
+zero. With $t=8$ and $s=3$ the attainable counts are $0,8,16,24$.
+
+\newpage
+\sect{2 \quad The types and their affine hull}
+Let $G$ be loopless, with parallel edges allowed. Use nonempty eligibility
+sets $S_1,\ldots,S_p$ on the original vertices, and an undirected graph
+$J$ on the types, allowing loops. For distinct $u,v$ require
+\[
+  uv\text{ has a red edge}\iff
+         \exists\, i,j\quad u\in S_i,\ v\in S_j,\ ij\in E(J).
+\]
+A loop represents a red clique. This condition can be verified from
+explicit lists. Every time a matching uses a red edge, it selects a
+compatible allocation and contributes one to each endpoint type,
+twice to a common type. Include every allocation when defining $P$.
+
+Without supplied types, group vertices whose red neighborhoods outside
+the pair agree. Such a transposition is a red graph automorphism,
+so this is an equivalence relation. Each class is independent or a
+clique, and pairs of classes are complete or empty. Red-isolated vertices
+may be left untyped. This concerns only red neighborhoods. Compare the
+\href{https://arxiv.org/pdf/2510.12552#page=5}{whole-graph neighborhood
+diversity parameter of El Maalouly and Lakis}.
+
+\claim{Optimizing a linear function}
+To maximize $a\cdot y$, give a blue edge weight zero and a red edge
+the largest $a_i+a_j$ among its allocations. Retain its allocation and
+keep only the best option per vertex pair. Maximize cardinality first
+and then weight. If no perfect matching exists, reject.
+
+Start from any count $y^0$. Let $V$ be spanned by the differences from
+$y^0$ found so far. Minimize and maximize each vector of a rational
+basis of $V^\perp$ after clearing denominators. A value different from
+$a\cdot y^0$ expands $V$. If none exists then $P=y^0+V$.
+There are $O((p+1)^2)$ ordinary weighted matching calls.
+
+For a nonempty slice, $\dim P\le d+1$. Choose $d$ actual coordinates
+$z$ as free coordinates for the slice. Use them, together with the
+target equation if needed, to solve in the original independent
+difference vectors. This gives $y=c+Bz$, with $0\le z_i\le n$.
+By Cramer's rule all denominators divide a common integer
+$D\le(d+1)!(2n+1)^{d+1}$ since each vector counts at most $n$ endpoints.
+
+\newpage
+\sect{3 \quad Two matching tests and one supporting cut}
+
+For an integral trial $y\in P_k$ with $0\le y_i\le |S_i|$,
+construct two graphs.
+
+\claim{Blue}
+Use all original vertices and blue edges. Add $y_i$ independent copies
+of type $i$, each joined to all of $S_i$. Add no edges between copies.
+
+\claim{Red}
+Use a second copy of the added vertices alone. Replace each type of $J$
+by its $y_i$ copies, completely joining adjacent types. A loop makes
+the corresponding class a clique.
+
+Both graphs have perfect matchings exactly when $y$ is realizable.
+In one direction number the endpoint allocations. In the other use the
+blue matching to assign a distinct original vertex to each copy number.
+The red matching then pairs the assigned original vertices legally.
+The two graphs have at most $2n$ and $n$ vertices respectively.
+
+\sect{4 \quad Deficiency on a parity class}
+Consider a fixed base and variable classes with the same neighborhood
+in the base within each class. Any class is a clique or independent.
+Two classes are completely joined or nonadjacent. Write $H(y)$ for the
+resulting graph and $D(y)=|V(H(y))|-2\nu(H(y))$, where $\nu$ is the
+maximum matching size. We can compute $a\in\{-1,0,1\}^p$ such that
+for every nonnegative integral $y'\equiv y\bmod 2$ coordinatewise,
+\[
+                  D(y')\ge D(y)+a\cdot(y'-y).                    \tag{2}
+\]
+For $D(y)=0$ take $a=0$. Otherwise let $E$ consist of vertices which can
+be left uncovered in a maximum matching. Test deletion of each vertex
+against the original maximum size. By the
+\href{https://math.mit.edu/~goemans/18438F09/lec3.pdf#page=2}
+{Gallai--Edmonds theorem}, $U=N(E)\setminus E$ attains the Tutte--Berge
+bound $D(y)=o(H(y)-U)-|U|$, where $o$ counts odd components. All
+permutations of a class are automorphisms, hence each class is entirely
+inside $U$ or disjoint from $U$. One deletion test per nonempty class
+suffices in addition to those for fixed vertices.
+
+\newpage
+\sect{5 \quad Zero copies and changing multiplicities}
+
+Give sign $-1$ to every empty or deleted class. Give sign $+1$ to
+each remaining independent type whose copies are isolated after deletion.
+A type designated a clique retains that designation even at size one.
+Give all remaining classes sign zero.
+
+For $H(y')$ delete the same base vertices and all negative classes.
+The deletion cost changes by $\sum_{a_i=-1}(y'_i-y_i)$. Positive
+classes still consist of isolated copies. They change the odd component
+count by $\sum_{a_i=1}(y'_i-y_i)$.
+
+Each zero class was contained in a single old component. A nonempty
+independent zero class had a surviving common neighbor. Distinct old
+components cannot merge, since any new adjacency between surviving types
+was already present. Within each old component the total number of
+vertices changes by an even number. The component may split, but an old
+odd component must leave at least one odd piece. This remains true when
+several even classes disappear simultaneously. Tutte--Berge applied to
+the proposed deletion gives (2). \finish
+
+Thus either failed test from page 4 yields a necessary inequality
+$a\cdot y'\le a\cdot y-D(y)$ which excludes the current point strictly.
+
+\sect{6 \quad Two checks of the earlier proposal}
+In the model-clique proof of \prone{}, a zero count can likewise remove
+a model clique of even order. The old odd component must still leave an
+odd piece. Without surviving neighbors that clique itself was even.
+The reverse argument assigns negative sign to an empty class.
+
+For the local port count in the same proposal, let $m$ be the number
+of varying block coordinates, $c$ the number of bipartite components
+with a varying port and $d_0$ the balance nullity. Removing constant
+columns preserves the kernel dimension, so $m-d_0\le c+1$. Each counted
+component has at least two varying occurrences or its balance would fix
+the sole one. Subtract two from each such component. The remaining total
+is $2m-2c\le2d_0+2$ with no negative summands. Thus each component has
+at most $2d_0+4$ occurrences. Count components before deleting fixed
+zero ports. The new oracle does not need that bound.
+
+\newpage
+\sect{7 \quad Integer controls and parity}
+Impose the integrality of $y=c+Bz$ by linear congruences modulo the
+common denominator $D$ of page 3. Maintain $z=z_0+Tw$ for integral
+$w$, starting with the identity basis. For each new constraint, reduce
+all coefficients modulo $D$. If its left side vanishes, check the
+constant immediately. Otherwise write it as
+\[
+                         b\cdot w\equiv h\pmod D.
+\]
+Extended Euclidean elimination gives a unimodular matrix $U$ with
+$bU=(g,0,\ldots,0)$. Substitute $w=Uv$. Only $v_1$ is constrained.
+If $\gcd(g,D)$ does not divide $h$, reject. Otherwise $v_1$ runs over
+one progression with step $D/\gcd(g,D)$. Update the offset and basis.
+
+Unless infeasible, the homogeneous lattice always contains $D\ZZ^d$,
+so its index is at most $D^d$. Each proper restriction at least doubles
+the index. There are at most $d\log_2 D$ such changes. Each transformation
+has bit length $O_d(\log(D+1))$ per entry since its inputs were reduced.
+The final coefficients have bit length $O_d(\log^2(N+2))$.
+Constants in $O_d$ are computable functions of $d$.
+
+Now $y=b_0+Mw$ parametrizes every integral candidate exactly once.
+Split into $2^d$ cases $w=2u+\tau$ for $\tau\in\{0,1\}^d$.
+This fixes the parity of every $y_i$. Initially impose just the boxes
+for the selected $d$ counts. They bound a parallelepiped in $u$.
+
+\claim{Integer oracle}
+At an integral $u$, compute $y$. If a count violates its box, return
+the violated inequality. Otherwise run the two matching tests. On
+failure, return the corresponding inequality of page 5 after
+substitution. On success, recover the witness. Every returned cut has
+$O_d(\log^2(N+2))$ bits per coefficient and holds for every solution
+in this parity case. The oracle is used only at integer points.
+
+The remainder describes the exact search in the implementation. It uses
+the simplex and lattice ideas in
+\href{https://people.csail.mit.edu/rrw/presentations/Lenstra81.pdf#page=3}
+{Lenstra's algorithm, Sections 1--3}.
+
+\newpage
+\sect{8 \quad A central lattice point or a narrow direction}
+At dimension $h$ retain an explicit bounded polyhedron $K$ containing
+all solutions in this branch. In dimension zero query the unique
+candidate if the explicit inequalities allow it. In dimension one
+query the midpoint of the integer interval, discarding at least half
+of its points on a failure.
+
+For $h\ge2$, compute all vertices by solving for $h$ tight independent
+rows at a time. A nonempty bounded polyhedron has a vertex. If its
+dimension is too small, some nontrivial inequality is tight at every
+vertex, since otherwise their average would satisfy all strictly.
+Use that equality to reduce dimension as on page 8.
+
+\claim{Simplex}
+Start with $h+1$ affinely independent vertices. If a vertex of $K$ has
+a barycentric coordinate of absolute value above two relative to the
+current simplex, replace the corresponding simplex vertex. This more
+than doubles the volume by multilinearity. At termination every point of
+$K$ has all its barycentric coordinates in $[-2,2]$.
+
+Let $V$ have columns the simplex edges from $v_0$. The map
+$x\mapsto V^{-1}(x-v_0)$ takes the simplex to the standard simplex and
+$K$ into $[-2,2]^h$. Write $c$ for the simplex barycenter.
+
+\claim{Lattice}
+Apply Lenstra--Lenstra--Lovász reduction with parameter $3/4$ to the
+basis of $V^{-1}\ZZ^h$. Its Gram--Schmidt vectors $b_i^*$ satisfy
+$\norm{b_{i+1}^*}^2\ge\norm{b_i^*}^2/2$. Round the coefficients of
+$V^{-1}c$ successively from the last orthogonal direction, subtracting
+each chosen multiple of the corresponding basis vector. This gives
+$z\in\ZZ^h$ with
+\[
+             \norm{V^{-1}(z-c)}
+               \le\tfrac12\sqrt{\sum_i\norm{b_i^*}^2}.
+\]
+If all barycentric coordinates of $z$ are at least $1/(2(h+1))$, query
+it. A ball of radius $1/(2(h+1)\sqrt h)$ about its transformed point
+lies inside the transformed simplex. A separating cut removes at least
+half that ball, hence at least a positive fraction of the volume of $K$
+depending only on $h$.
+
+\newpage
+\sect{9 \quad Reduction and bit complexity}
+If the central test fails then some $\norm{b_i^*}>1/(2h(h+1))$.
+Otherwise the rounding error in each normalized coordinate and in their
+sum would be at most $1/(4(h+1))$. Thus the last orthogonal vector has
+a positive lower length bound depending only on $h$.
+
+Put $u=b_h^*/\norm{b_h^*}^2$. Its inner products with the reduced basis
+are zero except for the last one, which is one. Hence
+$w=V^{-\mathsf T}u$ is a nonzero integral vector. The width in direction
+$w$ is at most $4\sqrt h\,\norm u$, depending only on $h$. Enumerate the
+integers between the minimum and maximum of $w\cdot x$ over $K$.
+
+For each resulting equation $w\cdot x=r$, use a unimodular change to
+$(g,0,\ldots,0)$ as on page 6. Skip the case $g\nmid r$. Fix the first
+new coordinate at $r/g$. Substitute into every stored constraint and
+each future oracle cut. This gives an integer problem of dimension $h-1$.
+
+\claim{Why enumeration is affordable}
+Suppose the inequalities at a node, including future cuts there, have
+bit length at most $B$ per entry. By Cramer's rule each vertex uses
+$O_h(B)$ bits per entry. Every positive simplex volume is between
+$2^{-O_h(B)}$ and $2^{O_h(B)}$, and the latter also bounds the volume
+of $K$. Thus there are $O_h(B)$ simplex replacements per search and
+$O_h(B)$ central cuts per node.
+
+The inverse of $V$ uses $O_h(B)$ bits per entry. In the narrow case
+$\norm u$ is bounded in terms of $h$, so the integer normal and the
+slice value each use $O_h(B)$ bits per entry. The Euclidean substitution
+has the same bound. Child inequalities are obtained by these substitutions
+from the original boxes or cuts. Lattice reduction uses polynomial time.
+
+Depth is at most $d$ with branching bounded in terms of $d$. Each chain
+therefore uses $O_d(\log^2(N+2))$ explicit cuts with that many bits per
+entry. The candidates per vertex enumeration are bounded by
+$O_d(\log^{2d}(N+2))$. Since $(\log x)^a\le(a/e)^a x$ for $x\ge1$
+and $a>0$, this is fixed-parameter time. This proves the theorem. \finish
+
+\newpage
+\sect{10 \quad Comparisons, tests and limits}
+For the same complete red block cover as in \prone{}, take each distinct
+shore as a type, with the blocks as type links. All realizable profiles
+obey the endpoint balance equations of that proposal. Hence the affine
+slice dimension cannot exceed the endpoint balance nullity for this
+representation. Comparisons across different covers require care.
+
+The parameter need not be small. On the complete graph of order $2b$,
+$b\ge3$, color just a perfect matching red. The default classes are $b$
+red pairs. An all-blue matching and a matching using just any one specified
+red edge are possible. Thus $\dim P=b$ and $d=b-1$ even though this
+particular family is easy.
+
+\sect{11 \quad Reproduction}
+The
+\href{https://github.com/fermionoid/deterministic-exact-matching/tree/main/research}
+{companion files} use Python 3.10 or later and NetworkX 3.x.
+In the research directory run
+\par{\small\ttfamily
+python3 -B profiles.py\par
+python3 -B -m unittest test\_profiles\par
+python3 -B verify\_profiles.py --extended\par}
+The optional dimension limit gives an undecided outcome above the cap.
+By default the exact search has no cap. It can be costly in large
+dimensions.
+
+\begin{itemize}
+\item All 4,096 four-vertex boards allowing both colors on a pair,
+with 12,288 target decisions and 8,103 positive witnesses.
+\item Another 2,400 graphs with overlapping types, cliques and parallel
+edges, with 13,100 decisions and 7,323 positive witnesses.
+\item A separate subset recurrence for 6,400 deficiencies. The supporting
+inequality was checked 43,264 times, including 17,664 new vectors with
+a zero entry.
+\item 1,200 integer search instances, 159 layered graph queries and
+13 additional queries in dimensions four and five.
+\end{itemize}
+
+These are finite internal checks of this implementation. The two
+observations on page 5 address specific proof steps in the earlier
+proposal. The checks do not validate the earlier code or establish
+priority.
+\end{document}
