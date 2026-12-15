@@ -10,8 +10,29 @@ SLUG = re.compile(r"[a-zA-Z0-9\u3400-\u9fff][a-zA-Z0-9_\u3400-\u9fff-]{0,47}")
 ROLES = ("independent-check", "reproduction", "idea", "proof", "counterexample",
          "correction", "code", "exposition")
 OUTCOMES = ("supports", "gap", "refutes", "inconclusive", "proposal")
-SECTIONS = ("Claim / 命题", "Method and scope / 方法与范围", "Evidence / 证据",
-            "Limits and credit / 局限与贡献")
+SECTIONS = ("Claim", "Method and scope", "Evidence", "Limits and credit")
+
+
+def question_text(card, lang):
+    """Exclude the comparison footer. Older revisions had a bilingual layout."""
+    main, sep, _ = card.partition("\n---\n")
+    if not sep:
+        raise ValueError("Missing reference footer.")
+    if "\n## Question\n" in main:
+        if lang != "en":
+            raise ValueError("This card is in English. Use --lang en or select a bilingual --base.")
+        body = main.split("\n## Question\n", 1)[1]
+    else:
+        sections = re.split(r"\n## [^\n]+\n", main)
+        if len(sections) != 3 or "\n## English\n" not in main:
+            raise ValueError("Unknown task card layout.")
+        body = sections[1 if lang == "en" else 2]
+        if lang == "zh" and "~~~python" not in body and "~~~python" in sections[1]:
+            snippet = sections[1].split("~~~python", 1)[1].split("~~~", 1)[0]
+            body += "\n\n~~~python" + snippet + "~~~"
+    if not body.strip():
+        raise ValueError("Missing question.")
+    return body.strip()
 
 
 def revision(root, ref):
@@ -35,16 +56,11 @@ def brief(root, task, lang, base):
         card = read(f"tasks/{task}.md")
     except subprocess.CalledProcessError as err:
         raise ValueError(f"No {task} at that commit.") from err
-    first, sep, rest = card.partition("\n## English\n")
-    en, mid, zh = rest.partition("\n## 中文\n")
-    zh, stop, _ = zh.partition("\n---\n")
-    if not (sep and mid and stop):
-        raise ValueError("Expected both languages and a reference footer.")
-    question = (en if lang == "en" else zh).strip()
+    title = card.splitlines()[0].split(" / ", 1)[0]
+    question = question_text(card, lang)
     if task == "EM-12":
         question = question.replace("use the example in Section 7 of the note, then compare",
                                     "use the interface below and compare")
-        question = question.replace("可参考笔记第 7 节接口", "可使用下方接口")
     question = re.sub(r"\[([^\]]+)\]\((?:EM-01.json|\.\./research/degree-five.csv)\)",
                       r"\1", question)
     question = question.replace("[mod3.py](../research/mod3.py)", "`research/mod3.py`")
@@ -52,12 +68,6 @@ def brief(root, task, lang, base):
     if task in inputs:
         name = inputs[task]
         question += f"\n\n### {name}\n\n~~~{name.split('.')[-1]}\n{read(name)}\n~~~"
-    if task == "EM-11" and lang == "zh" and "~~~python" not in question:
-        question = question.replace("上面的两个公开方法", "下方的两个公开方法")
-        if "~~~python" not in en:
-            raise ValueError("Missing interface example.")
-        snippet = en.split("~~~python", 1)[1].split("~~~", 1)[0]
-        question += "\n\n~~~python" + snippet + "~~~"
     if task in ("EM-02", "EM-11", "EM-12", "EM-14"):
         api = {"EM-02": "mod3", "EM-11": "fixed_group", "EM-12": "small_support",
                "EM-14": "spread"}[task]
@@ -65,40 +75,25 @@ def brief(root, task, lang, base):
         if api != "mod3":
             files.append("mod3")
         modules = ", ".join(f"`research/{m}.py`" for m in files)
-        phase = ("Only for a black-box comparison after saving your reference outputs"
-                 if lang == "en" else "先保存自己的预期输出，之后如需黑箱对照再使用这些文件")
+        phase = "Only for a black-box comparison after saving your reference outputs"
         question += f"\n\n{phase} — {modules}."
         if task == "EM-14":
-            if lang == "en":
-                question += (" Requires NetworkX. Each edge is (row, column, weight). "
-                             "Both sides use 0 through n-1. Pass the absolute target. "
-                             "Read result.status, result.minimum, result.witness, result.hit "
-                             "and result.generators. Status is yes, no or hit.")
-            else:
-                question += (" 需要 NetworkX。每条边写成（行，列，权值），两侧各从 0 编到 n-1。"
-                             "传入绝对目标值。读取 result.status、result.minimum、result.witness、"
-                             "result.hit 和 result.generators。状态可能是 yes、no、hit。")
+            question += (" Requires NetworkX. Each edge is (row, column, weight). "
+                         "Both sides use 0 through n-1. Pass the absolute target. "
+                         "Read result.status, result.minimum, result.witness, result.hit "
+                         "and result.generators. Status is yes, no or hit.")
         if task == "EM-12":
             question += ("\n\n`Sums(orders).outside(n, edges, forbidden)` • "
-                         "`Sums(orders).first(n, edges, limit)`\n\n")
-            if lang == "en":
-                question += ("Use tuples of integer labels. Order 0 means an integer coordinate. "
-                             "Edges are (row, column, label) with zero-based endpoints. "
-                             "Expect one matching or None, and up to limit different sums with witnesses.")
-            else:
-                question += ("标号为整数元组。阶为 0 表示该坐标取整数。边为从零编号的行、列和标号组成的三元组。"
-                             "第一个接口返回匹配或 None，第二个返回至多 limit 个不同的和及各自的见证。")
-    if lang == "en":
-        prompt = ("Try an independent check. Use the question and inputs below first. "
-                  "Save the result before consulting existing solutions or reviews. "
-                  "Record the claim, method, evidence, limits, prior work and agent assistance. "
-                  "Keep your note local for review. Leave the public byline to the contributor.")
-    else:
-        prompt = ("请先用下面的题目与输入独立检查，记录结果后再看已有解答或复核。"
-                  "请写清命题、方法、证据、局限、相关前人工作和 agent 的作用。"
-                  "先准备本地记录给我看，公开署名由贡献者本人决定。")
-    return (f"{first.splitlines()[0]}\n\n[GitHub · {base[:9]}]({REPO}/tree/{base})\n\n"
-            f"[Chao Xu (许超) · Problem 1](https://chaoxu.prof/pages/open-problems.html)\n\n"
+                         "`Sums(orders).first(n, edges, limit)`\n\n"
+                         "Use tuples of integer labels. Order 0 means an integer coordinate. "
+                         "Edges are (row, column, label) with zero-based endpoints. "
+                         "Expect one matching or None, and up to limit different sums with witnesses.")
+    prompt = ("Try an independent check. Use the question and inputs below first. "
+              "Save the result before consulting existing solutions or reviews. "
+              "Record the claim, method, evidence, limits, prior work and agent assistance. "
+              "Keep your note local for review. Leave the public byline to the contributor.")
+    return (f"{title}\n\n[GitHub · {base[:9]}]({REPO}/tree/{base})\n\n"
+            f"[Chao Xu · Problem 1](https://chaoxu.prof/pages/open-problems.html)\n\n"
             f"{prompt}\n\n{question}\n")
 
 
@@ -125,31 +120,31 @@ def start(root, task, alias, tag, role, base):
     with out.open("x", encoding="utf-8") as handle:
         handle.write(f"""# [{task}]({link}) · {alias}
 
-| Field / 字段 | Record / 记录 |
+| Field | Record |
 | --- | --- |
-| Contributor / 贡献者 | {alias} |
-| Role / 角色 | {role} |
-| Outcome / 结论 | pending |
-| Base / 复核版本 | [{base[:9]}]({REPO}/commit/{base}) |
+| Contributor | {alias} |
+| Role | {role} |
+| Outcome | pending |
+| Base | [{base[:9]}]({REPO}/commit/{base}) |
 
 <!-- Replace pending with one of {', '.join(OUTCOMES)}.
-     可用中文或英文填写。写明工具、已读材料、原始讨论和他人贡献。 -->
+     Write in English and credit authors and tools. -->
 
 ## {SECTIONS[0]}
 
-TODO: State the exact claim and source. 写明命题、来源和关联 Issue。
+TODO: State the exact claim and source.
 
 ## {SECTIONS[1]}
 
-TODO: Describe the approach, tools, prior exposure and coverage. 写明方法、工具、此前读过的材料和检查范围。
+TODO: Describe the approach, tools, prior exposure and coverage.
 
 ## {SECTIONS[2]}
 
-TODO: Give a proof, counterexample or repeatable command with input and output. 给出证明、反例，或可重跑的命令和输入输出。
+TODO: Give a proof, counterexample or repeatable command with input and output.
 
 ## {SECTIONS[3]}
 
-TODO: Say what remains open, who did what, and link prior contributions. 指出未解决之处、本人工作和相关贡献的原始链接。
+TODO: Say what remains open, who did what, and link prior contributions.
 """)
     return out
 
@@ -164,7 +159,7 @@ def entry(root, path):
         raise ValueError("Replace the prompts with your findings.")
     fields = {}
     for key in ("Contributor", "Role", "Outcome", "Base"):
-        match = re.findall(r"^\| " + key + r" / [^|\n]+ \| ([^|\n]+) \|$", body, re.M)
+        match = re.findall(r"^\| " + key + r"(?: / [^|\n]+)? \| ([^|\n]+) \|$", body, re.M)
         if len(match) != 1:
             raise ValueError(f"Expected one {key} row.")
         fields[key] = match[0].strip()
@@ -177,7 +172,8 @@ def entry(root, path):
     if version is None or not version[2].startswith(version[1]):
         raise ValueError("The short and full reviewed commit IDs must agree.")
     for heading in SECTIONS:
-        parts = body.split("## " + heading + "\n")
+        # Accept earlier bilingual headings without changing contributor records.
+        parts = re.split(r"^## " + re.escape(heading) + r"(?: / [^\n]+)?\n", body, flags=re.M)
         if len(parts) != 2 or not parts[1].split("\n## ", 1)[0].strip():
             raise ValueError(f"Complete the section {heading}.")
     return task, fields["Contributor"], fields["Role"], fields["Outcome"]
@@ -189,7 +185,8 @@ def main():
     sub.add_parser("list", help="List tasks")
     export = sub.add_parser("brief", help="Print a first-pass question at a fixed commit")
     export.add_argument("task")
-    export.add_argument("--lang", choices=["en", "zh"], default="en")
+    export.add_argument("--lang", choices=["en", "zh"], default="en",
+                        help="Language of the question. zh is available on older bilingual revisions.")
     export.add_argument("--base", default="HEAD", help="Commit you are reviewing")
     add = sub.add_parser("start", help="Start a note without overwriting an existing file")
     add.add_argument("task")

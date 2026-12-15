@@ -214,10 +214,10 @@ tectonic --outdir output/pdf unbounded.tex
 
 | 笔记 | 结论与限制 | 代码与核验 |
 | --- | --- | --- |
-| [内部目标相消](interior.md#中文) | 十二行完整棋盘的每种红边数都可达。1,408 个一红匹配会在特定赋权下两两相消。 | [生成器](interior.py) · [系数](verify_interior.py) · [测试](test_interior.py) |
-| [Birkhoff 图](birkhoff.md) · [English PDF](output/pdf/birkhoff.pdf) · [TeX](birkhoff.tex) | 独立数猜想的候选证明和[定量加强](birkhoff-quant.md)。[Lean 证明](even-cycle.md#中文)覆盖偶数加权和。 | [代码](birkhoff.py) · [边条](verify_birkhoff.py) · [级数](check_characters.py) · [测试](test_birkhoff.py) · [插图](draw_birkhoff.py) |
+| [内部目标相消](interior.md) | 十二行完整棋盘的每种红边数都可达。1,408 个一红匹配会在特定赋权下两两相消。 | [生成器](interior.py) · [系数](verify_interior.py) · [测试](test_interior.py) |
+| [Birkhoff 图](birkhoff.md) · [English PDF](output/pdf/birkhoff.pdf) · [TeX](birkhoff.tex) | 独立数猜想的候选证明和[定量加强](birkhoff-quant.md)。[Lean 证明](even-cycle.md)覆盖偶数加权和。 | [代码](birkhoff.py) · [边条](verify_birkhoff.py) · [级数](check_characters.py) · [测试](test_birkhoff.py) · [插图](draw_birkhoff.py) |
 | [加法标号](beyond-two.md) · [English PDF](output/pdf/beyond-two.pdf) · [TeX](beyond-two.tex) | 只禁止长度为 4 的倍数的平衡环，提出碰撞概率的指数底数严格大于 2 的界。 | [计算](phase.py) · [核验](verify_phase.py) · [测试](test_phase.py) · [插图](draw_phase.py) |
-| [七行构造](affine-family.md#中文) | 对任意至少七阶的规模和任意内部目标，都有一张图会被该固定判据漏掉。 | [生成器](affine_family.py) · [插值](interpolate.py) · [对照](verify_interpolation.py) · [测试](test_interpolate.py) |
+| [七行构造](affine-family.md) | 对任意至少七阶的规模和任意内部目标，都有一张图会被该固定判据漏掉。 | [生成器](affine_family.py) · [插值](interpolate.py) · [对照](verify_interpolation.py) · [测试](test_interpolate.py) |
 | [行列式赋权](affine-slice.md) | 一个具体的赋权判据会把 192 个解全部消掉。行编号影响结果。 | [整数系数核验](verify_affine.py) |
 
 ### 匹配扩展
@@ -322,7 +322,7 @@ python3 verify_holes.py
 
 ### 用 Lean 检查有限判据
 
-[范围与证明](even-cycle.md#中文) · [源文件](EvenCycle.lean) · [脚本](verify_lean.py)
+[范围与证明](even-cycle.md) · [源文件](EvenCycle.lean) · [脚本](verify_lean.py)
 
 可用 Lean 4.37.0 检查 Birkhoff 图草稿中的偶数加权和。图论和特征标推导仍需审查。完整重放需要说明里列出的检查器。
 

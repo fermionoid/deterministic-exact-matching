@@ -33,7 +33,7 @@ class Reports(unittest.TestCase):
             self.start()
         self.assertEqual(note.read_text(encoding="utf-8"), body)
         self.assertNotEqual(self.start(tag="second"), note)
-        note.write_text(body.replace("## Claim / 命题", "## Missing"), encoding="utf-8")
+        note.write_text(body.replace("## Claim", "## Missing"), encoding="utf-8")
         with self.assertRaises(ValueError):
             review.entry(self.root, note)
 
@@ -50,11 +50,11 @@ class Reports(unittest.TestCase):
             self.start(tag="../other")
 
     def test_chinese_alias_and_base(self):
-        note = self.start(alias="匿名甲", tag="校对")
-        body = re.sub("^TODO:.*$", "技术说明", note.read_text(encoding="utf-8"), flags=re.M)
+        note = self.start(alias="\u533f\u540d\u7532", tag="check")
+        body = re.sub("^TODO:.*$", "A technical note.", note.read_text(encoding="utf-8"), flags=re.M)
         body = body.replace("| pending |", "| inconclusive |")
         note.write_text(body, encoding="utf-8")
-        self.assertEqual(review.entry(self.root, note)[1], "匿名甲")
+        self.assertEqual(review.entry(self.root, note)[1], "\u533f\u540d\u7532")
         note.write_text(body.replace("[aaaaaaaaa]", "[bbbbbbbbb]"), encoding="utf-8")
         with self.assertRaises(ValueError):
             review.entry(self.root, note)
@@ -70,10 +70,10 @@ class Reports(unittest.TestCase):
         cards = [Path(p) for p in paths if re.fullmatch(r"tasks/EM-[0-9]+\.md", p)]
         self.assertTrue(cards)
         for file in cards:
-            for lang in ("en", "zh"):
-                text = review.brief(root, file.stem, lang, sha)
+            with self.subTest(card=file.name):
+                text = review.brief(root, file.stem, "en", sha)
                 self.assertIn(sha, text)
-                self.assertIn("许超", text)
+                self.assertIn("Chao Xu", text)
                 self.assertNotIn("../research/", text)
                 self.assertNotIn("verify_", text)
                 if file.stem == "EM-01":
@@ -95,13 +95,26 @@ class Reports(unittest.TestCase):
         for card in (review.ROOT / "tasks").glob("EM-*.md"):
             with self.subTest(card=card.name):
                 body = card.read_text(encoding="utf-8")
-                _, en, rest = body.partition("\n## English\n")
-                english, zh, rest = rest.partition("\n## 中文\n")
-                chinese, end, links = rest.partition("\n---\n")
-                self.assertTrue(en and zh and end)
-                for block in (english, chinese):
-                    self.assertTrue(block.strip())
-                self.assertIn("CONTRIBUTING.md", links)
+                self.assertIn("## Question", body)
+                self.assertTrue(review.question_text(body, "en"))
+                with self.assertRaisesRegex(ValueError, "in English"):
+                    review.question_text(body, "zh")
+                self.assertIn("CONTRIBUTING.md", body.split("\n---\n")[1])
+
+    def test_legacy_format(self):
+        note = self.start()
+        body = note.read_text(encoding="utf-8").replace("| pending |", "| gap |")
+        body = re.sub("^TODO:.*$", "A finding.", body, flags=re.M)
+        # Exercise the old bilingual field and section labels.
+        body = re.sub(r"^\| (Contributor|Role|Base|Outcome) \|", r"| \1 / label |", body, flags=re.M)
+        body = re.sub(r"^## (.+)$", r"## \1 / label", body, flags=re.M)
+        note.write_text(body, encoding="utf-8")
+        self.assertEqual(review.entry(self.root, note), ("EM-01", "guest", "independent-check", "gap"))
+        card = "# Legacy\n\n## English\n\nFirst\n\n## Second\n\nOther\n\n---\nReference"
+        self.assertEqual(review.question_text(card, "en"), "First")
+        self.assertEqual(review.question_text(card, "zh"), "Other")
+        with self.assertRaises(ValueError):
+            review.question_text(card.split("---")[0], "en")
 
     def test_task_input_matches_published_example(self):
         fixture = json.loads((review.ROOT / "tasks" / "EM-01.json").read_text(encoding="utf-8"))

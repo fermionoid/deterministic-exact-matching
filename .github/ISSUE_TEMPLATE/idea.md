@@ -1,21 +1,21 @@
 ---
-name: 证明思路 · Proof idea
-about: 把一个方向拆成可以独立验证的命题
+name: Proof idea
+about: State a claim that someone else can check
 title: ""
 ---
 
-## 命题 / Claim
+## Claim
 
-图的范围、量词和算法目标是什么？
+Specify the graph class, quantifiers and algorithmic goal.
 
-## 已有论证 / Argument
+## Argument
 
-写出关键推导、已知引理及其来源。若依赖有限枚举，请说明边界。
+Give the key steps and links to any lemmas used. State the limits of any finite search.
 
-## 尚待解决的一步 / Open step
+## Open step
 
-哪一步仍缺证明？哪类反例可以推翻它？
+Which step still needs a proof? What kind of example would refute it?
 
-## 关联工作 / Related work
+## Related work
 
-相关 Issue、提交或原文链接。
+Link relevant issues, commits, papers and contributors.

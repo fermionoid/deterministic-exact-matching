@@ -12,6 +12,8 @@ $$|M\cap R|=r\,?$$
 
 Even a square shows why the exact count matters. Color its two horizontal edges red and the vertical ones blue. The minimum is 0 and the maximum is 2, but 1 is impossible.
 
+The README files are bilingual. We use English for technical notes, proofs and reproducible checks.
+
 ### Research so far
 
 | Direction | Result and limit |
@@ -53,6 +55,8 @@ $$|M\cap R|=r\,?$$
 
 一个正方形就能说明“恰好”的难处。两条横边涂红，两条竖边涂蓝。最少能选 0 条红边，最多能选 2 条，却无法恰好选 1 条。
 
+各级 README 提供中英文介绍。研究笔记、证明和复现材料统一用英文。
+
 ### 目前的进展
 
 | 方向 | 结果与边界 |
@@ -60,14 +64,14 @@ $$|M\cap R|=r\,?$$
 | [可达权值种数少的情形](research/span.md) · [PDF](research/output/pdf/span.pdf) | 草稿给出以不同总权值的个数为参数的确定性算法。即使相邻权值之间的差很大，也能在二分图上列出全部可达值。 |
 | [固定群上的匹配](research/fixed-group.md) · [PDF](research/output/pdf/fixed-group.pdf) | 草稿给出一个确定性算法，能在二分图上求出任意固定有限阿贝尔群中的全部可达匹配和。多项式的次数依赖群。 |
 | [沿交替环翻转](research/bounded-change.md) | 在一般图中，若每次翻转的红边数改变量有固定上界，就有多项式算法。只限制为[三种绝对改变量](research/hexagon.md)时，其中一类情形还有两条边界的优化问题没解决。 |
-| [行列式相消](research/interior.md#中文) | 一张 $12\times12$ 的完整棋盘能取到所有红边数。恰用一条红边的 1,408 个匹配，在一组特定赋权下全部相消。这个例子排除了该判据。 |
+| [行列式相消](research/interior.md) | 一张 $12\times12$ 的完整棋盘能取到所有红边数。恰用一条红边的 1,408 个匹配，在一组特定赋权下全部相消。这个例子排除了该判据。 |
 | [Birkhoff 图](research/birkhoff.md) · [PDF](research/output/pdf/birkhoff.pdf) | 草稿给出 [Coregliano 和 Jeronimo 猜想 1.6](https://arxiv.org/pdf/2007.05841#page=4) 的候选证明。[另一篇](research/beyond-two.md)（[PDF](research/output/pdf/beyond-two.pdf)）利用边标号的加法结构，把这一变体的指数底数推过了 2。 |
 
 **一个协作例子。** [@NickGuAI](https://github.com/NickGuAI) 在 [PR #1](https://github.com/fermionoid/deterministic-exact-matching/pull/1) 中提出先按块数红边，或按类型数红边端点。[后续草稿](research/profiles.md)（[PDF](research/output/pdf/profiles.pdf)）沿着这个思路，找出所有完美匹配都满足的额外等式。在一个 96 个顶点的例子里，给定目标后，自由变量由 7 个降到了 0 个。
 
 一个核心难点是，图变大后怎么保留精确计数。只要模数大于一个完美匹配的边数，不同红边数就能靠余数区分。但这样选模数，固定群算法的时间界就无法保证是统一的多项式。
 
-**验证范围。** 以上草稿均待独立复核。[Lean 证明](research/even-cycle.md#中文)核验了 Birkhoff 图推导中的加权求和。表示论和从图论条件到这一步的推导仍需审查。Python 实验只覆盖有限实例。
+**验证范围。** 以上草稿均待独立复核。[Lean 证明](research/even-cycle.md)核验了 Birkhoff 图推导中的加权求和。表示论和从图论条件到这一步的推导仍需审查。Python 实验只覆盖有限实例。
 
 ### 复算两个例子
 
