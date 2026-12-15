@@ -38,6 +38,8 @@ The [JSON format](../oracle.py) uses `n`, `r` and an array `edges` of triples `[
 | `grid` | 486 | 29 | No | One changed row or one changed column is impossible. |
 | `stacked` | 7,686 | 217 | No | The same obstruction survives another choice of price. |
 | `shifted` | 4,044 | 231 | No | Each vertex contributes a fixed offset even though edge costs change. |
+| `crossing` | 4,004 | 227 | No | A missing residue is invisible in the list of price differences. |
+| `translated` | 4,446 | 255 | No | The same obstruction requires checking two projected totals. |
 | `blocks` | 264 | 43 | No | Exactly one crossing between blocks would be needed. |
 | `odd` | 50 | 5 | No | Each odd block contributes an even count. |
 | `ring` | 46 | 7 | No | The total displacement cannot be zero modulo 23. |
@@ -53,6 +55,16 @@ Replace an edge of integer cost $c$ by a path of length $2q+1$ with private inte
 **Grid.** Index both sides by the nine cells of a three-by-three square. Each assignment moves from a cell to another in its row or column. Charge zero for changing only the column, one for changing only the row. Each possible move also has a parallel copy costing seven more. A total of 29 requires the number of row changes to be 1 or 8. A permutation preserves the multiset of row indices, so it cannot change exactly one row index. Eight row changes would change precisely one column index, which fails for the same reason. The counts of row changes actually realized without the extra sevens are $0,2,3,4,5,6,7,9$.
 
 **Two further encodings.** In `stacked` each edge gains another option costing 47 more. Ignoring those additions, every total lies between 0 and 72. In that interval only 29 is congruent to 217 modulo 47. In `shifted` a move of base cost $x\in\{0,1\}$ offers $x+7b$ and $x+7(1-b)+45$ for a prescribed bit $b$ at that position. Vertex offsets add a further 22 to every total. The requested unshifted sum is 209. Again only 29 in $[0,72]$ fits, this time modulo 45.
+
+**A modulus missed by price differences.** In `crossing` the same nine cells carry offsets $p_v\in\{0,1\}$ on the two shores, totaling 10. For a move $uv$ put $s=x+p_u+p_v$, where $x$ is its row-change bit. Let $b$ be one if $s\ge2$ and zero otherwise. Offer the two prices $s+7b$ and $s+7(1-b)+47$. A solution at 227 would have
+
+$$x(M)+7j+47h=217,\qquad 0\le x(M),j,h\le9.$$
+
+Here $x(M)$ counts row changes and $j,h$ count the chosen sevens and forty-sevens. The first two terms total at most 72, forcing $h=4$ and $x(M)+7j=29$. The grid argument excludes this.
+
+This example exposed a gap in [the earlier probe](https://github.com/fermionoid/deterministic-exact-matching/blob/7fd465c2074a36465678d904e7aff5a5a8e9144e/research/decision.py). It returned `unknown`. The eight compressed prices are $0,1,9,10,49,50,54,55$. No two differ by 47. Counting the weighted assignments gives 229,376 matchings, of which 1,155 attain 226 and 1,810 attain 228. Among the moduli from 2 through 55, **only 47** separates the target from every attained total. The unit suite checks that last assertion by enumeration. This is why the new probe considers the full range.
+
+In `translated` two endpoints receive offsets of $-2$ and each of the other sixteen vertices receives $+2$. Every matching gains $28$, preserving the obstruction at target $255$. Reducing **individual** edge prices modulo 47 now leaves two candidate totals, 67 and 114. Both must be excluded to use this modulus as a certificate.
 
 **Blocks.** On a twelve-by-twelve board split the indices into four consecutive triples. Staying at the same index costs zero, another index of the same triple costs six, and a change of triple costs one. With only twelve choices the only way to make 43 is seven sixes and one unit. A single change of triple violates balance.
 
@@ -85,7 +97,7 @@ We have $\sum_{e\in M}x_e=T$ in any solution. Thus the gcd of the $x_e$ must div
 
 If the count is within the cap, enumerate these profiles. For each one keep exactly the edges meeting its prescribed charge at **both** ends. Every perfect matching in this graph works, and every solution occurs in some such graph. If the count exceeds the cap, traverse the viable prefix sums to remove charges with no completion. In this case a successful sum alone gives no witness. The two endpoints might have made inconsistent choices.
 
-**Residue layers.** Replacing all costs by their nonnegative residues modulo $d$ preserves every matching total modulo $d$. Compute the exact minimum and maximum of the new totals. A required layer is an integer in this interval congruent to the current target. The absence of such a layer is conclusive. If only one layer is possible, one can repeat this reduction. We try differences $d>1$ of distinct edge prices, so each step decreases the number of prices. We test all singleton options at each step, continuing the chain on just one. For differences of parallel prices we also try all possible layers when several remain.
+**Residue layers.** Replacing all costs by their nonnegative residues modulo $d$ preserves every matching total modulo $d$. Compute the exact minimum and maximum of the new totals. A required layer is an integer in this interval congruent to the current target. The absence of such a layer is conclusive. We consider every modulus from 2 through the largest current edge price. Larger moduli leave the nonnegative prices unchanged. If any already certified matching total has the required residue, the modulus cannot disprove existence and can be skipped. For each remaining modulus we try the compatible layers until one survives or all have been excluded. When a modulus has a single layer we may continue reducing from it. We follow just one such chain. The largest edge price decreases strictly at each step.
 
 We call the probe on the relabeled instances with further modular calls and Pfaffian tests disabled. Failure of every possible layer for one modulus proves a negative answer. A matching in a projected layer alone cannot be used as an original witness. This matters when parallel prices coalesce. The number of projected calls, including the single chain, is polynomial.
 
@@ -116,7 +128,7 @@ $$[z^t]\operatorname{pf} A(z)=
 
 A nonzero answer proves existence. The solver tries fixed integer factors, starting with all ones, then factors depending on edge indices and on membership in the extreme matchings. It also tries forcing a single edge at the all-ones point. Forcing an edge means testing its complementary minor at the reduced target, as in differentiating with respect to that edge's factor.
 
-Compute the coefficient by interpolation through degree $\lfloor\frac12\sum_v\max_{e\ni v}w_e\rfloor$, an upper bound by double counting. At each point, simultaneous row and column swaps bring a nonzero first pivot into position, changing the Pfaffian sign per swap. For pivot $a=A_{12}$ the trailing update at $i,j>2$ is
+For the first two choices of factors we interpolate the full polynomial by forward differences through the actual maximum total. Every index with a nonzero coefficient is attainable. These additional totals let us skip modular tests in Section 4. For a single coefficient we can also interpolate through degree $\lfloor\frac12\sum_v\max_{e\ni v}w_e\rfloor$, an upper bound by double counting. At each point, simultaneous row and column swaps bring a nonzero first pivot into position, changing the Pfaffian sign per swap. For pivot $a=A_{12}$ the trailing update at $i,j>2$ is
 
 $$A_{ij}\ \longleftarrow\ A_{ij}-(A_{1i}A_{2j}-A_{1j}A_{2i})/a.$$
 
@@ -172,4 +184,4 @@ The default verifier is a short sample. The full run includes separate tests of 
 | Independent choices, removed diagonal entries and block examples | 645 | 645 | 1 | 644 |
 | **Total** | **39,669** | **153,431** | **128,819** | **24,612** |
 
-The probe alone resolved these queries in our run. All returned matchings were checked on the actual inputs. Additional checks compared 3,065 Pfaffian coefficients to signed enumeration and 6,616 bounds to explicit pairs of points. The walk filter retained all 275,306 tested edge occurrences in solutions and rejected 5,792 examples by modular displacement. The comparisons were written within this project. They cover only the stated finite inputs.
+The probe alone resolved these queries in our run. All returned matchings were checked on the actual inputs. Additional checks compared 3,065 Pfaffian coefficients to signed enumeration and 6,616 bounds to explicit pairs of points. The walk filter retained all 275,306 tested edge occurrences in solutions and rejected 5,792 examples by modular displacement. The 66 tests with family names starting with `digits_` also ruled out their targets without branching. They include the two regression cases for modulus 47. The comparisons were written within this project. They cover only the stated finite inputs.

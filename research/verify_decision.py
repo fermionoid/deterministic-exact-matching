@@ -21,6 +21,8 @@ from decision_cases import (
     digit_grid,
     stacked,
     flip_digits,
+    crossing,
+    translated,
     shifted,
     ring,
 )
@@ -142,8 +144,10 @@ def runner(family, start, stop):
             points = tuple(d._edge(a, b, t, (j,)) for j, (a, b, t) in enumerate(E))
             V = frozenset(range(n))
             factors = dict(zip(points, f))
+            all_coefs = d.all_coefficients(V, points, factors, n // 2, 101, Counter())
             for k in range(n // 2 + 1):
                 value = d.signed(V, points, factors, k, 101, Counter())
+                assert value == all_coefs[k]
                 assert value == r.get(k, (0, 0))[1] % 101
                 stats["coefficients"] += 1
                 if value:
@@ -441,6 +445,10 @@ def run(family, start, stop):
         elif family.startswith("digits_"):
             if family == "digits_layers":
                 item = stacked(i)
+            elif family == "digits_translated":
+                item = translated(i)
+            elif family == "digits_cross":
+                item = crossing(i)
             elif family == "digits_shift":
                 item = shifted(i)
             elif family == "digits_single":
@@ -494,6 +502,8 @@ RANGES = {
     "digits_flip3": 18,
     "digits_flip4": 6,
     "digits_shift": 4,
+    "digits_cross": 16,
+    "digits_translated": 12,
 }
 
 

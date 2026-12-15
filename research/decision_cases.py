@@ -218,6 +218,44 @@ def ring(family, i):
     return 2 * m, E, t, (n, multiplicity, a, z)
 
 
+def crossing(i, cut=2, H=47, N=3):
+    """Separate the prices of the two copies by correlated low digits."""
+    r = Random(i + 8193)
+    n = 3 * N
+    p = [r.randrange(2) for _ in range(2 * n)]
+    d = n - 2
+    order = r.sample(range(2 * n), 2 * n)
+    E = []
+    for a in range(n):
+        for b in range(n):
+            if a == b:
+                continue
+            if a // N == b // N:
+                x = 0
+            elif a % N == b % N:
+                x = 1
+            else:
+                continue
+            small = x + p[a] + p[b + n]
+            bit = int(small >= cut)
+            cost = small + d * bit
+            high = small + H + d * (1 - bit)
+            E.extend([(order[a], order[b + n], cost), (order[a], order[b + n], high)])
+    r.shuffle(E)
+    target = 1 + (n // 2) * (d + H) + sum(p)
+    return 2 * n, E, target, H
+
+
+def translated(i):
+    """Move the same target into two different candidate layers modulo 47."""
+    n, E, t, mod = crossing(7)
+    choices = [(x, y) for x, y, w in E if w == 9]
+    a, b = choices[i % len(choices)]
+    k = 2 if i < len(choices) else 4
+    p = [-k if x in (a, b) else k for x in range(n)]
+    return n, [(x, y, w + p[x] + p[y]) for x, y, w in E], t + sum(p), mod
+
+
 def binary(weighted):
     n, E, t = weighted[:3]
     size, arcs, shift = lift(n, E)
@@ -234,6 +272,10 @@ def generate(name):
         return binary(stacked(0))
     if name == "shifted":
         return binary(shifted(0))
+    if name == "crossing":
+        return binary(crossing(7))
+    if name == "translated":
+        return binary(translated(0))
     if name == "blocks":
         return binary((24, board_graph(triple_blocks()), 43))
     if name == "odd":
@@ -250,6 +292,17 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "name", choices=["rare", "grid", "stacked", "shifted", "blocks", "odd", "ring"]
+        "name",
+        choices=[
+            "rare",
+            "grid",
+            "stacked",
+            "shifted",
+            "crossing",
+            "translated",
+            "blocks",
+            "odd",
+            "ring",
+        ],
     )
     print(json.dumps(generate(parser.parse_args().name), separators=(",", ":")))

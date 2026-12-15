@@ -402,8 +402,22 @@ def interpolation(D, k, p):
     return tuple(row)
 
 
+def _samples(V, E, factors, p, points, stats):
+    pos = {v: i for i, v in enumerate(sorted(V))}
+    lines = [(pos[e.u], pos[e.v], e.value, factors[e]) for e in E]
+    exponents = {line[2] for line in lines}
+    for x in points:
+        A = [[0] * len(V) for _ in V]
+        powers = {w: pow(x, w, p) for w in exponents}
+        for a, b, w, f in lines:
+            A[a][b] = (A[a][b] + f * powers[w]) % p
+            A[b][a] = (-A[a][b]) % p
+        stats["numeric_pfaffians"] += 1
+        yield x, pfaffian(A, p)
+
+
 def signed(V, E, factors, t, p, stats):
-    """Target coefficient after specializing each edge variable to its factor."""
+    """One coefficient, used for self-reduction and derivative tests."""
     if not V:
         return int(t == 0)
     D = sum(max((e.value for e in inc), default=0) for inc in _incident(V, E).values()) // 2
@@ -411,20 +425,31 @@ def signed(V, E, factors, t, p, stats):
         return 0
     if D >= p:
         raise ValueError("field smaller than interpolation range")
-    pos = {v: i for i, v in enumerate(sorted(V))}
-    lines = [(pos[e.u], pos[e.v], e.value, factors[e]) for e in E]
-    acc = 0
-    for x, factor in enumerate(interpolation(D, t, p)):
-        if not factor:
-            continue
-        A = [[0] * len(V) for _ in V]
-        powers = {w: pow(x, w, p) for w in {u[2] for u in lines}}
-        for a, b, w, f in lines:
-            A[a][b] = (A[a][b] + f * powers[w]) % p
-            A[b][a] = (-A[a][b]) % p
-        acc = (acc + factor * pfaffian(A, p)) % p
-        stats["numeric_pfaffians"] += 1
-    return acc
+    ls = interpolation(D, t, p)
+    points = (i for i, a in enumerate(ls) if a)
+    return sum(y * ls[x] for x, y in _samples(V, E, factors, p, points, stats)) % p
+
+
+def all_coefficients(V, E, factors, upper, p, stats):
+    """Interpolate every coefficient at once by modular forward differences.
+
+    The actual maximum matching weight gives a degree bound even if individual
+    coefficients vanish at the chosen factors.
+    """
+    if not 0 <= upper < p:
+        raise ValueError("invalid interpolation degree")
+    diffs = [y for _, y in _samples(V, E, factors, p, range(upper + 1), stats)]
+    ans = [0] * (upper + 1)
+    basis = [1]
+    for j in range(upper + 1):
+        # basis is the polynomial binomial(x,j) in the power basis.
+        for i, c in enumerate(basis):
+            ans[i] = (ans[i] + c * diffs[0]) % p
+        if j < upper:
+            inv = pow(j + 1, -1, p)
+            basis = [(b - j * a) * inv % p for a, b in zip(basis + [0], [0] + basis)]
+            diffs = [(b - a) % p for a, b in zip(diffs, diffs[1:])]
+    return tuple(ans)
 
 
 def recover(V, E, factors, t, p, stats):
@@ -705,19 +730,26 @@ def _examine(V, E, t, stats, full=False):
     return state, z
 
 
-def _pf_probe(V, E, t, bracket, p, stats):
-    """Try deterministic points, then all first derivatives at the unit point."""
+def _lower(V, E, t, bracket, p, stats):
+    """Get lower bounds on the spectrum, or recover a requested witness."""
     L, H, _ = bracket
-    for mode in range(4):
-        if mode == 0:
-            factors = dict.fromkeys(E, 1)
-        elif mode == 1:
-            factors = {e: i + 1 for i, e in enumerate(E)}
-        else:
-            base = set(L if mode == 2 else H)
-            factors = {
-                e: 1 if i in base else (i + 2) ** (mode + 1) % p for i, e in enumerate(E)
-            }
+    known = {val(E, L), val(E, H)}
+    for mode in (0, 1):
+        factors = dict.fromkeys(E, 1) if mode == 0 else {e: i + 1 for i, e in enumerate(E)}
+        values = all_coefficients(V, E, factors, val(E, H), p, stats)
+        if values[t]:
+            stats["nonzero"] += 1
+            return recover(V, E, factors, t, p, stats), known
+        known.update(i for i, amt in enumerate(values) if amt)
+    return None, known
+
+
+def _pf_probe(V, E, t, bracket, p, stats):
+    """Try extremal edge sets, then first derivatives at the unit point."""
+    L, H, _ = bracket
+    for mode in (2, 3):
+        base = set(L if mode == 2 else H)
+        factors = {e: 1 if i in base else (i + 2) ** (mode + 1) % p for i, e in enumerate(E)}
         if signed(V, E, factors, t, p, stats):
             stats["nonzero"] += 1
             return recover(V, E, factors, t, p, stats)
@@ -860,64 +892,50 @@ def _mod_image(V, E, t, modulus):
     return P, range(lo + (t - lo) % modulus, hi + 1, modulus), hi - lo
 
 
-def _residue_proof(V, E, t, stats):
-    """Reduce the price alphabet and keep the exact target residue.
+def _residue_proof(V, E, t, stats, known=()):
+    """Test all moduli up to the largest price, including multi-level tests.
 
-    If there is a solution, every projected instance must have one at some
-    level congruent to the target. Excluding all levels for a single
-    modulus proves infeasibility. No projected witness is assumed to lift.
+    The caller can supply separately certified attainable totals. If one
+    already has the required residue, that modulus cannot disprove existence.
+    No matching found in a projection is assumed to lift to the target.
     """
-    prices = defaultdict(list)
-    for e in E:
-        prices[e.u, e.v].append(e.value)
-    freq = Counter(
-        abs(a - b) for row in prices.values() for a, b in combinations(row, 2) if abs(a - b) > 1
-    )
-    checked = set()
 
     def rejected(P, r):
         stats["residue_layers"] += 1
-        # Reuse only the rejection side. Nested modular calls are disabled.
+        # Only the rejection side is used. No nested modular calls.
         state, _ = _gaps(V, P, r, 0, stats, False, True, False)
         return state == "reject"
 
-    # Follow a single chain of forced levels. Each step merges two distinct
-    # prices, so the length is bounded by the initial alphabet size.
     G, target = E, t
     while True:
-        values = sorted({e.value for e in G})
-        candidates = {b - a for a, b in combinations(values, 2) if b - a > 1}
+        peak = max((e.value for e in G), default=0)
         choices = []
-        for mod in sorted(candidates):
+        for mod in range(2, peak + 1):
+            if G is E and any((x - target) % mod == 0 for x in known):
+                stats["covered_residues"] += 1
+                continue
             P, levels, span = _mod_image(V, G, target, mod)
             if not levels:
                 stats["empty_residue_interval"] += 1
                 return True
-            if len(levels) != 1:
-                continue
             active = {e.value for e in P}
-            key = len(active), span, -mod
-            choices.append((key, mod, P, levels[0]))
+            # Prefer fewer levels, then a smaller price alphabet.
+            key = len(levels), len(active), span, -mod
+            choices.append((key, P, levels))
         if not choices:
-            break
-        # Test every singleton at this node, but descend along just one.
-        for _, mod, P, r in sorted(choices):
-            if G is E:
-                checked.add(mod)
-            stats["forced_layers"] += 1
-            if rejected(P, r):
+            return False
+        for key, P, levels in sorted(choices):
+            if len(levels) == 1:
+                stats["forced_layers"] += 1
+            if all(rejected(P, r) for r in levels):
                 stats["residue_cutoff"] += 1
                 return True
-        _, mod, P, r = min(choices)
-        G, target = P, r
-    # In addition try price differences on parallel edges, without
-    # requiring a unique compatible level.
-    for mod in sorted(set(freq) - checked, key=lambda x: (-freq[x], -x)):
-        P, levels, span = _mod_image(V, E, t, mod)
-        if all(rejected(P, r) for r in levels):
-            stats["residue_cutoff"] += 1
-            return True
-    return False
+        # Follow a single chain of singleton tests. After any projection
+        # the maximum edge cost is strictly smaller. There is no tree here.
+        _, image, levels = min(choices)
+        if len(levels) != 1:
+            return False
+        G, target = image, levels[0]
 
 
 def common_tags(V, E, t, bracket, stats):
@@ -1144,7 +1162,12 @@ def _gaps(V, E, t, p, stats, probes=True, deep=True, residues=True):
             stats["charge_discarded"] += len(E) - len(sub)
             E = sub
             continue
-        if residues and _residue_proof(V, E, t, stats):
+        known = {val(E, r[0]), val(E, r[1])}
+        if probes:
+            answer, known = _lower(V, E, t, r, p, stats)
+            if answer is not None:
+                return "accept", fixed + answer
+        if residues and _residue_proof(V, E, t, stats, known):
             return "reject", None
         filtered = closed_walk_filter(V, E, t, r[0], stats)
         if filtered is not None and len(filtered) == len(E):

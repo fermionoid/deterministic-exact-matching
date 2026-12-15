@@ -1,6 +1,7 @@
 """Checks for the separate decision and certificate-only modes."""
 
 import unittest
+from decision_cases import crossing, translated
 from collections import Counter
 
 import decision as d
@@ -153,6 +154,32 @@ class DecisionTests(unittest.TestCase):
         n, F, h = lift(6, E)
         for k in [9, 11, 15]:
             self.trial(n, F, k + h, "no" if k == 11 else "yes", False)
+
+    def test_modulus_missing_from_the_differences(self):
+        n, E, t, hidden = crossing(7)
+        A = table(n, E)
+        self.assertEqual(sum(x for x, _ in A.values()), 229376)
+        self.assertEqual((A[226][0], A[228][0]), (1155, 1810))
+        self.assertNotIn(t, A)
+        values = {v for a, b, v in E}
+        self.assertNotIn(hidden, {a - b for a in values for b in values})
+        excluded = [m for m in range(2, max(values) + 1) if all((w - t) % m for w in A)]
+        self.assertEqual(excluded, [47])
+        q = generate("crossing")
+        self.assertEqual((q["n"], len(q["edges"]), q["r"]), (4004, 4058, 227))
+        result = self.trial(q["n"], q["edges"], q["r"], "no", False)
+        self.assertGreater(result["stats"].get("residue_cutoff", 0), 0)
+
+    def test_translated_layers(self):
+        n, E, t, mod = translated(0)
+        A = table(n, E)
+        self.assertNotIn(t, A)
+        self.assertEqual((sum(x for x, _ in A.values()), t), (229376, 255))
+        F = tuple(d._edge(u, v, c, (i,)) for i, (u, v, c) in enumerate(E))
+        _, levels, _ = d._mod_image(frozenset(range(n)), F, t, mod)
+        self.assertEqual(list(levels), [67, 114])
+        full = generate("translated")
+        self.assertEqual((full["n"], len(full["edges"])), (4446, 4500))
 
     def test_stopping_rule(self):
         # Exercise the fallback even if the polynomial tests would settle
