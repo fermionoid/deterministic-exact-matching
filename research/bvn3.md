@@ -1,20 +1,24 @@
-# 六个顶点与模 3 完美匹配
+# Six vertices and perfect matching weights modulo three
 
-> **研究草稿 · 待独立复核**　问题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。本文处理满足 Birkhoff–von Neumann 性质的图和模 3 目标。许超的问题要求在一般图中确定性地判定精确的红边数，仍然开放。下文含有限计算证明。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[英文稿](output/pdf/bvn3.pdf) · [TeX](bvn3.tex) · [算法](bvn3.py) · [局部计算](verify_ports.py) · [另一套局部计算](audit_ports.py) · [小图复算](verify_bvn3.py) · [测试](test_bvn3.py)
+[Illustrated PDF](output/pdf/bvn3.pdf) · [TeX](bvn3.tex) · [Algorithm](bvn3.py) · [Local checks](verify_ports.py) · [Second implementation](audit_ports.py) · [Small graphs](verify_bvn3.py) · [Tests](test_bvn3.py)
 
-## 1. 结果和用法
+The proof concerns Birkhoff–von Neumann graphs and includes finite computations.
 
-有限无向图允许重边，不允许自环。$P(G)$ 为完美匹配关联向量的凸包。若
+## 1. Results and usage
+
+Use finite undirected graphs with parallel edges allowed and no loops. Let $P(G)$ be the convex hull of the perfect matching incidence vectors. Call the graph **BvN** if
 
 $$P(G)=\{x\ge0:\sum_{e\ni v}x_e=1\quad(\forall v)\},$$
 
-称图为 **BvN**。这包括所有二分图和部分非二分图。删边保持这个性质。在固定某些互不相交的边之后，去掉这些边的端点也保持它。两项都可直接看作取面。若能用若干个互不相交的奇环和若干条边恰好盖住所有顶点，且至少有一个奇环，图就不是 BvN。在每个奇环上赋 $1/2$，每条单独的边赋 1，所得分数解的正支撑没有完美匹配。下面称这种覆盖为**奇环证书**。
+This includes all bipartite graphs and some nonbipartite ones. Edge deletion preserves BvN. Fixing disjoint edges and deleting their endpoints also preserves it. Both operations take faces. A spanning cover by mutually disjoint odd cycles and single edges, with at least one odd cycle, contradicts BvN. Put $1/2$ on every cycle edge and 1 on each single edge. The resulting fractional solution has no perfect matching in its positive support. Call such a cover an **odd-cycle certificate**.
 
-**定理 1。** 设 $G$ 为 BvN 图，边权在 $\mathbb F_3$ 中。若有完美匹配，且缺少至少一个匹配和，则可以删去至多 **6** 个顶点，使余图有完美匹配且所有完美匹配同权。
+**Theorem 1.** Let $G$ be BvN with edge weights in $\mathbb F_3$. If it has a perfect matching but misses at least one matching sum, deleting at most **six vertices** leaves a graph with a perfect matching in which every perfect matching has the same weight.
 
-**定理 2。** 在 BvN 图上，可以确定性多项式时间列出所有可达的模 3 匹配和，为每个余数给出见证。更一般地，给任意阿贝尔群中的边权和至多两个禁值，可以确定性地判定能否避开禁值并给出匹配。后者按群操作和判等计数，特别允许二进制编码的任意循环群。实现支持循环群。
+**Theorem 2.** On BvN graphs a deterministic polynomial-time algorithm lists every attainable matching sum modulo three with a witness. More generally, for weights in an arbitrary abelian group and at most two forbidden values, it can decide avoidance and find a matching. The latter bound counts group operations and equality tests and permits arbitrary binary-encoded cyclic groups. The implementation supports cyclic groups.
 
 ~~~python
 from bvn3 import mod3, avoiding
@@ -24,197 +28,201 @@ print(avoiding(6, E, {0, 1}))             # None
 print(sorted(avoiding(6, E, {1, 2})))     # one perfect matching of sum 0 mod 3
 ~~~
 
-输入顶点从 0 起，见证是输入边的位置集合。BvN 是输入承诺，程序不检查图类。若从承诺推出的存在性在构造时失败，会抛出 Inconclusive。算法的多项式次数很高。
+Vertices are numbered from zero. A witness is a set of input edge positions. The algorithm assumes BvN without testing it. If construction fails after a promise-based existence conclusion, it raises `Inconclusive`. The polynomial degree is high.
 
-**证明路线。** 把两个可能余数当作普通整数 0 和 1。若这个函数在 $P(G)$ 上仿射，就能固定一条边使余数确定。否则抽出一个有六个特殊匹配的子图。它有两种形状。第 3 至 7 节证明，删掉六个指定的点后，交替环都不再改变权值。第 8 节用[等权图删点算法](holes.md)把结构结论转成搜索算法。
+**Proof plan.** Read the two possible residues as ordinary integers 0 and 1. If that function is affine on $P(G)$, pinning a single edge can force the residue. Otherwise extract one of two subgraphs with six special matchings. Sections 3–7 show that after six specified vertices are removed, alternating cycles no longer change the total. Section 8 uses the [constant-weight deletion algorithm](holes.md) to turn this structure into a search procedure.
 
-## 2. 从非仿射函数抽出六个匹配
+## 2. Extracting six matchings from non-affinity
 
-设两值都出现，平移并在需要时取负，使匹配和为 0、1。平移可以加在一个顶点的所有关联边上。记普通整数提升为 $f$。两对匹配若关联向量和相等，则 $f$ 的两项和也相等，因为它们模 3 一致且均在整数区间 $[0,2]$。这特别给出[局部关系定理](solid.md)的同一环条件。
+Assume both residues occur. Translate and if necessary negate the labels to make the totals 0 and 1. Translation can be applied to all edges incident with one vertex. Let $f$ be the ordinary integer lift. If two pairs of matchings have equal sums of incidence vectors, the two sums of $f$ also agree. They are congruent modulo 3 and both in the integer interval $[0,2]$. In particular this gives the same-cycle condition of the [local relations theorem](solid.md).
 
-若 $f$ 为实仿射，则 $f=0$ 是真面。取该面上所有匹配的平均。必有某个可用坐标在此处为零，否则该点在整个多面体的相对内部。固定对应的边即可强制 $f=1$，删它的两个端点满足要求。常值情形不用删点。
+If $f$ is real affine, $f=0$ defines a proper face. Average all its matchings. A usable edge coordinate must vanish there, or the average would be in the relative interior of the whole polytope. Fixing that edge forces $f=1$. Delete its two endpoints. Constant weight requires no deletion.
 
-称一条**线**为代替一条边的奇长路。各线内部顶点互不相交。原来的点称为分支点。在线被选用时取奇数位边，不用时取偶数位边。下列两种核都带有核外固定的完美匹配。
+A **line** is an odd-length path replacing an edge. Line interiors are mutually disjoint. The old vertices are branch vertices. Select the odd-position edges of a used line and the even-position edges of an unused line. Both cores below come with a fixed perfect matching of the exterior.
 
-* 普通核是 $K_{3,3}$ 的奇长细分。
-* 三角核先把 $K_{3,3}$ 的行点 0 换成三角形 $t_0t_1t_2$，原来去第 $j$ 列的边从 $t_j$ 出发，再把全部边换成线。三角形及其三条线合称 $D$。
+* An ordinary core is an odd subdivision of $K_{3,3}$.
+* For a triangular core, first replace row 0 of $K_{3,3}$ by a triangle $t_0t_1t_2$. Its old edge to column $j$ now starts at $t_j$. Replace all edges by lines. Write $D$ for the resulting subdivided triangle.
 
-各核有六个排列匹配。三角核中恰有一条线从 $D$ 通往列，另两行必须占据另两列。如果三个偶排列给一个值，三个奇排列给另一个值，称为带符号的核。
+Each core has six permutation matchings. In the triangular core the other two rows take two columns, leaving exactly one line from $D$ to the remaining column. Call a core **signed** if the three even permutations have one total and the three odd permutations the other.
 
-**引理 1。** 非仿射时一定存在上述一种带符号的核。
+**Lemma 1.** If $f$ is non-affine, a signed core of one of these types exists.
 
-先说明与[局部关系证明第 2 至 7 节](solid.md)的依赖。取无带符号核且 $f$ 非仿射的最小反例，按点数加边数比较。删边保持无核，所以 $f$ 在每个真删边子图上仿射。不可用边、分量和重边如该证明第 3 节处理。无非平凡紧割时，除 $K_{3,3}$ 外，第 4 至 7 节排除最小反例的论证只使用真删边子图上的仿射性和同一环条件，逐步适用。$K_{3,3}$ 上唯一的仿射关系是两组三项和相等。若整数提升违反它，相差的非零量是 3 的倍数，只能一边全 0、另一边全 1。因此只须证明紧割收缩中的带符号核能还原。
+We specify the dependence on [Sections 2–7 of the local relations proof](solid.md). Take a minimum counterexample by number of vertices plus edges, with no signed core and a non-affine $f$. Edge deletion cannot create a signed core, so $f$ is affine on every proper edge-deletion subgraph. Handle unusable edges, components and parallel edges as in Section 3 there. Without a nontrivial tight cut, the argument in Sections 4–7 excluding a minimum counterexample, except $K_{3,3}$, uses only affinity on proper edge-deletion subgraphs and the same-cycle condition. In $K_{3,3}$ the only independent affine relation equates the two triple sums. A violation by the integer lift is a nonzero multiple of three, forcing all zeros on one side and all ones on the other. It remains to lift a signed core through a tight cut.
 
-两侧收缩图都 matching covered，即连通且每条边可用，也都为 BvN。对每条割边在另一侧固定一个补全，限制匹配和仍是模 3 边权。由二项和性质，两边的限制函数若都仿射，原函数也仿射。故一侧有带符号的核。记这侧的收缩点为 $z$。六个匹配用到的每条割边都在两种符号中出现，因为在线上选或不选一个指定排列位置都有两种奇偶性。这也适用于三角形的线。对每条用到的割边，另一侧一切可选补全的内部权值相同，否则非零平移会把一个符号变成缺失的值。
+Each contraction is BvN and matching covered, meaning connected with every edge usable. For each cut edge choose a completion on the opposite side. The restricted matching totals are still represented by edge weights modulo three. By the two-term property, affinity of both restrictions implies affinity of the full function. Thus one side has a signed core. Call its contracted vertex $z$. Every cut edge used by the six matchings occurs with both signs. Permutations selecting or avoiding a given position have both parities, also for the lines of the triangle. At each used cut edge, all completions on the other side have the same internal weight. A nonzero shift would send one of the two signs to the missing value.
 
-若 $z$ 只用一条割边，直接补全。若用两条，取两个补全的对称差中连接相应端口的偶长路，其余部分固定。两个端口可以相同。由此还原一条奇长线。
+If only one cut edge is used at $z$, complete it directly. For two, take the even path between the corresponding ports in the symmetric difference of two completions and fix the rest. The ports may coincide. This restores an odd line.
 
-若 $z$ 用三条割边，在另一侧收缩图中，对这三条边各取一个使用它的匹配，使三者的并按包含关系极小。含另一收缩点 $z'$ 的分量以外可以固定同一匹配。并中按三个匹配的重数计，每点度为 3。这个分量没有三重边，因为三重边会自成分量。压缩所有内部点在底图中度为 2 的极大路。重数沿路为 $1,2,1,\ldots,1$，故路长为奇数。不能得到环端重合的路，因为两端的单重边会属于同一个匹配。所得连通三正则多重图 $K$ 中三个匹配把边分拆。
+For three cut edges take, in the opposite contraction, a matching using each of them so their union is inclusion-minimal. Outside the component containing the other contracted vertex $z'$ we can fix a common matching. In the union with multiplicities each vertex has degree three. No triple edge lies in this component, since it would form a component on its own. Suppress maximal paths with internal support degree two. Multiplicities alternate $1,2,1,\ldots,1$, making lengths odd. A path cannot have coincident ends since both of its single end edges would belong to the same matching. The three matchings now partition the edges of a connected cubic multigraph $K$.
 
-$K$ 只有这三个完美匹配。否则新匹配可代替同用一条 $z'$ 处边的旧匹配。旧匹配至少失去一条单重边，展开后并严格缩小。$K$ 也为 BvN，因为奇长细分在分数解与匹配上都给出仿射双射，且其他分量已固定。由于三匹配平均逐边为正，$P(K)$ 的维数至少是 $|E(K)|-|V(K)|=|V(K)|/2$，又至多为 2。因此 $K$ 只有两个顶点和三条平行边，或为 $K_4$。四点的二分情形度方程秩至多 3，维数会至少为 3。四点非二分的无环端三正则多重图必为 $K_4$，因为每一对对边的重数相同。
+These are the only perfect matchings of $K$. An additional one could replace the original one using the same edge at $z'$. At least one single edge of the old matching would be lost, strictly reducing the union on expansion. Also $K$ is BvN. Odd subdivision gives an affine bijection for both fractional solutions and matchings, and the other components were fixed. The average of the three matchings is positive on every edge. Hence the dimension of $P(K)$ is at least $|E(K)|-|V(K)|=|V(K)|/2$ and at most two. So $K$ has two vertices with three parallel edges or is $K_4$. In the four-vertex bipartite case the degree equations have rank at most three, forcing dimension at least three. On four vertices a loopless nonbipartite cubic multigraph must be $K_4$ since opposite multiplicities agree.
 
-删去 $z'$ 后，第一种给三条偶长臂和一个中心，第二种给三条偶长臂和一个奇长细分三角形。后者只能发生一次。事实上，对连通 matching covered 的 BvN 图，维数为 $|E|-|V|+b$，其中二分时 $b=1$，否则为 0。紧割两侧按割边坐标拼接。若有 $k$ 条割边，这些坐标投影到整个 $(k-1)$ 维单纯形。两侧在同一割边分布下可按条件概率配对，故原维数等于两侧维数之和减 $k-1$。代入得 $b_1+b_2=1+b$。已有三角核时另一侧必为二分，不可能再出现 $K_4$。这完成还原和引理 1。
+Deleting $z'$ in the first case gives three even arms and one center. In the second it gives three even arms and an odd subdivision of a triangle. The second case can occur only once. Indeed, a connected matching-covered BvN graph has dimension $|E|-|V|+b$, where $b$ is 1 for bipartite graphs and 0 otherwise. The two contractions glue along their cut-edge coordinates. For $k$ cut edges the projection onto these coordinates is the full $(k-1)$-simplex. The two sides with a common cut-edge distribution can be paired conditionally on the cut edge. Thus the parent dimension is the sum of the two dimensions minus $k-1$. Substitution gives $b_1+b_2=1+b$. If a triangular core already exists, the opposite side must be bipartite and cannot yield another $K_4$. This completes the lifting and Lemma 1.
 
-## 3. 线、端点与正向路
+## 3. Lines, endpoints and forward paths
 
-行和列均用 $0,1,2$ 编号。经取负和平移，令偶排列为 0，奇排列为 1。每条行列线 $ij$ 从行到列写成
+Index rows and columns by $0,1,2$. After negation and translation assign 0 to the even permutations and 1 to the odd ones. Write each row-column line $ij$ in the order
 
 $$u_i,\ H_1,T_1,\ H_2,T_2,\ldots,H_k,T_k,\ v_j.$$
 
-三角核的 $u_0$ 随列换成 $t_j$。每对 $(H_p,T_p)$ 称为一个单元，$H$ 是头，$T$ 是尾。$D$ 中与 $t_j$ 相对的线按 $t_{j+1}$ 到 $t_{j+2}$ 定向，下标取模 3。
+In the triangular core replace $u_0$ by $t_j$ according to the column. Call each pair $(H_p,T_p)$ a unit with head $H$ and tail $T$. Orient the line of $D$ opposite $t_j$ from $t_{j+1}$ to $t_{j+2}$ with indices modulo 3.
 
-可使核外固定匹配的每条边、$D$ 的所有边和每条行列线除最后一边外的边权为零，最后一边权为
+We may set the fixed exterior matching edges, all edges of $D$ and every row-column line except its last edge to zero. The last edge then has weight
 
 $$L_{ij}=[j-i\equiv1\pmod 3].$$
 
-具体地，在每点加一个势，边权加两端势之和。先清零核外匹配和 $D$，奇环方程可解，因为 2 可逆。再沿各线清零到最后一边。最后的矩阵与 $L$ 之差在每个排列上有相同的和。交换两行所选位置可知所有二阶交错差为零，所以差矩阵是行势加列势。可令第 0 行的行势为零，其余行势沿线交错延伸，列势加在终点。最终六个匹配和没变，故总势为零。即使只看删点后的匹配，它们之间的差也不变。任意重排行列后可重新规范，必要时交换 0、1。普通核还可转置，同时交换头尾、反转各线。
+To do so add a potential at each vertex, adding the sum of endpoint potentials to each edge. First zero the exterior matching and $D$. The odd cycle equations are solvable since 2 is invertible. Zero the lines up to their last edges. The final matrix differs from $L$ by a matrix of constant permutation sum. Exchanging two assigned positions shows every two-by-two alternating difference vanishes, so the difference is a row potential plus a column potential. Normalize the potential of row zero to zero, extend the others along the lines with alternating signs and place the column potentials at the ends. The final six sums are unchanged, so the total potential is zero. Differences of matching weights remain unchanged even after vertex deletions. Renormalize after arbitrary row and column permutations, interchanging 0 and 1 when necessary. An ordinary core also permits transposition with reversal of all lines and exchange of heads and tails.
 
-普通核先删六个分支点。三角核先说明删八个分支点的情形，第 7 节最后改为六个。余图的基准匹配 $J$ 取核外固定匹配和各单元内部边。只要证明每个 $J$ 交替环的翻转增量为零即可。
+Delete the six branch vertices of an ordinary core. For a triangular core first delete all eight and reduce this to six at the end of Section 7. In the remainder take the base matching $J$ consisting of the fixed exterior matching and edges within units. It suffices to show zero gain on every $J$-alternating cycle.
 
-**压缩。** 与核不交的环可与两种符号同时使用，增量必为零。其余交替环分解为接触到的单元和连接它们的段。每段首末边都在 $J$ 外，内部仅经过核外的 $J$ 边及其间的边，故为奇长。把段换成一条**连接边**，权为奇数位边之和减偶数位边之和。原来就有的单边也允许。若环只接触一个单元，可选避开该单元所在线的两个符号，使它们都包含该内部匹配边，再翻环，故增量为零。三角线有相同的性质。
+**Compression.** A cycle disjoint from the core can be flipped with either sign and thus has gain zero. Split any other alternating cycle at the units it meets. A segment between units starts and ends with nonmatching edges and internally uses exterior edges alternating with $J$. It has odd length. Replace it by a **connector** of weight equal to the sum at odd positions minus the sum at even positions. An existing single edge is allowed. If a cycle meets just one unit, two permutations of opposite signs avoiding its line both contain the internal unit edge. Flip the cycle in both to force zero gain. The same holds on a triangle line.
 
-可只保留部分连接边及全部核线。各段内部互不相交，舍去的核外部分有固定匹配。未标记的单元可以按奇长细分压掉。因此计算中的匹配均可还原，奇环证书也可还原。对证书，未使用的线在内部配对，单独匹配的边展开成一列匹配边，奇环边展开成奇长路。若连接边与核边重合，可当作平行副本。
+We may retain any subset of the connectors and all core lines. Segment interiors are disjoint and unused exterior vertices have a fixed matching. Suppress unmarked units as odd subdivisions. Matchings in the small computations then lift to matchings of the original weight. Odd-cycle certificates also lift. Pair the interiors of unused lines, expand isolated matching edges into sequences of matching edges, and expand odd-cycle edges into odd paths. A connector coinciding with a core edge may be a parallel copy.
 
-**正向路。** 从某条行列线的尾到另一条行列线的头称为正向连接。把各单元缩为点，在正向连接和原线的前进方向上行走。以下三条只用缺失余数的假设。
+**Forward paths.** A connection from a row-column tail to a row-column head is forward. Contract the units and follow forward connectors and original forward arcs along the lines. Three facts need only the missing-residue assumption.
 
-1. 从 $(a,i)$ 到 $(b,j)$ 的正向连接权为 $L_{aj}-L_{bj}$。
-2. 不能先改变行号进入某个单元，再从这个或更后的单元改变列号离开。
-3. 从 $(a,i)$ 到 $(b,j)$ 的正向路权为 $L_{aj}-L_{bj}$。正向闭路为零。
+1. A forward connector from $(a,i)$ to $(b,j)$ has weight $L_{aj}-L_{bj}$.
+2. One cannot enter a unit by changing rows and then leave that unit or a later one by changing columns.
+3. A forward path from $(a,i)$ to $(b,j)$ has weight $L_{aj}-L_{bj}$. Forward closed walks have weight zero.
 
-第一条取行 $a$ 的前缀、连接及列 $j$ 的后缀。另两行和列有两种配法，符号不同，故总权必须为 $L_{aj}$。同一线上折回形成的环可用两个避开该线的符号消去。第二条取违反限制且间隔最短的一对改变。中间单元全在同一条 $ij$ 线上，从行 $k\ne i$ 进入，向列 $l\ne j$ 离开。接上核的前后缀，第一条给出权 $L_{kj}+L_{il}-L_{ij}$。重复只可能用到 $ij$，或同时用到 $ij,kl$。避开这两个行列均不同的位置仍有两种符号，所以可消去重复。设同时含 $ij,kl$ 的排列值为 $a$，含 $kl$ 但不用 $ij$ 的那个排列值为 $1-a$。刚构造的路可以替换后者的 $kl$，另两条线与之不交。新值为 $(1-a)+(1-2a)=2$，矛盾。第三条由第二条和第一条相消。细节可对照[二分图证明第 3 节](mod3.md)，这里只用其中扩张性论证之前的部分。
+For the first fact join the prefix from row $a$, the connector and the suffix to column $j$. The other two rows and columns have two pairings of opposite signs, so the total path weight must be $L_{aj}$. A backward jump within one line creates a cycle that can be removed using both signs avoiding that line.
 
-三角核只保留正向连接时，可以收缩 $D$ 为第 0 行。允许再保留一条从 $D$ 到某个头的连接。收缩后的每个匹配都可以还原，因为奇环 $D$ 去掉所选端点后有零权匹配。因此正向路的结论也适用于从 $D$ 出发的路，把起始行看作 0。
+For the second take a violating pair of changes with shortest gap. The intervening units lie on one line $ij$. Entry comes from row $k\ne i$ and exit goes to column $l\ne j$. After adjoining core prefixes and suffixes the first fact gives weight $L_{kj}+L_{il}-L_{ij}$. Repetition can involve only $ij$ or both $ij,kl$. Permutations avoiding these two positions in distinct rows and columns still have both signs, so repeats can be removed. Write $a$ for the value of the permutation containing $ij,kl$. The one using $kl$ without $ij$ has value $1-a$. Replace its $kl$ by the constructed path. The other two lines are disjoint from it. The new value is $(1-a)+(1-2a)=2$ modulo three, a contradiction. The third fact follows by telescoping using the first two. Compare [Section 3 of the bipartite proof](mod3.md), up to the use of expansion.
 
-## 4. 有限计算和一条线的压缩
+In the triangular case contract $D$ to row zero when only forward connectors are retained. We may also retain one connection from $D$ to a head. Every contracted matching lifts because deleting the chosen endpoint from the odd cycle $D$ leaves a zero-weight matching. Thus the forward-path rules apply to paths from $D$ with starting row zero.
 
-本节说明有限证明的规约，结论在各使用处列出。可运行 [verify_ports.py](verify_ports.py) 重做全部表格。它对每个图枚举所有连接边权，在每个匹配中记录所用连接边的掩码与其余边的和。若任何赋值都会出现 2，记为权值排除。另一种排除显式给出奇环证书，程序逐点逐边检查。**没有**预设待证的交替环有非零增量。
+## 4. Finite computations and compressing a line
 
-有时同一条线上的一处有额外入口，另一处有额外出口。若从额外入口能沿线内的正向路走到额外出口，以下四种单次通行均可实现。普通或额外入口任选其一，普通或额外出口任选其一。除两个额外端之间使用给定的路外，均走原线，未用的单元内部配对。线内连接为零权，普通出口保留 $L_{ij}$。
+This section explains the finite reductions. Their consequences are used below. Run [verify_ports.py](verify_ports.py) to reproduce the tables. For each graph it enumerates connector weights, recording for each matching the mask of connectors and the sum of the other edges. A weight exclusion means that every assignment produces 2. The other kind of exclusion exhibits an odd-cycle certificate verified vertex by vertex and edge by edge. The computation never assumes the alternating cycle under investigation has nonzero gain.
 
-把这种线暂时缩为一个单元，头接两个入口，尾接两个出口。这只要求四种单次通行和完全不通行。小图的任何匹配都能原权还原。若有两条线同时这样缩，所保留的内部路在各自线上，彼此不交。
+A line may have an extra entrance at one position and an extra exit at another. If there is a forward path within the line from the extra entrance to the extra exit, all four single traversals are possible. Choose either the ordinary or the extra entrance and either the ordinary or the extra exit. Only the extra-to-extra traversal needs the specified path. The other three use the line itself and unused units are paired internally. Within-line connectors have weight zero and the ordinary exit retains $L_{ij}$.
 
-**证书的还原条件。** 把单独匹配的边视为双份，奇环边视为单份。对每个这样缩小的单元，要求四条外边中至少一条未用。入口与出口的重数总和各自相等且至多为 2。在此限制下，外边中单份的数目为 0 或 2。把一次或两次通行分给两层，各自用一个局部匹配实现，空的一层内部配对。合并后每个内部顶点度为 2。若有两个单份端口，它们之间有唯一路段，其奇偶性与缩小前一样，因为内部只有头尾间的边，构成二分图。其余内部环为偶环，换为单独匹配边即可。因此原有奇环仍是奇环。这解释了为何程序在此处要求**每个**缩小单元各少用至少一条外边。第 7 节还会处理不满足该要求的四个情形。
+Temporarily contract this line to one unit, the head receiving the two entrances and the tail offering the two exits. We need only the four single traversals and no traversal. Any matching of the small graph lifts with the same weight. When two lines are compressed this way, their retained internal paths lie on separate lines and are disjoint.
 
-两套计算采用不同的编号与算法。第二套 [audit_ports.py](audit_ports.py) 不导入仓库的其他文件，枚举连接边子集后再向剩下的核补匹配，用邻接所支持的顶点排列中出现奇环来检测证书。它不合并行列对称情形。两套都是本项目内部复算。
+**Condition for lifting certificates.** Count a stand-alone matching edge twice and an odd-cycle edge once. At each compressed unit require that at least one of its four external edges is unused. The total multiplicities of entrances and exits agree and are at most two per side. Under the restriction either zero or two external edges occur singly. Allocate the one or two traversals to two layers, realizing each by a local matching and pairing any unused layer internally. In the union every internal vertex has degree two. With two single ports there is a unique connecting segment of the required parity because internally only head-tail edges occur and the graph is bipartite. The other internal cycles are even and may be replaced by isolated matching edges. Odd cycles stay odd. This explains the requirement of an unused external edge at **every** compressed unit. Section 7 treats the four configurations where the restricted check does not suffice.
 
-| 检查 | 主程序 | 另一实现 | 主程序的结果 |
-|---|---:|---:|---|
-| 普通核一对同类端点连接 | 562 | 16,020 | 418 个奇环证书，144 个保留 |
-| 第一次换列 | 156 | 2,808 | 124 个权值排除，32 个奇环证书 |
-| 三角核单连接 | 312 | 324 | 129 个奇环证书，183 个保留 |
-| 三角核从另一普通行进入 | 12 | 72 | 12 个奇环证书 |
-| 三角核两个最后入口 | 306 | 1,836 | 112 个权值排除，190 个受限证书，4 个次序检查 |
+The two computations use distinct numberings and methods. [audit_ports.py](audit_ports.py) imports no other repository code. It enumerates subsets of connectors, completes matchings in the remaining core, and detects certificates by looking for odd cycles in vertex permutations supported by the adjacency relation. It does not identify row-column symmetries. Both implementations are internal checks.
 
-单连接第二套多算了 12 条与单元内部边平行的连接。所有同线端点均枚举相对次序，异侧端点允许在同一单元，同一个头或尾不能用两次。
+| Check | Main code | Second implementation | Main code outcome |
+| --- | ---: | ---: | --- |
+| One same-end pair of each kind, ordinary core | 562 | 16,020 | 418 odd-cycle certificates, 144 retained |
+| First column change | 156 | 2,808 | 124 weight exclusions, 32 odd-cycle certificates |
+| One connector, triangular core | 312 | 324 | 129 odd-cycle certificates, 183 retained |
+| Triangular core, entry from the other ordinary row | 12 | 72 | 12 odd-cycle certificates |
+| Triangular core, last two entrances | 306 | 1,836 | 112 weight exclusions, 190 restricted certificates, 4 order checks |
 
-## 5. 普通核的转向
+For one connector the second implementation also counts twelve connections parallel to internal unit edges. We enumerate relative order for endpoints on the same line. Opposite endpoint types can occupy the same unit. A head or tail cannot be used twice.
 
-若交替环的连接全是正向连接，已经完成。否则两尾相连的边与两头相连的边数目相同且非零，分别称为尾对、头对，权记作 $\alpha,\gamma$。正向部分是一族从头对各头通往尾对各尾的路，允许零步。每个端点恰用一次。
+## 5. Turns in an ordinary core
 
-**配对计算。** 任取一尾对和一头对。只保留这两条连接，枚举四个线号及各线上四个端点的相对次序。主程序的 check_pair 对行号、列号分别按首次出现顺序编号。表中第一行给出如下结论。
+If all connections of an alternating cycle are forward, Section 3 suffices. Otherwise there are equally many tail-tail and head-head connections, a positive number of each. Call them tail pairs and head pairs, with weights $\alpha,\gamma$ respectively. The forward portions run from the heads of head pairs to the tails of tail pairs, possibly in zero steps. Every endpoint is used once.
 
-* 尾对两端同行，或头对两端同列。于是若有尾对不同行，所有头对都同列，整体转置后即可假设**每个尾对各自同行**。
-* 若尾对在行 $r$，头对至少有一个头在行 $r$。至少有一次重叠，即同一线上有头不晚于尾。
-* 若两头都在行 $r$，则 $\alpha+\gamma=0$。否则恰好有一次重叠。记重叠的头与尾为 $q',B$，在线 $(r,i)$ 上。其余的尾为 $A$，另一头 $q$ 在 $(s,t)$ 上，$s\ne r$。此时
+**Pair computation.** Retain one arbitrary tail pair and one arbitrary head pair. Enumerate their four line indices and the order of endpoints on each line. The main routine `check_pair` labels rows and columns separately by order of first appearance. The first row of the table gives these conclusions.
+
+* The tail pair is in a common row or the head pair is in a common column. If a tail pair uses different rows then all head pairs have common columns individually. After transposition assume **each tail pair lies in a single row**.
+* For a tail pair in row $r$, at least one head of the head pair lies in row $r$. There is at least one overlap, meaning a head no later than a tail on the same line.
+* If both heads are in row $r$, then $\alpha+\gamma=0$. Otherwise there is exactly one overlap. Denote its head and tail by $q',B$ on $(r,i)$. Call the remaining tail $A$ and let the other head $q$ be on $(s,t)$ with $s\ne r$. Then
 
 $$\alpha+\gamma=L_{rt}-L_{st}.\tag{1}$$
 
-**换列引理。** 在后一种情形下，从 $q$ 出发的正向路绝不改变列号。
+**Column-change lemma.** In the last case a forward path from $q$ never changes column.
 
-反设发生第一次换列，连接从 $x$ 到 $y$，后者在 $(h,j)$ 上，$j\ne t$。由第 3 节，在这一步之前不能换行，故从 $q$ 到 $x$ 全在 $(s,t)$ 线上。保留它及这条换列连接，按第 4 节把该线缩为一个单元，入口为 $q$，出口为 $x$。其余三个端点都不在这条线上。
+Suppose the first change has connector from $x$ to $y$, with $y$ on $(h,j)$ where $j\ne t$. By Section 3 there can be no earlier row change, so the segment from $q$ to $x$ lies on $(s,t)$. Retain it and the column-changing connector, then compress this line by Section 4 with entrance $q$ and exit $x$. The other three endpoints are off the line.
 
-表中第二行的 check_column 令 $r=0,s=1,i=0$，遍历 $t,A$ 的列号、$h,j$ 和 $q',B$ 同单元或严格先后。若 $A$ 在 $(r,i)$ 上则严格在 $q'$ 前。把 $y$ 插入其线上的所有空隙和允许重合的位置。156 种全部排除，其中 32 个证书满足第 4 节的限制。引理得证。
+In the second table row, `check_column` sets $r=0,s=1,i=0$ and enumerates $t$, the column of $A$, the indices $h,j$, and whether $q',B$ share a unit or occur in strict order. If $A$ lies on $(r,i)$ it strictly precedes $q'$. Insert $y$ in every gap and at every permitted coincident position of its line. All 156 configurations are excluded, including 32 by certificates satisfying the restriction of Section 4. This proves the lemma.
 
-**只有一行出现尾对。** 设该行为 $r$。固定一个头对比较不同尾对，得所有 $\alpha$ 相同。两头同行时，两条正向路都为零，正好抵消对应的一对连接权。若另一头在 $(s,t)$，由换列引理，该头走向某个 $(r,t)$ 尾，权为 $L_{st}-L_{rt}$，另一条路权为零。由式 (1) 仍抵消。
+**Tail pairs in one row.** Call it $r$. Fix a head pair and compare the tail pairs. All $\alpha$ agree. With both heads in this row, both forward paths have weight zero, canceling the corresponding connection total. For another head on $(s,t)$ the column-change lemma routes it to a tail on $(r,t)$ with weight $L_{st}-L_{rt}$. The other path has weight zero. Equation (1) again gives cancellation.
 
-**两行出现尾对。** 每个头对都必须在这两行各有一个头，故绝不可能出现第三行尾对。记两行为 $r,s$，头对类型为 $(i,t)$，表示其两个头在 $(r,i),(s,t)$。每个头都可对另一行的尾对应用换列引理，因此**所有正向路都不换列**。
+**Tail pairs in two rows.** Each head pair must have one head in each row, so there cannot be a third row of tail pairs. Write the rows as $r,s$ and a head-pair type as $(i,t)$ for heads on $(r,i),(s,t)$. Each head can use the column-change lemma relative to a tail pair in the other row. Hence **all forward paths preserve columns**.
 
-令 $\delta(j)=L_{rj}-L_{sj}$，这是三个余数的排列。同行各尾对的权相同，记 $\alpha_r,\alpha_s$。对任一头对，式 (1) 给出
+Set $\delta(j)=L_{rj}-L_{sj}$, a permutation of the three residues. Tail pairs within a row have the same weight, denoted $\alpha_r,\alpha_s$. By (1), for every head pair,
 
 $$\alpha_r+\gamma=\delta(t),\qquad
 \alpha_s+\gamma=-\delta(i),\qquad
 \delta(i)+\delta(t)=\alpha_r-\alpha_s=:K.\tag{2}$$
 
-每个尾对必须与每个头对重叠，所以 $r$ 行的每个尾对都含所有出现过的 $i$，同理 $s$ 行含所有 $t$。式 (2) 中一个坐标决定另一个，故至多两种类型。可能的三个有序对是 $(k,k),(p,q),(q,p)$，其中 $k,p,q$ 互异。
+Each tail pair must overlap every head pair. Thus each row-$r$ tail pair includes every occurring $i$ and likewise row $s$ includes every $t$. In (2) one coordinate determines the other, so at most two types occur. The three possible ordered pairs are $(k,k),(p,q),(q,p)$ for distinct $k,p,q$.
 
-若同时出现 $(k,k)$ 和 $(p,q)$，任取两行各一尾对。$r$ 行两尾分属 $k,p$ 两列，$s$ 行两尾分属 $k,q$ 两列。用下列两个奇环得到矛盾，记第三行为 $h$。
+Suppose $(k,k)$ and $(p,q)$ both occur. Take one tail pair in each row. The row-$r$ tails use columns $k,p$, those in row $s$ use $k,q$. Write $h$ for the third row and construct these two odd cycles.
 
-1. 取 $(k,k)$ 头对及其到 $r,s$ 的两个前缀，经 $r\to q\leftarrow h\to p\leftarrow s$ 的四条整线闭合。
-2. 取 $(p,q)$ 头对，沿重叠区间到达相应两尾，经两个尾对转往 $k$ 列的两尾，再以它们到 $k$ 列端点的后缀相接。
+1. Take the $(k,k)$ head pair, its two prefixes back to $r,s$ and the four whole lines $r\to q\leftarrow h\to p\leftarrow s$ to close.
+2. Take the $(p,q)$ head pair, follow the overlapping intervals to their two tails, traverse both tail pairs to the column-$k$ tails and join them by their suffixes to column $k$.
 
-两环不交。重叠顺序保证第一环的前缀和第二环的后缀可以相邻而不相交。每个前缀和后缀长为奇数，头到尾的重叠区间也为奇长，其余各点用单元内部边配对。交换 $p,q$ 同理。
+The cycles are disjoint. The overlap order lets the first cycle's prefixes and the second cycle's suffixes be adjacent without intersecting. Each prefix and suffix has odd length, as does the overlap from a head to a tail. Match remaining vertices within units for a contradiction. The case with $p,q$ exchanged is symmetric.
 
-剩下若有两种类型，则是 $(p,q),(q,p)$，每个尾对的两列都是 $p,q$。若只有 $(i,t)$，每条正向路保列，故各列的尾端总数等于头端总数。$i=t$ 时全在这一列。$i\ne t$ 时，要么每个尾对均用两列各一次，要么 $r$ 行有一个双 $i$ 尾对且 $s$ 行同时有一个双 $t$ 尾对。后一情形留给第 6 节。
+If two types remain, they are $(p,q),(q,p)$ and every tail pair uses columns $p,q$. With just one type $(i,t)$, column preservation makes total tail and head counts agree in each column. For $i=t$ they all lie in one column. For $i\ne t$ either each tail pair uses the two columns once each, or some row-$r$ pair uses column $i$ twice and a row-$s$ pair uses column $t$ twice. Section 6 handles the latter case.
 
-因此，除待处理情形外，每个 $s$ 行尾对两端的 $\delta$ 值之和都是 $K$。正向路权为起始行和终止行在该列的 $L$ 差。每一列减去其 $r$ 行值来计算差，$s$ 行变为 $-\delta$。设 $s$ 行尾对数为 $b$。所有正向路权之和为 $-\sum_{\text{头对}}\delta(t)+bK$，所有头尾对权之和由式 (2) 恰为相反数，故翻环增量为零。
+Apart from that remaining case, the two $\delta$ values of each row-$s$ tail pair sum to $K$. A forward path has weight equal to the difference of $L$ between its start and end rows in that column. Subtract the row-$r$ baseline in each column so that the row-$s$ value is $-\delta$. If there are $b$ row-$s$ tail pairs, the total forward weight is $-\sum_{\text{head pairs}}\delta(t)+bK$. By (2) all pair weights sum to its negative, giving zero flip gain.
 
-## 6. 双端同列的情形
+## 6. Doubled columns in tail pairs
 
-头对全为同一类型 $(i,t)$，$i\ne t$。选 $r$ 行双 $i$ 的尾 $A,B$，$s$ 行双 $t$ 的尾 $A',B'$，按各自线上的先后编号。由唯一重叠，每个头对的两个头 $q_r,q_s$ 都满足
+All head pairs have one type $(i,t)$ with $i\ne t$. Choose the two column-$i$ tails $A,B$ of a pair in row $r$ and the two column-$t$ tails $A',B'$ of a pair in row $s$, in their line orders. Unique overlap implies that the two heads $q_r,q_s$ of each head pair satisfy
 
 $$ A<q_r\le B,\qquad A'<q_s\le B'.$$
 
-顺序比较按单元位置。取正向路到达 $A$ 的那个头对。它从 $q_r$ 出发，因为所有正向路保列。记第三行为 $h$，第三列为 $k$。
+Order compares unit positions. Take the head pair whose forward path reaches $A$. This path starts at $q_r$ by column preservation. Let $h$ be the third row and $k$ the third column.
 
-考虑只保留 $i$ 列的三条线和内部正向连接的有向图。单元是顶点，行点为源，列点为汇。源集取 $q_r,s,h$，汇集取 $A,B,v_i$，允许自由配对及零长路。
+Keep the three column-$i$ lines and their internal forward connections as a digraph, with units as vertices, rows as sources and the column as sink. Take start set $q_r,s,h$ and end set $A,B,v_i$, allowing arbitrary pairing and zero-length paths.
 
-**不可能有三条顶点不交的路。** 否则配上 $AB$ 尾对、$q_rq_s$ 头对、$q_s$ 到 $v_t$ 的后缀和 $r$ 到 $v_k$ 的整线，余下用单元内部边。这是完美匹配。把各 $L_{ab}$ 换成
+**Three vertex-disjoint paths are impossible.** Otherwise add the tail pair $AB$, the head pair $q_rq_s$, the suffix from $q_s$ to $v_t$ and the full line from $r$ to $v_k$. Match the remaining units internally to get a perfect matching. Replace the entries by
 
 $$L'_{ab}=L_{ab}-L_{ai}-L_{rb}+L_{ri}.$$
 
-这是行列势变换，行势沿各线交错延伸。第 $r$ 行、第 $i$ 列全零。所有排列和同时减去 $1+1=2$，缺失值变为 0。式 (1) 仍成立，因为两尾和两头所加势的总和恰为相应两行势之差。三条路都为零权，头尾对权之和为 $-L'_{st}$，后缀权为 $L'_{st}$，整线权为零，总计 0，矛盾。
+This is a row and column potential change, extending the row potentials alternately along each line. Row $r$ and column $i$ become zero. Every permutation sum decreases by $1+1=2$ modulo three, making zero the missing residue. Equation (1) still holds, since the total potential added at the two tails and two heads is the corresponding difference of row potentials. The three paths have zero weight. The pair weights sum to $-L'_{st}$, the suffix has weight $L'_{st}$ and the full line has weight zero. This gives the forbidden total zero.
 
-由允许删端点的顶点版 Menger 定理，有至多两个点阻断全部源汇路。两条从 $s,h$ 直达 $v_i$ 的路仅在 $v_i$ 相交，且均与从 $q_r$ 直达 $B$ 的路不交。故断点恰是 $v_i$ 及 $[q_r,B]$ 上的一个单元 $x$。
+By vertex Menger allowing endpoint deletion, at most two vertices block every start-to-end path. The direct lines from $s,h$ to $v_i$ meet only at $v_i$ and are both disjoint from the direct path from $q_r$ to $B$. Thus the cut is exactly $v_i$ and some unit $x$ in $[q_r,B]$.
 
-取简单正向路 $q_r\leadsto A$。它必经过 $x$。过 $x$ 后不能碰另两行的线，否则从那一行直接到该处再沿路到 $A$ 就绕过 $x$。也不能再碰 $[q_r,x)$，理由相同。令 $y$ 为路上最后遇到的 $[q_r,B]$ 中的单元。现在构造两个奇环。
+Take a simple forward path $q_r\leadsto A$. It must visit $x$. Beyond $x$ it cannot reach a line of the other two rows, since going directly along that row to the meeting and then on to $A$ would bypass $x$. Nor can it return to $[q_r,x)$, by the same reasoning. Let $y$ be the last unit of $[q_r,B]$ on this path. Construct two odd cycles.
 
-* 从 $T_y$ 沿这条路的余段到 $T_A$，另沿直线到 $T_B$，用尾对 $AB$ 闭合。两臂内部不交，都是偶长，允许一臂长度为零。
-* 从行点 $s$ 沿前缀到 $T_{A'}$，取尾对 $A'B'$，沿后缀从 $T_{B'}$ 到 $v_t$，经 $v_t\leftarrow h\to v_i\leftarrow s$ 闭合。前缀偶长、后缀奇长，另三条整线均奇长。
+* From $T_y$ take the remaining forward path to $T_A$ and the straight line to $T_B$. Join by the tail pair $AB$. The two arms are internally disjoint and even, with one allowed to have length zero.
+* From row $s$ take the prefix to $T_{A'}$, the pair $A'B'$, the suffix from $T_{B'}$ to $v_t$ and close via $v_t\leftarrow h\to v_i\leftarrow s$. The prefix is even, the suffix odd and the other three full lines odd.
 
-两环不交。用头对匹配 $H_{q_r},H_{q_s}$，从 $T_{q_r}$ 向前配到 $H_y$，从 $T_{q_s}$ 向前配到 $H_{B'}$，同单元时相应区间为空。选 $r$ 到 $v_k$ 的整线匹配，余下用单元内部边。得到奇环证书，矛盾。普通核证明完成。
+The cycles are disjoint. Match $H_{q_r},H_{q_s}$ by the head pair. Match forward from $T_{q_r}$ through $H_y$ and from $T_{q_s}$ through $H_{B'}$, taking the respective interval empty when the unit indices agree. Use the full line from $r$ to $v_k$ and match the rest within units. This odd-cycle certificate contradicts BvN and finishes the ordinary core.
 
-## 7. 三角核
+## 7. The triangular core
 
-仍称九条行列线上的端点为头、尾，单独把 $D$ 内部点当作第三类。首先删八个分支点。第 4 节表的第三行对任意一条连接边枚举两端所属的 12 条线、头尾位置和同线时的先后次序，得到以下规则。
+Keep the terms head and tail on the nine row-column lines and treat internal vertices of $D$ as a third type. First delete all eight branch vertices. The third row of the table in Section 4 enumerates, for any one connector, the two lines among twelve, the head and tail positions and their order on a common line. It gives three rules.
 
-1. 九条行列线上不允许头对。尾对若两端都在第 0 行则权为零，否则两端必须一在第 1 行、一在第 2 行。后一种称为混合尾对。
-2. 两端都在 $D$ 中的连接权为零。从 $D$ 到尾的连接只允许第 0 行且权为零。从 $D$ 到 $(i,j)$ 的头的连接权为 $L_{0j}-L_{ij}$。
-3. 其余头尾连接仍服从第 3 节正向规则。
+1. No head pair is possible on the nine row-column lines. A tail pair with both ends in row zero has weight zero. Every other tail pair has one end in row 1 and one in row 2. Call it a mixed tail pair.
+2. A connector wholly in $D$ has weight zero. A connector from $D$ to a tail can only end in row zero and has weight zero. A connector from $D$ to a head on $(i,j)$ has weight $L_{0j}-L_{ij}$.
+3. All other head-tail connectors obey the forward rules of Section 3.
 
-若一条连接只平行于同一个单元的内部边，权为零已直接证明。由于没有头对，从每个尾对的两端逆着正向路回溯，必各自到达一次从 $D$ 到头的入口。若无混合尾对，所有从 $D$ 出发的正向路都终止于第 0 行，权为零，其余正向闭路和内部连接也为零。只需排除混合尾对。
+A connector parallel to the internal edge of a single unit already has weight zero by the direct argument. With no head pairs, tracing backwards along the forward path from either end of a tail pair must reach an entrance from $D$ to a head. In the absence of mixed tail pairs every forward path from $D$ ends in row zero and has weight zero. All forward closed walks and internal connections also have weight zero. It remains to exclude mixed tail pairs.
 
-设它的两端在 $(1,i),(2,j)$。对终止于 $(1,i)$ 尾的路，取**最后一次从该线外进入该线的连接**。进入后到目标尾之间全在这条线上。若来自同一行不同列，路从第 0 行出发，已换过行，此时再换列违反第 3 节。若来自第 2 行，令 $i=0$，枚举 $j$ 与来自第 2 行的列号，同线时两个不同尾的先后也都枚举。把目标线按第 4 节压成一个单元。第四行的 12 种全有满足限制的奇环证书。交换两行同理。
+Let the ends of one lie on $(1,i),(2,j)$. On the path ending at the $(1,i)$ tail take the **last connector entering that line from outside**. Its remaining path to the tail is wholly within the line. Entry from a different column of the same row would change columns after a prior row change from row zero, forbidden by Section 3. For entry from row 2 put $i=0$, enumerate $j$ and the column of origin in row 2, and consider both orders of distinct tails on the same line. Compress the target line as in Section 4. All twelve cases of the fourth table row have restricted odd-cycle certificates. Interchange rows for the other end.
 
-于是两个最后入口都来自 $D$ 或第 0 行的尾。保留混合尾对和两个入口，分别将两条目标线压成一个单元。按 $i=0$ 规范化。两个起点各有九种线和侧别的选择，六种在三角线，三种在第 0 行。同线时考虑相对次序和允许的位置重合。程序的 terminal_configurations 得到 306 种。除下表四种外都由权值或受限奇环证书排除。表中 $D_a$ 是与 $t_a$ 相对的线，先写去第 1 行的起点，位置用下标表示。连接权按混合尾对、第一入口、第二入口排列。
+Both last entrances therefore originate in $D$ or at tails of row zero. Retain the mixed tail pair and the two entrances and compress both target lines. Normalize $i=0$. Each origin has nine possible line and endpoint types, six on triangle lines and three in row zero. On a shared line consider relative order and permitted coincidences. The routine `terminal_configurations` gives 306 cases. Weight tests or restricted certificates eliminate all but the four below. Here $D_a$ is the line opposite $t_a$, the first origin goes to row 1 and subscripts indicate positions. Connector weights are listed for the mixed tail pair, first entrance and second entrance, in that order.
 
-| $j$ | 两起点所在线 | 起点 | 唯一可行权 | 同时使用三个连接时新增的其余权 |
-|---|---|---|---|---:|
-| 1 | $D_2$ | $H_0,T_0$ 或 $H_0,T_1$ | $(0,0,1)$ | 1 |
-| 2 | $D_1$ | $T_0,H_{-1}$ 或 $T_0,H_0$ | $(2,0,0)$ | 0 |
+| $j$ | Common line of origins | Origins | Only possible weights | Additional weight from the rest when all three connectors are used |
+| --- | --- | --- | --- | ---: |
+| 1 | $D_2$ | $H_0,T_0$ or $H_0,T_1$ | $(0,0,1)$ | 1 |
+| 2 | $D_1$ | $T_0,H_{-1}$ or $T_0,H_0$ | $(2,0,0)$ | 0 |
 
-现在看真实的线内次序。若任一目标线的入口在混合尾对的尾之后，则还可同时使用普通入口到该尾的前缀、额外入口到普通出口的后缀，两者不交。另一条目标线仍只允许单次通行。表中末列由这种双通行得到，两行加上连接权都出现 2。主程序把这一条线上的尾放在单元 0、头放在单元 1，并加入从 1 到 0 的零权反向连接来保留原有的单次通行。第二套程序直接取原许可赋值集与双通行次序下的许可赋值集求交，同样为空。
+Consider the actual order within each target line. If either extra entrance comes after the mixed tail, we may use two disjoint traversals simultaneously, the prefix from the ordinary entrance to that tail and the suffix from the extra entrance to the ordinary exit. The other target line still permits only one traversal. The last column of the table comes from this double traversal. Adding the connector weights gives 2 in both rows. The main program places the tail in unit 0 and the head in unit 1 with a zero-weight backward connector from 1 to 0 to preserve the original single traversal. The second implementation instead intersects the previously allowed assignments with those for double-traversal order. This intersection is also empty.
 
-若两条目标线的入口都不晚于尾，则只用原线前进边，就能把压缩模型在两端之间按奇长细分展开。压缩单元的内部边展开为入口的头到出口的尾那段奇长路。此时无须限制端口，四种情形均有普通奇环证书。故混合尾对不存在。
+If both entrances are no later than their tails, the compressed model expands by odd subdivisions using just the original forward edges. The internal edge of each compressed unit becomes the odd path from entrance head to exit tail. No port restriction is needed now. All four cases have ordinary odd-cycle certificates. This excludes mixed tail pairs.
 
-**从八点减到六点。** 只删第 1、2 行点、三个列点和 $t_0$。保留 $t_1,t_2$。为把这两个点上的额外连接也纳入刚才的计算，分别将它们拆为三点路 $c-H-T$。两条三角形边接 $c$，其余全部边接 $T$，两条新边权为零。分数解也唯一对应。若接到 $c$ 的旧边之和为 $a$，则两个新边值为 $1-a,a$。所以保留 BvN 性质，删去指定六点后的匹配也原权一一对应。此时 $c$ 是三角形分支点，$H,T$ 是第 0 行线上新添的首个单元。
+**From eight deletions to six.** Delete only rows 1 and 2, all three columns and $t_0$. Keep $t_1,t_2$. To include extra connections at these two vertices in the computation, split each into a three-vertex path $c-H-T$. Attach both triangle edges to $c$ and all other edges to $T$, giving the two new edges zero weight. Fractional solutions also correspond uniquely. If the old edges at $c$ sum to $a$, the new edges take values $1-a,a$. This preserves BvN. After the specified six deletions the matching correspondence is still bijective and weight-preserving. Now $c$ is a triangle branch vertex and $H,T$ form a new first unit of a row-zero line.
 
-在 $D-t_0$ 上取唯一的匹配，它是偶数个顶点的路。其余部分仍取核外固定匹配和行列线的单元内部边。翻环时，把 $D-t_0$ 的全部顶点都当成 $D$ 类端点，内部基准匹配边全为零。枚举连接时仍按**原来三角线**的单元编号，因为第 4 节计算检验的是删点前完整核的匹配和证书，完全不要求翻环在 $D$ 内用哪一种配对。同一原单元的两端可以各被用一次，表中已包含这种情形。新增的 $c$ 处除三角形自身的零权边外，只有从 $c$ 到第 0 行首个头的原线首边。它是从 $D$ 出发的零权正向入口，绝不可能是去第 1、2 行的最后入口。因此所有排除照用，余图等权。定理 1 得证。
+Take the unique matching on $D-t_0$, a path of even order. Elsewhere retain the fixed exterior matching and the internal unit edges of the row-column lines. In a flip, treat all vertices of $D-t_0$ as endpoints of type $D$. Its internal base edges all have weight zero. Enumerate connectors using the **original triangle-line units**. The checks of Section 4 test matchings and certificates of the full core before deletion, without prescribing the pairing inside $D$ during a flip. Both ends of an old unit may each be used once, as already covered in the table. At each new $c$ the only possible connection beyond the zero triangle edges is the original first edge to the first head of row zero. This is a zero-weight forward entrance from $D$ and cannot be the last entrance to row 1 or 2. All exclusions still apply. The remainder has constant weight, proving Theorem 1.
 
-## 8. 算法和任意群
+## 8. Algorithms and general groups
 
-**模 3。** 先检查是否有完美匹配。枚举至多六个顶点的偶数大小删点集 $A$。一旦 $H=G-A$ 有完美匹配且等权，枚举原图匹配中接触 $A$ 的边。它们在 $H$ 占用至多六点，调用[等权图删点定理](holes.md)取得全部可能值和见证。如果没有这样的 $A$，由定理 1 三值全有。每个检测和枚举的次数均为多项式。只需要判断有无所求余数的子程序即可构造见证。依次尝试固定一个指定顶点的一条边，删去两端、平移目标，沿通过判定的一个分支继续即可。固定边的子问题仍为 BvN。
+**Modulo three.** First test for a perfect matching. Enumerate even deletion sets $A$ of at most six vertices. Once $H=G-A$ is matchable with constant weight, enumerate the edges meeting $A$ in an original matching. They occupy at most six vertices of $H$. Use the [constant-weight deletion theorem](holes.md) for all possible values and witnesses. If there is no such $A$, Theorem 1 forces all three values. Each test and enumeration has polynomial cost. Decision suffices for construction. Try edges at a chosen vertex, delete the endpoints, shift the target and continue on a successful branch. Fixing edges preserves BvN.
 
-**至多两个禁值。** 空禁集直接求匹配。单禁值只需检验所有匹配是否同权并等于该值。设两禁值为 $a,a+d$。若 $d$ 的阶为 2，改在模去 $\langle d\rangle$ 的商群中检验同权性。
+**At most two forbidden values.** With an empty forbidden set use ordinary matching. With one forbidden value, check if all matching weights equal it. For two forbidden values $a,a+d$, if $d$ has order two, test constancy in the quotient by $\langle d\rangle$ against the specified coset.
 
-这里给出适用于 BvN 图的群值同权检验。先用普通匹配逐边检查可用性，删去无用边。在每个连通分量任选生成树，沿树递推点势使树边剩余权为零。记二染色符号为 $\sigma_v=\pm1$。同权当且仅当所有异色边剩余权为零，所有同色边 $uv$ 的剩余权均为 $\sigma_u c$，每分量共用一个 $c$。充分性来自同色正边数减同色负边数等于 $\sum_v\sigma_v/2$。必要性用[整数方向引理](solid.md)。任一整数零度向量都是匹配差的整数线性组合，因为所有边均可用。异色弦和树路给出一个零度向量。两条同色弦分别赋 $\sigma_u,-\sigma_{u'}$，在树上由叶到根补齐为零度向量，根处由带符号的度和为零保证。由此得到所求的等式，全程没有在群中除以 2。
+Here is a group-valued constancy test for BvN graphs. Check each edge for usability by ordinary matching and remove unused edges. In each connected component choose a spanning tree and propagate vertex potentials to zero all tree weights. Use the tree bipartition signs $\sigma_v=\pm1$. Constancy holds exactly when every opposite-sign edge has residual weight zero and every same-sign edge $uv$ has residual weight $\sigma_u c$ for a common $c$ per component. Sufficiency follows because the number of positive same-sign edges minus the number of negative ones in a matching is $\sum_v\sigma_v/2$.
 
-若 $d$ 的阶为 3，先在商群中检验匹配和是否都在指定陪集内。若否就有解。否则在原群中按上段清零树边，并用第一条同色弦的带符号剩余权作为 $c$ 的代表。再减去同色边的 $\sigma_u c$ 后，每条边的剩余权都属于 $\{0,d,-d\}$，写为 $z_e d$。全体匹配和只平移了同一常量，可用任一匹配恢复它。对 $z_e$ 调用模 3 算法即可。代码对模 $m=3h$ 的情形用 $h$ 作为三阶子群生成元，等价地取整除 $h$ 之后的模 3 值。若清零时发现不一致，可直接通过存在性判定转入构造。
+For necessity use the [integer direction lemma](solid.md). With all edges usable, every integral zero-degree vector is an integer combination of matching differences. An opposite-sign chord and its tree path give one such vector. On any two same-sign chords assign $\sigma_u,-\sigma_{u'}$ and fill out zero degrees from the leaves to the root of the tree. The root balances by the signed sum of degrees. The resulting equalities use no division by two in the group.
 
-其余情形假设无解，定义整数 $f(M)\in\{0,1\}$ 使 $w(M)=a+d f(M)$。二项和、三项和都从群中提升到普通整数相等，因为 $d$ 的阶大于 3 或无穷。由[局部关系定理 1](solid.md)，$f$ 仿射。若有匹配，必有一条可用边使包含它的所有匹配同权，常值情形也如此，空图单独处理。
+For $d$ of order three, first test whether all matching sums lie in the specified quotient coset. If not, an escaping matching exists. Otherwise zero the tree edges as above in the original group. Use the signed residual of the first same-sign chord as a representative for $c$ when such a chord exists. Subtract $\sigma_u c$ on same-sign edges. Every residual now lies in $\{0,d,-d\}$, say $z_e d$. This shifts all matching totals by one constant recoverable from any matching. Apply the modulo-three algorithm to the $z_e$. For modulus $m=3h$ the implementation takes $h$ as generator of the order-three subgroup, equivalently dividing residual multiples by $h$ and reducing modulo 3. An inconsistency during normalization certifies existence and permits self-reduction.
 
-所以算法可逐边测试固定后的等权性。若某条边强制一个允许值，直接给出匹配。若强制一个禁值或该边不可用，删边后继续。如果非空匹配族再也找不到这种边，无解假设被推翻，转入上述逐点自归约。每轮删一条边，判定次数是多项式。程序在给出见证前检查顶点覆盖和实际权值。
+In the remaining case suppose no matching escapes. Define $f(M)\in\{0,1\}$ by $w(M)=a+d f(M)$. Two- and three-term equalities lift to ordinary integer equalities because the order of $d$ exceeds three or is infinite. The [local relations theorem](solid.md) gives affinity of $f$. For a nonempty graph with a perfect matching some usable edge forces a constant total among matchings containing it. This also holds for a constant function. Handle the empty graph separately.
 
-## 9. 复算与边界
+Test constancy after fixing each edge. An edge forcing an allowed value gives a witness. Delete unusable edges and those forcing forbidden values and continue. If a nonempty matching family remains with no such edge, the no-solution hypothesis fails. Use the self-reduction above. Each round deletes an edge, so there are polynomially many calls. Check coverage and actual weight before returning a witness.
+
+## 9. Reproduction and limits
 
 ~~~bash
 python3 -B verify_ports.py
@@ -223,13 +231,13 @@ python3 -B verify_bvn3.py
 python3 -B -m unittest -v test_bvn3
 ~~~
 
-前两个文件只需 Python 标准库。后两个还需要 NetworkX。小图复算逐个列出至多八点有完美匹配的简单 BvN 图的同构类型。按完美匹配给边关联矩阵排成行，减去一个参考行，在模 3 下枚举列空间。每个向量恰是一种**相对匹配和**，不区分给出相同向量的边权。两值情形只计参考值为 0、另一值为 1 的一向。最后两列都只数这种两值向量。
+The first two files need only the Python standard library. The other checks require NetworkX. The small-graph computation enumerates all isomorphism types of matchable simple BvN graphs through eight vertices. Take the matrix with matching incidence vectors as rows, subtract a reference row and enumerate the column space modulo three. Each vector is one **relative matching-sum pattern**, identifying all edge labelings producing the same vector. For two values count only the orientation with reference 0 and other value 1. Both final columns count just such two-valued vectors.
 
-| 点数 | 图数 | 相对向量 | 两值 | 无单边强制 | 无两边强制 |
-|---:|---:|---:|---:|---:|---:|
+| Vertices | Graphs | Relative vectors | Two values | No one-edge certificate | No two-edge certificate |
+| ---: | ---: | ---: | ---: | ---: | ---: |
 | 2 | 1 | 1 | 0 | 0 | 0 |
 | 4 | 6 | 18 | 5 | 0 | 0 |
 | 6 | 76 | 1,156 | 220 | 4 | 0 |
 | 8 | 4,649 | 1,065,501 | 39,493 | 418 | 0 |
 
-最后一列是额外检验，不能由此推出任意规模的[两边猜想](two-pins.md)。定理 1 给的是六个顶点，它们不一定是三条匹配边的端点。去掉 BvN 条件后，局部计算中的奇环证书也不再导出矛盾。模 3 的结论无法区分相差 3 的两个红边数。
+The last column is an additional check and does not prove the [two-edge conjecture](two-pins.md) at arbitrary orders. The six vertices in Theorem 1 need not be the ends of three matched edges. Without BvN the odd-cycle certificates of the local calculations cease to be contradictions. Modulo three cannot distinguish red counts differing by three.
