@@ -1,6 +1,6 @@
 # A cut lemma, an exact repair step and a budgeted variant
 
-This note records two further lines of work. Sections 1 and 2 isolate arguments that can be checked here. The complexity estimates in Sections 3 and 4 describe the larger research drafts and **are not proved in full in this submission**. None of these estimates is used in the [prime pinning proposal](prime-pins.md).
+This note records two further lines of work. Sections 1 and 2 isolate arguments that can be checked here. Sections 3 and 4 summarize the estimates developed in the [algorithm guide](algorithm-guide.md) and its linked manuscripts. None of these estimates is used in the [prime pinning proposal](prime-pins.md).
 
 ## 1. A cut measured by perfect matchings
 
@@ -56,13 +56,13 @@ The longer draft aims for $2^{O(N^{442/443}\log^3(N+2))}\operatorname{poly}(P)$ 
 
 At a subproblem of size $n$, take $h=\max(1,\lfloor n^{1/443}/\ell^2\rfloor)$. For the small shore of size $s$, enumerate each crossing matching of size at most $\mu(S)$ and delete its endpoints. Add the red counts from the two sides and the crossing matching. Retaining a single edge per color and endpoint pair suffices for this computation. The branching cost is $n^{O(s/h)}$, the child sizes sum to at most $n$, and each is at most $n-s$.
 
-The claimed expanding-case cost is $n^{O(1+n/h)}$. Its missing ingredients here are the pruning of reserved pairs, short augmentations after odd-set contraction, the proximity bound in Section 2 and the threshold calculation. Near each extreme the route uses the fixed-edge argument of [El Maalouly et al., Theorem 9](https://drops.dagstuhl.de/storage/00lipics/lipics-vol351-esa2025/LIPIcs.ESA.2025.19/LIPIcs.ESA.2025.19.pdf#page=8). None of these searches has a constant bound on the number of guessed edges in arbitrary graphs.
+The claimed expanding-case cost is $n^{O(1+n/h)}$. The steps developed in the [longer argument](archive/porosity_algorithm.md) include the pruning of reserved pairs, short augmentations after odd-set contraction, the proximity bound in Section 2 and the threshold calculation. Near each extreme the route uses the fixed-edge argument of [El Maalouly et al., Theorem 9](https://drops.dagstuhl.de/storage/00lipics/lipics-vol351-esa2025/LIPIcs.ESA.2025.19/LIPIcs.ESA.2025.19.pdf#page=8). None of these searches has a constant bound on the number of guessed edges in arbitrary graphs.
 
 Conditionally on that expanding-case cost, set $s_i=n_i$ for a final expanding node. Along any recursion path,
 
 $$\sum_i s_i/h_i\le 2\lceil\log_2(N+2)\rceil^2\int_0^N x^{-1/443}\,dx.$$
 
-To count all nodes even when $\mu(S)=0$, give each node its size divided by the product of its ancestors' numbers of crossing choices. At each depth total mass is at most $N$, and depth is at most $N$. This yields the stated exponent. In the earlier small-instance checks all 6,457 expanding calls on the 4,278 test graphs used the subset fallback. They give no evidence of a practical speedup. The subexponential implementation is outside this change.
+To count all nodes even when $\mu(S)=0$, give each node its size divided by the product of its ancestors' numbers of crossing choices. At each depth total mass is at most $N$, and depth is at most $N$. This yields the stated exponent. In the earlier small-instance checks all 6,457 expanding calls on the 4,278 test graphs used the subset fallback. They give no evidence of a practical speedup. See [the solver](archive/porosity.py), [small-instance checks](archive/check_porosity.py) and [algorithm guide, §3.4](algorithm-guide.md) for the implementation and its limits.
 
 ## 4. One budget held exactly
 
@@ -70,6 +70,6 @@ The separate budget problem assigns signed rational costs $x$ and profits $y$ to
 
 $$x(W)\le b,\qquad y(W)\ge\max_{x(M)\le b}y(M)-\tau$$
 
-in $P^{O((1+R/\tau)^{28})}$ bit time. When $R\le\tau$ ordinary cost minimization suffices. Otherwise the proposed proof normalizes by $R$, builds two successive compressions for the two profit signs and expands in reverse order. Each compression uses one joint budget for the fractional choices at a center. Rounding each branch separately can spend the allowed cost more than once. The open review points here are preservation of the relevant optimum under the two compressions and the combined error bound. This submission contains neither a full proof nor an implementation of this estimate.
+in $P^{O((1+R/\tau)^{28})}$ bit time. When $R\le\tau$ ordinary cost minimization suffices. Otherwise the proposed proof normalizes by $R$, builds two successive compressions for the two profit signs and expands in reverse order. Each compression uses one joint budget for the fractional choices at a center. Rounding each branch separately can spend the allowed cost more than once. The open review points here are preservation of the relevant optimum under the two compressions and the combined error bound. The [proof manuscript](archive/hard_budget.md) develops those steps. The [budget experiments](algorithm-guide.md) cover components of the argument.
 
 For an application, give each edge an independent integer interval $[l_e,u_e]$. Write $R_l,R_u$ for the respective spans over perfect matchings. Given a target $r$ and fixed rational $\alpha>0$, assume there is a feasible matching with slack at least $\alpha R_u$ at the upper end. Use costs $l$, budget $r$, profits $u$ and tolerance $\alpha R_u$ when $R_u>0$. The proposed guarantee then finds a matching whose interval contains $r$. If $R_u=0$, check the common upper endpoint and minimize $l$. The lower-slack case follows by negating and exchanging endpoints. Consecutive integer intervals add without gaps. In every case one can check the returned interval directly. Without the slack promise failure of this approach is inconclusive. With singleton weights one would in general need error below one, and the exponent could grow. For the related optimization question see [Dürr et al., conclusion](https://arxiv.org/pdf/2307.02205#page=20).

@@ -1,6 +1,6 @@
 # From a prime pin bound to all matching residues and witnesses
 
-> **Conditional algorithm proposal.** Target [EM-17](../../tasks/EM-17.md) at [c7d1e2e](https://github.com/fermionoid/deterministic-exact-matching/tree/c7d1e2e7f23a1e1a047b08f6b3491aee748b83ce). The proof uses the proposed [prime pin theorem](prime-pins.md) and the finite-group deletion algorithm of [holes, Theorem 1](../holes.md). Both are research inputs. The argument below does not independently verify their full proofs.
+> **Conditional algorithm proposal.** Target [EM-17](../../tasks/EM-17.md) at [c7d1e2e](https://github.com/fermionoid/deterministic-exact-matching/tree/c7d1e2e7f23a1e1a047b08f6b3491aee748b83ce). The proof uses the proposed [prime pin theorem](prime-pins.md) and the finite-group deletion algorithm of [holes, Theorem 1](../holes.md). Both are research inputs. The argument below does not independently verify their full proofs. See [the proof guide, §8](prime-guide.md) for the alternative route via [§38](archive/sections/038.md) and [the general-graph manuscript](archive/general_prime.md).
 
 ## 1. Claim and interfaces
 

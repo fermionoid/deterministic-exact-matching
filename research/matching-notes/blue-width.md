@@ -1,6 +1,6 @@
 # Exact Matching with few red edges and bounded width of the blue graph
 
-*Research draft for review. No priority claim is intended.*
+*Research draft for review. No priority claim is intended.* See the [algorithm guide, §§3.1–3.2](algorithm-guide.md) for implementations, tests and limitations.
 
 Suppose the blue edges form a path and all other pairs are red. The whole graph has treewidth $n-1$. The blue graph has treewidth one. The distinction matters because the red edges can join vertices arbitrarily far apart in a decomposition of the blue graph.
 

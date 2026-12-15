@@ -76,4 +76,4 @@ $$
 
 These are nonzero rational functions. The specialization commutes with differentiation in the retained variable and has nonzero denominator. Each derivative is the corresponding determinant up to sign. This proof works with one observation and with two parallel edges. It concerns the unprojected response after a particular deletion. If two deletion batches are united, only **survival of the cycle** is inferred separately in each batch. One may not transport arbitrary response relations to the union.
 
-The [finite tests](checks.md) cover this obstruction and the sign in the final summation. They do not supply the missing global rank or lifting lemmas.
+The [finite tests](checks.md) cover this obstruction and the sign in the final summation. For the proposed global rank and lifting arguments see the [proof guide, §§5–7](prime-guide.md). Those steps still require mathematical review.

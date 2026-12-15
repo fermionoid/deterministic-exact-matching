@@ -1,6 +1,6 @@
 # Bounded pins for a missing residue of prime order in general graphs
 
-> **Proposal for review.** Target [EM-17](../../tasks/EM-17.md) at [c7d1e2e](https://github.com/fermionoid/deterministic-exact-matching/tree/c7d1e2e7f23a1e1a047b08f6b3491aee748b83ce). This note proves a conditional implication. The main outstanding proof obligations are stated explicitly below. See the [algebra review](algebra-review.md) and the [algorithmic consequence](prime-algorithm.md).
+> **Proposal for review.** Target [EM-17](../../tasks/EM-17.md) at [c7d1e2e](https://github.com/fermionoid/deterministic-exact-matching/tree/c7d1e2e7f23a1e1a047b08f6b3491aee748b83ce). This note proves a conditional implication. The inputs are stated explicitly below. The [proof guide](prime-guide.md) traces their proposed proofs through the source manuscripts and internal corrections. See the [algebra review](algebra-review.md) and the [algorithmic consequence](prime-algorithm.md).
 
 ## 1. Proposed statement and scope
 
