@@ -1,148 +1,152 @@
-# 用所有完美匹配共同满足的等式压缩红端点计数
+# Exact Matching in the affine hull of red endpoint counts
 
-> **研究草稿 · 待独立复核**　选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。一般图上的 Deterministic Exact Matching 仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This is a follow-up to [@NickGuAI’s proposal in PR #1](https://github.com/fermionoid/deterministic-exact-matching/pull/1) on [Problem 1 from Chao Xu](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time question remains open.
 
-[英文稿](output/pdf/profiles.pdf) · [TeX](profiles.tex) · [匹配算法](profiles.py) · [整数搜索](integer_sections.py) · [独立枚举核对](verify_profiles.py) · [测试](test_profiles.py)
+[PDF with diagrams](output/pdf/profiles.pdf) · [TeX](profiles.tex) · [Matching algorithm](profiles.py) · [Integer search](integer_sections.py) · [Enumeration checks](verify_profiles.py) · [Tests](test_profiles.py)
 
-**起点和署名。** [@NickGuAI 的 PR #1](https://github.com/fermionoid/deterministic-exact-matching/pull/1) 提出按完全红块或端点分组计数、用分量平衡方程消元、按奇偶性分开处理匹配缺额。所读版本为 [8d959bf](https://github.com/NickGuAI/deterministic-exact-matching/blob/8d959bfed8ed1531edefcb7fa4448e12737ad4f9/research/counts/theory.md)，另见[缺额恒等式](https://github.com/NickGuAI/deterministic-exact-matching/blob/8d959bfed8ed1531edefcb7fa4448e12737ad4f9/research/counts/deficiency.md)和[原始贡献记录](https://github.com/NickGuAI/deterministic-exact-matching/blob/8d959bfed8ed1531edefcb7fa4448e12737ad4f9/reviews/EM-04/NickGuAI.md)。本稿在读过该提案后写成。以下新增的是用匹配优化求完整仿射包、允许相邻与成团的副本类型、用整数点处的分隔不等式代替符号枚举，以及相应的独立实现。文中的计算属于项目内部检查。
+**Main idea.** Before searching for a perfect matching with $k$ red edges, find every linear equation shared by the counts of red endpoints in all perfect matchings. On the 96-vertex graph below, this reduces seven free counts to zero once the target is fixed. [Section 8](#8-two-checks-on-the-proposal-and-one-limitation) addresses the two proof questions raised in the PR.
 
-## 1. 为什么只看连通分量会多算变量
+**Credit and scope.** [@NickGuAI](https://github.com/NickGuAI) proposed counting complete red blocks or endpoint types, eliminating variables using component balances and treating matching deficiency separately for each parity pattern. See the [proposal at revision 8d959bf](https://github.com/NickGuAI/deterministic-exact-matching/blob/8d959bfed8ed1531edefcb7fa4448e12737ad4f9/research/counts/theory.md), the [deficiency identity](https://github.com/NickGuAI/deterministic-exact-matching/blob/8d959bfed8ed1531edefcb7fa4448e12737ad4f9/research/counts/deficiency.md) and the [original contribution record](https://github.com/NickGuAI/deterministic-exact-matching/blob/8d959bfed8ed1531edefcb7fa4448e12737ad4f9/reviews/EM-04/NickGuAI.md). This draft was developed with AI assistance after reading the proposal. It adds the full affine-hull computation, allows adjacent classes and clique classes, and uses separating inequalities at integer points. The implementation is separate. The experiments below are internal checks.
 
-取 $t\ge3$ 层，每层左边 $L_i$ 是 $s$ 个互不相交的三角形，右边 $R_i$ 是 $s$ 个点。三角形内部全蓝，从 $L_i$ 到 $R_i$ 完全相连且全蓝。从 $R_i$ 到 $L_{i+1}$ 完全相连且全红，下标绕回，没有其他边。图有 $4st$ 个点。删去少于 $s$ 个点后每层两侧都还有点，利用层间和层内的完全连接，余图仍连通。
+## 1. A ring with redundant counts
 
-令 $x_i$ 是所选的第 $i$ 个红块中的边数。每个三角形必须至少向外匹配一次，全图恰有 $st$ 个三角形和 $st$ 个可接收这些边的右侧点。因此每个三角形都恰有一条外边。第 $i$ 层三角形收到上一层的 $x_{i-1}$ 条红边和本层的 $s-x_i$ 条蓝边。由此
+Take $t\ge3$ layers in a ring. The left side $L_i$ of layer $i$ consists of $s$ disjoint triangles. Its right side $R_i$ consists of $s$ isolated vertices. Color the triangle edges blue. Add all blue edges between $L_i$ and $R_i$ and all red edges between $R_i$ and $L_{i+1}$, with indices modulo $t$. There are no other edges. The graph has $4st$ vertices. After deleting fewer than $s$ vertices, both sides of every layer remain nonempty, so the complete joins keep the graph connected.
+
+Write $x_i$ for the number of chosen red edges leaving $R_i$. Each triangle must send at least one edge outside. There are exactly $st$ triangles and $st$ right-side vertices to receive these edges. Hence every triangle sends exactly one. Layer $i$ receives $x_{i-1}$ red edges from the preceding layer and $s-x_i$ blue edges from its own right side. Thus
 
 $$x_{i-1}+s-x_i=s,\qquad x_0=\cdots=x_{t-1}.$$
 
-任意公共值 $0,\ldots,s$ 都可实现。每层安排相应个数的三角形接上一层，其余接本层，再匹配每个三角形中剩下的两个点。每条边都能出现在某个完美匹配中。
+Every common value from $0$ to $s$ occurs. In each layer choose that many triangles to connect to the preceding layer, connect the rest locally and match the two remaining vertices in each triangle. Every edge occurs in some perfect matching.
 
-在块计数的辅助图中，每个分量都有蓝三角形，故二分分量平衡没有提供等式。加上目标后还剩 $t-1$ 维。完整仿射包在目标前只有 1 维，给定目标后只有 0 维。取 $t=8,s=3$ 得到 96 个点、8 个红块，红边数恰好是 $0,8,16,24$。这个例子同时允许点连通度和两种维数之差任意大。
+Every component in the auxiliary block-count graph contains a blue triangle, so the bipartite component balances give no equations. The target leaves $t-1$ dimensions. The full affine hull has dimension one before imposing the target and zero afterwards. At $t=8,s=3$ the graph has 96 vertices, eight red blocks and precisely the counts $0,8,16,24$. Both vertex connectivity and the dimension gap can grow without bound.
 
-## 2. 参数与结论
+## 2. The parameter and the claim
 
-输入为 $n$ 个点的无向红蓝图，可以有平行边。给定 $p$ 个非空集合 $S_1,\ldots,S_p$，允许重合。另给类型图 $J$，允许类型自环。对任意两个**不同**原点 $u,v$，要求它们之间有红边当且仅当能选 $u\in S_i,v\in S_j,ij\in E(J)$。当 $i=j$ 时表示这一类型内部是红团。该表示可以直接验证。蓝边任意，包括与红边重合的点对。
+The input is an undirected red and blue multigraph on $n$ vertices, nonempty sets $S_1,\ldots,S_p$ that may overlap, and a type graph $J$ that may have loops. For distinct original vertices $u,v$, a red edge must exist exactly when there are types $i,j$ with $u\in S_i$, $v\in S_j$ and $ij\in E(J)$. A loop at $i$ specifies a red clique on $S_i$. The representation is directly checkable. Blue edges are unrestricted, even on a pair joined by a red edge.
 
-不提供类型时，按红色邻域自动分组。两个点可并在一起，当它们在这两点之外的红色邻域相同。交换这两点就是红图自同构，传递性也由交换的复合得到。每一类内部成团或独立，两类之间全连或全不连。可略去红度为零的点。这个条件只用到红图，与[对整张无色图按邻域分组](https://arxiv.org/pdf/2510.12552#page=5)的参数不同。
+Without supplied types one can group vertices whose red neighborhoods agree outside the pair. Such a transposition is an automorphism of the red graph. Composing transpositions gives transitivity. Each class is a clique or an independent set, and every two classes are completely joined or anticomplete. Vertices of red degree zero can be omitted from the types. This grouping uses only the red graph. Compare [neighborhood diversity of the underlying graph](https://arxiv.org/pdf/2510.12552#page=5).
 
-对每个完美匹配，把每条红边的两个端点分配给一对允许的类型。若有多种方式则全部纳入定义。以 $y_i$ 记分到类型 $i$ 的端点数，记所有匹配、所有分配产生的计数向量为 $\mathcal Y$。在定义 $\mathcal Y$ 时**不限制目标**。给定目标红边数 $k$，置
+For each perfect matching, assign the endpoints of every red edge to a compatible pair of types. Let $y_i$ count the endpoints assigned to type $i$. Include every possible assignment in the set $\mathcal Y$ of count vectors, **without imposing the target**. For the requested red count $k$ put
 
 $$P=\operatorname{aff}_{\mathbb Q}\mathcal Y,\qquad
 P_k=P\cap\{y:\textstyle\sum_i y_i=2k\},\qquad d=\dim P_k.$$
 
-空集直接判否。仿射包只记录线性等式，其点一般不能直接实现。
+Reject if there is no perfect matching or the slice is empty. Membership in this affine space alone does not imply feasibility.
 
-**定理。** 对上述显式输入，能确定性计算 $P$ 和 $d$，并在 $f(d)\operatorname{poly}(N)$ 时间内判定和构造一个恰好使用 $k$ 条红边的完美匹配，其中 $N$ 为输入长度，包含顶点和类型表示。时间界中的多项式次数与 $d$ 无关。即使某个分量中有很多变化类型，算法也不需要枚举该分量全部符号向量。
+**Theorem.** For an explicit type representation, we can compute $P$, form the target slice and, when it is nonempty, decide feasibility and recover a witness in deterministic time $f(d)\operatorname{poly}(N)$. Here $N$ includes the graph and the type representation. The polynomial degree is independent of $d$. Even if one component contains many varying types, we need not enumerate its sign patterns.
 
-若 $S_i$ 来自同一份完全红块覆盖的各个不同岸，$J$ 的每条边对应一块，则所有端点计数都满足 PR #1 中对应的有理平衡等式。因此同一覆盖下 $d$ 不超过该端点模型的平衡零度。不同覆盖要分开比较。
+If the types are the distinct shores of a fixed cover by complete red blocks and the edges of $J$ encode the blocks, all vectors satisfy the corresponding rational endpoint balance equations of PR #1. For that same cover, $d$ is at most the nullity after imposing those equations and the target. Different covers can give different parameters.
 
-## 3. 如何计算仿射包
+## 3. Recovering the affine hull
 
-对整数向量 $a$，可以用一次普通最大权完美匹配优化 $a\cdot y$。蓝边得分 0，红边取全部合法分配中最大的 $a_i+a_j$，记录取到它的分配。对同一对端点的平行选择只保留得分最高的一种。先保证基数最大，再最大化得分，可处理负数。
+For an integer vector $a$, maximize $a\cdot y$ by an ordinary maximum-weight perfect matching. Score blue edges zero and each red edge by the largest compatible $a_i+a_j$, keeping an assignment that attains it. Keep the best-scoring parallel choice on each pair. Maximize cardinality first to allow negative scores.
 
-先取任意一个匹配对应的 $y^0$，记录已经找到的计数向量与之作差的线性张成 $V$。对 $V^\perp$ 的一组有理基清分母，逐个方向求极小和极大。只要某个极值不同于 $a\cdot y^0$，就得到一个不在 $y^0+V$ 中的新点，扩充后重来。否则所有计数都在当前仿射空间。至多 $p$ 次扩充，匹配调用数 $O((p+1)^2)$。发现无完美匹配则结束。
+Start from the vector $y^0$ of any perfect matching. Maintain the span $V$ of the differences between discovered vectors and $y^0$. Clear denominators in a rational basis of $V^\perp$. Minimize and maximize in each basis direction $a$. An extreme value different from $a\cdot y^0$ gives a point outside $y^0+V$. Enlarge $V$ and restart. If no direction succeeds, all count vectors are in the current affine space. There are at most $p$ enlargements and $O((p+1)^2)$ matching calls.
 
-由于只再加一行总和等式，非空时 $\dim P$ 为 $d$ 或 $d+1$。差向量的坐标绝对值至多 $n$，故消元能使用小整数。在 $P_k$ 中选 $d$ 个实际坐标作为控制变量 $z$。用这几行及必要时的总和方程，在原始独立差向量上解方程，得到
+A nonempty target slice has codimension at most one in $P$. Choose $d$ actual coordinates $z$ that parametrize $P_k$. Use their rows and, when needed, the target equation to solve for the coefficients of the original independent differences. This yields
 
 $$y=c+Bz,\qquad 0\le z_j\le n.$$
 
-由 Cramer 法则，$c,B$ 的所有分母同除一个非零行列式的绝对值 $D\le (d+1)!(2n+1)^{d+1}$。这一步保留的是有理仿射包，并未假设取整后一定是匹配的计数。
+Coordinates of the differences have magnitude at most $n$, and their coordinate sums have magnitude at most $n$ as well. By Cramer's rule, all denominators divide a common nonzero determinant of absolute value $D\le (d+1)!(2n+1)^{d+1}$. We still need to check integrality and realizability.
 
-## 4. 给定计数时只要两次完美匹配
+## 4. Two matching tests for fixed counts
 
-令 $0\le y_i\le |S_i|$ 为整数，$\sum_i y_i=2k$。
+Take an integer vector with $0\le y_i\le |S_i|$ and $\sum_i y_i=2k$.
 
-1. **蓝侧。** 在原点与蓝边上新增 $y_i$ 个独立副本，每个只连接 $S_i$。不同类型的副本之间也没有边。
-2. **红侧。** 仅取这些副本的另一份拷贝。每个类型按 $J$ 的自环状态成团或独立。类型图有边的不同类完全相连。
+1. **Blue graph.** Retain all original vertices and blue edges. Add $y_i$ new vertices of type $i$, each adjacent exactly to $S_i$. All the new vertices together form an independent set.
+2. **Red graph.** Take a second copy of the new vertices alone. A class is a clique exactly when it has a loop in $J$. Join two distinct classes completely when adjacent in $J$.
 
-两图都能完美匹配，当且仅当 $y$ 可实现。原匹配按红端点的分配给副本编号，蓝侧保留原蓝边，红侧配对这些编号。反过来按同一编号把红侧选中的一对副本替换为蓝侧与它们匹配的两个原点。原点不重复，红边由类型表示保证。两图的规模分别至多为 $2n,n$。在第 1 节的例子中，红侧是多个完全二分图，计数向量给每个红块的两个岸都记 $x_i$。
+Both graphs have perfect matchings exactly when $y$ is realizable. For the forward construction from an original matching, number the assigned red endpoints within each type. In the blue graph match these vertices to their numbered copies and retain the original blue edges. In the red graph pair the copies according to the red edges. Conversely, replace each matched pair of copies in the red graph by the two originals matched to them in the blue graph. They are distinct, and the type representation guarantees a red edge. The graphs have at most $2n$ and $n$ vertices, respectively. In the ring example each block gives a complete bipartite component in the red graph, with count $x_i$ on both shores.
 
-## 5. 同一奇偶类上的分隔不等式
+## 5. Separating inequalities at fixed parity
 
-下面统一处理两侧。固定一张底图，再加若干副本类。每类内可以成团或独立，固定的两类之间全连或全不连，每类到原点的邻域固定。记所得图为 $H(y)$，令
+Both graphs consist of a fixed base plus classes of copies. A class is a clique or independent, has fixed neighbors in the base and is completely joined or anticomplete to every other class. For the resulting graph $H(y)$ write
 
 $$D(y)=|V(H(y))|-2\nu(H(y)),$$
 
-其中 $\nu$ 为最大匹配边数。
+where $\nu$ denotes maximum matching size.
 
-**引理。** 给非负整数向量 $y$，可以用多项式次普通最大匹配，求出 $a\in\{-1,0,1\}^p$，使所有逐坐标同奇偶的非负整数向量 $y'$ 满足
+**Lemma.** For a nonnegative integer vector $y$, polynomially many ordinary maximum matching calls suffice to find $a\in\{-1,0,1\}^p$ such that every nonnegative integer $y'$ with the same coordinate parities satisfies
 
 $$D(y')\ge D(y)+a\cdot(y'-y).\tag{1}$$
 
-若 $D(y)=0$，可取 $a=0$。否则取 [Tutte–Berge 公式中的最优删点集](https://math.mit.edu/~goemans/18438F09/lec3.pdf#page=2) $U$，使 $D(y)=o(H(y)-U)-|U|$，$o$ 为奇分量数。具体取 Gallai–Edmonds 集。逐点检验删除该点后最大匹配大小能否保持，令 $E$ 为可保持的点，取 $U=N(E)\setminus E$。同类点任意置换都是自同构，故每类全删或全留，程序只需检验每个非空类的一个副本。
+If $D(y)=0$, take $a=0$. Otherwise use a [Tutte–Berge maximizing set](https://math.mit.edu/~goemans/18438F09/lec3.pdf#page=2) $U$ with $D(y)=o(H(y)-U)-|U|$, where $o$ counts odd components. Specifically, let $E$ consist of vertices whose deletion leaves the maximum matching size unchanged and take the Gallai–Edmonds set $U=N(E)\setminus E$. Permutations within a class are automorphisms. Each class is deleted or retained in full, so testing one representative of each nonempty class suffices.
 
-* **负号。** 若该类原来为空或全部被删，置 $a_i=-1$。
-* **正号。** 对留下的非空独立类，若所有副本在余图中都是孤立点，置 $a_i=1$。有类型自环的类即使目前仅一个孤点，也不取正号。
-* **零号。** 其余置 $a_i=0$。
+* Set $a_i=-1$ for an empty or entirely deleted class.
+* Set $a_i=1$ for a retained nonempty independent class of isolated vertices in the remaining graph. A looped type does not qualify even when it currently consists of one isolated vertex.
+* Set $a_i=0$ otherwise.
 
-在新图中删除同样的底图点和所有负号类。删除成本改变 $\sum_{a_i=-1}(y'_i-y_i)$。正号类仍是孤点，贡献改变 $\sum_{a_i=1}(y'_i-y_i)$。
+In the new graph delete the same base vertices and all negative classes. The deletion cost changes by $\sum_{a_i=-1}(y'_i-y_i)$. Positive classes remain isolated and contribute a change of $\sum_{a_i=1}(y'_i-y_i)$.
 
-考察其余部分。每个旧零号类的顶点都在同一个旧分量中，成团类显然如此，独立类有公共存活邻点。若部分类型变空，就将它们全部移去，再调整仍存在类型的副本数。不同旧分量不会合并，因为任何新边都对应一条旧的类型邻接关系。每个旧分量内部总点数只改变偶数，可能分裂成许多块。一个旧奇分量因而至少产生一个新奇分量，旧偶分量不会贡献负数。代入新图的 Tutte–Berge 下界，即得 (1)。
+Each old zero class lies in one component. This holds for cliques, and an independent zero class has a shared surviving neighbor. Remove the classes that disappear, then resize the survivors. Distinct old components cannot merge, since every new adjacency corresponds to an old one. The total size within each old component changes by an even number. It may split, but an old odd component leaves at least one odd piece. An old even component cannot lose any odd contribution. The Tutte–Berge lower bound in the new graph gives (1).
 
-特别地，对一个不可实现的 $y$，任一侧的正缺额都会给出一条分隔它的必要条件 $a\cdot y'\le a\cdot y-D(y)$。该条件只在本奇偶类使用。
+Consequently positive deficiency on either side separates an infeasible trial point by the necessary inequality $a\cdot y'\le a\cdot y-D(y)$. Use that inequality only in its own parity class.
 
-## 6. 格点与奇偶
+## 6. Integrality and parity
 
-把 $y=c+Bz$ 中的整性乘公共分母 $D$，得到关于 $z\in\mathbb Z^d$ 的一组线性同余，模数都是 $D$。逐条求交，维护 $z=z_0+Tw$，$T$ 为满秩整数方阵，初始为单位阵。
+Multiply $y=c+Bz$ by the common denominator $D$. Integrality becomes a set of linear congruences in $z\in\mathbb Z^d$ modulo $D$. Intersect them one at a time, maintaining $z=z_0+Tw$ with $T$ a full-rank integer matrix, initially the identity.
 
-对新同余，将系数对 $D$ 取余，写成 $b\cdot w\equiv h\pmod D$。系数全为零时直接检查。否则用扩展 Euclid 算法得到整可逆矩阵 $U$，使 $bU=(g,0,\ldots,0)$。在 $w=Uv$ 中只有 $v_1$ 受限制。若 $\gcd(g,D)$ 不整除 $h$ 则无解，否则求得 $v_1$ 的一个剩余类，步长 $D/\gcd(g,D)$。代回更新平移和基。最终得到 $y=b_0+Mw$，整数 $w$ 与所有整数计数候选一一对应。
+Reduce the next congruence to $b\cdot w\equiv h\pmod D$ with coefficients reduced modulo $D$. Check a zero row directly. Otherwise extended Euclid gives a unimodular matrix $U$ with $bU=(g,0,\ldots,0)$. Setting $w=Uv$ leaves just $v_1$ constrained. Reject if $\gcd(g,D)$ does not divide $h$. Otherwise $v_1$ lies in one residue class of step $D/\gcd(g,D)$. Substitute to update the shift and the basis. This gives $y=b_0+Mw$, with integer $w$ in bijection with the integral points of the slice.
 
-若交集始终非空，方向格一直包含 $D\mathbb Z^d$，指数至多 $D^d$。每次真正改变格的指数至少翻倍，故至多改变 $d\log_2D$ 次。每次扩展 Euclid 的输入系数已对 $D$ 取余，新变换的各项位长至多 $O_d(\log(D+1))$。连续乘积的位长仍是 $O_d(\log^2(N+2))$。下文 $O_d$ 中所有常数仅依赖维数且可计算。
+As long as the intersection is nonempty, the direction lattice contains $D\mathbb Z^d$, so its index is at most $D^d$. Each proper change at least doubles the index. There are at most $d\log_2D$ such changes. With coefficients reduced modulo $D$, each Euclidean transformation uses $O_d(\log(D+1))$ bits per entry. Products require $O_d(\log^2(N+2))$ bits. All dimension-dependent constants here are computable.
 
-分 $2^d$ 个分支，写 $w=2u+\tau$，$\tau\in\{0,1\}^d$。同一分支的每个 $y_i$ 都固定奇偶。初始只写出所选 $d$ 个控制坐标的上下界，给出 $u$ 空间中的有界平行多面体。以后只在**整数点**提问。
+Branch on $w=2u+\tau$ for $\tau\in\{0,1\}^d$. This fixes the parity of every $y_i$. The bounds on the $d$ chosen coordinates give an initial bounded parallelepiped in $u$-space. Query only **integer points**.
 
-1. 若某个 $y_i$ 越界，就返回这个上下界中被违反的一条。
-2. 若某侧无完美匹配，返回第 5 节的必要不等式。
-3. 否则从两张图恢复原匹配并结束。
+1. For an out-of-range $y_i$, return the violated bound.
+2. If either graph lacks a perfect matching, return the inequality from Section 5.
+3. Otherwise reconstruct the original matching and stop.
 
-对每个分支，返回的每条不等式都严格排除被询问的点，又包含全部真正的解。它的整数系数位长为 $O_d(\log^2(N+2))$。分支里不需要对分数个副本解释奇分量。
+Every returned inequality strictly separates the trial point and preserves all solutions in that branch. Its integer coefficients use $O_d(\log^2(N+2))$ bits. No fractional class sizes need a graph interpretation.
 
-## 7. 只在整数点提问，也能做到固定参数时间
+## 7. Fixed-parameter search with integer queries
 
-这里说明[整数搜索程序](integer_sections.py)的时间界。使用 [Lenstra 的低维格点方法，第 1 至 3 节](https://people.csail.mit.edu/rrw/presentations/Lenstra81.pdf#page=3)中的单纯形和格基约化思路。程序显式保留已经收到的半空间，而非一次列出指数多条匹配不等式。
+The [integer search](integer_sections.py) uses the simplex and lattice-reduction ideas in [Sections 1–3 of Lenstra's paper](https://people.csail.mit.edu/rrw/presentations/Lenstra81.pdf#page=3). It stores just the half-spaces received so far.
 
-在当前维数 $h\le d$ 维护一个有界有理多面体 $K$。它是本分支候选的外包。零维直接测试唯一点，一维在整数区间上取中点。失败时用返回的不等式截掉至少半个区间。以下取 $h\ge2$。
+At dimension $h\le d$, maintain a bounded rational polytope $K$ containing the candidates in the branch. In dimension zero test the unique possible point. In dimension one query the midpoint of the integer interval, rounding to an integer. An unsuccessful query cuts off at least half the interval. Assume $h\ge2$ below.
 
-### 7.1 找到一个足够大的单纯形
+### 7.1 A large simplex
 
-若当前有 $m$ 条不等式，枚举每组 $h$ 条独立等式的交点，保留满足全部约束的点。这给出所有顶点。有界非空多面体必有顶点。若维数不足 $h$，则存在一个法向量非零的当前约束，对所有顶点取等。否则顶点平均值会严格满足所有非平凡约束。按第 7.3 节降维。
+For $m$ current inequalities, intersect each set of $h$ linearly independent bounding equations and retain the feasible intersections. This gives all vertices. A nonempty bounded polytope has a vertex. If its dimension is less than $h$, some current constraint with nonzero normal holds at equality on every vertex. Otherwise the vertex average would satisfy every nontrivial constraint strictly. Reduce dimension as in Section 7.3.
 
-从 $h+1$ 个仿射独立顶点组成的单纯形 $S$ 出发。若某个顶点关于 $S$ 的某个重心坐标绝对值大于 2，则替换对应的单纯形顶点。由行列式的多线性，其体积增加到两倍以上。停止时 $K$ 中所有点的每个重心坐标都在 $[-2,2]$ 内。
+Start with a simplex $S$ on $h+1$ affinely independent vertices. If a vertex of $K$ has a barycentric coordinate of absolute value greater than 2 relative to $S$, replace the corresponding vertex of $S$. Multilinearity of the determinant more than doubles the volume. At termination all barycentric coordinates throughout $K$ are in $[-2,2]$.
 
-取一个单纯形顶点为 $v_0$，从它出发的边作列组成方阵 $V$，单纯形重心为 $c$。变换 $x\mapsto V^{-1}(x-v_0)$ 后，$S$ 是标准单纯形，$K$ 含于 $[-2,2]^h$。
+Let $v_0$ be a simplex vertex, $V$ the matrix of edge columns from it and $c$ the centroid. Under $x\mapsto V^{-1}(x-v_0)$ the simplex becomes standard and $K$ lies in $[-2,2]^h$.
 
-### 7.2 中部格点或窄方向
+### 7.2 A central integer point or a narrow direction
 
-对格 $V^{-1}\mathbb Z^h$ 做 LLL 格基约化，参数为 $3/4$。记基的 Gram–Schmidt 正交向量为 $b_i^*$，有 $\|b_{i+1}^*\|^2\ge\|b_i^*\|^2/2$。对 $V^{-1}c$ 从最后一个基向量开始逐次就近取整，得到 $V^{-1}z$，$z\in\mathbb Z^h$，且
+Apply Lenstra–Lenstra–Lovász (LLL) basis reduction with parameter $3/4$ to $V^{-1}\mathbb Z^h$. The Gram–Schmidt vectors $b_i^*$ satisfy $\|b_{i+1}^*\|^2\ge\|b_i^*\|^2/2$. Nearest-plane rounding of $V^{-1}c$ from the last vector backwards gives $V^{-1}z$ for $z\in\mathbb Z^h$ with
 
 $$\|V^{-1}(z-c)\|_2\le \tfrac12\sqrt{\sum_i\|b_i^*\|^2}.$$
 
-**中部。** 若 $z$ 的各个重心坐标都至少 $1/(2(h+1))$，就对 $z$ 提问。若失败，加入返回的不等式。以 $z$ 为中心，在变换坐标中半径为 $1/(2(h+1)\sqrt h)$ 的球完全包含在标准单纯形中。超平面至少切掉半个球。因为变换后的 $K$ 含于固定方盒中，切掉的体积分数至少是只依赖 $h$ 的正数。
+**Central point.** If every barycentric coordinate of $z$ is at least $1/(2(h+1))$, query $z$ and add the returned cut on failure. In the transformed coordinates the standard simplex contains the ball of radius $1/(2(h+1)\sqrt h)$ about the transformed point. The cut removes at least half the ball. The bounding box therefore gives a positive lower bound, depending only on $h$, on the fraction of volume removed.
 
-**窄方向。** 若上述中部检查失败，至少一个 $\|b_i^*\|>1/(2h(h+1))$，否则取整误差的每一坐标及坐标和都不会超过 $1/(4(h+1))$。所以最后一个正交向量也有一个只依赖于 $h$ 的正下界。向量 $u=b_h^*/\|b_h^*\|^2$ 与前面的基向量内积都为 0，与末个内积为 1。因此 $w=V^{-\mathsf T}u$ 是非零整数向量。线性函数 $w\cdot x$ 在 $K$ 上的宽度不超过 $4\sqrt h\|u\|$，仅依赖于 $h$。枚举其极小与极大之间的每个整数，分别降维。
+**Narrow direction.** If the centrality test fails, some $\|b_i^*\|>1/(2h(h+1))$. Otherwise each rounding error coordinate and their sum would have magnitude at most $1/(4(h+1))$. The last orthogonal vector therefore also has a positive lower bound depending only on $h$. The vector $u=b_h^*/\|b_h^*\|^2$ pairs to zero with the preceding basis vectors and to one with the last. Thus $w=V^{-\mathsf T}u$ is a nonzero integer vector. The width of $w\cdot x$ on $K$ is at most $4\sqrt h\|u\|$, a function of $h$ alone. Enumerate the integers between its minimum and maximum and reduce dimension for each.
 
-### 7.3 如何降维并控制复杂度
+### 7.3 Dimension reduction and bit complexity
 
-对 $w\cdot x=r$，同第 6 节求整可逆矩阵把 $w$ 变成 $(g,0,\ldots,0)$。跳过 $g\nmid r$ 的分支。固定变换后第一坐标为 $r/g$，将所有约束和以后返回的切割都作相同的仿射代入。得到 $h-1$ 维整数问题。
+For $w\cdot x=r$, transform the row to $(g,0,\ldots,0)$ by a unimodular change of basis as in Section 6. Skip branches with $g\nmid r$. Fix the first new coordinate to $r/g$ and apply the same affine substitution to all current and future cuts. This gives an integer problem of dimension $h-1$.
 
-以下解释枚举顶点为何没有带来 $N^{O(d)}$ 的因子。设某层约束位长上界为 $B$，包含将来在此层得到的切割。
+Why does vertex enumeration preserve the parameter bound? Let $B$ bound the bit length of constraints at the current level, including later cuts.
 
-* 任一顶点由 $h$ 条等式给出，Cramer 法则给出 $O_h(B)$ 位的坐标。任何正体积顶点单纯形的体积在 $2^{-O_h(B)}$ 和 $2^{O_h(B)}$ 之间，整个有界多面体的体积也至多为 $2^{O_h(B)}$。因此每次寻找单纯形至多换点 $O_h(B)$ 次。每个递归结点也至多加 $O_h(B)$ 次中部切割，之后为空、降维或终止。
-* 子问题中的位长上界仍为 $O_h(B)$。单纯形边矩阵及其逆矩阵有 $O_h(B)$ 位的元素。窄方向中 $\|u\|$ 只依赖于维数，故 $w$ 和截面整数 $r$ 都只需 $O_h(B)$ 位。扩展 Euclid 消元至多做 $h$ 次二元变换，新增仿射代入的系数也只需 $O_h(B)$ 位。新切割始终由根问题里的计数界或式 (1) 作这些代入得到。LLL 本身可清公共分母后使用标准有理算术的多项式时间界。
-* 深度至多 $d$，分支数仅依赖 $d$。每条链上约束位长和实际存储的约束数都是 $O_d(\log^2(N+2))$。每次枚举的候选顶点数至多 $O_d(\log^{2d}(N+2))$。对任意指数 $a$，$(\log x)^a\le (a/e)^a x$ 对 $x\ge1,a>0$ 成立，故这项开销可吸收到 $f(d)\operatorname{poly}(N)$。每次整数查询用多项式次普通匹配。
+* Cramer's rule gives $O_h(B)$ bits per vertex coordinate. Every positive-volume vertex simplex has volume between $2^{-O_h(B)}$ and $2^{O_h(B)}$. The whole polytope has volume at most $2^{O_h(B)}$. Each simplex search makes at most $O_h(B)$ replacements, and a recursion node adds at most $O_h(B)$ central cuts before termination or dimension reduction.
+* Child constraints still need $O_h(B)$ bits. The simplex edge matrix and its inverse have entries of that size. The bound on $\|u\|$ gives the same bit bound for $w$ and the section value $r$. At most $h$ two-variable Euclidean transformations give substitution coefficients of $O_h(B)$ bits. New cuts come from substituting into the original count bounds or (1). For LLL, clear a common denominator and use its usual polynomial bit bound.
+* Depth is at most $d$, with branching bounded in terms of $d$. Along a branch both the bit length and the number of stored constraints are $O_d(\log^2(N+2))$. Each vertex search thus considers at most $O_d(\log^{2d}(N+2))$ candidates. For $x\ge1$ and $a>0$, $(\log x)^a\le(a/e)^a x$. The logarithmic power fits in $f(d)\operatorname{poly}(N)$. Each integer query uses polynomially many matching calls.
 
-这样得到所称固定参数算法。程序用 Python 的整数与分数做格和顶点运算，匹配调用使用 NetworkX。高维时开销可很大。
+The implementation uses exact Python integers and fractions for lattice and vertex operations, and NetworkX for matching. The cost can be high in large dimensions.
 
-## 8. 与原提案的两个检查点及限制
+## 8. Two checks on the proposal and one limitation
 
-**零副本。** 原提案的[模型团公式](https://github.com/NickGuAI/deterministic-exact-matching/blob/8d959bfed8ed1531edefcb7fa4448e12737ad4f9/research/counts/deficiency.md)下界中，用零个副本替换偶数大小的团，旧分量可能分裂。其各块总点数的奇偶性不变，旧奇分量至少留下一个奇分量。这一步也可一次处理多个同时消失的偶数类。团没有存活邻点时本身就是偶分量。上界方向中，大小为零的类取负号，不需要在替换时补出不存在的连接。上述两处都能通过这一核对。
+**Zero copies.** In the lower bound of the [model-clique argument](https://github.com/NickGuAI/deterministic-exact-matching/blob/8d959bfed8ed1531edefcb7fa4448e12737ad4f9/research/counts/deficiency.md), replacing an even clique with zero copies can split an old component. The total order of its pieces has unchanged parity, so an odd component leaves at least one odd piece. This works when several even classes disappear at once. An even clique without a surviving neighbor was itself an even component. For the upper bound give an empty class a negative sign, which avoids relying on any adjacency of an absent copy.
 
-**局部端口数。** 在原分量平衡模型中，设有 $m$ 个变化坐标、$c$ 个含变化端口的二分分量，消元后维数为 $d_0$。限制到变化列不改变核维数，秩至多 $c+1$，所以 $m-d_0\le c+1$。每个被计入的二分分量中至少有两次变化端口出现，否则唯一的变化坐标会被那一行固定。端口总出现数为 $2m$。从这 $c$ 个分量各扣 2 后只剩 $2m-2c\le2d_0+2$，各项非负，故单个分量至多有 $2d_0+4$ 次出现。这里须在删去固定为零的端口前计分量，且同一坐标在一分量内的两次出现须计两次。本稿第 5 至 7 节的分隔法不依赖这个局部界。
+**Local port count.** In the component-balance model, let $m$ count varying coordinates, $c$ count bipartite components containing varying ports and $d_0$ be the dimension after elimination. Restricting to varying columns preserves nullity. The rank is at most $c+1$, so $m-d_0\le c+1$. Every counted bipartite component has at least two occurrences of varying ports, since a lone occurrence would be fixed by that equation. There are $2m$ occurrences in all. After charging two to each of the $c$ components, at most $2m-2c\le2d_0+2$ remain. All residual counts are nonnegative, so a single component has at most $2d_0+4$ occurrences. Count components before removing ports fixed at zero and count both occurrences of the same coordinate within a component. The separation argument in Sections 5–7 does not rely on this local bound.
 
-**仍未解决的情况。** 在 $2b$ 个点的完全图中，只把一组固定完美匹配涂红。取 $b\ge3$，默认红类型是 $b$ 个二点团。全蓝可行，只取任一条红边也可行，故原仿射维数为 $b$，定目标后有 $b-1$ 维。这个例子本身容易判定，说明参数可以很大。一般输入仍缺统一多项式时间保证。
+**Limitation.** In a complete graph on $2b$ vertices, color a fixed perfect matching red and all other edges blue. For $b\ge3$ the default red types are $b$ two-vertex cliques. An all-blue matching and a matching with any single prescribed red edge are feasible. Hence the affine dimension is $b$, leaving $b-1$ dimensions after imposing the target. This easy instance shows why the parameter need not be small. A uniform polynomial bound for general graphs remains open.
 
-## 9. 复现
+## 9. Reproduction
 
-在本目录使用 Python 3.10 以上和 NetworkX 3.x。
+Run in this directory with Python 3.10 or newer and NetworkX 3.x.
 
 ~~~sh
 python3 -B profiles.py
@@ -150,7 +154,7 @@ python3 -B -m unittest test_profiles
 python3 -B verify_profiles.py --extended
 ~~~
 
-一个最小接口例子如下。返回的见证是原始边编号。
+Witnesses use original edge indices.
 
 ~~~python
 from profiles import Profiles, thick_ring
@@ -161,11 +165,14 @@ print(solver.find(4).yes)
 print(solver.find(8).witness)
 ~~~
 
-可选参数 limit 限制搜索维数。超过限制时返回的 yes 为 None，表示未判定。默认不设限。
+The optional `limit` caps the dimension. If the cap is exceeded, `yes` is `None` and the instance is undecided. The default has no cap.
 
-* 四点图允许每个点对独立出现蓝边、红边、双色或空边。4,096 张图的 12,288 个目标全部和逐点配对枚举一致，8,103 份肯定见证都核过原边。
-* 另有 2,400 张带重叠类型、团和重边的输入，共 13,100 次判定，7,323 份肯定见证，最大实际切片维数为 3。未使用维数上限。
-* 256 种两底点、两类型模板上，副本数各取 0 至 4，核对了 6,400 个缺额和 43,264 次同奇偶分隔，其中 17,664 次的新向量含零。另用穷举对照了 1,200 个低维整数搜索和 159 次第 1 节的分层图查询。
-* 另对第 8 节最后的例子取 $b=5,6$，在 4 维、5 维上查完 13 个目标，其中 11 个肯定见证逐项通过，两个否定结论与枚举一致。
+| Check | Coverage | Outcome |
+| --- | --- | --- |
+| Four vertices, each pair absent, blue, red or both | 4,096 graphs, 12,288 targets | All agreed with direct pairing enumeration. All 8,103 positive witnesses checked against original edges. |
+| Overlapping types, cliques and parallel edges | 2,400 inputs, 13,100 queries | 7,323 positive witnesses. Maximum observed slice dimension 3, with no dimension cap. |
+| Two base vertices and two types | 256 templates, each copy count from 0 to 4 | 6,400 deficiencies and 43,264 same-parity inequalities checked. In 17,664 cases the new vector contained a zero. |
+| Integer search and ring | 1,200 low-dimensional searches and 159 ring queries | Compared with enumeration. |
+| Section 8 with $b=5,6$ | 13 targets in dimensions 4 and 5 | All 11 witnesses checked. Both negative answers agreed with enumeration. |
 
-这些数据针对本稿中的新程序。它们没有核验原提案所附实现。
+These checks cover the implementation in this draft. They do not verify the code submitted with the original proposal.
