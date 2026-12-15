@@ -6,15 +6,15 @@
 
 > **Research drafts awaiting independent review**
 >
-> These are my independent research notes on [Open Problems, Problem 1 by Chao Xu (许超)](https://chaoxu.prof/pages/open-problems.html). I use AI assistants for derivations, experiments and checks. The drafts have not been peer reviewed. I make no claim of priority. The general problem remains open.
+> These notes document a collaborative experiment with AI agents on [Problem 1 from Chao Xu (许超)](https://chaoxu.prof/pages/open-problems.html). The general problem remains open. The drafts have not been peer reviewed. No priority claim is made.
 
-[Problem and small-instance oracle](../README.md) · [Sources and attribution](../reviews/README.md)
+[Problem and small-instance oracle](../README.md) · [Contributors and sources](../reviews/README.md) · [@NickGuAI’s proposal on the three-gain case](https://github.com/fermionoid/deterministic-exact-matching/pull/1)
 
 ### Algorithms and special cases
 
-| Notes | Claim and scope | Code and checks |
+| Notes | Claim and scope | How to check |
 | --- | --- | --- |
-| [Fixed finite abelian groups](fixed-group.md) · [English PDF](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) | Constructing all attainable sums and witnesses in bipartite graphs. The exponent depends on the group. | [Code](fixed_group.py) · [Tests](test_fixed_group.py) · [Matching](verify_groups.py) · [Minors](verify_transfer.py) · [Wall](verify_wall.py) |
+| [Fixed finite abelian groups](fixed-group.md) · [English PDF](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) | Proposed deterministic algorithm for all attainable sums and witnesses in bipartite graphs. The exponent can depend on the group. Check [terminals](../tasks/EM-09.md), [wall closure](../tasks/EM-10.md) or [adaptive search](../tasks/EM-11.md). | [Code](fixed_group.py) · [Tests](test_fixed_group.py) · [Matching](verify_groups.py) · [Minors](verify_transfer.py) · [Wall](verify_wall.py) |
 | [Bounded changes](bounded-change.md) | Two proofs using search near the extremes when every single alternating-cycle flip has bounded change. | [Code](cycle_step.py) · [Tests](test_cycle_step.py) |
 | [Additive relations](additive-blocks.md) | In general graphs, the extreme matchings suffice if nonzero absolute changes obey no relation $a+b=c$. The set covering the changes is a promise. | [Code](cycle_step.py) |
 | [Three gains](hexagon.md) | The projected points fill an integer hexagon. Efficient optimization of its slanted boundaries is open. | [Code](hexagon.py) · [Checks](verify_hexagon.py) · [Tests](test_hexagon.py) |
@@ -182,15 +182,15 @@ tectonic --outdir output/pdf unbounded.tex
 
 > **研究草稿 · 待独立复核**
 >
-> 这是我的独立研究笔记，选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。这些材料由 AI 辅助整理，未经过同行评审，也未完成优先权核查。一般图上的原问题仍然开放。
+> 这里记录大家和各自的 AI 助手共同推进的数学研究，选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。这些材料由 AI 辅助整理，未经过同行评审，也未完成优先权核查。一般图上的原问题仍然开放。
 
-[题目与小图验证器](../README.md#中文) · [来源与署名](../reviews/README.md#中文)
+[题目与小图验证器](../README.md#中文) · [贡献者与来源](../reviews/README.md#中文) · [@NickGuAI 关于三种改变量的提案](https://github.com/fermionoid/deterministic-exact-matching/pull/1)
 
 ### 算法与特殊情形
 
-| 笔记 | 结论与限制 | 代码与核验 |
+| 材料 | 草稿中的结论及限制 | 复核入口 |
 | --- | --- | --- |
-| [固定有限阿贝尔群](fixed-group.md) · [English PDF](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) | 二分图上的全部可达和与匹配见证。时间界中的次数依赖所选的群。 | [程序](fixed_group.py) · [测试](test_fixed_group.py) · [匹配](verify_groups.py) · [子式](verify_transfer.py) · [墙](verify_wall.py) |
+| [固定有限阿贝尔群](fixed-group.md) · [English PDF](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) | 在二分图上确定性地构造每个可达和的匹配。多项式次数可以依赖群。复核[端点引理](../tasks/EM-09.md#中文)、[墙内接路](../tasks/EM-10.md#中文)或[自适应搜索](../tasks/EM-11.md#中文)。 | [程序](fixed_group.py) · [测试](test_fixed_group.py) · [匹配](verify_groups.py) · [子式](verify_transfer.py) · [墙](verify_wall.py) |
 | [有界改变量](bounded-change.md) | 限制每个可翻转交替环的改变量，两种近端搜索证明。 | [实现](cycle_step.py) · [测试](test_cycle_step.py) |
 | [加法关系分块](additive-blocks.md) | 一般图中若所有非零绝对改变量间均无 $a+b=c$，可由极值匹配插值。上界集合是输入承诺。 | [实现](cycle_step.py) |
 | [三种改变量](hexagon.md) | 可达点填满一个整数六边形。怎样高效优化两条斜边仍然开放。 | [代码](hexagon.py) · [核验](verify_hexagon.py) · [测试](test_hexagon.py) |

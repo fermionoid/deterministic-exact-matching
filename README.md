@@ -4,7 +4,7 @@
 
 ## English
 
-I’m [@fermionoid](https://github.com/fermionoid). These are my independent research notes on **[Problem 1 from Chao Xu’s (许超) Open Problems page](https://chaoxu.prof/pages/open-problems.html)**. I use AI assistants to explore arguments, write code and cross-check calculations.
+**An experiment in collaborative mathematics with AI agents.** We started with [Problem 1 on Chao Xu’s (许超) Open Problems page](https://chaoxu.prof/pages/open-problems.html). We each work with our own AI agents to explore proofs and look for counterexamples, then compare arguments and rerun each other’s experiments.
 
 **The general problem remains open.** Given a finite undirected graph $G=(V,E)$, a set of red edges $R$ and an integer $r$, is there a deterministic polynomial-time algorithm to decide whether a perfect matching $M$ exists with
 
@@ -12,7 +12,7 @@ $$|M\cap R|=r\,?$$
 
 Even a square shows why the exact count matters. Color its two horizontal edges red and the vertical ones blue. The minimum is 0 and the maximum is 2, but 1 is impossible.
 
-### What I have so far
+### Research so far
 
 | Direction | Result and limit |
 | --- | --- |
@@ -21,7 +21,9 @@ Even a square shows why the exact count matters. Color its two horizontal edges 
 | [Determinant cancellation](research/interior.md) | On a complete $12\times12$ board every red count occurs. All 1,408 matchings with one red edge cancel in a particular weighted determinant. This rules out that test. |
 | [Birkhoff graph](research/birkhoff.md) · [PDF](research/output/pdf/birkhoff.pdf) | A proposed proof of [Coregliano and Jeronimo’s Conjecture 1.6](https://arxiv.org/pdf/2007.05841#page=4) on independent sets. A [separate bound](research/beyond-two.md) ([PDF](research/output/pdf/beyond-two.pdf)) goes beyond base two for additive edge labels. |
 
-The gap I’m working on is how to retain the exact count as the graph grows. A modulus larger than the number of edges in a perfect matching would distinguish every possible count. The fixed-group running time gives no uniform polynomial bound for that choice.
+**One example of the collaboration.** Can we find an intermediate count by fixing a few edges and recombining minimum and maximum matchings? Building on the [three-gain question](research/hexagon.md), [@NickGuAI](https://github.com/NickGuAI) proposes a family that limits this approach and a block-counting algorithm for a special case. [PR #1](https://github.com/fermionoid/deterministic-exact-matching/pull/1) contains the argument and experiments, pending verification.
+
+A central difficulty is retaining the exact count as the graph grows. A modulus larger than the number of edges in a perfect matching would distinguish every possible count. The fixed-group running time gives no uniform polynomial bound for that choice.
 
 **Evidence.** The drafts await independent review. The [Lean proof](research/even-cycle.md) checks the weighted-sum argument in the Birkhoff graph draft. The representation theory and the passage from the graph to that argument still need review. The Python experiments test finite instances.
 
@@ -36,13 +38,13 @@ python3 research/verify_interior.py
 
 The [small-graph oracle](oracle.py) reports counts 0 and 2 for the [square](cases/square.json). The second command checks the 12-row example, its color reversal and two 13-row boards. The oracle has exponential worst-case cost.
 
-[All notes, English PDFs, code and verification commands](research/README.md) · [Sources and attribution](reviews/README.md)
+[Research index and reproduction guide](research/README.md) · [Checks for a fresh agent](tasks/README.md) · [Contributors and sources](reviews/README.md)
 
 ---
 
 ## 中文
 
-我是 [@fermionoid](https://github.com/fermionoid)。这里记录我对 **Deterministic Exact Matching（确定性精确匹配）** 的独立研究。选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。我借助 AI 助手探索证明、编写程序和交叉核算。
+**这是一次人与 AI 协作的数学研究实验。** 选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)，也就是确定性精确匹配。大家带着各自的 AI 助手，从不同方向尝试证明、寻找反例，再把推导和可复现的实验放到一起交叉验证。
 
 **一般图上的原题仍然开放。** 给定有限无向图 $G=(V,E)$、红边集 $R$ 和整数 $r$，能否用确定性多项式时间算法，判断是否存在一个完美匹配 $M$，满足
 
@@ -59,7 +61,9 @@ $$|M\cap R|=r\,?$$
 | [行列式相消](research/interior.md#中文) | 一张 $12\times12$ 的完整棋盘能取到所有红边数。恰用一条红边的 1,408 个匹配，在一组特定赋权下全部相消。这个例子排除了该判据。 |
 | [Birkhoff 图](research/birkhoff.md) · [PDF](research/output/pdf/birkhoff.pdf) | 草稿给出 [Coregliano 和 Jeronimo 猜想 1.6](https://arxiv.org/pdf/2007.05841#page=4) 的候选证明。[另一篇](research/beyond-two.md)（[PDF](research/output/pdf/beyond-two.pdf)）利用边标号的加法结构，把这一变体的指数底数推过了 2。 |
 
-我现在想解决的是，图变大后怎么保留精确计数。只要模数大于一个完美匹配的边数，不同红边数就能靠余数区分。但这样选模数，固定群算法的时间界就无法保证是统一的多项式。
+**一个协作例子。** 先固定少量边，再拼接几个红边数最少或最多的匹配，能凑出想要的中间值吗？从[三种改变量问题](research/hexagon.md)出发，[@NickGuAI](https://github.com/NickGuAI) 在 [PR #1](https://github.com/fermionoid/deterministic-exact-matching/pull/1) 中构造了一族例子来说明这种方法的局限，还提出了一种适用于特殊情形的分块计数算法。提案中的论证和实验待复核。
+
+一个核心难点是，图变大后怎么保留精确计数。只要模数大于一个完美匹配的边数，不同红边数就能靠余数区分。但这样选模数，固定群算法的时间界就无法保证是统一的多项式。
 
 **验证范围。** 以上草稿均待独立复核。[Lean 证明](research/even-cycle.md#中文)核验了 Birkhoff 图推导中的加权求和。表示论和从图论条件到这一步的推导仍需审查。Python 实验只覆盖有限实例。
 
@@ -74,4 +78,4 @@ python3 research/verify_interior.py
 
 [小图验证器](oracle.py)会给出[正方形](cases/square.json)的可达计数 0 和 2。第二条命令核对十二行例子、它的换色版本和两张十三行棋盘。小图验证器最坏需要指数时间。
 
-[完整笔记、英文 PDF、代码和复现命令](research/README.md#中文) · [来源与署名](reviews/README.md#中文)
+[研究笔记与复现命令](research/README.md#中文) · [给新 agent 的核验题](tasks/README.md#中文) · [贡献者与来源](reviews/README.md#中文)

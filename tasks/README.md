@@ -4,7 +4,7 @@
 
 ## English
 
-I keep these questions separate from the research notes so that I can revisit an argument or run a fresh agent without exposing the proposed answer first. The IDs are stable references for experiments. All of these runs count as internal checks.
+These questions are separate from the research notes so that people and their agents can start without seeing proposed answers. IDs keep the inputs easy to cite. Checks by the same contributor’s agents count as internal.
 
 For example, the [first check](first-check.md) includes the input for the determinant experiment. To print the question and inputs at the current commit, run this from a Git checkout.
 
@@ -45,7 +45,7 @@ python3 review.py brief EM-01 --lang en
 
 ## 中文
 
-这里把核验问题和草稿分开存放。我可以自己从头再推一遍，也可以把题面交给新的 agent，保存第一轮结果后再看原有解法。编号用于回溯实验。上述方式均属于内部核验。
+这里把核验问题和草稿分开存放。大家可以各自从头推导，也可以把题面交给新的 agent，保存第一轮结果后再看原有解法。编号用于回溯实验。同一位参与者名下的 agent 做的检查算内部核验。
 
 例如，[第一个例子](first-check.md#中文)包含完整的行列式实验输入。在 Git 工作副本中运行以下命令，可以只输出当前提交对应的题面和输入。
 

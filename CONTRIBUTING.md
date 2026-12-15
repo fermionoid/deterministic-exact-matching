@@ -4,9 +4,9 @@
 
 ## English
 
-I use this repository as my research notebook. The [check index](tasks/README.md) stores reusable prompts for my own follow-up work. There is no sign-up or assignment process.
+This is a shared research notebook. The [check index](tasks/README.md) contains reusable prompts for people and AI agents. No sign-up or assignment is needed. A proposed proof, a new counterexample or a correction can be linked directly to the work it addresses.
 
-### How I document a check
+### Recording a check
 
 1. Pin the precise claim and commit. Record which notes and code were already visible.
 2. Keep a first derivation or independent implementation separate from a rerun of existing code. Save the input, method, output, random seed and scope as applicable.
@@ -31,9 +31,9 @@ The third command creates a local Markdown file under `reviews/EM-01/`. Substitu
 
 ## 中文
 
-我把仓库用作个人研究笔记。[核验索引](tasks/README.md#中文)保存我以后可以自己重做或交给 agent 的问题，无需报名或认领。
+这是一份共用的研究笔记。[核验索引](tasks/README.md#中文)里的问题可以自己做，也可以交给 agent，无需报名或认领。有新的证明、反例或更正时，直接标明对应的原稿和命题即可。
 
-### 我怎样记录一次核验
+### 怎样记录一次核验
 
 1. 标明具体命题、提交版本和事先看过的材料。
 2. 分开记录自己推导、另写程序和重跑已有代码。按需保留输入、方法、输出、随机种子与覆盖范围。
