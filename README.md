@@ -34,6 +34,7 @@ A perfect matching covers each vertex exactly once. Color the horizontal edges o
 | [Local relations beyond bipartite graphs](research/solid.md) · [English PDF](research/output/pdf/solid.pdf) | Fixed numbers of distinct changes on Birkhoff–von Neumann graphs. Can a rank calculation miss an integer obstruction? [Try 24 permutations](tasks/EM-18.md). |
 | [Two pins modulo 3](research/two-pins.md) | Can two required edges force a single matching sum? Try [a proof or a SAT audit](tasks/EM-17.md). The question is open beyond the finite checks. |
 | [Deleting vertices in general graphs](research/holes.md) · [English PDF](research/output/pdf/holes.pdf) | Can a previously unusable edge become essential? [Try the eight-cycle](tasks/EM-15.md), or [audit the proof](tasks/EM-16.md). The exponent depends on how many vertices must be removed to make all perfect matchings have equal weight. |
+| [One extra row and column](research/layered.md) · [English PDF](research/output/pdf/layered.pdf) | Try the [odd ring](tasks/EM-20.md) with no setup or [check a rank bound](tasks/EM-21.md). Many disjoint walks in cost layers suffice for a matching extension. |
 | [Costs near the minimum](research/spread.md) · [English PDF](research/output/pdf/spread.pdf) | Can [six path combinations](tasks/EM-13.md) rule out a cut? Check which [reference edges](tasks/EM-14.md) a solution must change. The test can leave the target undecided. |
 | [Fixed finite abelian groups](research/fixed-group.md) · [English PDF](research/output/pdf/fixed-group.pdf) | Find all attainable sums in bipartite graphs. Check the [separator](tasks/EM-09.md), [wall routing](tasks/EM-10.md) or [implementation](tasks/EM-11.md). The running-time exponent depends on the group. This leaves a growing modulus open. |
 | [Bipartite matchings modulo 3](research/mod3.md) · [English PDF](research/output/pdf/mod3.pdf) | After rerouting through an odd subdivision, can deleting closed subwalks change the residue? |
@@ -106,6 +107,7 @@ $$|M\cap R|=r\,?$$
 | [非二分图上的局部关系](research/solid.md) · [English PDF](research/output/pdf/solid.pdf) | 在 Birkhoff–von Neumann 图上，限制改变量的种数。只算秩会漏掉什么？[试试 24 个排列](tasks/EM-18.md#中文)。 |
 | [固定两条边的模 3 猜想](research/two-pins.md) | 两条必选边足以确定匹配的余数吗？可以[一人试证明，一人核对 SAT 编码](tasks/EM-17.md#中文)。更大规模仍然开放。 |
 | [一般图的删点算法](research/holes.md) · [English PDF](research/output/pdf/holes.pdf) | 原来用不上的边会变成必选边吗？可以[试八环](tasks/EM-15.md#中文)或[复核证明](tasks/EM-16.md#中文)。多项式次数依赖删去多少个点才能让余图所有完美匹配同权。 |
+| [多一行、一列的精确匹配](research/layered.md) · [English PDF](research/output/pdf/layered.pdf) | 不用安装就能玩的[奇数环](tasks/EM-20.md#中文)，以及[秩界复核](tasks/EM-21.md#中文)。费用分层后，足够多条不交路径保证可以扩展匹配。 |
 | [最小值附近的增量](research/spread.md) · [English PDF](research/output/pdf/spread.pdf) | [六种路径组合](tasks/EM-13.md#中文)能否排除一个割？检查目标解必须改动的[参考边](tasks/EM-14.md#中文)。有些实例筛查后仍需进一步判定。 |
 | [固定有限阿贝尔群](research/fixed-group.md) · [English PDF](research/output/pdf/fixed-group.pdf) | 求二分图完美匹配的全部可达和。可检查[分隔集](tasks/EM-09.md#中文)、[墙内接路](tasks/EM-10.md#中文)或[程序](tasks/EM-11.md#中文)。多项式次数依赖群，模数随输入增长的情形仍开放。 |
 | [二分图模 3](research/mod3.md) · [English PDF](research/output/pdf/mod3.pdf) | 在有奇细分的图中，换路后消去重复顶点会不会改变余数？ |

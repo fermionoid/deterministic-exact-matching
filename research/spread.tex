@@ -15,7 +15,7 @@
 \setlength{\headsep}{14pt}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
-\fancyhead[R]{\color{muted}\small 14 DECEMBER 2026}
+\fancyhead[R]{\color{muted}\small 15 DECEMBER 2026}
 \fancyfoot[L]{\color{muted}\small \itshape Small increments and disjoint paths}
 \fancyfoot[R]{\color{muted}\small \thepage}
 \renewcommand{\headrulewidth}{0.25pt}
@@ -48,7 +48,7 @@ Let $M_0$ be a minimum-weight perfect matching of a bipartite multigraph
 with integral edge weights. Consider the increments over $M_0$ up to a given
 horizon $k$. We find a set of increments closed under addition up to $k$.
 Every element is attainable. Moreover, the set contains all increments up
-to $k$ that can be attained while retaining a specified set of $O(k^{43})$
+to $k$ that can be attained while retaining a specified set of $O(k^{25})$
 edges of $M_0$. The algorithm runs in time polynomial in the input size and
 $k$. The proof uses a rerouting lemma for independent samples of systems
 of directed paths. We also give a rounding bound for hitting disjoint-path
@@ -63,7 +63,7 @@ $Z\subseteq M_0$ define
 \]
 Fix a positive integer $k$. Put
 \[
- H=40000k^{13},\qquad B=8k^2H+64k^4H^3.
+ H=1600k^7,\qquad B=8k^2H+64k^4H^3.
 \]
 \claim{Theorem 1}
 In deterministic time polynomial in the input length and $k$, one can
@@ -72,8 +72,8 @@ closed under addition within this interval such that
 \[
  \boxed{\quad A_k(Z)\ \subseteq\ S\ \subseteq\ A_k(\emptyset).\quad}
 \]
-Let $N$ denote the input length. For each $t\in S$ we can also construct a
-matching of increment $t$ in deterministic time $f(k)N^{O(1)}$.
+For every $t\in S$ the algorithm also constructs a matching of increment
+$t$ within the same deterministic polynomial time bound.
 
 \claim{Status}
 This AI-assisted draft is for independent checking. The question comes
@@ -135,99 +135,104 @@ Draw systems independently, with at most $p_i$ paths in system $i$ and
 $\sum_i p_i\le k$. Assume that for each system and each vertex the
 probability that the system uses that vertex is at most
 \[
- \varepsilon=\frac{1}{10000 k^{13}} .
+ \varepsilon=\frac{1}{400 k^7} .
 \]
 With probability at least $1/2$ the combined starts and ends can be linked.
+For explicit lists with rational probabilities a successful choice can
+be found in deterministic polynomial time.
 
-\claim{Proof}
-Suppose the failure probability exceeds $1/2$. For each failing sample
-fix a vertex set $C$ separating all the starts from all the ends, of size
-strictly less than the actual number of sampled paths. Use a deterministic
-choice depending only on the sample. Such a set exists by splitting each
-vertex into two joined by a unit-capacity arc. Give all other arcs, including
-those from a supersource and into a supersink, capacity greater than $k$.
-This works for repeated endpoints as well.
+\claim{A test of two paths}
+An ordered pair $P,Q$ conflicts if it has a common vertex $z$ and a set
+$C$ of fewer than $k$ vertices containing $z$ whose deletion separates the
+strict prefix of $P$ before $z$ from the strict suffix of $Q$ after $z$.
+Allow the cut to contain vertices of those two segments. Test each $z$
+by deleting it and computing a minimum vertex cut.
 
-On every sampled path mark the first and last vertex in $C$, counting two
-marks if the vertices coincide. There are more than $2|C|$ marks. Some
-vertex $z$ receives at least three. As paths within a system are disjoint,
-we may pick a path $P$ of one system and $Q$ of another such that $z$ is
-first on $P$ and last on $Q$ among their visits to $C$.
+Suppose the combined starts cannot be linked to the combined ends.
+By Menger there is a cut $C$ of size less than the actual number of paths.
+To handle repeated endpoints, split vertices into unit-capacity arcs,
+giving all other arcs, including supersource and supersink connections,
+capacity greater than $k$.
 
-Record an ordered label identifying the system and path index of $P$ and
-of $Q$. Use a fixed rule for ties. At most $k^2$ labels occur. One label
-has probability $\delta>1/(2k^2)$. Keep this label fixed.
-
-\newpage
-\sect{4 \enspace Six combinations with matching orders}
-
-Call the two systems identified by the label the row and column systems.
-Draw all other systems once. Draw two independent rows and three
-independent columns. Each of the six combinations uses one row, one column
-and the common background. If cell $(i,j)$ carries the chosen label, write
-$z_{ij}$ for its selected vertex and $P_i,Q_j$ for its two paths.
-
-We want six labeled cells with the same order of the three selected
-vertices along both row paths. Break temporary ties by column index.
-Condition on the background and the three columns. For each permutation
-$\pi$ of the columns, let $p_\pi$ be the conditional probability that an
-independent row has all three labels and order $\pi$. The probability of
-the desired event is at least
-\[
- \mathbf E\sum_\pi p_\pi^2
- \ \ge\ \frac16\left(\mathbf E\sum_\pi p_\pi\right)^2
- \ \ge\ \frac{\delta^6}{6}.
-\]
-Indeed, condition instead on the background and one row. If a column
-gives the label with conditional probability $p$, three independent
-columns do so with probability $p^3$. Thus
-$\mathbf E\sum_\pi p_\pi=\mathbf E p^3\ge(\mathbf E p)^3=\delta^3$.
-
-Each cell's cut, taken empty on success, is independent of the row and
-two columns absent from that cell. A union bound shows that the probability
-that any cut meets one of its three outside samples is at most
-\[
- 18k\varepsilon < \frac{1}{384k^{12}} < \frac{\delta^6}{6}.
-\]
-Consequently there is a table with the required labels and orders where
-each cut avoids all its outside samples. In this table there are no ties
-within any row or column. A shared selected vertex would put a vertex of
-one cut on an outside sample.
-
-Two of the three columns must have the same order of the rows. Keep
-these columns. Rename rows and columns so that each row visits the left
-vertex first, and each column visits the upper vertex first.
+Mark the first and last hits of $C$ on every sampled path. Count twice
+if they coincide. More than $2|C|$ marks are made, so some vertex gets
+at least three. Within a system only one path can use that vertex.
+Hence it is the first hit on a path $P$ of one system and the last on
+$Q$ of another. A walk avoiding the cut from the strict prefix to the
+strict suffix would extend to a walk around the cut from a start to an
+end. Thus this pair conflicts.
 
 \newpage
-\sect{5 \enspace A walk around a cut}
+\sect{4 \enspace Three columns and a bound on row mass}
 
-\pic{bypass}{.99}{Figure 1. Each line depicts order on one directed path. Other intersections
-are allowed. The highlighted walk avoids the cut belonging to the upper
-right cell.}
-
-Consider $C_{12}$, the cut of the upper right cell. Follow $P_1$ to
-$z_{11}$, then $Q_1$ to $z_{21}$, then $P_2$ to $z_{22}$ and finally
-$Q_2$ to its end. This gives a walk
+Fix a path slot from each of two different systems. An absent slot
+has no conflicts. Call the two random paths the row $P$ and the column
+$Q$. For each conflicting pair fix witnesses $z,C$ depending only on
+these two paths. Write $\delta$ for the conflict probability. We show
 \[
- \mathrm{start}(P_1)\ \longrightarrow\ z_{11}\ \longrightarrow\
- z_{21}\ \longrightarrow\ z_{22}\ \longrightarrow\ \mathrm{end}(Q_2).
+                         \delta^3\le42k\varepsilon .
 \]
 
-The first segment stops before $z_{12}$, the first hit of $C_{12}$ on
-$P_1$. Both middle paths come from outside samples for that cell, so they
-avoid its cut altogether. The last segment begins after $z_{12}$, the last
-hit on $Q_2$. This contradicts separation and proves Lemma 2. \finish
+Draw one row and three independent columns. All three cells conflict
+with probability at least $\delta^3$. Indeed, for a given row with
+conditional probability $p$ of a conflict, the conditional probability
+of three conflicts is $p^3$. Use convexity.
 
-\claim{Why free pairing matters}
-The walk starts on a row and ends on a column. Neither was paired with
-the other when sampled. The proof rules out a cut for the entire collection
-of endpoints. It does not require that one can reroute the originally
-intersecting paths while keeping their original pairings.
+Require also that the cut of each cell avoid the other two columns.
+The cut is independent of both outside samples. A union bound shows
+that the remaining probability is at least
+$\delta^3-6k\varepsilon$.
 
-\claim{Where probability enters}
-The lemma is an existence statement about finite lists with a bound on
-vertex frequencies. We will build such lists deterministically. Their sizes
-will be controlled even when the number of underlying paths is exponential.
+\claim{Fix the three columns}
+Partition the qualifying rows by the order of their three marked
+vertices along the row. There are no ties since a marked vertex
+belongs to the cut of its own cell and to the corresponding column.
+There are at most six classes.
+
+If one class has mass $\mu>6k\varepsilon$, take two rows independently
+conditioned on that class. Any one vertex is now used with
+probability at most $\varepsilon/\mu$. The probability that one of the
+six cuts hits the other row is at most $6k\varepsilon/\mu<1$.
+There is a table of two rows with the same order and three columns,
+in which every cut avoids the other row and both other columns.
+
+Within each column its two marked vertices are distinct, again by
+avoidance of the outside sample. Two columns have the same order of
+the rows. Keep them. Rename the rows and columns so that along a row
+the left point comes first, and along a column the upper point comes
+first. The following walk contradicts the conflict at the upper right.
+
+\newpage
+\sect{5 \enspace A bypass and a deterministic choice}
+
+\pic{bypass}{.97}{Figure 1. Order along the four paths. The central two green segments avoid the upper-right cut. Only these segments are needed for the pair test. Other intersections are allowed.}
+
+Consider the cut $C_{12}$ at the upper right. Follow
+\[
+       z_{11}\xrightarrow{Q_1} z_{21}\xrightarrow{P_2} z_{22}.
+\]
+This goes from the strict prefix of $P_1$ before $z_{12}$ to the strict
+suffix of $Q_2$ after $z_{12}$. Both segments use outside samples for
+the cell in question. Neither touches $C_{12}$. This contradicts the
+definition of a conflict.
+
+Every class therefore has mass at most $6k\varepsilon$. Summing six
+classes and averaging over columns gives
+$\delta^3-6k\varepsilon\le36k\varepsilon$, as claimed.
+There are at most $k^2$ ordered pairs of path slots, and
+\[
+               \delta \le (42k\varepsilon)^{1/3}<1/(2k^2).
+\]
+The failure probability is less than one half.
+
+\claim{Conditional expectations}
+Count unordered pairs of systems with at least one conflict in either
+direction. The expected count is less than one half. Fix systems in
+sequence, choosing an option minimizing the conditional expectation.
+Only pairs incident to the system being fixed can change their
+contribution. All terms can be computed by summing explicit lists
+two at a time. The minimum is at most the weighted average. The final
+integer is zero. One flow computation recovers a linkage.\finish
 
 \newpage
 \sect{6 \enspace Nonnegative costs}
@@ -358,11 +363,11 @@ Section 6 then gives a matching of increment $t$. This proves
 $S\subseteq A_k(\emptyset)$.
 
 The lists, cuts and additive closure can all be computed in deterministic
-time polynomial in the input size and $k$. For a witness, try all tuples
-of samples for one additive representation of $t$. Each tuple needs only
-an ordinary matching computation. There are at most $(Hb)^k$ tuples.
-For example, $b^k\le 2 k!(\log_e 2)^{-k} n$ follows from
-$2^b\le 2n$ and the exponential series. This proves Theorem~1. \finish
+time polynomial in the input size and $k$. To give a witness, use the
+conditional expectations in Section 5 with the original lists, keeping
+their multiplicities. The number of pair tests is polynomial. Preserve
+the chosen positive arcs and complete them by a single ordinary matching.
+This proves Theorem~1. \finish
 
 \claim{Finite implementation}
 The code tries powers of two starting at $h=1$, capping the last trial at

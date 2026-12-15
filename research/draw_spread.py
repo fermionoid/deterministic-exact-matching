@@ -11,7 +11,7 @@ def bypass():
         arrow(c, (40, y), (481, y), GRAY, 1.45, .53)
     for x in (153, 367):
         arrow(c, (x, 185), (x, 19), GRAY, 1.45, .45)
-    route = [(40, 148), (153, 148), (153, 59), (367, 59), (367, 19)]
+    route = [(153, 148), (153, 59), (367, 59)]
     for a, b in zip(route, route[1:]):
         arrow(c, a, b, TEAL, 3.25, .53)
     for x, y, lab, num in [(17, 144, "P", "1"), (17, 55, "P", "2"),
@@ -23,12 +23,10 @@ def bypass():
             dot(c, x, y, color, 5)
             label(c, x+13, y+7, "z", 17, color)
             label(c, x+22, y+5, f"{i}{j}", 10.5, color, "Times-Roman")
-    dot(c, 40, 148, TEAL, 4.5)
-    dot(c, 367, 19, TEAL, 4.5)
-    caption(c, 76, 162, "start", 12, TEAL)
-    caption(c, 394, 15, "end", 12, TEAL)
-    caption(c, 434, 117, "first on row 1", 11.5, OCHRE)
-    caption(c, 434, 102, "last on column 2", 11.5, OCHRE)
+    caption(c, 76, 162, "prefix", 12, INK)
+    caption(c, 394, 15, "suffix", 12, INK)
+    caption(c, 434, 117, "tested pair", 11.5, OCHRE)
+    caption(c, 434, 102, "upper right", 11.5, OCHRE)
     caption(c, 260, 102, "outside samples", 12, TEAL)
     c.showPage()
     c.save()

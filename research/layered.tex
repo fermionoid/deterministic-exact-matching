@@ -1,0 +1,334 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{526873}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={A layered test for matching extensions}]{hyperref}
+\setlength{\emergencystretch}{1em}\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 15 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape A layered test for matching extensions}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{accent}\fontsize{15}{17}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\pic}[3]{\par\nobreak\IfFileExists{tmp/pdfs/#1.pdf}{\centerline{\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}}}{}\nobreak
+{\small\color{muted}#3\par}}
+\newcommand{\gr}{\Gamma}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wn}{\operatorname{ord}}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\RR}{\mathbf R}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13.2}{13.2}{8.6}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{13.2}{18.8}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+{\fontsize{24}{28}\selectfont\bfseries A layered test for matching extensions\par}
+\vspace{3pt}
+\claim{Motivation}
+\href{https://chaoxu.prof/pages/open-problems.html}{Chao Xu's Problem 1}
+asks for a deterministic polynomial algorithm to decide whether a perfect
+matching has exactly a specified number of red edges. We study a matching
+extension problem related to this question. The general problem remains
+open. Both the combinatorial test and the rank test below are one-sided.
+
+\sect{1 \enspace One new row and one new column}
+
+In a bipartite multigraph with nonnegative integer costs, let $n$ rows
+and $n$ columns be mandatory, with a perfect matching $M$ of cost zero.
+The remaining rows $S$ and columns $T$ are optional. Cover all mandatory
+vertices and exactly one vertex on each optional side at total cost $d$.
+
+Contract the edges of $M$ and send other edges from rows to columns.
+A solution consists of one $S$--$T$ path and any cycles, all vertex
+disjoint, of total cost $d$. Keep $M$ on unused cells. In layers
+$0,\ldots,d$ put an arc $(u,j)\to(v,j+a)$ for each arc $uv$ of cost $a$
+whenever $j+a\le d$. Let $\nu_d$ be the maximum number of vertex-disjoint
+paths from layer-zero sources to layer-$d$ sinks, including the endpoints
+in the capacity constraints.
+
+\claim{Theorem 1}
+There is a solution if $\nu_d\ge B_d$, where
+\[
+ B_0=1,\qquad B_1=2,\qquad
+ B_d=1+(2d+1)(400(d+1)^8-1)\quad(d\ge2).
+\]
+A witness in that case, or a smaller cut meeting all exact-cost walks
+otherwise, can be found in time polynomial in the input length and $d$.
+
+\pic{layered-walks}{0.88}{Both layer paths repeat a vertex after projection. Use the zero-cost path from one projection and the cost-one loop from the other.}
+
+\newpage
+\sect{2 \enspace Separating repeated visits}
+
+For $d=0$ just take one path. For all $d\ge1$ we first prove the
+larger bound. The improvement for $d=1$ is in Section 6.
+
+Set $p=d+1$ and $L=400p^8$. Project more than $(2d+1)(L-1)$ disjoint
+layer paths. Each original vertex occurs at most $p$ times in all
+projected walks together.
+
+Erase each simple cycle as soon as a vertex repeats along the current
+path. Keep the final simple path and all positive-cost cycles. Discard
+zero-cost cycles. Count the first and last vertex of a cycle only once.
+This operation never increases the total number of occurrences of any
+vertex. Each walk yields one path and at most $d$ retained cycles.
+
+Sort the components into lists by kind and cost. There are $d+1$ possible
+path costs and $d$ possible positive cycle costs. Lists with fewer than
+$L$ entries have a combined size of at most $(2d+1)(L-1)$. Thus one walk
+has all its components on long lists. Keep just its profile of kinds and
+costs, including multiplicities.
+
+For each slot in this profile choose an independent uniform sample
+from the corresponding full list. Each choice uses a given vertex with
+probability at most
+\[
+                       p/L=1/(400p^7).
+\]
+Cut at every positive-cost arc. A cycle with $a$ positive arcs leaves
+$a$ disjoint zero-cost paths. An open path with $a$ positive arcs leaves
+$a+1$. Singletons count. Allow a number of path slots equal to the
+cost of each component, plus one for the open path. The total is $p$.
+
+Apply Lemma 2 of the companion note
+\href{https://github.com/fermionoid/deterministic-exact-matching/blob/main/research/output/pdf/spread.pdf}{Exact matching near the minimum}.
+Its deterministic version uses pairwise cut tests and conditional
+expectations to select one sample per slot, allowing the zero-cost paths
+to be re-paired. Restore the chosen positive arcs. A repeated positive arc
+would repeat a required start and a required end, which the linkage
+excludes. There is exactly one optional source and one optional sink.
+Every other used vertex has one input and one output. The total cost
+is $d$. Expand the base matching on unused cells.\finish
+
+\newpage
+\sect{3 \enspace Additional terminal requirements}
+
+In a digraph let $A$ and $B$ be $q$ fixed sources and $q$ fixed sinks,
+separate from the optional sets $S,T$. Sources have no incoming arcs
+and sinks have no outgoing arcs. Suppose disjoint zero-cost paths can
+link $A$ to $B$, with free pairing. We want to link all fixed terminals
+and one new pair, still with free pairing and optional disjoint cycles.
+
+\claim{Corollary}
+Delete $A,B$ and measure the layer flow $m$ in the remaining graph.
+If $m\ge B_d+q(d+1)$, the full requirements can be met at cost $d$.
+The penalty depends on the number of fixed terminals, independently
+of the lengths of their initial paths.
+
+\claim{Proof}
+Represent each internal vertex by a mandatory row and column joined
+by a zero-cost diagonal edge. Add $A$ as mandatory rows and $B$ as
+mandatory columns. The given paths supply a zero-cost base matching.
+
+Write $N$ for the original number of internal vertices. Make the layered
+bipartite graph with mandatory rows and columns in every layer, optional
+rows only at level zero and optional columns only at level $d$. Edges
+advance by their costs.
+
+Without $A,B$ the $m$ walks give a matching of size $N(d+1)+m$.
+Adding back the terminals cannot decrease this maximum. Start from
+the base repeated in every layer. Augment to maximum cardinality,
+keeping every already covered vertex matched. Comparing this matching
+with the repeated base gives at least $m-q(d+1)$ disjoint augmenting
+paths. Contract the base in each layer. These are precisely the kind
+of paths needed by Theorem 1.\finish
+
+The same argument in Section 1 shows that $\nu_d$ is the maximum
+layered matching size minus $n(d+1)$. It is independent of which
+zero-cost base was contracted.
+
+\claim{A small cut can coexist with a solution}
+Take a single optional source and sink linked at cost zero. A separate
+isolated cell has a loop of cost two. Then $\nu_2=0$ and both the path
+and the loop can be used. A cut for walks alone cannot rule out this
+possibility.
+
+\newpage
+\sect{4 \enspace A rank bound for arbitrary graphs}
+
+Now allow general loopless graphs, still with a zero-cost perfect matching
+on the mandatory vertices and one vertex to choose from each of two
+disjoint optional sets $S,T$. Give each edge an independent variable
+$x_e$. Use $x_e z^{w_e}$ and its negative in the skew-symmetric Tutte
+matrix. List the mandatory vertices first, followed by $S$ and $T$.
+Take rows indexed by the mandatory vertices and $S$, and columns
+indexed by the mandatory vertices and $T$. In bipartite graphs we can
+instead use the ordinary weighted biadjacency matrix. Write
+\[
+ M(z)=\begin{pmatrix}A&C\\ D&E\end{pmatrix},
+ \qquad P(z)=E-DA^{-1}C,\qquad P_d=[z^d]P(z).
+\]
+The mandatory block $A$ has invertible constant term over the rational
+function field.
+
+\claim{Theorem 2}
+If there is no extension of cost $d$, then
+\[
+   \rk P_d\le 2d^2\quad\text{in general},\qquad
+   \rk P_d\le d^2\quad\text{with the bipartite matrix}.
+\]
+These bounds hold in characteristic zero and in odd characteristic.
+
+\claim{Proof}
+In general let $c(z)=\operatorname{Pf}(A(z))/\operatorname{Pf}(A(0))$.
+Use the corresponding ratio of determinants in the bipartite case.
+For each pair of optional vertices the matching polynomial of their
+extension, with signs and divided by the same fixed denominator, is
+the corresponding entry of $c(z)P(z)$. In the skew case eliminate the
+off-diagonal blocks of the enlarged matrix by a congruence of determinant
+one. The remaining two-by-two skew block has the relevant entry of $P$
+above the diagonal.
+
+Take the zero-cost variables as parameters in a rational function field
+$F$. Use $R=F[x_1,\ldots,x_m]$ for the positive-cost variables. Give
+each variable degree equal to its edge cost. Then $c_j=[z^j]c(z)$ and the
+entries of $P_j$ are homogeneous of weighted degree $j$. Absence gives
+\[
+                  P_d=-\sum_{j=1}^d c_jP_{d-j}.
+\]
+Every entry is in the ideal $I=(c_1,\ldots,c_d)$.
+
+\newpage
+\sect{5 \enspace Restoring at most d variables}
+
+\claim{A counting fact}
+We can retain at least $m-d$ original variables such that the polynomial
+ring in those variables meets $I$ only at zero. For $m\le d$ keep none.
+The generators have positive degree.
+
+Otherwise suppose every set of $m-d$ variables has a nonzero relation
+in $I$. Choose one homogeneous relation for each such set. Fix a monomial
+order, and let $b$ be the largest individual exponent in their leading
+monomials. A monomial divisible by none of these leading monomials
+has at most $m-d-1$ exponents reaching $b$. There are only
+$O(t^{m-d-1})$ such monomials of weighted degree at most $t$, with
+constants allowed to depend on this instance.
+
+Reduce each homogeneous polynomial by the chosen relations. The
+remainder is a sum of those monomials and the difference is in $I$.
+Write the difference as a sum of generators $c_j$ times polynomials
+of strictly smaller weighted degree, taking their homogeneous parts.
+Repeat. Thus all polynomials up to weighted degree $t$ are spanned
+by the remainder monomials times products of the $d$ generators.
+There are at most $O(t^d)$ such products. This gives dimension at most
+$O(t^{m-1})$, contradicting the direct monomial count $\Omega(t^m)$.
+
+\claim{A change of one edge}
+Work modulo $I$, starting with $P_d=0$. Replace nonretained variables
+one by one with fresh independent variables. With primes denoting the
+new matrices, direct multiplication gives
+\[
+ P'-P=
+ \begin{pmatrix}-D'(A')^{-1}&I_S\end{pmatrix}
+ (M'-M)\begin{pmatrix}-A^{-1}C\\I_T\end{pmatrix}.
+\]
+For a single changed edge of cost $a>0$, the middle factor has at most
+two terms, each with a factor $z^a$. There is only one term in the
+bipartite case. Each gives at most $d$ outer products at degree $d$.
+
+After all replacements we have a sum of at most $2d^2$ or $d^2$ outer
+products. All larger minors vanish by Cauchy--Binet, even with zero
+divisors. The minors now involve only retained and fresh variables.
+The counting fact implies that they vanish before taking the quotient
+as well, proving Theorem 2.\finish
+
+\newpage
+\sect{6 \enspace The sharp threshold at cost one}
+
+For the bipartite matrix,
+\[
+                            \rk P_1=\nu_1 .
+\]
+Use the constant left and right factors in the difference formula of
+Section 5. This yields
+\[
+               P_1=\sum_{e=uv,\ w_e=1} x_e\,l_u r_v ,
+\]
+where $l_u$ is the column indexed by $u$ in the left factor and $r_v$
+the row indexed by $v$ in the right factor.
+
+For a set of unit-cost edges, the corresponding $l_u$ are independent
+exactly when their tails can be reached from distinct optional rows by
+disjoint zero-cost paths. Indeed, choose the same number of optional
+rows and append unit columns marking the tails to the constant
+mandatory matrix enlarged by these rows. Its determinant is the
+constant base determinant times the relevant minor, up to sign.
+After the unit columns are fixed, different matchings have different
+monomials. Relative to the base, such a matching is equivalent to the
+required paths and optional zero cycles. An optional row as tail allows
+a trivial prefix. Repeated tails give dependence and are infeasible.
+The same argument applies to suffixes and the right factor.
+
+By Cauchy--Binet the coefficient of the monomial of each selected
+edge set in a minor is the product of the two corresponding minors.
+Hence the rank is the maximum number of unit-cost edges independently
+linkable on both sides. The two sets of zero-cost paths occupy different
+layers and can share original vertices. This is exactly $\nu_1$.
+
+Theorem 2 gives $\nu_1\le1$ on a negative instance. To construct a
+witness, try all choices of the one positive edge and two optional
+endpoints, completing by ordinary matching.
+
+\claim{Sharpness}
+Take one internal vertex between the only optional source and sink,
+both connecting arcs of cost zero, and add a loop of cost one at that
+vertex. There is one layer path of cost one but no matching extension
+of that cost. Traversing the loop would require the same cell twice.
+
+\claim{Numerical certificates}
+An evaluation at which $A(0)$ is invertible and the observed rank
+exceeds the stated bound certifies existence. A low numerical rank
+cannot certify absence.
+
+\newpage
+\sect{7 \enspace Why the zero-cost return matters}
+
+Take an odd $N=2m+1\ge3$. Rows and columns are indexed modulo $N$.
+From row $i$ use blue edges to $i$ and $i+2$ and a red edge to $i+1$.
+Relative to the diagonal matching, an arc advances clockwise by zero,
+two or one positions.
+
+\pic{layered-ring}{.9}{At left the blue arcs advance twice around the circle. At right a single turn uses three red arcs. Gray vertices retain their diagonal edges.}
+
+For a permutation the total advance is a multiple of $N$ in $[0,2N]$.
+The extreme values use only blue edges. Otherwise the advance is $N$
+and the red count is odd. Conversely, take any odd $1\le r\le N$.
+A sequence of $r$ steps of one and $(N-r)/2$ steps of two makes one
+turn with strictly increasing intermediate sums. It gives a simple cycle.
+Use the diagonal elsewhere. The exact spectrum is
+\[
+                         \{0\}\ \cup\ \{1,3,\ldots,N\}.
+\]
+Nevertheless each segment $2i\to 2i+1\to 2i+2$ for $0\le i<m$ uses
+two red edges and admits a blue return, because the step-two arcs form
+a cycle. Even taking just alternate segments gives arbitrarily many
+vertex-disjoint choices. The returns can be congested. Counting only
+the portions between the first and last red edges cannot justify an
+exact matching with two red edges.
+
+\claim{Checks}
+Run \texttt{verify\_layered.py} for layer cuts, uncontracted matchings,
+permutation checks and rings through $N=201$. Run
+\texttt{verify\_cost\_rank.py} for $20{,}010$ coefficient identities
+checked by signed matching expansion. The
+\href{https://github.com/fermionoid/deterministic-exact-matching/tree/main/research}{research directory}
+also contains the two solvers and tests. All checks are internal.
+\end{document}

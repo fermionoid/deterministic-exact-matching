@@ -8,11 +8,12 @@ offset, absent reference matching, and an empty residual obstruction give
 """
 from dataclasses import dataclass
 from heapq import heappop, heappush
-from itertools import combinations
+from itertools import combinations, islice
 
 import networkx as nx
 
 from mod3 import _matching
+from reroute import select
 
 Edge = tuple[int, int, int]
 Cycle = tuple[Edge, ...]  # reduced arcs, target column renamed by the reference
@@ -157,8 +158,8 @@ def _round(n, arcs, blocked, w, d, scale, k):
         changed |= cut
 
 
-def _batch(n, arcs, blocked, d, scale, k):
-    """Return a multiset of positive arc sets or an enlarged transversal."""
+def _batch(n, arcs, blocked, d, scale, k, full=False):
+    """Keep repetitions. Return full cycles or just their positive arcs."""
     w = [1]*n
     samples = []
     for _ in range(scale*n.bit_length()):
@@ -168,7 +169,7 @@ def _batch(n, arcs, blocked, d, scale, k):
         assert len({i for i, _, _ in cycle}) == len(cycle)
         if scale*value >= sum(w):
             return (), _round(n, arcs, blocked, w, d, scale, k)
-        samples.append(_parts(cycle)[0])
+        samples.append(cycle if full else _parts(cycle)[0])
         for i, _, _ in cycle:
             w[i] *= 2
     return tuple(samples), set()
@@ -221,11 +222,11 @@ def _trial(n, lifted, k, scale):
                 assert result is not None
                 return result, set(), ()
             break
-        batch, add = _batch(n, lifted, blocked, d, scale, k)
+        batch, add = _batch(n, lifted, blocked, d, scale, k, full=True)
         blocked |= add
         if not batch:
             continue
-        sample[d] = sorted(set(batch))
+        sample[d] = tuple(_parts(cycle) for cycle in batch)
         for x in range(d, k+1):
             if x-d in sums:
                 sums.setdefault(x, sums[x-d]+(d,))
@@ -234,14 +235,26 @@ def _trial(n, lifted, k, scale):
             choices = []
             for h in sorted(set(sums[k])):
                 m = sums[k].count(h)
-                if m > len(sample[h]):
+                available = sorted({item[0] for item in sample[h]})
+                if m > len(available):
                     return None
-                choices.append((sample[h], m))
-            for pick in _choices(choices):
+                choices.append((available, m))
+            # A bounded shortcut. Never enumerate an unbounded product.
+            for pick in islice(_choices(choices), 64):
                 result = _complete(n, lifted, pick)
                 if result is not None:
                     return result, set(), ()
-            return None  # only an inconclusive small scale
+            # Keep the uniform distribution on the original lists.
+            groups = [sample[h] for h in sums[k]]
+            packets = [[paths for _, paths in group] for group in groups]
+            arcs = [(i, j) for i, j, z in lifted if not z]
+            indices = select(n, arcs, packets)
+            if indices is None:
+                return None  # only an inconclusive small scale
+            result = _complete(n, lifted, [row[pos][0] for row, pos in zip(groups, indices)])
+            if result is None:
+                raise AssertionError("selected zero paths did not relink")
+            return result, set(), ()
     return None, blocked, tuple(sorted(sample))
 
 
@@ -249,7 +262,7 @@ def screen(n, edges, target):
     """Return Screen('yes' | 'no' | 'hit', ...). See the module docstring.
 
     For 'hit', generators is an additive superset within the horizon after
-    pinning every edge in hit. The proof gives a large FPT witness bound.
+    pinning every edge in hit. The witness procedure is polynomial in the horizon.
     This routine does not branch further on the hitting set.
     """
     if not isinstance(n, int) or n < 0 or not isinstance(target, int):
@@ -267,7 +280,7 @@ def screen(n, edges, target):
         return Screen("no", base)
     if k == 0:
         return Screen("yes", base, base)
-    limit = 40000*k**13
+    limit = 1600*k**7
     scale = 1
     while True:
         trial = _trial(n, lifted, k, scale)
