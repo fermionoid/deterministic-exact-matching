@@ -29,6 +29,7 @@
 | [EM-19](EM-19.md) | Proof or code | Choose weights on three edges and check two odd-cover conditions on a 14-vertex graph. | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-19%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-19%5D+Cross-check) |
 | [EM-20](EM-20.md) | Proof or code | What counts occur on an odd ring with three choices per row? | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-20%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-20%5D+Cross-check) |
 | [EM-21](EM-21.md) | Algebra | Can the missing extension coefficient force a rank bound? | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-21%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-21%5D+Cross-check) |
+| [EM-22](EM-22.md) | Four points | Count extensions and compare two coefficient matrices. | [Find](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-22%22) · [Open](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-22%5D+Cross-check) |
 
 Use **Find** first. If a thread already exists, post your approach there. Otherwise **Open** prepares a new issue for your review. Parallel checks using different methods are welcome. A task ID describes a question and does not reserve it for one person.
 
@@ -69,6 +70,7 @@ Substitute your preferred task ID. See [how to submit and retain credit](../CONT
 | [EM-19](EM-19.md#中文) | 证明或代码 | 给三条边选权值，再核对十四点图上的两种奇环覆盖条件。 | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-19%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-19%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
 | [EM-20](EM-20.md#中文) | 证明或代码 | 每行三种选择的奇数环有哪些红边数？ | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-20%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-20%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
 | [EM-21](EM-21.md#中文) | 代数 | 缺少某一项系数能否推出秩的上界？ | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-21%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-21%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
+| [EM-22](EM-22.md#中文) | 四点小题 | 数一数扩展匹配，再比较两个系数矩阵。 | [找讨论](https://github.com/fermionoid/deterministic-exact-matching/issues?q=is%3Aissue+in%3Atitle+%22EM-22%22) · [开讨论](https://github.com/fermionoid/deterministic-exact-matching/issues/new?template=review.md&title=%5BEM-22%5D+%E4%BA%A4%E5%8F%89%E9%AA%8C%E8%AF%81) |
 
 先点**找讨论**。有现成的 Issue 就在里面说一句自己要试的方法。没有再点**开讨论**，检查预填内容后提交。欢迎多人用不同方法复核同一个命题，编号只标记问题，任何人都可以参与。
 

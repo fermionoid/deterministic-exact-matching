@@ -1,0 +1,327 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{526873}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Skew corners and matching extensions}]{hyperref}
+\setlength{\emergencystretch}{1em}\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 15 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Skew corners and matching extensions}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{accent}\fontsize{15}{17}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\pic}[3]{\par\nobreak\IfFileExists{tmp/pdfs/#1.pdf}{\centerline{\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}}}{}\nobreak
+{\small\color{muted}#3\par}}
+\newcommand{\gr}{\Gamma}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wn}{\operatorname{ord}}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\RR}{\mathbf R}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13.2}{13.2}{8.6}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{13.2}{18.8}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+{\fontsize{24}{28}\selectfont\bfseries Skew corners and matching extensions\par}
+\vspace{4pt}
+\claim{Motivation}
+\href{https://chaoxu.prof/pages/open-problems.html}{Chao Xu's Problem 1}
+asks for deterministic polynomial time for exact red counts in perfect
+matchings. Here we determine the optimal exponent in a rank obstruction
+for a related extension problem. We give no running-time lower bound.
+The unrestricted decision problem remains open.
+
+\sect{1 \enspace Two measures of an instance}
+
+Use the bipartite setting of
+\href{https://github.com/fermionoid/deterministic-exact-matching/blob/main/research/output/pdf/layered.pdf}{A layered test for matching extensions}.
+A mandatory square block has a zero-cost perfect matching. Choose
+exactly one additional row and one additional column, seeking total
+cost $d$. Costs are nonnegative integers. After contracting the base
+matching, a solution consists of a path between the optional terminals
+and disjoint cycles. A negative instance admits no such solution.
+
+Write $\nu_d$ for the maximum number of vertex-disjoint paths in layers
+of accumulated cost from zero to $d$. Write $\rho_d$ for the generic
+rank of $[z^d](E-DA^{-1}C)$ in the matrix
+$\left(\begin{smallmatrix}A&C\\D&E\end{smallmatrix}\right)$ with
+mandatory block $A$, each edge contributing $x_e z^{w_e}$.
+
+\claim{Theorem 1}
+For every sufficiently large $d$, there are negative instances with
+\[
+             \rho_d=\nu_d\ge d^2\exp(-O(\sqrt{\log d})).
+\]
+They can be simple connected red-blue graphs of maximum degree three
+and pathwidth at most two. With the bound $\rho_d\le d^2$ in the
+companion note, this rules out $O(d^{2-\eta})$ for any fixed $\eta>0$.
+
+\claim{Theorem 2}
+If the underlying undirected graph on the internal contracted vertices
+has treewidth $w$, then on negative instances
+$\rho_d\le\nu_d\le(w+1)d(d+1)$.
+If each weak component has order at most $b$, then with $N=d+1$ we have
+\[
+             \nu_d\le bN^2\exp(-\Omega((\log N)^c))
+\]
+for an absolute $c>0$. The weighted form of Theorem 1 allows $b=1$.
+
+\newpage
+\sect{2 \enspace An exact correspondence}
+
+In a set $F\subseteq\{0,\ldots,L-1\}^2$ a skew corner consists of
+\[
+       (x,p),\quad (x,p+h),\quad (x+h,q),\qquad h\ne0 .
+\]
+Both signs of $h$ are allowed. The last coordinate $q$ is arbitrary.
+Let $s(L)$ be the largest size of a set with no such triple.
+
+\pic{skew-corner}{.83}{For $L=3$ both examples have four points. On the right the vertical pair at $x=0$ is completed by row 2. Reversing the step gives a second ordered pair, now in row 2.}
+
+Fix $d\ge4L$. Make a mandatory diagonal pair for each nonempty row
+$x$ and put $s_x=L+x$ and $a_x=d-s_x>d/2$.
+Use one zero and one cost-$a_x$ edge on that diagonal. For each point
+$(x,p)$ give a private optional row and column. Enter cell $x$ from
+that row at cost $p$ and leave it for the optional column at cost
+$s_x-p$.
+
+An extension enters at $(x,u)$ and exits at $(x,v)$, using cost
+$s_x+u-v<d$. It must use exactly one paid diagonal elsewhere, say at
+$y$. The total is $d$ exactly when $y=x+u-v$. Since $y\ne x$, this
+is precisely a skew corner based at $(x,v)$. Each ordered pair with
+a completing row counts once, regardless of how many points that row
+contains.
+
+For each point the walk using its own paid loop once fits the budget.
+Its two internal levels $p,p+a_x$ do not collide with those of any
+other such walk. Thus $\nu_d=|F|$. Up to a nonzero factor the transfer
+entry is $z^{s_x+u-v}/(\alpha_x+\beta_xz^{a_x})$, with $\alpha_x,\beta_x$
+the two diagonal variables. Only the first power of the paid term with
+$u=v$ contributes at degree $d$. Different rows give zero entries.
+Consequently $\rho_d=|F|$. Within this class the maximum on negative
+instances is exactly $s(L)$ for both measures.
+
+\newpage
+\sect{3 \enspace Large sets and red-blue graphs}
+
+\href{https://arxiv.org/pdf/2402.19169\#page=3}{Beker, Theorem 1.1 and Section 2}
+gives $s(L)\ge L^2\exp(-O(\sqrt{\log L}))$. Here is the geometric
+construction. In $\{0,\ldots,m-1\}^r$ take a largest sphere of row
+vectors $x$ centered at the origin. For each such $x$ take a largest
+fiber of $p\mapsto x\cdot p$. Each selection has at most $1+r(m-1)^2$
+classes. Encode vectors in base $2m$. There are no carries in sums
+of two vectors, so a skew corner would imply $x'=x+p'-p$. But then
+$\|x'\|^2=\|x\|^2+\|p'-p\|^2>\|x\|^2$.
+Take $r=\lfloor\sqrt{\log L}\rfloor$ and $m=\lfloor L^{1/r}/2\rfloor$.
+The count is at least $m^{2r}/(1+r(m-1)^2)^2$, giving the bound.
+Use $L=\lfloor d/4\rfloor$.
+
+\claim{Unit costs}
+Describe the construction in contracted coordinates. Each internal
+vertex becomes a mandatory row and column with a blue diagonal.
+For each used row make a hub $c$, a red chain
+$A_{\max p}\to\cdots\to A_0$, a blue arc $A_0\to c$, and a red chain
+$c=B_0\to B_1\to\cdots\to B_{\max(s_x-p)}$.
+Use a blue arc from each optional row to $A_p$ and another from
+$B_{s_x-p}$ to the corresponding optional column. Attach a red directed
+cycle of length $a_x$ at $c$.
+
+\pic{skew-chain}{.94}{A row with $s_x=5$, $d=12$ and three point choices. Brown arcs cost one, green arcs zero. The circle denotes seven successive red arcs returning to the hub.}
+
+Connect consecutive rows from the end of one output chain to the
+start of the next input chain by a private directed red path of length
+$d+1$. No such path contributes through degree $d$. Paths of different
+$p$ have distinct accumulated costs on their shared chain portions
+and on their lap of the hub cycle. This keeps the full layer flow.
+
+\newpage
+\sect{4 \enspace Width and disjoint regions}
+
+Eliminating chain interiors from the transmission matrix multiplies
+edge variables along each path, dividing by nonzero diagonal variables
+and introducing signs. At the hub the paid cycle contributes a single
+nonzero monomial times $z^{a_x}$. Thus the degree-$d$ matrix remains
+diagonal and nonsingular.
+
+There are $O(d^2)$ vertices and edges. Each internal vertex has at most
+two incoming and two outgoing arcs. After expansion the maximum degree
+is three. The diagonals and main chains give a backbone with pendant
+leaves and an extra path across each hub diagonal. In a path decomposition,
+scan the backbone. To visit a leaf keep it and its neighbor. On each
+extra path keep the starting endpoint and two consecutive vertices
+until reaching the other endpoint. This has width two, proving Theorem 1.
+
+To close the instance into ordinary matching, place a new column
+between each consecutive pair of optional rows and connect it to both
+by blue edges. Do the dual operation for optional columns. This leaves
+one choice on each side and extends it uniquely. Degree stays at most
+three. The rank and width statements concern the instance before closure.
+
+\claim{Rank never exceeds layer flow}
+The mandatory matrix of the layered instance is block upper triangular,
+with the $j$-th coefficient of $A$ on the $j$-th superdiagonal. By series
+multiplication its inverse uses the coefficients of $A^{-1}$. Elimination
+gives exactly the degree-$d$ transfer between the first and last layers.
+A nonzero minor of order $r$ implies a matching covering the corresponding
+extra vertices by the block determinant identity. This gives
+$\nu_d\ge r$, even when different layers share variables.
+
+\claim{Growth lemma}
+On a negative instance at most $d$ disjoint internal regions can each
+contain the interior of a source-to-sink walk of cost $d$. Start with
+$\{0\}$ and accumulate all sums up to $d$ of at most one simple cycle
+per region. Each new region increases the set. Otherwise the old set
+is closed under adding any one cycle cost there up to $d$. Erase cycles
+from its walk. Their total, even with overlaps, is attainable in the old
+regions. Use those cycles and the remaining simple path for a solution,
+a contradiction. There are at most $d$ strict increases.\finish
+
+\newpage
+\sect{5 \enspace Treewidth and bounded components}
+
+Take a maximum family of disjoint layer paths. On projection each
+internal vertex is visited at most $N=d+1$ times in total. In a negative
+instance every walk uses an internal vertex.
+
+In a width-$w$ tree decomposition, the bags meeting a given walk's
+interior form a subtree by connectivity. Each bag belongs to at most
+$(w+1)N$ subtrees. Root the tree and repeatedly take a subtree whose
+topmost node is deepest. Delete all subtrees meeting it. They contain
+that node, since both tops lie on the root path to any common node.
+Each round deletes at most $(w+1)N$ walks. The selected subtrees give
+disjoint internal regions. The growth lemma allows at most $d$ rounds.
+
+\claim{A finer count}
+Suppose each internal weak component has order at most $b$. For every
+positive integer $R$ we will show
+\[
+                \nu_d\le 2bdN/R+4bR^5s(N). \tag{1}
+\]
+Let $L_i$ be the set of positive costs up to $d$ of single simple cycles
+in component $i$. A walk uses just one component and at most $d$
+components are active by the growth lemma. Each has at most $bN$
+visits in the family of walks.
+
+\textbf{First discard.} Ignore walks yielding more than $R$ positive
+cycles on erasure. There are at most $bdN/R$, since each consumes more
+than $R$ visits.
+
+\textbf{Second discard.} Call a cost rare if it appears in at most
+$R$ of the lists $L_i$. The total incidence count of rare costs is at
+most $Rd$. Ignore components offering more than $R^2$ distinct rare
+costs. This discards at most another $bdN/R$ walks.
+
+Group the remaining walks by component $i$ and first internal vertex $v$.
+In each group the entrance costs $p$ are distinct since $(v,p)$ has
+unit capacity. Let $P_{iv}^{(0)}$ be their set. The first edge survives
+cycle erasure since sources have no incoming arcs.
+
+\newpage
+\sect{6 \enspace Moving entrance costs}
+
+Run $R$ rounds. Start each round with the preceding set $P$ for each
+group. Remove $p$ if some rare cost $a\in L_i$ has fewer than $R$ other
+components $j$ with
+\[
+                    b'\in L_j\quad\text{and}\quad p+a-b'\in P
+                       \quad\text{for some } b'.
+\]
+Use all other components as candidates, including discarded ones.
+Record one such $a$ for each removal.
+
+If a $p$ survives all rounds, take its original walk. Work backwards
+one round for each of its at most $R$ erased positive cycles. At a rare
+cost $a$, choose a fresh outside component with the stated property
+and replace $p$ by $p+a-b'$. This is in the preceding set. At any
+other cost use an outside component offering the same cost. At every
+step at least $R$ choices are available before excluding used components.
+
+The final entrance cost $p'$ is realized by some original edge to $v$.
+Take this edge, the rest of the original simple path, and the external
+cycles just chosen. Since $p'+\sum b'=p+\sum a$, this is a solution.
+Thus all entrances are removed.
+
+\claim{Counting removals}
+Within each round, classify a removal by three indices. Use the index
+of $v$ in its component, the index of $a$ in its list of rare costs, and
+the index of component $i$ among those offering $a$. This gives at most
+$bR^3$ classes. In each class one component specifies one row $a$ and
+conversely. Thus $(a,p)$ encodes a removal without repetition.
+
+Choose each row independently with probability $1/(2R)$. Keep a point
+if its row was chosen and no competing component from the fewer than
+$R$ choices has a chosen row. Each point survives with probability at
+least $1/(4R)$. A skew corner would let its second point shift back
+to the first by using the third point's row, contradicting retention.
+
+Each class has at most $4R s(N)$ points. Summing gives (1). Choose
+$R=\lceil(N^2/s(N))^{1/6}\rceil$ and apply the bound of
+\href{https://arxiv.org/pdf/2404.07180\#page=2}{Milićević, Theorem 1},
+$s(N)\le N^2\exp(-\Omega((\log N)^c))$. This proves Theorem 2.\finish
+
+\newpage
+\sect{7 \enspace Small checks and open ends}
+
+With $L=3$ the examples on page 2 each have $\rho_d=\nu_d=4$ at
+$d=12$. The first has no extension. The second has two. Each expanded
+instance has 42 mandatory pairs before closure and 49 pairs after it.
+The constructions are small enough to inspect without a computer
+algebra system.
+
+\claim{A digit example}
+In base six use the following set of nine digit pairs.
+\[
+\begin{array}{c|c}
+ x & p\\ \hline
+ 0 & 0,3 \\
+ 1 & 0,2,4 \\
+ 2 & 0,3 \\
+ 4 & 0,1
+\end{array}
+\]
+There is no nonzero skew step modulo six. Take the fourth Cartesian
+digit power. A nonzero integer step would give a nonzero step modulo
+six at its least significant nonzero position. This gives $L=1296$
+and $6561$ points, hence a negative instance with rank and layer flow
+$6561$ at $d=5184$. The code tests the point set directly. The graph
+parameters follow from the correspondence.
+
+\claim{Reproduction}
+Run these commands from the
+\href{https://github.com/fermionoid/deterministic-exact-matching/tree/main/research}{research directory}.
+The construction needs only Python's standard library. The checks
+also use NetworkX.
+\begin{flushleft}\ttfamily\small
+python3 -B skew.py\\
+python3 -B -m unittest -v test\_skew\\
+python3 -B verify\_skew.py
+\end{flushleft}
+All $527$ nonempty sets on grids of side one through three were checked
+by counting the closed matchings and calculating both measures.
+Exactly $402$ contained a skew corner. The checks also included $65$
+expanded graphs. These are internal tests and require independent review.
+
+\claim{Open ends}
+Can the polynomial flow threshold of the companion note be replaced
+by a quadratic one without a width hypothesis? Is the rank always
+$o(d^2)$ in negative instances? The lower bound leaves room for such
+a refinement.
+\end{document}

@@ -31,6 +31,7 @@ The Markdown notes are in Chinese. English PDFs are linked where available.
 | [Two parity constraints](klein.md) · [English PDF](output/pdf/klein.pdf) · [TeX](klein.tex) | A proposed algorithm for the Klein four-group. Together with the cyclic case it gives a route to strictly 4-modular feasibility. See [EM-07](../tasks/EM-07.md) and [EM-08](../tasks/EM-08.md). | [Code](klein.py) · [Checks](verify_klein.py) |
 | [Two pins modulo 3](two-pins.md) | Try [EM-17](../tasks/EM-17.md) with two independent methods. See the note for the optional SAT run on twelve vertices. | [Five pairs](verify_pins.py) · [CNF](pins_cnf.py) · [Tests](test_pins.py) |
 | [Vertex deletions](holes.md) · [English PDF](output/pdf/holes.pdf) · [TeX](holes.tex) | General graphs with a constant-weight remainder. The exponent depends on the deletion count. Check [weights and witnesses](../tasks/EM-15.md) or [the last entrance](../tasks/EM-16.md). | [Code](holes.py) · [Tests](test_holes.py) · [Checks](verify_holes.py) |
+| [Skew corners](skew.md) · [English PDF](output/pdf/skew.pdf) · [TeX](skew.tex) | A near-quadratic lower bound on negative instances, even for simple subcubic inputs. Check [four points](../tasks/EM-22.md). | [Construction](skew.py) · [Tests](test_skew.py) · [Counts and ranks](verify_skew.py) |
 | [Matching extensions](layered.md) · [English PDF](output/pdf/layered.pdf) · [TeX](layered.tex) | A sufficient layer-flow test and a rank obstruction. Try the [odd ring](../tasks/EM-20.md) or [restore variables](../tasks/EM-21.md). | [Layers](layered.py) · [Ranks](transfer_cost.py) · [Tests](test_layered.py) · [Flow check](verify_layered.py) · [Coefficient check](verify_cost_rank.py) |
 | [Small increments](spread.md) · [English PDF](output/pdf/spread.pdf) | Test [rerouting](../tasks/EM-13.md) or [the hitting set](../tasks/EM-14.md) for bipartite matchings. A nonempty hitting set leaves feasibility undecided. | [Code](spread.py) · [Deterministic selection](reroute.py) · [Tests](test_spread.py) · [Checks](verify_spread.py) |
 | [Small sets of forbidden sums](small-support.md) | When the number of forbidden vectors is fixed, coordinates can be integers or residues with growing moduli. Check the [inverse implication](../tasks/EM-12.md). | [Code](small_support.py) · [Tests](test_small_support.py) · [Example](verify_support.py) |
@@ -90,11 +91,12 @@ The general graph tests and the small-increment tests also use NetworkX. Run the
 
 ```sh
 python3 -m pip install 'networkx>=3,<4'
-python3 -m unittest -v test_cycle_step test_hexagon test_spread test_holes test_layered
+python3 -m unittest -v test_cycle_step test_hexagon test_spread test_holes test_layered test_skew
 python3 verify_hexagon.py
 python3 verify_spread.py
 python3 verify_layered.py
 python3 verify_cost_rank.py
+python3 verify_skew.py
 python3 verify_holes.py
 ```
 
@@ -102,7 +104,7 @@ The fallback algorithms can be exponential. In particular, `cycle_step.exact` ma
 
 ### Rebuild the English PDFs
 
-The compiled drafts are [bvn3.pdf](output/pdf/bvn3.pdf), [solid.pdf](output/pdf/solid.pdf), [holes.pdf](output/pdf/holes.pdf), [spread.pdf](output/pdf/spread.pdf), [layered.pdf](output/pdf/layered.pdf), [fixed-group.pdf](output/pdf/fixed-group.pdf), [mod3.pdf](output/pdf/mod3.pdf), [mod4.pdf](output/pdf/mod4.pdf), [klein.pdf](output/pdf/klein.pdf) and [unbounded.pdf](output/pdf/unbounded.pdf). To rebuild them with ReportLab and Tectonic, generate the vector illustrations before compiling the TeX files. Run these commands in `research/`.
+The compiled drafts are [bvn3.pdf](output/pdf/bvn3.pdf), [solid.pdf](output/pdf/solid.pdf), [holes.pdf](output/pdf/holes.pdf), [spread.pdf](output/pdf/spread.pdf), [layered.pdf](output/pdf/layered.pdf), [skew.pdf](output/pdf/skew.pdf), [fixed-group.pdf](output/pdf/fixed-group.pdf), [mod3.pdf](output/pdf/mod3.pdf), [mod4.pdf](output/pdf/mod4.pdf), [klein.pdf](output/pdf/klein.pdf) and [unbounded.pdf](output/pdf/unbounded.pdf). To rebuild them with ReportLab and Tectonic, generate the vector illustrations before compiling the TeX files. Run these commands in `research/`.
 
 ```sh
 python3 -m pip install reportlab
@@ -113,6 +115,7 @@ python3 draw_klein.py
 python3 draw_group.py
 python3 draw_spread.py
 python3 draw_layered.py
+python3 draw_skew.py
 python3 draw_holes.py
 python3 draw_bvn3.py
 tectonic --outdir output/pdf bvn3.tex
@@ -121,6 +124,7 @@ tectonic --outdir output/pdf solid.tex
 tectonic --outdir output/pdf holes.tex
 tectonic --outdir output/pdf spread.tex
 tectonic --outdir output/pdf layered.tex
+tectonic --outdir output/pdf skew.tex
 tectonic --outdir output/pdf fixed-group.tex
 tectonic --outdir output/pdf mod3.tex
 tectonic --outdir output/pdf mod4.tex
@@ -157,6 +161,7 @@ tectonic --outdir output/pdf unbounded.tex
 | [Birkhoff–von Neumann 图](solid.md) · [English PDF](output/pdf/solid.pdf) · [TeX](solid.tex) | 整数关系的生成定理草稿，以及固定改变量种数时对一类非二分图的推广。可以[从 24 个排列开始](../tasks/EM-18.md#中文)。 | [代码](solid.py) · [枚举](verify_solid.py) · [Smith 标准形](smith_solid.py) · [测试](test_solid.py) |
 | [固定两条边的模 3 猜想](two-pins.md) | [EM-17](../tasks/EM-17.md#中文) 可以分两路独立复核。十二点的可选 SAT 检查见笔记。 | [五对边](verify_pins.py) · [公式](pins_cnf.py) · [测试](test_pins.py) |
 | [删点后的完美匹配](holes.md) · [English PDF](output/pdf/holes.pdf) · [TeX](holes.tex) | 一般图删点后余图等权，多项式次数依赖删点数。复核[权值与见证](../tasks/EM-15.md#中文)或[放开入口的证明](../tasks/EM-16.md#中文)。 | [程序](holes.py) · [测试](test_holes.py) · [核验](verify_holes.py) |
+| [斜角](skew.md) · [English PDF](output/pdf/skew.pdf) · [TeX](skew.tex) | 无解实例的近二次下界，适用于最大度为 3 的简单图。从[四点小题](../tasks/EM-22.md#中文)开始复核。 | [构图](skew.py) · [测试](test_skew.py) · [计数与秩](verify_skew.py) |
 | [匹配扩展](layered.md) · [English PDF](output/pdf/layered.pdf) · [TeX](layered.tex) | 分层流量的充分条件与秩上界。可以从[奇数环](../tasks/EM-20.md#中文)或[恢复变量](../tasks/EM-21.md#中文)开始。 | [分层](layered.py) · [秩](transfer_cost.py) · [测试](test_layered.py) · [流量复查](verify_layered.py) · [系数复查](verify_cost_rank.py) |
 | [小增量的二分图匹配](spread.md) · [English PDF](output/pdf/spread.pdf) | 复核[路径重接](../tasks/EM-13.md#中文)或[必须改动的边](../tasks/EM-14.md#中文)。返回非空截集时，仍需继续判定。 | [程序](spread.py) · [确定性选样本](reroute.py) · [测试](test_spread.py) · [核验](verify_spread.py) |
 | [固定个数的禁值](small-support.md) | 禁止的向量个数固定时，坐标可以是整数，也可以是模数随输入增长的余数。检查[反向推导](../tasks/EM-12.md#中文)。 | [程序](small_support.py) · [测试](test_small_support.py) · [例子](verify_support.py) |
@@ -216,11 +221,12 @@ python3 verify_bvn3.py
 
 ```sh
 python3 -m pip install 'networkx>=3,<4'
-python3 -m unittest -v test_cycle_step test_hexagon test_spread test_holes test_layered
+python3 -m unittest -v test_cycle_step test_hexagon test_spread test_holes test_layered test_skew
 python3 verify_hexagon.py
 python3 verify_spread.py
 python3 verify_layered.py
 python3 verify_cost_rank.py
+python3 verify_skew.py
 python3 verify_holes.py
 ```
 
@@ -228,7 +234,7 @@ python3 verify_holes.py
 
 ### 重建英文 PDF
 
-已生成的稿件见 [bvn3.pdf](output/pdf/bvn3.pdf)、[solid.pdf](output/pdf/solid.pdf)、[holes.pdf](output/pdf/holes.pdf)、[spread.pdf](output/pdf/spread.pdf)、[layered.pdf](output/pdf/layered.pdf)、[fixed-group.pdf](output/pdf/fixed-group.pdf)、[mod3.pdf](output/pdf/mod3.pdf)、[mod4.pdf](output/pdf/mod4.pdf)、[klein.pdf](output/pdf/klein.pdf) 和 [unbounded.pdf](output/pdf/unbounded.pdf)。如要重建，需安装 ReportLab 和 Tectonic，在 `research/` 内先生成矢量图，再编译 TeX。
+已生成的稿件见 [bvn3.pdf](output/pdf/bvn3.pdf)、[solid.pdf](output/pdf/solid.pdf)、[holes.pdf](output/pdf/holes.pdf)、[spread.pdf](output/pdf/spread.pdf)、[layered.pdf](output/pdf/layered.pdf)、[skew.pdf](output/pdf/skew.pdf)、[fixed-group.pdf](output/pdf/fixed-group.pdf)、[mod3.pdf](output/pdf/mod3.pdf)、[mod4.pdf](output/pdf/mod4.pdf)、[klein.pdf](output/pdf/klein.pdf) 和 [unbounded.pdf](output/pdf/unbounded.pdf)。如要重建，需安装 ReportLab 和 Tectonic，在 `research/` 内先生成矢量图，再编译 TeX。
 
 ```sh
 python3 -m pip install reportlab
@@ -239,6 +245,7 @@ python3 draw_klein.py
 python3 draw_group.py
 python3 draw_spread.py
 python3 draw_layered.py
+python3 draw_skew.py
 python3 draw_holes.py
 python3 draw_bvn3.py
 tectonic --outdir output/pdf bvn3.tex
@@ -247,6 +254,7 @@ tectonic --outdir output/pdf solid.tex
 tectonic --outdir output/pdf holes.tex
 tectonic --outdir output/pdf spread.tex
 tectonic --outdir output/pdf layered.tex
+tectonic --outdir output/pdf skew.tex
 tectonic --outdir output/pdf fixed-group.tex
 tectonic --outdir output/pdf mod3.tex
 tectonic --outdir output/pdf mod4.tex
