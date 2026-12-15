@@ -4,7 +4,7 @@
 >
 > We are working on [Chao Xu's Problem 1, Deterministic Exact Matching](https://chaoxu.prof/pages/open-problems.html). The uniform deterministic polynomial-time problem remains open. No priority claim is made.
 
-[Solver](decision.py) · [Input generator](decision_cases.py) · [Unit tests](test_decision.py) · [Reproduction](verify_decision.py) · [Bipartite optimizer](span_flow.py)
+[Solver](decision.py) · [Limits of simultaneous integer projections](joint-counts.md) · [Input generator](decision_cases.py) · [Unit tests](test_decision.py) · [Reproduction](verify_decision.py) · [Bipartite optimizer](span_flow.py)
 
 ## 1. What the program decides
 
@@ -43,6 +43,9 @@ The [JSON format](../oracle.py) uses `n`, `r` and an array `edges` of triples `[
 | `optional` | 22,812 | 227 | No | Every tested residue occurs, but an extra price can only raise the total. |
 | `regular` | 15,920 | 1,799 | No | Pairwise consistency brings the profile count within the limit. |
 | `rows` | 22,866 | 227 | No | Four copies share three private columns. |
+| `separate` | 164 | 41 | No | A count of 3 or 22 is forced on the grid. |
+| `gated` | 174 | 43 | No | The connected grid would need 3 or 23. |
+| `periods` | 1,032 | 258 | No | Three bounded counts miss the midpoint. |
 | `blocks` | 264 | 43 | No | Exactly one crossing between blocks would be needed. |
 | `odd` | 50 | 5 | No | Each odd block contributes an even count. |
 | `ring` | 46 | 7 | No | The total displacement cannot be zero modulo 23. |
@@ -123,6 +126,16 @@ $$x_e=2w_e-p_u-p_v,\qquad T=2t-\sum_v p_v.$$
 
 We have $\sum_{e\in M}x_e=T$ in any solution. Thus the gcd of the $x_e$ must divide $T$. For gcd zero we require $T=0$.
 
+**Grouping by adjusted cost.** For a nonzero signed value $a$ let $V_a$ be the vertices incident to edges of adjusted cost $a$. No matching uses more than $\lfloor |V_a|/2\rfloor$ of these edges. In a bipartite graph use the smaller number of incident vertices on either side. Denote this bound by $U_a$. Test whether $T$ belongs to
+
+$$\left\{\sum_a a j_a:0\le j_a\le U_a,\ j_a\in\mathbb Z\right\}.$$
+
+A one-dimensional sumset table tracks the total regardless of how many different costs occur. The smallest possible sum is the sum of the negative contributions $a U_a$, so signed entries need no extra dimension. The implementation uses a highest-degree vertex to start the forest in each component for this test. This choice affects the strength of the bound only.
+
+For a complementary construction, start with an all-zero assignment when one exists on a bipartite graph. Contract its pairs. Use arcs for positive edges, from each row to the row assigned to that edge's column. Repeatedly pick a remaining row and find a shortest directed cycle through it, measured in edges. If there is no such cycle, discard that row from consideration. Otherwise record the cycle and remove its vertices. Switching any subset gives a genuine assignment.
+
+The [joint projection argument](joint-counts.md) gives a family on which the two bounds agree for all targets, even though a fixed number of additional linear counts cannot expose an impossible midpoint by the convex hull and lattice test alone. In general the two bounds can differ.
+
 **Endpoint choices.** Use either $(w,t)$ or $(x,T)$. Split each edge cost into two integer charges, one for each endpoint. The code tries several orientations. At a vertex, list the distinct charges offered by its incident edges. An actual matching chooses one charge per vertex with the required total.
 
 Take two vertices $u,v$ and a proposed pair of charges $a,b$. Keep the pair if an edge between them offers precisely those charges, or if $u$ and $v$ can each choose a different neighbor outside the pair with their respective charges. In the second test the two outside neighbor lists must be nonempty and their union must have size at least two. These are the only two ways the proposed choices can appear in a matching.
@@ -170,6 +183,24 @@ Let $D_j$ be the set of pairs from arbitrary collections of total length at most
 Reject if $D_m$ contains no pair of the required difference. For an edge outside $B$, test every recorded pair $(a,c)$ ending on that edge at length $i$. In $D_{m-i}$ the remainder must have difference $t-b-(a-c)$. Among all pairs of that difference only the minimum second coordinate matters. If it is at most $b-c$, the first-coordinate budget follows from the required difference. Discard an edge if none of its tests pass. The implementation tries both extreme matchings as references.
 
 This is a one-way check. For example, in a disjoint union of a four-cycle and a ten-cycle, color one alternating choice red and the other blue in each. From the blue matching a walk can traverse the smaller cycle twice for a count of four. The only actual totals are $0,2,5,7$.
+
+### 5.1 Applying the walk test after a change of potentials
+
+A graph with only zero and one on its edges may have a large obstruction that is invisible to edgewise reduction modulo any integer. Use the adjusted costs from Section 4 and write $c_e=x_e/2$, $s=T/2$ when integral. Let $D=\max_e |c_e|$. For $D\ge2$, replace $c_e$ by its representative $a_e$ modulo $D$ in
+
+$$[-\lfloor D/2\rfloor,\lceil D/2\rceil-1].$$
+
+Compute the minimum $l$ and maximum $h$ of $a(M)$ and keep every integer in $[l,h]$ congruent to $s$ modulo $D$. A single original solution must land in one of those layers.
+
+From a matching realizing $l$, test all retained layers by the alternating walk construction with signed step $a_e-a_{v\bar v}$. Keep the total length bound of $m$, dropping the two separate price budgets. The possible gains lie between $\pm m(\max_e a_e-\min_e a_e)$, so all partial gains fit in a polynomial bit table. Compute the gains of single closed walks by length and then of arbitrary collections by the same length recurrence as in Section 5. Repeat from a matching realizing $h$. Eliminate a layer if either reference excludes it. If an extreme itself fits the residue, we may stop this particular negative test early. Only a matching of the original cost is accepted. This argument uses no bipartition.
+
+**Two small examples.** In `separate` the first board has 25 rows and 25 columns indexed by $\mathbb Z_5^2$. A red move adds $(\pm1,0)$ and a blue move adds $(0,\pm1)$. Neither 3 red nor 3 blue moves are possible. Their signed displacements in that coordinate would be an odd integer of magnitude at most three, which cannot vanish modulo five. A second board has 19 groups of three. It allows blue moves inside each group and red moves to the next, cyclically. The red count there is a multiple of 19 by balance. Hence a total of 41 requires 3 or 22 on the first board. Both fail.
+
+In `gated` duplicate the cell $(0,0)$ on both sides. For the 26 rows, there are now two positions at that cell. Give the two destination columns and one extra column a common entrance, and add one extra row that can only go to this entrance in blue. A move to the entrance, paying its indicated color, may use one of those three destination columns or feed the first of 20 successive groups of three. Each group can stay in blue or move to the next in red. The last group moves to the destination columns. All indicated blocks are complete.
+
+Every group passes on the same number $j$ of arrivals. The 26 grid rows pay $x$ red edges and the groups pay $20j$. Exactly two grid rows feed the entrance, since the three original destinations receive $j$ edges from the last group and the extra row always feeds the entrance. Thus the grid moves still preserve the coordinate multisets. At total 43, $x$ would be 3 or 23. The displacement argument again excludes both. The graph is connected. We check actual matchings at 42 and 44.
+
+For the two inputs in [the generator](decision_cases.py), the computed $D$ is 19 and 20 respectively. Relative to the new minimum, the layers are $\{3,22\}$ and $\{3,23\}$. The walk test from the minimum excludes the first layer and the one from the maximum excludes the second. Both examples are literal binary inputs, with no subdivision needed. The [earlier version](https://github.com/fermionoid/deterministic-exact-matching/blob/a058617d1312a94eafc6d63efe9b8e3f62a2f462/research/decision.py) returned `unknown` on both, after 23,036 and 24,555 joint projections respectively.
 
 ## 6. A positive test using the Pfaffian
 
@@ -237,3 +268,5 @@ The default verifier is a short sample. The full run includes separate tests of 
 | **Total** | **39,669** | **153,431** | **128,819** | **24,612** |
 
 The probe alone resolved these queries in our run. All returned matchings were checked on the actual inputs. Additional checks compared 3,065 Pfaffian coefficients to signed enumeration and 6,616 bounds to explicit pairs of points. The walk filter retained all 275,306 tested edge occurrences in solutions and rejected 5,792 examples by modular displacement. The 74 tests with family names starting with `digits_` also ruled out their targets without branching. They include the two regression cases for modulus 47 and eight with optional surcharges. As a standalone test, Section 4.1 was also run on 3,135 targets in 200 weighted multigraphs. It produced 2,121 verified witnesses, 679 correct exclusions and 335 undecided results. Those 335 refer to that one test in isolation. The `residual` group separately exercises the regular board and both expanded-row inputs. The comparisons were written within this project and cover only the stated inputs.
+
+On 110 shuffled ring graphs, the first pair of bounds in Section 4 settled all 3,981 target tests, giving 2,425 verified matchings and 1,556 correct exclusions. We separately checked 560 projection witnesses in [the joint projection study](joint-counts.md#7-reproduction). These are additional tests, outside the main table. In the `signed_projection` group the signed walk tables retained all 16,904 tested gains. The centered test by itself gave 760 positive results and 1,234 exclusions and left 6,971 undecided. The `torus` group checked both gaps from Section 5.1 and four neighboring targets.

@@ -440,6 +440,114 @@ def check_price_reduction(i):
     return stats
 
 
+def check_prices_and_walks(i):
+    # Independent direct enumeration of feasible weights and of every
+    # projected gain on a small weighted graph, including nonbipartite ones.
+    n, E = sample("general", i)
+    rng = Random(i + 914705)
+    E = [(a, b, rng.choice((0, 1, 1, 2, 6, 8, 12))) for a, b, c in E]
+    V = frozenset(range(n))
+    F = tuple(d._edge(a, b, w, (j,)) for j, (a, b, w) in enumerate(E))
+    T = table(n, E)
+    counts = Counter()
+    if not T or not n:
+        return counts
+    pot = d.potentials(V, F)
+    parts = d._bipartition(V, tuple((e.u, e.v) for e in F))
+    upper, first = d.price_bound(V, F, pot, parts)
+    for s in T:
+        assert 2 * s >= first and (upper >> (2 * s - first)) & 1
+        counts["price_totals"] += 1
+    signed = [rng.randrange(-10, 9) for _ in E]
+    A = table(n, [(u, v, c) for (u, v, w), c in zip(E, signed)])
+    for sign in (-1, 1):
+        M = d.optimize(V, F, [sign * w for w in signed])
+        changes, origin = d._walk_changes(V, F, M, signed, counts)
+        b = sum(signed[j] for j in M)
+        for a in A:
+            assert a - b + origin >= 0 and (changes >> (a - b + origin)) & 1
+            counts["walk_totals"] += 1
+    for s in range(min(T), max(T) + 1):
+        tag, wit = d.centered_layers(V, F, s, pot, counts)
+        if tag == "accept":
+            assert s in T and valid(dict(n=n, edges=E, r=s), wit)
+        if tag == "reject":
+            assert s not in T
+        counts["projected_" + tag] += 1
+    return counts
+
+
+def check_rings(i):
+    from joint_counts import rings, three
+    from itertools import product
+
+    if i < 2:
+        box = three(i)
+        p, U = box.periods, box.sizes
+    else:
+        rng = Random(i + 8028791)
+        b = rng.randrange(1, 5)
+        p = [rng.randrange(2, 9) for _ in range(b)]
+        U = [rng.randrange(1, 5) for _ in range(b)]
+    q = rings(p, U, shuffle=i * 29 + 4)
+    costs = {
+        sum(x * y for x, y in zip(p, z, strict=True))
+        for z in product(*(range(u + 1) for u in U))
+    }
+    V = frozenset(range(q["n"]))
+    E = tuple(d._edge(x, y, w, (j,)) for j, (x, y, w) in enumerate(q["edges"]))
+    counts = Counter()
+    if i < 2:
+        assert q["r"] not in costs and {q["r"] - 1, q["r"] + 1} <= costs
+    if q["n"] <= 16:
+        assert set(table(q["n"], q["edges"])) == costs
+        counts["enumerated_graphs"] += 1
+    # Use the two first-stage tests alone. Verify every positive on the
+    # permuted graph, independently of the arithmetic description.
+    for s in range(q["n"] // 2 + 1):
+        status, witness = d.price_probe(V, E, s, Counter())
+        assert status == ("accept" if s in costs else "reject")
+        if s in costs:
+            assert valid(dict(q, r=s), witness)
+        counts[status] += 1
+    return counts
+
+
+def check_projection(i):
+    from joint_counts import three, hadamard, certificate
+    from itertools import product
+
+    rng = Random(872953 + i)
+    h = rng.randrange(8)
+    dim = 1 + i % 4
+    box = three(h) if dim == 1 and i % 8 == 0 else hadamard(dim, h)
+    counts = Counter()
+    if len(box.periods) == 3:
+        for U in (box.sizes, box.free):
+            target = sum(x * y for x, y in zip(box.periods, U, strict=True)) // 2
+            A = {
+                sum(x * y for x, y in zip(box.periods, z, strict=True))
+                for z in product(*(range(u + 1) for u in U))
+            }
+            assert target not in A and {target - 1, target + 1} <= A
+            counts["exhaustive_boxes"] += 1
+    for active in range(dim + 1):
+        rows = []
+        for n in box.free:
+            fixed = tuple(rng.randrange(-100, 101) for _ in range(dim - active))
+            rows.append(
+                [
+                    fixed + tuple(rng.randrange(-100, 101) for _ in range(active))
+                    for _ in range(n)
+                ]
+            )
+        z, x = certificate(box, rows)
+        assert any(u < 0 or u > 1 for group in z for u in group)
+        assert any(0 < u < 1 for group in x for u in group)
+        counts["equal_projections"] += 1
+    return counts
+
+
 def run(family, start, stop):
     if family.startswith("hard_"):
         return hard(family[5:], start, stop)
@@ -449,7 +557,24 @@ def run(family, start, stop):
     ex = {}
     for i in range(start, stop):
         out["cases"] += 1
-        if family == "residual":
+        if family == "signed_projection":
+            out.update(check_prices_and_walks(i))
+        elif family == "ring_boxes":
+            out.update(check_rings(i))
+        elif family == "joint":
+            out.update(check_projection(i))
+        elif family == "torus":
+            from decision_cases import generate
+
+            q = generate(("gated", "separate")[i])
+            for s in (q["r"], q["r"] - 1, q["r"] + 1):
+                Q = dict(q, r=s)
+                ans = d.solve(Q, exact=False)
+                assert ans["verdict"] == ("no" if s == q["r"] else "yes")
+                if s != q["r"]:
+                    assert valid(Q, ans["witness"])
+                out[ans["verdict"]] += 1
+        elif family == "residual":
             if i == 0:
                 n, E, t = regular()
                 A = table(n, E)
@@ -553,6 +678,10 @@ RANGES = {
     "digits_optional": 8,
     "prices": 200,
     "residual": 3,
+    "signed_projection": 360,
+    "ring_boxes": 110,
+    "joint": 160,
+    "torus": 2,
     "digits_translated": 12,
 }
 

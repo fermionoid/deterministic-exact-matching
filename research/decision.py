@@ -185,7 +185,7 @@ def reduce_graph(V, E, t, stats):
     return V, E, t, tuple(fixed)
 
 
-def potentials(V, E):
+def potentials(V, E, priority=None):
     """Use degree equations on a forest and one odd chord per component.
 
     The charge t becomes 2t-sum(p). Every reduced cost is divisible by the
@@ -194,7 +194,8 @@ def potentials(V, E):
     adj = _incident(V, E)
     sign = {}
     p = {}
-    for root in sorted(V):
+    order = sorted(V) if priority is None else sorted(V, key=lambda x: (-priority[x], x))
+    for root in order:
         if root in sign:
             continue
         sign[root] = 1
@@ -952,6 +953,212 @@ def _shrink(V, E, X):
     return (V - X) | {marker}, _dedup(arcs)
 
 
+def price_bound(V, E, pot, parts=None):
+    """An upper bound on all costs, with no limit on the number of prices.
+
+    A normalized edge pays twice its price less two endpoint potentials.
+    Charge each distinct signed value with the number of disjoint edges it
+    can occupy, bounded by the cardinalities of its incident vertex sets.
+    Return a bit set and the signed origin of bit zero, in doubled units.
+    """
+    p, values = pot
+    touched = defaultdict(set)
+    for e, a in zip(E, values):
+        if a:
+            touched[a].update((e.u, e.v))
+    low = sum(p.values())
+    bits = 1
+    left = set(parts[0]) if parts else None
+    for a, sites in sorted(touched.items()):
+        if left is None:
+            cap = len(sites) // 2
+        else:
+            k = len(sites & left)
+            cap = min(k, len(sites) - k)
+        low += min(0, a * cap)
+        batch = 1
+        while cap:
+            copies = min(cap, batch)
+            bits |= bits << (copies * abs(a))
+            cap -= copies
+            batch *= 2
+    return bits, low
+
+
+def blue_switches(V, E, parts, t, stats):
+    """Start from a zero-cost assignment and pack disjoint positive cycles.
+
+    Each round finds a shortest directed cycle through a chosen row, if one
+    exists, on the remaining contracted rows. An edge gives one choice of a
+    strict positive price. All cycles constructed can be toggled independently.
+    """
+    from span_flow import matching
+
+    rows, cols = parts
+    zero = defaultdict(dict)
+    positive = []
+    for j, e in enumerate(E):
+        a, b = (e.u, e.v) if e.u in rows else (e.v, e.u)
+        if e.value == 0:
+            zero[a][b] = j
+        else:
+            positive.append((a, b, j))
+    base, inverse = matching(sorted(rows), zero)
+    if len(base) != len(rows):
+        return None
+    M = {u: zero[u][v] for u, v in base.items()}
+    if t == 0:
+        return tuple(sorted(M.values()))
+    arcs = {u: {} for u in rows}
+    for u, b, j in positive:
+        arcs[u].setdefault(inverse[b], j)
+    rest = set(rows)
+    other = dict(M)
+    while rest:
+        start = min(rest, key=lambda x: (-len(arcs[x]), x))
+        parent = {start: None}
+        queue = [start]
+        end = None
+        for u in queue:
+            if start in arcs[u]:
+                end = u
+                break
+            for v in arcs[u]:
+                if v in rest and v not in parent:
+                    parent[v] = u
+                    queue.append(v)
+        if end is None:
+            rest.remove(start)
+            continue
+        stats["packed_cycles"] += 1
+        u, v = end, start
+        while True:
+            other[u] = arcs[u][v]
+            rest.remove(u)
+            if u == start:
+                break
+            u, v = parent[u], u
+    return switches(E, tuple(M.values()), tuple(other.values()), t)
+
+
+def price_probe(V, E, t, stats):
+    """Certified outer sumset and independently realizable inner sumset."""
+    parts = _bipartition(frozenset(V), tuple((e.u, e.v) for e in E))
+    degree = Counter(v for e in E for v in (e.u, e.v))
+    pot = potentials(V, E, priority=degree)
+    allowed, origin = price_bound(V, E, pot, parts)
+    pos = 2 * t - origin
+    stats["price_bounds"] += 1
+    if pos < 0 or not ((allowed >> pos) & 1):
+        stats["price_bound_cutoff"] += 1
+        return "reject", None
+    if parts:
+        W = blue_switches(V, E, parts, t, stats)
+        if W is not None:
+            stats["packed_witness"] += 1
+            return "accept", emit(E, W)
+    return "unknown", None
+
+
+def _walk_changes(V, E, base, prices, stats):
+    """Possible signed gains from closed walks with a bound on total length.
+
+    Return a bit mask and its origin. The price of a step is the difference
+    between two edge prices. Each collection arising from a matching uses at
+    most len(base) steps, so no truncation is needed.
+    """
+    stats["change_tables"] += 1
+    m = len(base)
+    origin = m * (max(prices) - min(prices))
+    selected = set(base)
+    mate = {}
+    for j in base:
+        e = E[j]
+        mate[e.u] = e.v, prices[j]
+        mate[e.v] = e.u, prices[j]
+    arcs = {v: set() for v in V}
+    for j, e in enumerate(E):
+        if j not in selected:
+            for u, v in ((e.u, e.v), (e.v, e.u)):
+                y, paid = mate[v]
+                arcs[u].add((y, prices[j] - paid))
+
+    def shift(bits, d):
+        return bits << d if d >= 0 else bits >> -d
+
+    unit = 1 << origin
+    closed = [0] * (m + 1)
+    for root in V:
+        walk = {root: unit}
+        for length in range(1, m + 1):
+            nxt = {}
+            for x, bits in walk.items():
+                for y, g in arcs[x]:
+                    nxt[y] = nxt.get(y, 0) | shift(bits, g)
+            if not nxt:
+                break
+            closed[length] |= nxt.get(root, 0)
+            walk = nxt
+
+    first = unit
+    steps = []
+    sums = [unit]
+    for length in range(1, m + 1):
+        add = closed[length] & ~first
+        first |= add
+        while add:
+            low = add & -add
+            steps.append((length, low.bit_length() - 1 - origin))
+            add -= low
+        bits = sums[-1]
+        for i, g in steps:
+            bits |= shift(sums[length - i], g)
+        sums.append(bits)
+    return sums[-1], origin
+
+
+def centered_layers(V, E, t, pot, stats):
+    """Project after a potential change and test each possible signed total.
+
+    A choice of graph-wide modulus can have nontrivial consequences even when
+    every original edge is red or blue. Use only a necessary test for each
+    projected total. A positive witness must match the original cost.
+    """
+    p, values = pot
+    if any(x % 2 for x in values) or sum(p.values()) % 2:
+        return "unknown", None
+    raw = tuple(x // 2 for x in values)
+    target = t - sum(p.values()) // 2
+    mod = max(map(abs, raw), default=0)
+    if mod < 2:
+        return "unknown", None
+    centered = tuple((x + mod // 2) % mod - mod // 2 for x in raw)
+    low = optimize(V, E, centered)
+    high = optimize(V, E, [-x for x in centered])
+    if low is None or high is None:
+        return "reject", None
+    S = switches(E, low, high, t)
+    if S is not None:
+        stats["centered_witness"] += 1
+        return "accept", emit(E, S)
+    lo = sum(centered[i] for i in low)
+    hi = sum(centered[i] for i in high)
+    layers = set(range(lo + (target - lo) % mod, hi + 1, mod))
+    stats["centered_layers"] += len(layers)
+    for M, c in ((low, lo), (high, hi)):
+        if not layers:
+            break
+        if layers & {lo, hi}:
+            # A surviving layer already has an actual projected witness.
+            return "unknown", None
+        bits, origin = _walk_changes(V, E, M, centered, stats)
+        layers = {s for s in layers if s - c + origin >= 0 and (bits >> (s - c + origin)) & 1}
+    if not layers:
+        stats["centered_cutoff"] += 1
+        return "reject", None
+    return "unknown", None
+
+
 def _mod_image(V, E, t, modulus):
     P = _dedup(_edge(e.u, e.v, e.value % modulus, e.ids) for e in E)
     L = optimize(V, P, [e.value for e in P])
@@ -1295,6 +1502,12 @@ def _gaps(V, E, t, p, stats, probes=True, deep=True, residues=True, options=True
             return "reject", None
         V, E, t, pins = node
         fixed += pins
+        if V and residues and probes:
+            state, witness = price_probe(V, E, t, stats)
+            if state == "reject":
+                return "reject", None
+            if state == "accept":
+                return "accept", fixed + witness
         status, r = _test_point(V, E, t, stats)
         if status == "reject":
             return status, None
@@ -1320,6 +1533,12 @@ def _gaps(V, E, t, p, stats, probes=True, deep=True, residues=True, options=True
             stats["charge_discarded"] += len(E) - len(sub)
             E = sub
             continue
+        if residues:
+            status, proof = centered_layers(V, E, t, r[2], stats)
+            if status == "reject":
+                return "reject", None
+            if status == "accept":
+                return "accept", fixed + proof
         known = {val(E, r[0]), val(E, r[1])}
         if probes:
             answer, known = _lower(V, E, t, r, p, stats)

@@ -265,6 +265,51 @@ class DecisionTests(unittest.TestCase):
             )
             self.assertNotIn(t, A)
 
+    def test_periods(self):
+        from joint_counts import rings, three, certificate
+
+        box = three(1)
+        self.assertEqual(box.periods, (10, 12, 55))
+        self.assertEqual(box.sizes, (9, 8, 6))
+        for labels in (
+            [[(i - 2,) for _ in range(n)] for i, n in enumerate(box.free)],
+            [[(i * 13 + j,) for j in range(n)] for i, n in enumerate(box.free)],
+        ):
+            certificate(box, labels)
+        q = rings(box.periods, box.sizes, shuffle=7)
+        self.assertEqual((q["n"], len(q["edges"]), q["r"]), (1032, 8160, 258))
+        z = self.trial(q["n"], q["edges"], 258, "no", False)
+        self.assertEqual(z["stats"]["price_bound_cutoff"], 1)
+        for target in (257, 259):
+            w = self.trial(q["n"], q["edges"], target, "yes", False)
+            self.assertEqual(w["stats"]["packed_cycles"], 23)
+            self.assertEqual(w["stats"]["packed_witness"], 1)
+
+    def test_joint_lattice(self):
+        from joint_counts import hadamard, certificate
+
+        box = hadamard(2, 1)
+        for mode in range(3):
+            tags = []
+            for i, n in enumerate(box.free):
+                tags.append(
+                    [(i * (i - 1) + j * (mode > 0), -i + j * j * (mode == 2)) for j in range(n)]
+                )
+            certificate(box, tags)
+
+    def test_signed_projection(self):
+        q = generate("gated")
+        self.assertEqual((q["n"], len(q["edges"]), q["r"]), (174, 490, 43))
+        V = frozenset(range(q["n"]))
+        E = tuple(d._edge(x, y, w, (k,)) for k, (x, y, w) in enumerate(q["edges"]))
+        stats = Counter()
+        self.assertEqual(
+            d.centered_layers(V, E, 43, d.potentials(V, E), stats), ("reject", None)
+        )
+        self.assertEqual((stats["centered_layers"], stats["change_tables"]), (2, 2))
+        for target in (42, 44):
+            self.trial(q["n"], q["edges"], target, "yes", False)
+
     def test_stopping_rule(self):
         # Exercise the fallback even if the polynomial tests would settle
         # this small graph. Disable only the first pass via the test double.

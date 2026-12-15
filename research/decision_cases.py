@@ -328,6 +328,45 @@ def expanded_rows(size=4):
     return 2 * width, edges, t, compact
 
 
+def gated_grid():
+    """Attach a chain of 20 triples to two copies of one grid cell."""
+    from itertools import product
+
+    cells = list(product(range(5), repeat=2)) + [(0, 0)]
+    # One extra row and one extra column join the two copies of cell (0,0).
+    first = 27
+    size = 87
+    exits = [0, 25, 26]
+    layers = [list(range(i, i + 3)) for i in range(first, size, 3)] + [exits]
+    dest = {xy: [j] for j, xy in enumerate(cells)}
+    dest[0, 0] = exits + layers[0]
+    edges = []
+    for i, (x, y) in enumerate(cells):
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            for j in dest[(x + a) % 5, (y + b) % 5]:
+                edges.append((i, size + j, int(a != 0)))
+    edges.extend((26, size + j, 0) for j in dest[0, 0])
+    for k, rows in enumerate(layers[:-1]):
+        for u in rows:
+            for w in (0, 1):
+                edges.extend((u, size + v, w) for v in layers[k + w])
+    return dict(n=2 * size, edges=edges, r=43)
+
+
+def separate_grid():
+    """A five-by-five grid and a separate ring of 19 triples."""
+    from itertools import product
+
+    n = 82
+    edges = []
+    for x, y in product(range(5), repeat=2):
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            edges.append((x * 5 + y, n + ((x + a) % 5) * 5 + (y + b) % 5, int(a != 0)))
+    for i, j, col, c in product(range(19), range(3), range(3), range(2)):
+        edges.append((25 + i * 3 + j, n + 25 + ((i + c) % 19) * 3 + col, c))
+    return dict(n=2 * n, edges=edges, r=41)
+
+
 def binary(weighted):
     n, E, t = weighted[:3]
     size, arcs, shift = lift(n, E)
@@ -336,6 +375,15 @@ def binary(weighted):
 
 def generate(name):
     """All these inputs have independently known answers."""
+    if name == "periods":
+        from joint_counts import three, rings
+
+        box = three(1)
+        return rings(box.periods, box.sizes, shuffle=7)
+    if name == "gated":
+        return gated_grid()
+    if name == "separate":
+        return separate_grid()
     if name == "regular":
         return binary(regular())
     if name == "rows":
@@ -374,6 +422,9 @@ if __name__ == "__main__":
         choices=[
             "rare",
             "regular",
+            "periods",
+            "gated",
+            "separate",
             "rows",
             "grid",
             "stacked",
