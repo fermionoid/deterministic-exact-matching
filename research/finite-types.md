@@ -1,142 +1,144 @@
-# 二分图上仅限制改变量的种数
+# Bipartite Exact Matching with few distinct cycle gains
 
-> **研究草稿 · 待独立复核**　选题来自[许超的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。一般图的 Deterministic Exact Matching 仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-## 结论
+## Result
 
-给定二分图 $G$、整数边权 $w$ 与整数目标 $r$。称两个完美匹配相邻，若对称差恰为一个交替环。令
+Given a bipartite graph $G$, integer edge weights $w$ and an integer target $r$, call perfect matchings adjacent if their symmetric difference is one alternating cycle. Let
 
-$$S(G,w)=\{|w(N)-w(M)|:M,N\text{ 相邻},\ w(N)\ne w(M)\}.$$
+$$S(G,w)=\{|w(N)-w(M)|:M,N\text{ adjacent},\ w(N)\ne w(M)\}.$$
 
-**定理**　对固定 $s$，若 $|S(G,w)|\le s$，则在红蓝边情形可确定性多项式时间判定是否有 $w(M)=r$ 的完美匹配并恢复它。同一结论也适用于二进制整数权，无须事先给出改变量列表。数值大小不限制为常数。
+**Theorem.** For fixed $s$, under the promise $|S(G,w)|\le s$, one can deterministically decide in polynomial time whether a perfect matching of weight $r$ exists and find one if it does. The result covers red and blue edges and arbitrary binary-encoded integer weights. No list of the gains is needed in advance, and the magnitudes need not be bounded.
 
-例如，若仅有两种可能的非零绝对改变量 $a,b$，它们可以互素且同时增长。设 $a=t,b=t+1$，取若干长度分别为 $2t,2t+2$ 的交替红蓝环，目标值集合可含任意多项。这里允许任意二分图，例子只说明参数的区别。
+For instance, the only two magnitudes might be coprime and growing. For $a=t,b=t+1$, take a collection of disjoint cycles of lengths $2t,2t+2$ with alternating red and blue edges. The number of attainable totals can be arbitrarily large. The theorem applies to arbitrary bipartite graphs.
 
-证明分为两部分。我们把 $s$ 种数值转换成有界整数向量，证明它们能用线性边权表示，再应用[向量匹配定理](vector-projection.md)。不主张文献首创。参数 $s$ 无界时没有统一多项式时间保证。
+We convert the magnitudes into bounded integer vectors, prove that these can be represented by linear edge weights, and use the [vector matching theorem](vector-projection.md). No priority claim is made. The polynomial degree can depend on $s$.
 
-## 0. 未知改变量时如何列出候选
+## 0. Finding candidates without a supplied list
 
-先找一个参考匹配 $M_0$。若无匹配则结束。用[整数生成公式 (1)](small-support.md)的取样方法。收缩参考边，保留强连通分量内部的弧。每条弧有两个长度至多 $2n$ 的闭游走，将其分解出的每个简单环从 $M_0$ 单独翻转，记录非零绝对改变量。这里 $n$ 是一侧顶点数。所得集合 $T$ 包含于 $S(G,w)$，所以 $|T|\le s$。
+Find a reference perfect matching $M_0$ or reject if none exists. Use the samples in [the integer generation formula (1)](small-support.md). Contract the reference edges and keep arcs within strongly connected components. Each such arc gives two closed walks of length at most $2n$, where $n$ is the size of each side. Decompose the walks into simple cycles and flip each cycle separately from $M_0$. Collect their nonzero absolute gains in $T$. Then $T\subseteq S(G,w)$ and $|T|\le s$.
 
-任何匹配相对 $M_0$ 的权差都是这些样本增量的整数线性组合，系数绝对值之和至多 $4n^2$。因为每条弧贡献两个闭游走的差，每个游走最多分解成 $2n$ 个简单环，而每个匹配只用 $n$ 条弧。任意两个匹配间的权差因此也有这样的表示，界变为 $8n^2$。这个论证只需要公式 (1) 的路径相消，不需要固定群定理。
+The difference in weight between a matching and $M_0$ is an integer combination of these sampled magnitudes with sum of absolute coefficients at most $4n^2$. Each of at most $n$ arcs contributes the difference of two walks, each decomposed into at most $2n$ cycles. Thus between any two matchings the corresponding bound is $8n^2$. This uses just the path cancellation in (1), independently of the fixed-group theorem.
 
-于是枚举 $[-8n^2,8n^2]^T$ 中所有整数系数，列出得到的正数，再枚举其中至多 $s$ 个元素的所有子集。对固定 $s$，两层枚举都是多项式，数值计算的位长也为多项式。某个子集恰为真实的 $S(G,w)$。若 $T$ 为空，则全部匹配同权。
+Enumerate integer coefficients in $[-8n^2,8n^2]^T$ and list the positive values obtained. Try every subset of at most $s$ listed values. Both enumerations take polynomial time for fixed $s$, with polynomial bit lengths. One subset is exactly $S(G,w)$. If $T$ is empty the weight is constant.
 
-对每个候选运行下文给出列表的算法。只在直接验过目标匹配后才答是。错误候选可能违反承诺，遇到矛盾时跳过，并在证明给出的多项式时间上限处停止该次尝试。也可轮流给每个候选一步，直到各自返回或到达统一上限。真实候选保证不会漏掉解。该结论在 $|S(G,w)|\le s$ 的承诺下成立，不需要识别这个承诺是否成立。
+Run the supplied-list algorithm below on each candidate. Accept only a directly verified witness. A wrong list may violate the promise. Skip it upon contradiction and stop each attempt at the polynomial bound in the proof. Alternatively interleave the attempts until they return or reach a common bound. The true candidate ensures completeness. This algorithm assumes $|S(G,w)|\le s$ without needing to recognize the promise.
 
-## 1. 只保存短的加法关系
+## 1. Preserving short additive relations
 
-设给定的候选集为 $S=\{a_1,\ldots,a_s\}$，包含所有实际改变量的绝对值。先处理无匹配或所有匹配同权的情形。枚举所有满足下式的整数行向量 $z$ 组成矩阵 $A$。
+Suppose the supplied $S=\{a_1,\ldots,a_s\}$ contains every nonzero gain magnitude. Handle graphs with no matching or constant weight first. Make a matrix $A$ of all integer rows $z$ with
 
 $$\|z\|_1\le4,\qquad z\cdot(a_1,\ldots,a_s)=0.$$
 
-取 $A$ 在有理数上的核的一组整数基向量作为矩阵 $B$ 的列。这里指在有理数上张成，清除分母即可。行数和矩阵元素的绝对值都有仅依赖 $s$ 的上界，因 $A$ 只有有限种可能。设第 $j$ 行对应向量 $\phi(a_j)$，扩展为奇函数并令 $\phi(0)=0$。
+Choose as columns of $B$ an integer basis over $\mathbb Q$ of the rational kernel of $A$, clearing denominators as needed. Both the number of rows and the magnitudes of the entries are bounded in terms of $s$, since only finitely many matrices $A$ are possible. Define $\phi(a_j)$ as row $j$ of $B$, extend by oddness and set $\phi(0)=0$.
 
-所构造的 $\phi$ 保留任何至多四项的带符号零和关系。并且存在有理向量 $\lambda$ 使
+The map preserves every signed zero-sum relation of at most four terms. There is a rational vector $\lambda$ with
 
 $$\lambda\cdot\phi(t)=t\quad (t\in S\cup(-S)\cup\{0\}),$$
 
-因为列向量 $(a_1,\ldots,a_s)^\top$ 在 $A$ 的核内。
+because $(a_1,\ldots,a_s)^\top$ belongs to the kernel of $A$.
 
-## 2. 先定义匹配上的向量函数
+## 2. Integrating gains on perfect matchings
 
-把每条定向相邻边 $M\to N$ 赋值 $\phi(w(N)-w(M))$。这些值可以沿路径累加，结果只依赖端点。以下说明原因。
+Label each oriented adjacency $M\to N$ by $\phi(w(N)-w(M))$. The sum along a path depends only on its endpoints.
 
-完美匹配多面体的顶点就是匹配的 $0/1$ 关联向量。两顶点相邻恰当且仅当对称差为一个环。若有多个环，可独立交换得到其他两顶点，且中点不变。若只有一个环，把二者并集外的坐标固定为零就只剩这两个顶点。任意二维面至多有四个顶点，因为可选两个坐标在其仿射包上给出单射，而每个坐标只有两种取值。因此每个二维面边界上的向量和为零。
+The vertices of the perfect matching polytope are the 0/1 incidence vectors of perfect matchings. Two are adjacent exactly when their symmetric difference is one cycle. Multiple cycles allow independent exchanges producing a different pair with the same midpoint. With only one cycle, setting the coordinates outside the union to zero leaves exactly the two vertices. A two-dimensional face has at most four vertices, since some two coordinate projections together are injective on its affine hull and each coordinate takes only two values at the vertices. The short-relation condition therefore makes every two-dimensional boundary sum zero.
 
-多面体图上的环由二维面边界生成。一个直接的说明是，按一般位置的线性目标给顶点排序，在任意闭游走上消去最高的顶点 $u$。在 $u$ 的顶点图形中，下降边所对应的顶点诱导连通子图，因为这些点被超平面严格截出，且都能沿下降路径到达同一最小点。这里可先用足够小的超平面截取顶点图形，再微扰排序以消除并列。于是经过 $u$ 的两条下降边可以经由一串二维面相连，每个面在 $u$ 处的两条边都下降，故面上其余顶点都低于 $u$。把经过 $u$ 的一段换成这些面上绕开 $u$ 的边界即可，原路折返可直接消去。重复消去最高点得到结论。
+Here is a direct reason these face boundaries generate the cycles of the polytope graph. Order the vertices by a generic linear objective and eliminate a highest vertex $u$ from a closed walk. In the vertex figure at $u$, the vertices corresponding to downward edges induce a connected subgraph. A strict half-space selects them and each has a decreasing path to a common minimum. One can cut the vertex figure with a sufficiently close hyperplane, then perturb the order to remove ties. Thus the two downward edges through $u$ are joined by a sequence of two-dimensional faces. Both edges incident to $u$ in each of these faces descend, so every other vertex of that face lies below $u$. Replace the passage through $u$ by the boundary walks avoiding it, canceling backtracks. Repeated elimination proves the assertion.
 
-取参考匹配 $M_0$，从它出发积分，得到 $f(M_0)=0$ 的函数 $f$，并且
+Integrate from $M_0$ to get $f(M_0)=0$ and
 
 $$\lambda\cdot f(M)=w(M)-w(M_0).$$
 
-从 $M_0$ 到任何 $M$ 只需逐一翻转对称差中的环，因此可直接计算 $f(M)$。
+Compute $f(M)$ by flipping the cycles of $M_0\triangle M$ one at a time.
 
-## 3. 关键引理：在二分图上，$f$ 是边权之和
+## 3. An affine representation on bipartite graphs
 
-更一般地，假如一个函数 $f$ 在任意相邻匹配之差上满足
+**Lemma.** Suppose a function $f$ satisfies
 
-$$f(N)-f(M)=\phi(w(N)-w(M)),$$
+$$f(N)-f(M)=\phi(w(N)-w(M))$$
 
-且 $\phi$ 满足第一节的短关系条件，则 $f$ 在完美匹配的关联向量上是仿射函数。逐坐标证明即可。下文用边数归纳，允许平行边。非空图上常数可以平摊给每条匹配边。
+on adjacent matchings and $\phi$ satisfies Section 1. Then $f$ is affine in the perfect matching incidence vectors of a bipartite graph. We prove this one coordinate at a time by induction on the number of edges, allowing parallel edges. With a positive matching size, an additive constant can be distributed evenly among the matched edges.
 
-### 3.1 化简
+### 3.1 Reductions
 
-未被任何匹配使用的边可以删除。不连通图中可以固定其他分量，逐分量应用归纳。一个分量内的每步增量不依赖其他分量，故所得函数相加只差一个常数。平行边也可先只留一条代表边，换用另一条时增加的值由该二环固定，直接计入边权即可。
+Delete edges used by no perfect matching. For a disconnected graph, fix the other components and apply induction to each component. The gain of each local step is independent of the other components, so the local functions add up to $f$ up to a constant. For parallel edges retain a representative. Switching to another copy has a fixed increment from that two-edge cycle, which can be assigned directly to the copy.
 
-余下考虑连通简单二分图，每条边都在某个完美匹配中。两侧记为 $U,V$，各 $n$ 点。对任意非空真子集 $X\subset U$，有 $|N(X)|\ge |X|+1$，否则等号会使 $U\setminus X$ 到 $N(X)$ 的边永远无法使用，违反连通性。反过来，这个严格 Hall 条件保证图连通且每条边都能扩展成完美匹配，删去该边两端后用 Hall 定理即可。
+We may now assume the graph is connected, simple and bipartite, with every edge in a perfect matching. Let the two sides be $U,V$, of size $n$ each. Every nonempty proper $X\subset U$ satisfies $|N(X)|\ge |X|+1$. Equality in ordinary Hall would make every edge from $U\setminus X$ to $N(X)$ unusable, contradicting connectivity. Conversely, for $n\ge2$ the strict Hall condition implies connectivity and extendibility of every edge, by deleting its endpoints and applying Hall's theorem.
 
-### 3.2 存在非平凡紧割时
+### 3.2 A nontrivial tight cut
 
-若有 $1\le |X|\le n-2$ 满足 $|N(X)|=|X|+1$，令 $T=N(X)$。每个完美匹配恰用一条 $U\setminus X$ 与 $T$ 之间的边。把 $X\cup T$ 及其补集分别收缩成一点得到两个更小的二分图，保留各条割边的身份。原匹配等价于两个小图的匹配 $M_1,M_2$，它们选中相同的割边 $e$。
+If some $1\le |X|\le n-2$ satisfies $|N(X)|=|X|+1$, put $T=N(X)$. Every perfect matching uses exactly one edge between $U\setminus X$ and $T$. Contract $X\cup T$ and its complement in turn to obtain two smaller bipartite graphs. Retain the identities of cut edges. A perfect matching corresponds to a pair of matchings $M_1,M_2$ choosing the same cut edge $e$.
 
-对每一侧 $i$，在必须用 $e$ 的条件下选一个代表匹配 $L_i(e)$。所有 $e$ 共用同一个能打破全部并列的辅助线性目标，并各自最小化。对 $e\ne e'$，$L_i(e)$ 和 $L_i(e')$ 的对称差只有经过收缩点的那个环，否则可在不经过收缩点的环上改进较差的一方。
+On side $i$, choose a representative $L_i(e)$ among matchings required to use $e$. Minimize the same generic tie-breaking linear objective for every $e$. For distinct $e,e'$, the symmetric difference of $L_i(e),L_i(e')$ has just the cycle through the contracted vertex. Any other cycle would allow an improvement for one of these two constrained optima.
 
-因此把小图中任一匹配与另一侧对应的代表配合，会把相邻匹配映到原图的相邻匹配。割边相同时另一侧不变。割边不同时两侧的环沿割边拼成一个环。原权值在此映射下仍是小图的线性权值，只须把代表内除割边以外的权值之和计入相应割边。归纳可用于这两个限制函数。又有
+Pairing a matching on either side with the appropriate representative on the other side thus preserves adjacency. If the cut edge stays the same, the other side is unchanged. Otherwise the two cycles splice at the cut edges to form a single cycle. The original weight remains linear in the smaller graph. Add the weight of the other representative, excluding its cut edge, to the chosen cut edge. Induction applies to both restricted functions. We also have
 
 $$f(M_1,M_2)=f(M_1,L_2(e))+f(L_1(e),M_2)-f(L_1(e),L_2(e)).$$
 
-此式来自固定割边后每侧增量与另一侧无关。最后一项只依赖割边，可并入割边权值。引理在这一情形成立。
+For fixed $e$, the changes on one side do not depend on the other side. The last term depends only on $e$ and can be absorbed into its edge weight. This proves the lemma in this case.
 
-### 3.3 余下的二分 brace
+### 3.3 The remaining bipartite brace
 
-现在对 $1\le |X|\le n-2$ 均有 $|N(X)|\ge |X|+2$。这也保证任何两条不相交的边可同时扩展成完美匹配，删去四个端点后用 Hall 定理。对 $n\ge3$，两侧最小度都至少为 3。列侧的同一扩张条件可由取补集得到。
+We now have $|N(X)|\ge |X|+2$ for $1\le |X|\le n-2$. In particular any two disjoint edges extend together to a perfect matching, by deleting their four endpoints and applying Hall's theorem. For $n\ge3$ both sides have minimum degree at least three. The corresponding expansion on the column side follows by taking complements.
 
-$n\le2$ 时结论直接成立。$n=3$ 时图为 $K_{3,3}$。六个匹配两两相邻，三偶排列与三奇排列的关联向量之和相等，这是唯一独立的仿射关系，因为多面体维数为 $9-6+1=4$。将三偶与三奇任意配对，三项权差之和为零，故相应的三项 $f$ 差之和也为零。于是 $f$ 可仿射表示。
+For $n\le2$ the statement is immediate. For $n=3$ the graph is $K_{3,3}$. The six matchings are pairwise adjacent. The three even permutations and the three odd ones have equal sums of incidence vectors. This is the only independent affine relation since the polytope dimension is $9-6+1=4$. Pair even permutations with odd ones in any order. Their three weight differences sum to zero, so the three corresponding $f$-differences do too. Hence $f$ is affine.
 
-设 $n\ge4$。记多面体为 $P$，$P_e$ 为不使用边 $e$ 的面。对任何保有严格 Hall 条件的删边子图，其完美匹配多面体维数为
+Let $n\ge4$. Write $P$ for the polytope and $P_e$ for its face avoiding edge $e$. In every spanning edge-deletion subgraph retaining strict Hall the dimension is
 
-$$\text{剩余边数}-2n+1.$$
+$$\text{number of remaining edges}-2n+1.$$
 
-这是因为每条边都可使用，所有匹配的平均点逐坐标为正，仿射包仅受秩为 $2n-1$ 的度方程限制。这里使用二分图匹配多面体由度方程和非负性描述的标准事实。
+Indeed every edge is usable, so the average of all perfect matchings is coordinatewise positive. The degree equations have rank $2n-1$ and determine the affine hull, using the bipartite polytope description by those equations and nonnegativity.
 
-删除任意一条边仍满足严格 Hall 条件。大小至多 $n-2$ 的行集有两个单位的原始余量，大小 $n-1$ 的行集由列的最小度保证。因此 $P_e$ 是一个余维一的面。固定 $e$，用归纳把 $f$ 在 $P_e$ 上的仿射表示延拓到整个空间，减去该表示，得 $g$，它在 $P_e$ 上恒为零。
+Deleting any one edge preserves strict Hall. Sets of at most $n-2$ rows originally had two units of slack, and sets of $n-1$ rows still see all columns by the column degree bound. Thus $P_e$ is a facet. Fix $e$. Extend the affine representation of $f$ on $P_e$ from induction to the whole space and subtract it, leaving $g$ zero on $P_e$.
 
-称另一条边 $p$ 合适，若删去 $e,p$ 后仍满足严格 Hall 条件。此时 $P_e\cap P_p$ 在 $P_p$ 内余维一。归纳保证 $g$ 在 $P_p$ 上是仿射的，又在该交面上消失，故在 $P_p$ 上必有
+Call another edge $p$ suitable if deleting $e,p$ preserves strict Hall. Then $P_e\cap P_p$ has codimension one in $P_p$. On $P_p$, the function $g$ is affine by induction and vanishes on the intersection, hence
 
 $$g(x)=c_p x_e.$$
 
-所以只需说明所有使用 $e$ 的匹配有同一个 $g$ 值。
+It remains to prove that $g$ has the same value at all matchings using $e$.
 
-**有度至少 4 的顶点。** 可把它放在行侧，并从该点选两条边 $e,p$。此时 $p$ 合适。只含这个点的行集删边后仍至少有两个邻点，更大且大小至多 $n-2$ 的行集去掉这个点后仍有至少 $|X|+1$ 个邻点。大小 $n-1$ 的行集仍能看到所有列。使用 $e$ 的匹配全都避开 $p$，结论成立。
+**A vertex of degree at least four.** Put this vertex on the row side and choose two incident edges $e,p$. Then $p$ is suitable. The singleton row retains two neighbors. For larger row sets of size at most $n-2$ containing this row, remove it and use two units of expansion on the remainder to get at least $|X|+1$ neighbors. Sets of $n-1$ rows still see every column. Every matching using $e$ avoids $p$, as required.
 
-**所有顶点的度均为 3。** 任取 $e=uv$，$u\in U,v\in V$，在 $U$ 选一个不与 $v$ 相邻的点 $a$。断言 $a$ 的三条边中至少两条合适。
+**Every degree is three.** Take $e=uv$ with $u\in U,v\in V$. Choose a row $a$ nonadjacent to $v$. At least two edges incident to $a$ are suitable.
 
-反设有两条不同的不合适边 $p_1,p_2$。删去 $e,p_i$ 后，必有行集 $X_i$ 的邻域 $T_i$ 满足 $|T_i|=|X_i|$。理由是两条边不相交，大小 $n-1$ 的行集仍有全部邻点，所以只能是大小至多 $n-2$ 的行集恰好损失两个邻点。这迫使 $u,a\in X_i$，且 $v\notin T_i$。
+Suppose instead that $p_1,p_2$ are distinct unsuitable edges at $a$. In the graph deleting $e,p_i$, some row set $X_i$ has neighborhood $T_i$ of size $|X_i|$. Indeed, the two deleted edges are disjoint, so any $n-1$ rows still see all columns. A smaller set can fail strict Hall only by losing exactly two neighbors. This forces $u,a\in X_i$ and $v\notin T_i$.
 
-在只删去 $e$ 的图中，$X_1\cup X_2$ 的邻点均在 $T_1\cup T_2$ 内，因为被其中一次删除的 $p_i$ 在另一次仍保留，且 $a$ 属于两个行集。这个并集不是全体行，否则 $v$ 也会被看到。由严格 Hall 条件和容斥可得
+In the graph deleting only $e$, every neighbor of $X_1\cup X_2$ is in $T_1\cup T_2$. Each $p_i$ survives the other deletion, and $a$ is in both sets. Their union is proper, since otherwise $v$ would be seen. Strict Hall and inclusion-exclusion give
 
 $$|T_1\cap T_2|\le |X_1\cap X_2|-1.$$
 
-若 $X_1\cap X_2$ 除 $u,a$ 外还有点，将 $u,a$ 去掉后在原图应用两个单位的扩张条件，得到至少 $|X_1\cap X_2|$ 个公共邻点，矛盾。若交集恰为 $\{u,a\}$，则 $u$ 除 $v$ 外的两个邻点都在 $T_1\cap T_2$ 中，仍矛盾。断言得证。
+If the intersection of the row sets contains a vertex besides $u,a$, remove these two and apply two units of expansion in the original graph. This gives at least $|X_1\cap X_2|$ common neighbors, a contradiction. If the intersection is exactly $\{u,a\}$, the two neighbors of $u$ other than $v$ are both in $T_1\cap T_2$, again a contradiction.
 
-选 $a$ 处两条合适边 $p,q$，第三条记为 $t$。边 $e,t$ 不相交，可共同扩展为匹配。这一匹配同时避开 $p,q$，所以 $c_p=c_q$。每个使用 $e$ 的匹配至少避开 $p,q$ 中一条，故 $g=c_p x_e$ 在全部匹配上成立。引理得证。
+Take two suitable edges $p,q$ at $a$ and write $t$ for the third. The disjoint edges $e,t$ extend together. This matching avoids both $p,q$, so $c_p=c_q$. Every matching using $e$ avoids at least one of $p,q$. Hence $g=c_p x_e$ on all matchings, completing the proof.
 
-## 4. 如何实际得到边权
+## 4. Computing the edge weights
 
-上述引理只用于保证线性方程有解。算法无须实现紧割分解。先用二分图最优匹配算法求出匹配关联向量的一个线性基。若已有若干个向量，取其正交补的一组基。对每个正交方向分别求最大、最小权匹配。只要出现非零值，就找到一个线性无关的新向量。所有方向的极值都为零时即已张成全部匹配。基的规模至多为边数。
+The lemma guarantees solvability of a linear system. The algorithm does not need the tight-cut decomposition. Compute a linear basis of perfect matching incidence vectors by bipartite matching optimization. Given a partial basis, take a basis of its orthogonal complement. Minimize and maximize in each such direction. A nonzero value yields a new independent vector. If all extrema vanish, the current basis spans every matching vector. Its size is at most the number of edges.
 
-对每个基匹配，用第二节逐环累加求出 $f$。解有理线性方程得到各坐标的边权，由第三节可知这些权值在全部匹配上都正确。二分图匹配关联向量为 $0/1$，线性代数可用多项式位数进行。
+Compute $f$ on these basis matchings by Section 2. Solve rational linear systems for the edge weights in each coordinate. Section 3 guarantees correctness on every matching. The incidence vectors are binary, so polynomial bit length suffices.
 
-设 $D$ 为 $\phi$ 向量坐标绝对值上界。每个 $f(M)$ 坐标都在 $[-nD,nD]$ 内，因至多翻转 $n$ 个环。逐个枚举满足 $\lambda\cdot b=r-w(M_0)$ 的盒中整数向量 $b$，调用[向量匹配算法](vector-projection.md)。维数与 $D$ 都只依赖 $s$。
+Let $D$ bound the coordinate magnitudes of $\phi$. Each coordinate of $f(M)$ lies in $[-nD,nD]$, because at most $n$ cycles need flipping. Enumerate all integer vectors $b$ in that box with $\lambda\cdot b=r-w(M_0)$ and invoke the [vector matching algorithm](vector-projection.md). The dimension and $D$ depend only on $s$.
 
-若为红蓝边而只知道种数上界 $s$，可枚举 $\{1,\ldots,n\}$ 中大小至多 $s$ 的候选集。错误候选可能不满足前述保证。每次试验均限制在该候选对应的固定搜索深度、固定方向集和有限向量盒内。遇到未定义的改变量、不相容的方程或插值失败就放弃该试验。任何输出都要直接核查原图匹配及其原始权值。这样不会误报，且至少一个正确候选保证不会漏报。
+For red and blue edges with only the bound $s$ supplied, one can directly enumerate subsets of $\{1,\ldots,n\}$ of size at most $s$. Keep each attempt within the specified search depth, finite direction set and vector box. Abandon a trial on an undefined gain, inconsistent equations or failed interpolation. Verify the matching and original weight of every reported solution. Thus wrong lists cannot create a false positive, and one correct list ensures completeness.
 
-## 5. 距离原问题还有多远
+## 5. Limit of the parameter
 
-关键限制是改变量的种数。完全二分图上若对角线蓝、其余红，从对角匹配翻转一个长度为 $2j$ 的环就能得到每个 $j=2,\ldots,n$，种数无界。[后续证明](solid.md)将第三节的仿射表示推广到 Birkhoff–von Neumann 图，只用三项加法关系，并给出适用于任意阿贝尔群的整数关系证明。一般图仍需绕开下述障碍。
+In a complete bipartite graph with a blue diagonal and all other edges red, flipping a length-$2j$ cycle from the diagonal matching realizes gain $j$ for each $j=2,\ldots,n$. The number of gains can therefore grow. A [subsequent proof](solid.md) extends the affine representation of Section 3 to Birkhoff–von Neumann graphs using only three-term additive relations and proves the integer relation statement for arbitrary abelian groups. General graphs present a further obstruction.
 
-## 6. 有限复核
+## 6. Finite checks
 
-运行 `python3 verify_lift.py`。对图的每个完美匹配 $M_i$ 记关联向量为 $m_i$。若两组各不超过两个有向相邻差 $m_j-m_i$ 的和相等，则 $f_j-f_i$ 的对应和也必须相等。收集这些线性约束为矩阵 $C$。以 $(1,m_i)$ 为行的矩阵 $A$ 显然满足 $CA=0$。程序用素数域消元取得两者在有理数域上秩的下界。若两个下界之和等于匹配个数，则 $\ker C=\operatorname{im}A$ 在有理数域上成立。这一复核同时覆盖每个给定图的所有边权选择。
+Run `python3 verify_lift.py`. Let $m_i$ be the incidence vector of matching $M_i$. If two sums of at most two directed adjacency differences $m_j-m_i$ each agree, the corresponding sums of $f_j-f_i$ must agree. Collect these constraints in $C$. The matrix $A$ with rows $(1,m_i)$ satisfies $CA=0$. Elimination over prime fields gives lower bounds on both rational ranks. If they sum to the number of matchings, then $\ker C=\operatorname{im}A$ over the rationals. This checks all edge-weight choices at once for each tested graph.
 
-检查覆盖 $K_{4,4}$ 的全部 65,536 个生成子图和 $K_6$ 的全部 32,768 个生成子图，分别有 7,444 和 3,264 种不同的匹配族。全部通过。后一项仅为一般图方向的有限证据。
+The check passed for all 65,536 spanning subgraphs of $K_{4,4}$ and all 32,768 spanning subgraphs of $K_6$, with 7,444 and 3,264 distinct matching families respectively. The latter is finite evidence only.
 
-## 7. 为什么四项关系不能照搬到一般图
+## 7. Why four-term relations do not suffice in general graphs
 
-进一步搜索找到了一个 **12 点红蓝图反例**。它精确地排除了第三节引理不加修改的一般图版本。
+A **12-vertex red and blue counterexample** rules out the direct extension of Section 3.
 
-在 Petersen 图的外五边形上把顶点 0 展开成三角形，三个原邻点各接到一个不同的新点。下表按从 0 开始的边号列出全部边。将编号 $1,3,4,5,14,15$ 的边染红，其余染蓝。
+Replace vertex 0 of the outer pentagon of the Petersen graph by a triangle, attaching the three old neighbors to distinct triangle vertices. The following list uses zero-based edge indices. Color $1,3,4,5,14,15$ red and all other edges blue.
 
 ```text
 0  (1,2)     1  (2,3)     2  (3,4)     3  (0,1)     4  (4,10)    5  (11,5)
@@ -144,7 +146,7 @@ $$|T_1\cap T_2|\le |X_1\cap X_2|-1.$$
 12 (4,9)    13  (5,7)    14  (6,8)    15  (7,9)    16  (8,5)    17  (9,6)
 ```
 
-按边号写出八个匹配，记为 $M_0,\ldots,M_7$。
+Here are the eight perfect matchings $M_0,\ldots,M_7$ in edge indices.
 
 ```text
  1  3  4  5 14 15
@@ -157,14 +159,12 @@ $$|T_1\cap T_2|\le |X_1\cap X_2|-1.$$
  1  4  7  9 15 16
 ```
 
-权值依次为 $(6,3,1,3,3,1,1,3)$，任意两匹配都相邻。令 $\phi(2)=0$、$\phi(3)=\phi(5)=1$，作奇延拓。它保留所有至多四项的加法关系，但不保留五项关系 $3+3=2+2+2$。函数 $f(M_i)=[i=0]$ 的每个增量都等于 $\phi$ 作用于原权差的结果。
+Their weights are $(6,3,1,3,3,1,1,3)$ and every pair is adjacent. Set $\phi(2)=0$, $\phi(3)=\phi(5)=1$ and extend by oddness. This preserves all signed relations of at most four terms but misses $3+3=2+2+2$. Every increment of $f(M_i)=[i=0]$ is $\phi$ of the original weight difference.
 
-然而，写 $m_i$ 为关联向量，直接逐边相加即有
+Yet direct coordinatewise addition gives
 
 $$m_1+2m_3+m_4+m_7=2m_0+m_2+m_5+m_6.$$
 
-若 $f$ 是仿射函数，左右两边相应的 $f$ 值之和应该相同，实际分别为 0 和 2。程序 `verify_lift.py` 同时检验这些断言。
+An affine $f$ would have equal sums on both sides. The actual sums are 0 and 2. The script `verify_lift.py` checks these assertions too.
 
-这个反例只能排除四项关系已经足够的推断。它本身满足有界改变量定理，因而绝不是原判定问题的否定答案。
-
-后续的[任意次数构造](unbounded.md)把障碍推广到任何固定长度的关系。即使只有三种非零绝对改变量，固定维、单步有界的整数向量仿射编码也可能不存在。
+This refutes the sufficiency of four-term relations. The example itself satisfies the bounded-change theorem. A [later construction of unbounded degree](unbounded.md) extends the obstruction to every fixed relation length. Even with only three nonzero absolute gains, an affine encoding by fixed-dimensional integer vectors with bounded single-step changes may fail to exist.

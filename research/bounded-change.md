@@ -1,64 +1,69 @@
-# 交替环改变量有界时的确定性算法
+# Deterministic Exact Matching with bounded alternating-cycle gains
 
-> **研究草稿 · 待独立复核**　选题来自[许超的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。一般图的 Deterministic Exact Matching 仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-## 结论及适用范围
+[Search algorithm](cycle_step.py) · [Tests](test_cycle_step.py)
 
-记 $w(M)=|M\cap R|$，$a,b$ 分别为最小、最大红边数。完美匹配 $M,N$ 的对称差分成若干顶点不交的交替环。翻转其中一个环 $C$ 对 $M$ 的改变量为
+## Claim and scope
+
+Let $w(M)=|M\cap R|$, and let $a,b$ be the minimum and maximum red counts. The symmetric difference of two perfect matchings $M,N$ splits into vertex-disjoint alternating cycles. Flipping one cycle $C$ changes the count in $M$ by
 
 $$g_C=w(N\cap C)-w(M\cap C).$$
 
-**命题 1**　若存在固定常数 $D$，使每个这样的环都满足 $|g_C|\le D$，则在一般图上可以确定性多项式时间判定任意目标 $r$ 并恢复匹配。环长、图的独立数和可达红边数的种数都可以无界。
+**Proposition 1.** If a fixed constant $D$ bounds $|g_C|$ for every such cycle, there is a deterministic polynomial-time algorithm on general graphs to decide any target $r$ and recover a witness. Cycle lengths, the independence number and the number of distinct attainable counts may all be unbounded.
 
-第一种证明只要所用的最小、最大匹配各自与任何匹配比较时满足上界。第二种证明给出不同的复杂度界，要求任意两匹配满足上界。两者都是带条件的算法。取整个图的平凡上界 $D=|V|/2$ 不能推出统一多项式时间。这里不主张文献首创。
+The first proof only needs the bound when comparing the chosen minimum and maximum matchings to any other matching. The second gives a different complexity bound and assumes it for all pairs. Substituting the trivial $D=|V|/2$ does not give a uniform polynomial-time result. No priority claim is made.
 
-## 已有工具与近端点搜索
+## Searching near an extremum
 
-使用 [El Maalouly、Haslebacher、Taubner、Wulf，ESA 2025，定理 9、10](https://arxiv.org/pdf/2506.22619#page=8)。按不同的权值从小到大排序，第 $\ell$ 个值可通过枚举至多 $2(\ell-1)$ 条必选边并求最小权完美匹配取得。二分图只需 $\ell-1$ 条。最大端对权值取负即可。
+We use [El Maalouly, Haslebacher, Taubner and Wulf, ESA 2025, Theorems 9–10](https://arxiv.org/pdf/2506.22619#page=8). The $\ell$-th smallest **distinct** weight can be reached by requiring at most $2(\ell-1)$ edges and then minimizing over completions. In bipartite graphs $\ell-1$ edges suffice. Negate weights to start at the maximum.
 
-因此，对任一 $u\in[a,a+h]$，只要它可达，固定至多 $2h$ 条边后，某个最小权匹配就会取值 $u$。这用到了权值为整数。实现时可以只沿下界严格上升的分支递归。若目标匹配还不是最优的，完美匹配多面体的最优面必有一个紧约束被它违反。要么它用了某条所有最优解都不用的边，要么它有至少三条边越过某个所有最优解只越过一次的奇割。前者强制一条，后者强制其中两条即可提高下界。该论证同样适用于已固定若干边后删去其端点的余图。
+For integers $u\in[a,a+h]$, any attainable $u$ is the minimum after requiring at most $2h$ edges. One can recurse only on branches that strictly raise the lower bound. If a target matching is not optimal, it violates a constraint tight on the optimal face of the perfect matching polytope. Either it uses an edge absent from every optimum, or it crosses some odd cut at least three times while every optimum crosses it once. Require that edge in the first case or any two of those crossing edges in the second. This raises the minimum. The argument applies again after removing the endpoints of required edges.
 
-## 证明一　沿同一余数向两端移动
+## Proof 1. Moving in one residue class
 
-更一般地，设所有非零改变量的绝对值都属于给定有限集 $S\subset\mathbb Z_{>0}$。取 $L=\operatorname{lcm}(S)$，以及
+More generally, suppose all nonzero gain magnitudes lie in a given finite set $S\subset\mathbb Z_{>0}$. For nonempty $S$ take $L=\operatorname{lcm}(S)$ and
 
 $$H=\sum_{d\in S}(L-d).$$
 
-若一组来自 $S$ 的数的总和大于 $H$，必有某个 $d$ 出现至少 $L/d$ 次，否则逐项求和就会矛盾。这些相等的数之和正好是 $L$。下文可换用任何保证总和超过 $H$ 就能抽出和为 $L$ 的子集的更小上界。
+In a multiset from $S$ of total greater than $H$, some $d$ occurs at least $L/d$ times. Otherwise the total is at most $\sum_{d\in S}(L/d-1)d=H$. The indicated equal terms sum to $L$. Any smaller threshold guaranteeing a subset with sum $L$ also works below.
 
-给定任意匹配 $M$，权值为 $x$。与最小匹配比较时，所有环都是减量或零，否则从最小匹配反向翻转某个环能进一步改进。与最大匹配比较时同理。由于不同环可以独立翻转，得到两条可构造的蕴含
+Let $M$ have weight $x$. In going from $M$ to a minimum matching, every cycle gain is nonpositive. A positive gain would improve the minimum by the reverse flip. The signs reverse when going to a maximum. Since the cycles can be flipped separately, we have constructive implications
 
-$$x-a>H\implies x-L\text{ 可达},\qquad b-x>H\implies x+L\text{ 可达}.$$
+$$x-a>H\implies x-L\text{ is attainable},\qquad b-x>H\implies x+L\text{ is attainable}.$$
 
-只需处理 $a\le r\le b$。若 $b-r\le H$，直接从最大端搜索。否则，在 $[a,\min(a+H,r)]$ 搜索任意可达值 $y\equiv r\pmod L$。如果 $r$ 可达，从它反复向下移动 $L$ 可证明这样的 $y$ 必存在。反过来，从找到的匹配反复向上移动 $L$，每次都与**原来的最大匹配**重新作对称差。只要当前值小于 $r$，距最大端就超过 $H$，所以一定能到达 $r$。这里无须拿回假想目标解下降时走过的同一批环。
+Reject targets outside $[a,b]$. If $b-r\le H$, search directly from the maximum. Otherwise search $[a,\min(a+H,r)]$ for any attainable $y\equiv r\pmod L$. If $r$ is attainable, repeatedly stepping down by $L$ proves such a $y$ exists. Conversely, from a witness at $y$ repeatedly step up by $L$, recomputing the symmetric difference with the **original maximum matching** each time. Whenever the current value is below $r$, its distance from the top is greater than $H$. The process reaches $r$ without needing to retrace a hypothetical descent.
 
-取 $S=\{1,\ldots,D\}$ 即证命题 1。若 $S$ 为空，所有匹配同权。$D=1$ 时整个区间都能达到。$D=2$ 时 $L=2,H=1$，只需在端点附近搜索距离至多 1 的值。事实上每种出现的奇偶性在 $[a,b]$ 中都无缺口。
+Taking $S=\{1,\ldots,D\}$ proves Proposition 1. If $S$ is empty all matchings have the same weight. For $D=1$ the whole interval is attainable. For $D=2$ we get $L=2,H=1$, so it suffices to search within one step of the ends. Each parity that occurs fills its entire part of $[a,b]$.
 
-**实例。** 取任意多条互不相交的偶环，各环可以任意长，两种交替选法的红边数相差 2。最小、最大值之间只有隔一个数取一个数的解，不能只检查区间。上述方法允许一般非二分图，条件只约束改变量。
+**Example.** Take disjoint even cycles of arbitrary lengths, each with a difference of two red edges between the two alternating choices. Only every other count in the interval occurs. The method also applies to nonbipartite graphs under the same gain bound.
 
-## 证明二　从两端取不同模数，降低参数代价
+## Proof 2. Different moduli at the two ends
 
-以下取 $D\ge2$。选择正整数 $p,q$，使得每个 $1\le d\le D$ 至少整除 $p,q$ 之一。定义
+Suppose $D\ge2$. Choose positive integers $p,q$ so that each $1\le d\le D$ divides at least one of them. Set
 
 $$B=\max\left\{ D(D-1),\ \left\lfloor\frac{(D-2)D(D+1)}{4}\right\rfloor+1\right\}.$$
 
-若 $r-a<(p-1)D+B$，直接在最小端求目标。若 $b-r<(q-1)D+B$，在最大端求目标。否则分别寻找匹配 $Y,Z$ 满足
+If $r-a<(p-1)D+B$, search directly from the minimum. If $b-r<(q-1)D+B$, search from the maximum. In the remaining case seek matchings $Y,Z$ with
 
 $$y=w(Y)\le a+(p-1)D,\quad y\equiv r\pmod p,$$
+
 $$z=w(Z)\ge b-(q-1)D,\quad z\equiv r\pmod q.$$
 
-**必要性。** 若有目标解，从最小匹配到此解的正增量中，选择一个子集，使总和与 $r-a$ 模 $p$ 同余且项数最少。它至多有 $p-1$ 项，否则前缀和中有两个模 $p$ 相同，能删除中间一段。翻转该子集就给出 $Y$ 的存在性。$Z$ 对称。
+**Necessity.** Given a target witness, among positive gains from a minimum to that witness choose a subset of fewest terms whose sum is $r-a$ modulo $p$. It has at most $p-1$ terms, since otherwise two prefix sums agree modulo $p$ and the intervening block can be removed. Flipping the selected cycles gives $Y$. The argument for $Z$ is symmetric.
 
-**充分性。** 取任意满足以上条件的 $Y,Z$，完全不要求它们来自同一目标解。只看 $Y$ 变到 $Z$ 的正增量，多重集记为 $P$，总和 $T\ge z-y\ge2B$。负增量全部暂时不用。至少一个 $d$ 出现了 $D-1$ 次或更多，否则 $T\le(D-2)D(D+1)/2<2B$。
+**Sufficiency.** Use any such $Y,Z$, even if obtained independently. Let $P$ be the multiset of positive cycle gains from $Y$ to $Z$, of total $T\ge z-y\ge2B$. Ignore negative gains for now. Some $d$ occurs at least $D-1$ times, since otherwise $T\le(D-2)D(D+1)/2<2B$.
 
-把所有 $d$ 留作单独一组。在其余数里，只要还剩至少 $d$ 项，就用前缀和模 $d$ 抽取一批至多 $d$ 项、总和为 $d$ 的正倍数的数。最后残留总和至多 $(d-1)D\le B$。以 $d$ 为单位，单独留下的数能组成从 0 到至少 $D-1$ 的每个整数，每批的大小都在 1 到 $D$ 之间。因此逐批加入后可达区间没有缺口，原单位下 $[0,T-B]$ 内的每个 $d$ 的倍数都能组成。
+Reserve all copies of $d$. While at least $d$ other terms remain, use prefix sums modulo $d$ to remove a group of at most $d$ terms with sum a positive multiple of $d$. The unused remainder has total at most $(d-1)D\le B$. In units of $d$, the reserved copies realize every integer from zero through at least $D-1$. Each group has value between 1 and $D$ in those units. Adjoining them one at a time keeps the interval gapless. In original units, every multiple of $d$ in $[0,T-B]$ can be formed.
 
-若 $d\mid p$，则 $r-y$ 是这样的倍数，因为 $z-r\ge B$。从 $Y$ 翻转相应的环即得解。若 $d\mid q$，同理由 $Z$ 反向翻转总量为 $z-r$ 的那些环。普通子集和动态规划也能直接找出要翻转的环。
+If $d\mid p$, the quantity $r-y$ is such a multiple because $z-r\ge B$. Flip the corresponding cycles from $Y$. If $d\mid q$, reverse cycles totaling $z-r$ from $Z$, using $r-y\ge B$. Ordinary subset-sum dynamic programming also recovers the chosen cycles.
 
-两端搜索深度至多 $h=(\max(p,q)-1)D+B$。总时间 $n^{O(h+1)}$，这里 $n=|V|$，假定简单图。对平行边可按端点和颜色去重。选 $p,q$ 时可将不超过 $\sqrt D$ 的每个素数在 $L$ 中的最高次幂同时放进两边，再把大于 $\sqrt D$ 的素数按当前乘积较小的一边依次放入。每个 $d\le D$ 至多含一个这样的较大素数，覆盖条件成立。这也解释了为什么只要求各除数在两边之一出现。
+The end searches have depth at most $h=(\max(p,q)-1)D+B$. The total time is $n^{O(h+1)}$ for a simple graph with $n=|V|$. Parallel edges may be deduplicated by endpoints and color. To choose $p,q$, include the highest power in $L$ of every prime at most $\sqrt D$ in both numbers. Then assign each larger prime in $L$ to the currently smaller product. Each $d\le D$ has at most one such larger prime factor, so one of the two numbers is divisible by $d$.
 
-## 可复核性与局限
+## Reproduction and limits
 
-同目录的 `cycle_step.py` 实现第一种证明以及无需承诺的精确回退搜索，`test_cycle_step.py` 将结果与独立穷举对照，并单独检验第二种证明的数论步骤。运行 `python3 -m unittest -v test_cycle_step.py` 需要 Python 3.10+ 和 NetworkX。
+[cycle_step.py](cycle_step.py) implements the first proof and an exact fallback search without a promise. [test_cycle_step.py](test_cycle_step.py) compares against independent enumeration and checks the arithmetic of the second proof separately. Run `python3 -m unittest -v test_cycle_step.py` here with Python 3.10 or newer and NetworkX.
 
-单个长偶环的两组交替边分别全红、全蓝时，唯一非零改变量就是环长的一半。只看这个例子可用单元素 $S$ 处理。但一般输入可以同时出现很多互不整除的改变量，两个证明都没有给出与它们无关的统一多项式上界。
+On a single long even cycle with the two alternating choices entirely red and entirely blue, the only nonzero magnitude is half the cycle length. A singleton $S$ handles that example. General inputs can have many magnitudes with no divisibility relation. Neither argument gives a polynomial bound independent of those magnitudes.

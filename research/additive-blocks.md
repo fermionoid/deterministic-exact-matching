@@ -1,61 +1,63 @@
-# 从三角形关系分解一般图的 Exact Matching
+# Decomposing Exact Matching by additive relations among cycle gains
 
-> **研究草稿 · 待独立复核**　选题来自[许超的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。一般图的 Deterministic Exact Matching 仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-## 一个可以直接使用的判据
+## A criterion using two extremal matchings
 
-设 $A,B$ 分别为红边最少、最多的完美匹配。给定正整数集 $S$，覆盖单次翻转交替环时所有非零红边改变量的绝对值。若 $S$ 中**不存在 $a+b=c$，允许 $a=b$**，则
+Let $A,B$ be any perfect matchings with the fewest and the most red edges, respectively. Write $w(M)$ for the red count. Suppose a given set $S$ of positive integers contains every nonzero absolute gain from flipping one alternating cycle. If **there is no relation $a+b=c$ in $S$, even allowing $a=b$**, then
 
-$$\{w(M):M\text{ 为完美匹配}\}
+$$\{w(M):M\text{ is a perfect matching}\}
 =w(A)+\left\{\sum_{i\in J}d_i:J\subseteq\{1,\ldots,t\}\right\},$$
 
-其中 $d_1,\ldots,d_t$ 就是从 $A$ 到 $B$ 的对称差中各个环的非零增量。左右两端都可取任意极值匹配。
+where $d_1,\ldots,d_t$ are precisely the nonzero gains of the cycles in $A\triangle B$, directed from $A$ to $B$.
 
-这给出了两次最优匹配加一次普通子集和动态规划的算法，并能恢复见证。**非零改变量全为奇数**就是一个直接推论。允许的数值大小和种数都可随图增长，图也不必二分。该条件指所有可翻转的单环，不能只检查当前选出的两个极值匹配之间的环。
+Two matching optimizations and ordinary subset-sum dynamic programming therefore suffice, including witness recovery. One immediate case is when **all nonzero gains are odd**. Both the number and the size of the allowed magnitudes may grow with the graph, which need not be bipartite. The promise concerns all flippable cycles. Checking only the two chosen extrema is insufficient.
 
-## 更一般的定理
+## General statement
 
-将 $S$ 中满足 $a+b=c$ 的三项连在一起，取连通分量 $S_1,\ldots,S_m$。令
+Join the terms of every relation $a+b=c$ in $S$ and let $S_1,\ldots,S_m$ be the resulting connected components. For nonempty $S$ define
 
 $$g_i=\gcd(S_i),\qquad D=\max_{1\le i\le m}\frac{\max S_i}{g_i}.$$
 
-对固定 $D$，给定上述覆盖集，可在一般图上确定性多项式时间求解。$m$ 与 $g_i$ 均可无界。若实际非零改变量至多两种，则无需给出集合也有多项式时间算法。两种数要么互不相连，要么是 $a,2a$，此时 $D\le2$。给不出这两个数时，在 $1,\ldots,|V|/2$ 中枚举候选集，限制各次试验的搜索深度并核对所有返回的见证。
+For fixed $D$ and a supplied covering set $S$, the problem on general graphs admits a deterministic polynomial-time algorithm. Both $m$ and the $g_i$ can be unbounded. An empty $S$ means the weight is constant. If there are at most two actual nonzero magnitudes, no set need be supplied. Two values are either disconnected or of the form $a,2a$, giving $D\le2$. Try the candidate sets from $1,\ldots,|V|/2$, cap the search depth for each and validate all positive witnesses.
 
-以下证明与[固定维向量定理](vector-projection.md)无依赖关系。它只需用到向量随路径积分的一步，不要求这些向量是线性边权。
+The proof is independent of the [fixed-dimensional vector result](vector-projection.md). It integrates vector gains along paths without requiring representation by linear edge weights.
 
-## 1. 各分量有各自的坐标
+## 1. One coordinate per component
 
-设 $w(M)$ 是红边数。对一次翻转，若标量改变量是 $d\ne0$ 且 $|d|\in S_i$，就记向量改变量为 $d\,e_i$，其中 $e_i$ 是第 $i$ 个单位向量。若 $d=0$ 则记零向量。从 $A$ 开始沿多面体边累加，得到 $F(M)$。
+To a flip of nonzero gain $d$ with $|d|\in S_i$ assign $d\,e_i$, where $e_i$ is the $i$-th unit vector. Give a zero gain the zero vector. Sum from $A$ along edges of the perfect matching polytope to obtain $F(M)$.
 
-证明其与路径无关，只需检查完美匹配多面体的二维面。多面体图上的环由二维面边界生成，见[有限种改变量一文第二节](finite-types.md)。一个二维 $0/1$ 面至多有四个顶点，且有以下两种情形。
+For path independence it suffices to check two-dimensional faces. Boundaries of such faces generate cycles of the polytope graph, as explained in [Section 2 of the finite-gain note](finite-types.md). A two-dimensional 0/1 face has at most four vertices.
 
-* 三角形上三个权值若有两个相等，就有一对相反的非零增量或全为零。若三个值严格递增，则相邻差和总差正好满足 $a+b=c$。因此三个增量都记入同一坐标，边界上累加为零。
-* 四边形的两对角顶点不相邻，故它们的对称差至少有两个环。只允许使用这两个匹配的并集时，得到全部独立翻转组成的立方体面。它是包含这两个顶点的最小面，因为两者的中点也是所有独立翻转顶点的平均值。这个立方体必须落在原二维面中，所以恰为两个环，原四边形即该正方形的仿射像。两组对边各对应同一个环的相反翻转，向量增量分别抵消。
+* In a triangle, equal weights give opposite nonzero gains or three zeros. For three strictly ordered weights, the two adjacent differences and the total difference obey $a+b=c$. All three changes therefore use the same coordinate and sum to zero around the boundary.
+* Opposite vertices of a quadrilateral are nonadjacent, so their symmetric difference contains at least two cycles. Restricting to the union of the matchings gives the cube face of independent flips. It is the smallest face containing both vertices, since their midpoint is also the average of all cube vertices. The cube lies in the original two-dimensional face. Hence it uses exactly two cycles and the quadrilateral is an affine image of a square. Opposite sides flip the same cycle in opposite directions and cancel.
 
-于是每个坐标良定义，且 $w(M)=w(A)+\sum_i F_i(M)$。坐标数值可直接通过 $A\triangle M$ 的各环增量计算。
+Thus $F$ is well defined, $w(M)=w(A)+\sum_i F_i(M)$, and we can compute $F(M)$ directly from the cycle gains in $A\triangle M$.
 
-## 2. 投影集合恰好是笛卡尔积
+## 2. The image is a Cartesian product
 
-任取两匹配 $X,Y$ 和任一坐标子集 $I$，在 $X\triangle Y$ 中只翻转非零增量落在 $I$ 的环。所得匹配在 $I$ 中取 $Y$ 的坐标，其余坐标保持 $X$ 的值。反复操作即可任意组合分别可达的坐标。
+Given matchings $X,Y$ and a set of coordinate indices $I$, flip just the cycles in $X\triangle Y$ with nonzero gains assigned to $I$. The new matching has the coordinates of $Y$ on $I$ and those of $X$ elsewhere. Repeating the operation combines any individually attainable coordinates.
 
-特别地，各 $F_i$ 的最小值均为 0，最大值为 $b_i=F_i(B)$。这也可以从极值匹配出发，每个环的增量必为非负或非正来证明。同一个结论适用于固定若干必选边后的匹配族，因为对称差完全避开这些边，独立翻转仍然可行。故标量最优补全一定同时最小化各坐标，标量并列的最优补全有相同的坐标。
+Each $F_i$ has minimum zero and maximum $b_i=F_i(B)$. This also follows from the signs of all gains out of an extremum. The product property survives requiring a set of edges, since the symmetric difference avoids those edges. Hence a minimum-weight completion simultaneously minimizes every coordinate, and tied minima have identical coordinates. The corresponding maximum statement follows by reversal.
 
-若 $S_i=\{a\}$，从 $A$ 到 $B$ 中归入该坐标的各环都是增量 $a$，所以 $0,a,\ldots,b_i$ 全能达到，且只能取这些值。当无 $a+b=c$ 时每个坐标都如此，即得开头的判据。
+If $S_i=\{a\}$, its cycles from $A$ to $B$ all contribute $a$. Exactly $0,a,\ldots,b_i$ occur in that coordinate. When there are no additive relations every component is a singleton, proving the opening criterion.
 
-## 3. 在一个分量内搜索
+## 3. Searching one component
 
-固定 $i$，令 $L_i=\operatorname{lcm}(S_i)$ 与 $H_i=\sum_{d\in S_i}(L_i-d)$。由[有界改变量第一种证明](bounded-change.md)，某个坐标值距下端大于 $H_i$ 就可减 $L_i$，距上端大于 $H_i$ 就可加 $L_i$。每次与全局最小或最大匹配比较，只翻转这个坐标的环即可。只需求两端距离至多 $H_i$ 的全部可达值。具体而言，对距上端超过 $H_i$ 的目标 $x$，有解当且仅当下端区间有 $y\le x$ 满足 $y\equiv x\pmod{L_i}$。
+Fix $i$, and put $L_i=\operatorname{lcm}(S_i)$ and $H_i=\sum_{d\in S_i}(L_i-d)$. By [the first bounded-change proof](bounded-change.md), a coordinate more than $H_i$ above its minimum can decrease by $L_i$. More than $H_i$ below its maximum it can increase by $L_i$. Compare to a global extremum each time and flip cycles only in this coordinate. It suffices to find all attainable values within $H_i$ of either end. Specifically, for a target $x$ more than $H_i$ below the maximum, feasibility is equivalent to having an attainable lower-end value $y\le x$ with $y\equiv x\pmod{L_i}$.
 
-关键在于 $H_i$ 本身可能很大，而 $H_i/g_i$ 只依赖 $D$。以下说明搜索深度也只依赖后者。
+Although $H_i$ can be large, $H_i/g_i$ is bounded in terms of $D$ alone. So is the search depth.
 
-设 $x\le H_i$ 可达。由第二节的组合性质，存在匹配 $X$，其第 $i$ 坐标为 $x$，其他坐标均为 0。使用[近端点强制边引理](https://arxiv.org/pdf/2506.22619#page=8)，若 $X$ 还非标量最优，可从 $X$ 再强制一条或两条边，严格增加最小值。每一步中 $X$ 始终可行，当前最优解同时最小化所有坐标，所以其他坐标仍为 0，第 $i$ 坐标不超过 $x$。每次严格增加至少 $g_i$，故至多 $H_i/g_i$ 步。若搜索分支的其他坐标已增加，可以剪掉它。从上端搜索时改为固定其他坐标在最大值，同理。
+If $x\le H_i$ is attainable, Section 2 gives a matching $X$ with that coordinate $x$ and all others zero. While $X$ is not optimal, use the [edge-forcing lemma](https://arxiv.org/pdf/2506.22619#page=8) to require one or two further edges of $X$ and strictly raise the minimum. At every step $X$ remains feasible and the optimum minimizes every coordinate. Its other coordinates remain zero and the current one is at most $x$. Every strict increase is at least $g_i$, so at most $H_i/g_i$ steps are needed. Prune branches where any other coordinate has increased. For a search from the top, keep all other coordinates at their maxima.
 
-至此每个坐标的每个可达值均有见证。最后按分量做一维子集和动态规划。若不同的前缀组合具有相同总和，只保留其中一个即可，因为尚未处理的坐标都可以独立替换。每个坐标只需考虑 $0,\ldots,|V|/2$，总时间为 $n^{O(1+\max_i H_i/g_i)}$，其中 $n=|V|$。可先把覆盖集中大于 $n/2$ 的值删去。
+We now have a witness for each attainable value of each coordinate. Finish with one-dimensional subset-sum dynamic programming over components. Among prefixes of the same total keep any one, since later coordinates can be replaced independently. Each coordinate lies in $0,\ldots,|V|/2$, and we may first remove magnitudes larger than $n/2$ from $S$, where $n=|V|$. The time is $n^{O(1+\max_i H_i/g_i)}$.
 
-## 4. 使用和界限
+## 4. Use and limitations
 
-代码位于 [cycle_step.py](cycle_step.py)。调用 $\texttt{exact}(n,E,r,\texttt{gains}=S)$ 时，$S$ 是用户或证明提供的上界集合。无此参数的调用使用无条件正确、最坏时间指数级的搜索。
+In [cycle_step.py](cycle_step.py), `exact(n, E, r, gains=S)` uses a covering set supplied by the caller or justified by a proof. Without the parameter it uses an unconditional exact search with exponential worst-case time.
 
-直接插值失败时，承诺错误的输入可能造成假阴性。尤其在 $K_4$ 上让三种匹配的红边数依次为 0、1、2，两个极值的对称差只有一个增量 2，但目标 1 仍可达。实际的 $S$ 必须包含 1 和 2，两者正好满足 $1+1=2$。
+An incorrect promise can produce false negatives when direct interpolation fails. In $K_4$, color edges so that the three perfect matchings have counts $0,1,2$. The two extrema differ by one cycle of gain 2, yet count 1 occurs. The actual $S$ must contain both 1 and 2, and $1+1=2$ joins them.
 
-若 $S=\{1,\ldots,n/2\}$，所有值被连成一个分量，$D=n/2$，这时证明没有给出统一多项式时间。
+For $S=\{1,\ldots,n/2\}$ all values lie in a single component with $D=n/2$. The proof then gives no uniform polynomial bound.

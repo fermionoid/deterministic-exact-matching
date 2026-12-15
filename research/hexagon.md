@@ -1,91 +1,93 @@
-# 三种改变量的匹配恰好填满一个整数六边形
+# Three alternating-cycle gains fill an integer hexagon
 
-> **研究草稿 · 待独立复核**　选题来自[许超的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。一般图上的 Deterministic Exact Matching 仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[算法实现](hexagon.py) · [独立小图枚举](verify_hexagon.py) · [测试](test_hexagon.py)
+[Algorithm](hexagon.py) · [Small-graph enumeration](verify_hexagon.py) · [Tests](test_hexagon.py)
 
-## 结论
+## Result
 
-设 $w$ 为一般无向图上的整数边权，所有匹配均指完美匹配。给定正整数 $a<b$，$b\ne 2a$。假设任一匹配沿任一交替环翻转时，权值的非零绝对改变量都在
+Let $w$ give integer weights to the edges of an undirected graph. All matchings below are perfect. Fix positive integers $a<b$ with $b\ne 2a$. Assume that the absolute value of every nonzero gain from flipping a single alternating cycle belongs to
 
 $$\{a,b,a+b\}.$$
 
-取任意最小权匹配 $A$ 和最大权匹配 $B$。可以给每个匹配 $M$ 计算两个整数坐标 $X(M),Y(M)$，使得
+Choose any minimum-weight matching $A$ and maximum-weight matching $B$. We can compute integer coordinates $X(M),Y(M)$ for every matching $M$ such that
 
 $$w(M)=w(A)+aX(M)+bY(M).$$
 
-记 $U=X(B)$，$V=Y(B)$，$D=X-Y$，令 $L,H$ 分别为 $D$ 的最小值和最大值。**可达坐标对恰好是下列六个不等式围出的全部整数点**，允许六边形退化。
+Set $U=X(B)$, $V=Y(B)$ and $D=X-Y$. Let $L,H$ be the minimum and maximum of $D$. **The attainable pairs are exactly the integer points of the following possibly degenerate hexagon.**
 
 $$0\le x\le U,\qquad 0\le y\le V,\qquad L\le x-y\le H.$$
 
-给定 $A,B$ 及任取的两个达到 $L,H$ 的匹配，可以用多项式时间恢复其中每一点的匹配。一个指定的标量目标最多需要两次关于斜边的查询。第 4 节给出搜索算法及其参数界。目前还没有说明如何在无界参数下以多项式时间求出这两条斜边。
+Given $A,B$ and any two matchings attaining $L,H$, one can construct a matching for each point in polynomial time. For a single target weight, at most two queries about the sloping sides suffice. Section 4 bounds the search for those witnesses. Computing them in uniform polynomial time remains open.
 
-这个特例覆盖三种绝对改变量里尚待处理的一类。将每个正数关系 $s+t=u$ 的三项连在一起。若三种数不连通，使用[加法分块](additive-blocks.md)即可。若三种数连通且所有关系都是倍增，则约去公因子后是 $1,2,4$。若有涉及三个不同数的关系，三种数就是 $a,b,a+b$。其中 $b=2a$ 时约化为 $1,2,3$，也有[有界算法](bounded-change.md)。红蓝图中可以在 $1,\ldots,|V(G)|/2$ 里枚举候选，不用预先知道三种数。错误候选下的否定判断不能单独使用，任何肯定见证都须在原图检验。
+This isolates a remaining case for three gain magnitudes. Join the three terms of each positive relation $s+t=u$. If the three values are disconnected, use [additive blocks](additive-blocks.md). If connected only by doubling, they reduce to $1,2,4$ after dividing by a common factor. A relation involving three distinct values gives $a,b,a+b$. For $b=2a$ this reduces to $1,2,3$, covered by [bounded changes](bounded-change.md). In a red and blue graph we can try candidates from $1,\ldots,|V(G)|/2$ without knowing the actual gains. A negative result for a wrong guess proves nothing by itself. Check every positive witness in the original graph.
 
-## 1. 坐标怎么计算
+## 1. Computing coordinates
 
-令 $\phi(0)=0$，$\phi(a)=(1,0)$，$\phi(b)=(0,1)$，$\phi(a+b)=(1,1)$，并作奇延拓。在匹配多面体的每条有向边上，记下其权值变化量经过 $\phi$ 后的向量。从 $A$ 积分到 $M$ 就得到 $(X,Y)$。
+Set $\phi(0)=0$, $\phi(a)=(1,0)$, $\phi(b)=(0,1)$ and $\phi(a+b)=(1,1)$, and extend by oddness. Label each oriented edge of the matching polytope by $\phi$ of the weight change. Sum these vectors along a path from $A$ to $M$ to get $(X,Y)$.
 
-这是良定义的。按[二维面论证](additive-blocks.md)，只须检查三角形与由互不相交的两个翻转组成的正方形。正方形对边相消。三角形若有相等权值也直接相消，否则三个正差只能是 $a,b,a+b$，因为已排除 $b=2a$。这三个向量满足同一个加法关系。
+The [two-dimensional face argument](additive-blocks.md) reduces path independence to triangles and squares from disjoint flips. Opposite sides of a square cancel. So does a triangle with two equal weights. Otherwise the three positive differences must be $a,b,a+b$, since $b=2a$ is excluded. Their vectors obey the same addition rule.
 
-因此，实际计算只需取 $A\triangle M$，逐环把改变量送入 $\phi$ 后求和。更一般地，任意 $M\triangle N$ 的各环都可独立翻转，所得坐标增量恰是选中向量之和。没有假设坐标是边权的线性函数。这一步避开了[无法统一线性编码的图族](unbounded.md)。
+In practice just sum $\phi$ of the individual cycle gains in $A\triangle M$. More generally, any subset of the cycles in $M\triangle N$ can be flipped independently, and the coordinate change is the sum of its vectors. This avoids assuming a linear representation by edge weights, an assumption that [can fail](unbounded.md).
 
-从 $A$ 出发的环增量只可能逐坐标非负。从 $B$ 出发则逐坐标非正。因此 $A,B$ 同时给出两个坐标的极值。再加上 $L,H$ 的定义，可达点一定落在所述区域。这些论证在额外固定一组必选边后仍然成立。
+Each flip out of $A$ is coordinatewise nonnegative, and each out of $B$ is coordinatewise nonpositive. Thus $A,B$ attain both coordinate extrema simultaneously. The definitions of $L,H$ give the remaining inequalities. This reasoning also applies after requiring a set of edges, using extrema in the restricted family.
 
-## 2. 六边形里没有洞
+## 2. No holes in the hexagon
 
-写 $s=U-V$。对任意整数 $d\in[L,H]$，考察直线 $x-y=d$。先构造它在矩形中的两个端点。
+Put $s=U-V$. For an integer $d\in[L,H]$, construct the two endpoints of the line $x-y=d$ in the rectangle.
 
-| 端点 | 条件 | 选取的对称差 | 只翻转这些环 |
+| Endpoint | Condition | Symmetric difference to use | Cycles to flip |
 | --- | --- | --- | --- |
-| $(d,0)$ | $d\ge0$ | 从 $A$ 到任一 $D\ge d$ 的匹配 | $d$ 个增量为 $a$ 的环 |
-| $(0,-d)$ | $d<0$ | 从 $A$ 到任一 $D\le d$ 的匹配 | $-d$ 个增量为 $b$ 的环 |
-| $(U,U-d)$ | $d\ge s$ | 从 $B$ 到任一 $D\ge d$ 的匹配 | $d-s$ 个增量为 $-b$ 的环 |
-| $(V+d,V)$ | $d<s$ | 从 $B$ 到任一 $D\le d$ 的匹配 | $s-d$ 个增量为 $-a$ 的环 |
+| $(d,0)$ | $d\ge0$ | From $A$ to any matching with $D\ge d$ | $d$ of gain $a$ |
+| $(0,-d)$ | $d<0$ | From $A$ to any matching with $D\le d$ | $-d$ of gain $b$ |
+| $(U,U-d)$ | $d\ge s$ | From $B$ to any matching with $D\ge d$ | $d-s$ of gain $-b$ |
+| $(V+d,V)$ | $d<s$ | From $B$ to any matching with $D\le d$ | $s-d$ of gain $-a$ |
 
-例如第一行中，从 $A$ 出发只能增加坐标。能增加 $D$ 的只有 $a$ 环，每个贡献 1，故一定够选。其他三行同理。所需的环数为零时只取起始匹配。
+In the first row, only cycles of gain $a$ can increase $D$ from $A$, each by one. There must be at least $d$ of them. The other rows follow in the same way. When zero cycles are needed, retain the starting matching.
 
-两端差向量是 $(t,t)$。将从下端到上端的对称差中，增量为 $(1,1)$ 的环单列，再把 $(1,0)$ 与 $(0,1)$ 的环尽量两两配对。若有 $j$ 个单列的环，每种正轴向环至少有 $t-j$ 个，因为负增量只能增加所需的正增量。所以至少有 $t$ 份可以独立选取的 $(1,1)$。由此得到直线上的全部整数点。
+The endpoint difference is $(t,t)$. In the symmetric difference from the lower endpoint to the upper, keep the $j$ cycles of vector $(1,1)$ separately and pair as many $(1,0)$ and $(0,1)$ cycles as possible. Each positive axis type appears at least $t-j$ times, since negative contributions only increase the positive amount required. This gives at least $t$ disjoint groups with vector $(1,1)$, enough to reach every integer point on the segment.
 
-**只需给出界外的见证。** 若 $d$ 在 $0$ 和 $s$ 之间，上表中两个比较对象用 $A,B$ 就够了。若 $d>\max(0,s)$，再给一个 $D\ge d$ 的匹配就够了，无须知道 $H$ 究竟多大。另一侧相同。
+**A witness past the desired line suffices.** For $d$ between $0$ and $s$, just use $A,B$ for the comparisons. If $d>\max(0,s)$, one additional matching with $D\ge d$ suffices even if $H$ is unknown. The other side is symmetric.
 
-例如两点之间有权值 $0,1,4$ 的三条平行边，取 $a=1,b=3$。此时 $U=V=1$，$L=0,H=1$。矩形中 $(0,1)$ 被斜边截去，故权值 3 不可达。把权值 1 的那条边改为 3，$A,B,U,V$ 都不变，斜边改为 $L=-1,H=0$。只看矩形会漏掉这个区别。
+For example, join two vertices by parallel edges of weights $0,1,4$ and take $a=1,b=3$. Then $U=V=1$, $L=0,H=1$. The sloping constraint cuts off $(0,1)$, so weight 3 is impossible. Changing the weight-1 edge to 3 preserves $A,B,U,V$ but gives $L=-1,H=0$. The rectangle alone cannot distinguish these instances.
 
-## 3. 一个目标只需问两次
+## 3. Two queries per target
 
-给定目标 $r$，列出矩形中满足 $ax+by=r-w(A)$ 的整数点。取 $g=\gcd(a,b)$，同一目标的相邻整数解之差为 $(b/g,-a/g)$，故 $d=x-y$ 以
+For a target $r$, list the integer points of the rectangle with $ax+by=r-w(A)$. Write $g=\gcd(a,b)$. Consecutive solutions differ by $(b/g,-a/g)$, so their $d=x-y$ values increase in steps of
 
-$$m=(a+b)/g$$
+$$m=(a+b)/g.$$
 
-为步长递增。矩形内候选数为 $O(|V(G)|+1)$，即使原始权值用二进制表示也如此。
+There are $O(|V(G)|+1)$ candidates because $U,V$ count contributions from disjoint cycles, even when the input weights are in binary.
 
-若有候选落在 $I=[\min(0,s),\max(0,s)]$ 内，第 2 节直接给出匹配。否则，在 $I$ 的每一侧只保留离它最近的候选。右侧只需检验 $H\ge d$，左侧只需检验 $L\le d$。一个候选若不能满足相应不等式，同一侧更远的点也都不行。
+If a candidate has $d$ in $I=[\min(0,s),\max(0,s)]$, Section 2 constructs a matching. Otherwise keep only the closest candidate on each side of $I$. The right query is $H\ge d$ and the left query is $L\le d$. If the nearer point fails, so do all farther points on that side.
 
-设保留点到 $I$ 的距离为 $h$。显然 $h\le\min(U,V)$，并且 $h<m$。为看后者，若右侧 $h\ge m$，则 $d\ge m$ 且 $d-s\ge m$，所以 $x\ge m$ 且 $V-y\ge m$。可将候选改为 $(x-b/g,y+a/g)$，它仍在矩形内，距 $I$ 更近，矛盾。左侧交换两坐标即可。
+The distance $h$ of a retained point from $I$ satisfies $h\le\min(U,V)$ and $h<m$. Indeed, on the right, $h\ge m$ would imply $d\ge m$ and $d-s\ge m$, hence $x\ge m$ and $V-y\ge m$. The point $(x-b/g,y+a/g)$ would still be in the rectangle and closer to $I$. Exchange the coordinates for the left side.
 
-## 4. 以距离为参数的精确搜索
+## 4. Exact search by distance
 
-右侧保留点 $d$ 从 $I$ 的右端出发，先走 $h$ 个纯轴向步。若右端是 0，从 $A$ 走 $h$ 个 $a$ 环。若右端是 $s>0$，从 $B$ 走 $h$ 个 $-b$ 环。存在这样的匹配与 $H\ge d$ 等价，这正是第 2 节的第一行或第三行。左侧对称。
+For the right query, take $h$ pure axis steps from the right endpoint of $I$. If it is zero, start at $A$ and use $h$ cycles of gain $a$. If it is $s>0$, start at $B$ and use $h$ cycles of gain $-b$. Existence of the resulting point is equivalent to $H\ge d$ by the first or third row of the table. The left query is symmetric.
 
-以从 $A$ 找 $(h,0)$ 为例。若目标匹配 $T$ 存在而当前最优值偏低，按[近端点强制边引理](https://arxiv.org/pdf/2506.22619#page=8)，可以再固定 $T$ 的一条或两条边，使最小权补全的权值严格增加。每次固定后，补全同时最小化两个坐标。因为 $T$ 仍可行，$Y$ 一直是 0，$X$ 严格增加且不超过 $h$。所以深度至多 $h$。实际枚举时，若某分支已经有更多纯轴向步，截取前 $h$ 步也能提前成功。
+Consider searching from $A$ for $(h,0)$. If a target matching $T$ exists and the current minimum is too low, the [edge-forcing lemma near an extremum](https://arxiv.org/pdf/2506.22619#page=8) lets us require one or two more edges of $T$ and strictly raise the minimum completion weight. At every step the optimum minimizes both coordinates. Since $T$ remains feasible, $Y$ stays zero and $X$ strictly increases without exceeding $h$. The depth is at most $h$. In the actual search, a branch already exhibiting more than $h$ pure steps also suffices, by taking just $h$ of them.
 
-总时间为输入规模的 $O(1+\max h)$ 次方，最多有两条搜索。若无须搜索就按 $h=0$ 计。只要 $\min(U,V)$ 或离中间区间的所需距离有界，就给出多项式算法。红蓝边时还有 $(a+b)\min(U,V)\le |V(G)|/2$，故 $h$ 不超过 $\sqrt{|V(G)|/2}$，但这仍会增长。没有得到无条件的多项式时间界。
+There are at most two searches, and time is polynomial in the input size with exponent $O(1+\max h)$. Use $h=0$ if no search is needed. This is polynomial when either $\min(U,V)$ or the required distance is bounded. With red and blue edges we also have $(a+b)\min(U,V)\le |V(G)|/2$, so $h\le\sqrt{|V(G)|/2}$. This bound still grows with the input.
 
-## 5. 更集中的开放问题
+## 5. A narrower open question
 
-对一条交替环 $C$，记翻转的增量为 $\delta(C)$。给一个 $Y=0$ 的匹配 $M$，能否在多项式时间判断是否有 **$\delta(C)=a$** 的单个 $M$-交替环？也需要交换 $a,b$ 后的对称版本。
+Write $\delta(C)$ for the gain of flipping $C$. Given a matching $M$ with $Y=0$, can we decide in polynomial time whether a **single** $M$-alternating cycle has $\delta(C)=a$? We also need the version with $a,b$ exchanged.
 
-若能解答，从 $(0,0)$ 沿 $a$ 环逐步前进，第一次停下时就到了 $(H,0)$。因为只要存在更大 $D$ 的匹配，对称差中一定有使 $D$ 增加的单环。它只能是 $a$ 或 $-b$，而 $Y=0$ 排除了 $-b$。另一轴同理。判定也能恢复环，逐条尝试删除非 $M$ 边，只保留仍有解所需的边即可。
+Such a test would let us advance from $(0,0)$ along $a$-cycles until we reach $(H,0)$. Indeed, a matching with larger $D$ would give a cycle increasing $D$ in the symmetric difference. Its gain could be $a$ or $-b$, and $Y=0$ rules out $-b$. Likewise on the other axis. Decision suffices to recover a cycle by trying to remove nonmatching edges one by one while preserving a positive answer.
 
-还有一种等价的最优化表述。$H$ 恰好是 $A$ 上最多能选出的两两顶点不交的 $a$ 环个数，$-L$ 对应 $b$ 环。这里 $A$ 可以是**任意**最小权匹配。上面的增广步骤允许先重排此前选定的环，不能据此假设贪心找一个极大不交族就够了。
+Equivalently, $H$ is the maximum number of vertex-disjoint $a$-cycles relative to **any** minimum matching $A$, and $-L$ is the corresponding number of $b$-cycles. The augmentation above may rearrange previously chosen cycles. It gives no reason for a greedy maximal family to be maximum.
 
-## 6. 复核
+## 6. Reproduction
 
-在本目录运行下列命令，要求 Python 3.10+ 和 NetworkX。
+Run from this directory with Python 3.10 or newer and NetworkX.
 
 ~~~sh
 python3 -B -m unittest -v test_hexagon
 python3 -B verify_hexagon.py
 ~~~
 
-独立枚举检查四点简单图的全部 15,625 种缺边或标号 $0,1,3,4$ 的选择，其中有匹配且满足承诺的 10,120 种全部通过。对另外 265 个满足条件的六至十点样本，逐个对照搜索的判定与匹配见证。另对五组 $(a,b)$、$0\le U,V\le9$ 的所有合法斜边位置与目标做了 577,907 次查询化简检查。单元测试还覆盖任意次数障碍图、平行边、负权和大整数。有限实验不参与一般性证明。
+Enumeration covered all 15,625 simple four-vertex instances with each pair absent or labeled $0,1,3,4$. All 10,120 with a matching and the stated promise passed. Another 265 promised instances on six to ten vertices were checked for decisions and witnesses. For five choices of $(a,b)$, the query reduction was checked 577,907 times over $0\le U,V\le9$, admissible sloping bounds and targets. The unit tests include the family with an unbounded degree obstruction, parallel edges, negative weights and large integers. The proof does not rely on these finite checks.

@@ -1,82 +1,86 @@
-# 固定维整数向量的匹配问题
+# Exact Matching with fixed-dimensional integer values
 
-> **研究草稿 · 待独立复核**　选题来自[许超的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。一般图的 Deterministic Exact Matching 仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-## 定理
+## Theorem
 
-在一般无向图上，设每个完美匹配 $M$ 的值为
+On an undirected graph let the value of each perfect matching $M$ be
 
 $$W(M)=c_0+\sum_{e\in M}c_e\in\mathbb Z^k.$$
 
-允许 $c_0,c_e$ 是给定的有理向量，只要求每个匹配的值为整数。假定任一完美匹配沿任一交替环翻转后，值的变化量 $v$ 都满足 $\|v\|_\infty\le D$。对固定的 $k,D$，存在确定性多项式时间算法判定指定向量 $b$ 是否可达，并在可达时构造匹配。
+The input vectors $c_0,c_e$ may be rational. Only the resulting matching values must be integral. Suppose every flip of one alternating cycle changes the value by a vector $v$ with $\|v\|_\infty\le D$. For fixed $k,D$ a deterministic polynomial-time algorithm decides whether a specified vector $b$ is attainable and constructs a matching if it is.
 
-更具体地，存在只依赖 $k,D$ 的整数 $L$。令
+More precisely, there is an integer $L$ depending only on $k,D$ such that, with congruences interpreted coordinatewise,
 
-$$F_b=\{W(M):W(M)\equiv b\pmod L\},\qquad P_b=\operatorname{conv}F_b.$$
+$$F_b=\{W(M):W(M)\equiv b\pmod L\},\qquad P_b=\operatorname{conv}F_b,$$
 
-同余逐坐标计算。则
+we have
 
 $$F_b=P_b\cap (b+L\mathbb Z^k).$$
 
-证明分两步。先求这个凸包的所有顶点及其匹配，再从顶点插值到目标。中间插值点允许暂时离开所选余数类。常数极大，这里给的是复杂度上界。
+We first recover all vertices of this convex hull with witnesses and then interpolate to the target. Intermediate points may leave the chosen residue class. The constants in this complexity bound are very large.
 
-## 一、不同余数类的边方向有统一上界
+## 1. Uniform control of edge directions
 
-任取正整数 $L$。记 $S=\{v\in\mathbb Z^k:0<\|v\|_\infty\le D\}$，$s=|S|$。无完美匹配或 $D=0$ 的情形直接处理，下设 $k,D\ge1$。
+Take any positive integer $L$. Put $S=\{v\in\mathbb Z^k:0<\|v\|_\infty\le D\}$ and $s=|S|$. Handle the absence of perfect matchings and the constant-value case directly. Assume $k,D\ge1$.
 
-对 $P_b$ 的一条边 $[x,y]$，取两个端点的见证匹配。它们的对称差给出一组可以任意独立选取的增量，和为 $y-x$。忽略零增量。
+For an edge $[x,y]$ of $P_b$ choose matching witnesses of the endpoints. Their symmetric difference gives independently selectable gains summing to $y-x$. Ignore zero gains.
 
-* 若某个 $v$ 至少出现 $L$ 次，则 $x+Lv$ 和 $y-Lv$ 都在 $F_b$。这两点的中点是原边的中点，故两点都在原边上，$v$ 平行于该边。
-* 否则 $0<\|y-x\|_\infty\le s(L-1)D$。由于 $y-x$ 是 $L$ 的逐坐标倍数，边的本原整数方向的无穷范数至多 $sD$。
+* If some $v$ occurs at least $L$ times, then $x+Lv$ and $y-Lv$ are in $F_b$. Their midpoint is the midpoint of the edge. Since an edge is a face, both points are on that edge, and $v$ is parallel to it.
+* Otherwise $0<\|y-x\|_\infty\le s(L-1)D$. Each coordinate of $y-x$ is divisible by $L$, so the primitive integer direction has infinity norm at most $sD$.
 
-所以对所有 $L$，边方向都取自固定有限集
+For every $L$, the edge directions can therefore be taken from the same finite set
 
 $$T=\{d\in\mathbb Z^k:0<\|d\|_\infty\le sD\}.$$
 
-允许在 $T$ 中保留多余的方向。下文凡提到面，都在它自己的仿射包中讨论。
+Extra directions do no harm. In the sequel each face is considered in its own affine hull.
 
-## 二、求所需凸包的全部顶点
+## 2. Recovering all vertices
 
-对 $T$ 中所有向量的点积符号，枚举可实现的严格正负号组合。每组取一个整数方向 $h$。这是常数个固定规模的线性可行性问题，把严格正改成至少 1、严格负改成至多 $-1$，再清分母即可。每个顶点都能被某个这样的 $h$ 唯一最小化。确实，唯一暴露该顶点的方向可以微扰成避开全部超平面。保持边上的符号就保持了该顶点的最优性。
+Enumerate realizable strict sign patterns for the dot products with all vectors in $T$. For each pattern choose one integer direction $h$. These are constantly many linear feasibility problems of fixed size. Require positive dot products to be at least 1 and negative ones at most $-1$, then clear denominators. Each vertex uniquely minimizes some such objective. Perturb a direction exposing the vertex to avoid all hyperplanes. Preserving the signs along the edges preserves optimality.
 
-固定 $h$，先在**全体**匹配中最小化 $h\cdot W$，得 $A$。若 $F_b$ 非空，取该余数类中最小的见证 $Y$。从 $A$ 到 $Y$ 的每个非零增量 $v$ 均有 $h\cdot v>0$，因为可以独立翻转且 $h$ 避开了每个非零增量的正交超平面。每种增量至多出现 $L-1$ 次，否则回退 $L$ 个相同增量即可在余数类内改进 $Y$。故
+Fix $h$. First minimize $h\cdot W$ over **all** perfect matchings to get $A$. If $F_b$ is nonempty, let $Y$ minimize the objective within that class. Every nonzero cycle gain $v$ from $A$ to $Y$ satisfies $h\cdot v>0$, by independent flippability and the choice of direction. No gain occurs $L$ times, since reversing that many identical gains would improve $Y$ within the class. Hence
 
 $$h\cdot (W(Y)-W(A))\le H=(L-1)\sum_{v\in S}|h\cdot v|.$$
 
-用[近端点搜索](bounded-change.md)枚举至多 $2H$ 条必选边，每次求 $h\cdot W$ 最小的补全。依据 [ESA 2025，定理 9 的最优面论证](https://arxiv.org/pdf/2506.22619#page=8)，若 $Y$ 还不是当前最优解，能在 $Y$ 中再强制一条或两条边使最小值严格提高。值是整数，至多提高 $H$ 次。到达最优时，任一最优补全都与 $Y$ 有相同的 $W$ 值，因为两个最优解之间的每个环的标量改变量都为零，而 $h$ 对 $S$ 没有零点。
+Use [near-extremum search](bounded-change.md) to enumerate at most $2H$ required edges, minimizing $h\cdot W$ over completions each time. By the [optimal-face argument in ESA 2025, Theorem 9](https://arxiv.org/pdf/2506.22619#page=8), whenever $Y$ is not currently optimal we can require one or two more edges of $Y$ and strictly increase the minimum. Since values are integral, there are at most $H$ increases. Once $Y$ is optimal, every optimal completion has its value vector. Each cycle between tied optima has zero scalar gain and $h$ is nonorthogonal to every vector in $S$.
 
-取枚举所得同余解中目标函数最小的一个即可。所有方向合起来恰好给出全部顶点。若一个都找不到，余数类为空。
+Keep the best congruent witness found for each $h$. These give exactly the vertices. If none is found the class is empty.
 
-## 三、一条直线上的整数插值
+## 3. Integer interpolation on a line
 
-先固定 $d\in T$。若一组来自 $S$ 的向量之和为 $t d$，$t$ 为正整数，就可以分组，使每组和为 $j d$，其中 $0\le j\le B$，$B$ 只依赖 $k,D$。
+Fix $d\in T$. Any multiset of vectors from $S$ summing to $td$ for a positive integer $t$ can be partitioned into groups with sums $jd$ where $0\le j\le B$, for a bound $B$ depending only on $k,D$.
 
-证明是向多重集中再放入 $t$ 个标记过的 $-d$，反复抽取非空、不可再分的零和子多重集。每组中的标记数就是 $j$。以下给出显式的界，便于检查它对 $t$ 的独立性。
+Add $t$ marked copies of $-d$ and repeatedly extract a nonempty indecomposable zero-sum submultiset. Its number of marked copies gives $j$. Here is an explicit bound independent of $t$.
 
-令 $A$ 以 $S$ 和额外一列 $-d$ 为列，即使列值相同也保留标记。令 $m=s+1$，$C=k!(sD)^k$。锥 $\{x\ge0:Ax=0\}$ 中支撑极小的非零射线，其本原整数生成元每个坐标至多 $C$。因为支撑上的核为一维，否则沿另一核向量移动到边界可缩小支撑。取满秩行后用余子式即可得到此界。任何非负实核向量都是至多 $m$ 个这样的生成元的非负线性组合，逐次在其支撑内选取一条射线并最大限度减去，每次至少清掉一个坐标。如果原向量为不可再分的非负整数核向量，则它要么等于某个生成元，要么上述每个系数都小于 1，否则可以减去一个整数生成元。因此取 $B=mC$ 足够。
+Let the columns of $A$ consist of $S$ and a separate column $-d$, kept distinct even if its value is repeated. Put $m=s+1$ and $C=k!(sD)^k$. In the cone $\{x\ge0:Ax=0\}$, each support-minimal nonzero ray has a primitive integer generator with entries at most $C$. On its support the kernel is one-dimensional, since otherwise moving along another kernel vector to the boundary would shrink the support. Choose independent rows and use cofactors for the bound.
 
-令
+Every real nonnegative kernel vector is a nonnegative combination of at most $m$ such generators. Repeatedly choose a ray inside the current support and subtract as much as possible, clearing at least one coordinate each time. An indecomposable nonnegative integer kernel vector is either a generator or has all these coefficients below 1. Otherwise we could subtract an integer generator. Hence $B=mC$ suffices.
+
+Define
 
 $$P=\operatorname{lcm}(1,\ldots,B),\qquad M_0=BP.$$
 
-若两匹配的值为 $x-\alpha d$ 与 $x+\beta d$，其中 $\alpha,\beta$ 是 $M_0$ 的正倍数，则 $x$ 可达。把对称差中的增量按上述结论分组，忽略和为零的组。得到一列 $1,\ldots,B$ 中的正整数，和为 $\alpha+\beta$。只要剩余总和大于 $\sum_{j=1}^B(P-j)$，就能抽出一批相等的数使总和为 $P$。否则每种 $j$ 至多有 $P/j-1$ 个，矛盾。由于 $\beta\ge BP$，可反复抽取直到恰好取得 $\alpha$。翻转这些组即到 $x$。
+Suppose two matchings have values $x-\alpha d$ and $x+\beta d$ with $\alpha,\beta$ positive multiples of $M_0$. Then $x$ is attainable. Group the gains of their symmetric difference as above and discard zero-sum groups. We obtain integers from $1,\ldots,B$ totaling $\alpha+\beta$. Whenever the remaining sum exceeds $\sum_{j=1}^B(P-j)$, some $j$ occurs at least $P/j$ times, giving a batch of sum $P$. Since $\beta\ge BP$, repeat until the selected groups total exactly $\alpha$. Flipping their cycles realizes $x$.
 
-实现时无需真的构造零和分组。对至多 $|V|/2$ 个交替环做 $k$ 维子集和动态规划，每个坐标的部分和绝对值不超过 $D|V|/2$，保存前驱即可恢复所选环。
+The implementation need not form the zero-sum groups. Use $k$-dimensional subset-sum dynamic programming on at most $|V|/2$ cycles. Every partial sum has coordinate magnitudes at most $D|V|/2$. Save predecessors for recovery.
 
-## 四、选取模数，并从顶点插值到任意目标
+## 4. Choosing the modulus and interpolating from vertices
 
-任一正维面 $F$ 的方向空间都由 $T$ 的子集张成，其任一相对余维一的面 $G$ 也一样。对每一对可能的嵌套方向空间 $U_G\subsetneq U_F$，维数相差 1，选一个整数向量 $h$ 正交于 $U_G$ 但不正交于整个 $U_F$。这些选择只用 $T$ 即可完成。令 $K$ 是所有这些 $h$ 与 $d\in T$ 的非零点积绝对值的最小公倍数，空集取 1。取
+The direction space of a positive-dimensional face $F$ is spanned by a subset of $T$. So is the direction space of each relative facet $G$ of $F$. For every possible nested pair $U_G\subsetneq U_F$ differing in dimension by one, choose an integer normal $h$ perpendicular to $U_G$ but not to all of $U_F$. We need only $T$ to make these choices. Let $K$ be the least common multiple of all nonzero absolute dot products of these normals with $d\in T$, taking 1 for an empty list. Set
 
 $$L=M_0 K^k.$$
 
-现在设 $b\in P_b$。从 $x=b$ 开始，在递归深度 $i$ 保持 $x-b\in(L/K^i)\mathbb Z^k$。取包含 $x$ 的最小面 $F$。若为顶点，已有见证匹配。否则 $x$ 在 $F$ 的相对内部，选取 $F$ 一条边的整数方向 $d\in T$，过 $x$ 沿该方向的直线与 $F$ 交于非退化线段 $[x-\alpha d,x+\beta d]$。
+Suppose $b\in P_b$. Start at $x=b$ and maintain $x-b\in(L/K^i)\mathbb Z^k$ at recursion depth $i$. Let $F$ be the smallest face containing $x$. A vertex already has a witness. Otherwise $x$ is in the relative interior. Take an integer direction $d\in T$ of an edge of $F$. The line through $x$ in this direction intersects $F$ in a nondegenerate segment $[x-\alpha d,x+\beta d]$.
 
-两个端点都在更低维的面中。以正端点为例，取包含它的 $F$ 的一个相对余维一的面 $G$ 及 $G$ 的一个顶点 $z$。前述选取的法向量 $h$ 满足
+Both endpoints lie on lower-dimensional faces. At the positive endpoint choose a relative facet $G$ containing it and a vertex $z$ of $G$. Its chosen normal $h$ gives
 
 $$\beta=\frac{h\cdot(z-x)}{h\cdot d}.$$
 
-分母非零，因为直线从相对内部到达了 $G$。所有顶点与 $b$ 模 $L$ 同余，所以分子是 $L/K^i$ 的倍数，分母的绝对值整除 $K$。因此 $\beta$ 是 $L/K^{i+1}$ 的正倍数，$\alpha$ 同理。两个端点都满足下一层不变量。
+The denominator is nonzero because the line reaches $G$ from the relative interior. All vertices are congruent to $b$ modulo $L$, so the numerator is divisible by $L/K^i$. The absolute denominator divides $K$. Thus $\beta$ is a positive multiple of $L/K^{i+1}$, as is $\alpha$. Both endpoints satisfy the next invariant.
 
-深度至多 $k$，故 $\alpha,\beta$ 始终是 $M_0$ 的正倍数。递归取得两个见证后，第三节给出当前点的见证。整棵树至多 $2^{k+1}-1$ 个节点。用同一论证将起点换成任意 $b'\in P_b\cap(b+L\mathbb Z^k)$，即得所声称的等式。
+Depth is at most $k$, so both lengths are always positive multiples of $M_0$. Recursively obtain the two witnesses, then use Section 3 for the current point. The tree has at most $2^{k+1}-1$ nodes. Starting at any $b'\in P_b\cap(b+L\mathbb Z^k)$ proves the stated equality.
 
-所有凸包计算都在固定维度、固定顶点数上进行。所用权值的有理运算只需多项式位数。搜索深度对固定 $k,D$ 是常数，但还没有给出独立于 $k,D$ 的多项式次数。
+All convex hull computations have fixed dimension and a bounded number of vertices. Rational operations require polynomial bit length. For fixed $k,D$ the search depth is constant, but the polynomial degree can depend on $k,D$.
