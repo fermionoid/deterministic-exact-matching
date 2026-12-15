@@ -16,6 +16,7 @@ The Markdown notes are in Chinese. English PDFs are linked where available.
 
 | Notes | Claim and scope | How to check |
 | --- | --- | --- |
+| [Counting red blocks and endpoints](counts/README.md) · [Proof](counts/theory.md) · [Papers](counts/routes.md) | A proposed algorithm parameterized by the dimension after signed balances. The [EM-04](../tasks/EM-04.md) family tests recombination of pinned extrema. | [Line search](counts/block_counts.py) · [Counterexamples](counts/stress.md) · [Checks](counts/verify_solver.py) |
 | [Fixed finite abelian groups](fixed-group.md) · [English PDF](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) | Proposed deterministic algorithm for all attainable sums and witnesses in bipartite graphs. The exponent can depend on the group. Check [terminals](../tasks/EM-09.md), [wall closure](../tasks/EM-10.md) or [adaptive search](../tasks/EM-11.md). | [Code](fixed_group.py) · [Tests](test_fixed_group.py) · [Matching](verify_groups.py) · [Minors](verify_transfer.py) · [Wall](verify_wall.py) |
 | [Seven-row construction](affine-family.md) | For every order at least seven and every interior target, find a graph missed by the fixed test. | [Generator](affine_family.py) · [Interpolation](interpolate.py) · [Comparison](verify_interpolation.py) · [Tests](test_interpolate.py) |
 | [Determinant weights](affine-slice.md) | A specific weighting cancels all 192 target matchings. The row order matters. | [Integer coefficient check](verify_affine.py) |
@@ -149,6 +150,7 @@ tectonic --outdir output/pdf unbounded.tex
 
 | 材料 | 草稿中的结论及限制 | 复核入口 |
 | --- | --- | --- |
+| [红块与端点计数](counts/README.md) · [证明](counts/theory.md) · [论文选读](counts/routes.md) | 以平衡方程消元后的维数为参数。用 [EM-04](../tasks/EM-04.md#中文) 的三种改变量检验极值匹配拼接。 | [算法](counts/block_counts.py) · [构造](counts/stress.md) · [核验](counts/verify_solver.py) |
 | [固定有限阿贝尔群](fixed-group.md) · [English PDF](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) | 在二分图上确定性地构造每个可达和的匹配。多项式次数可以依赖群。复核[端点引理](../tasks/EM-09.md#中文)、[墙内接路](../tasks/EM-10.md#中文)或[自适应搜索](../tasks/EM-11.md#中文)。 | [程序](fixed_group.py) · [测试](test_fixed_group.py) · [匹配](verify_groups.py) · [子式](verify_transfer.py) · [墙](verify_wall.py) |
 | [七行构造](affine-family.md#中文) | 对任意至少七阶的规模和任意内部目标，都有一张图会被该固定判据漏掉。 | [生成器](affine_family.py) · [插值](interpolate.py) · [对照](verify_interpolation.py) · [测试](test_interpolate.py) |
 | [行列式赋权](affine-slice.md) | 一个具体的赋权判据会把 192 个解全部消掉。行编号影响结果。 | [整数系数核验](verify_affine.py) |
