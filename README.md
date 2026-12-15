@@ -18,7 +18,7 @@ The README files are bilingual. We use English for technical notes, proofs and r
 
 | Direction | Result and limit |
 | --- | --- |
-| [Few attainable totals](research/span.md) · [PDF](research/output/pdf/span.pdf) | A proposed deterministic algorithm lists every attainable weight in a bipartite graph. The parameter is the number of distinct totals, even when the gaps are large. |
+| [Few attainable totals](research/span.md) · [Bipartite PDF](research/output/pdf/span.pdf) · [Extension](research/cut-covers.md) · [PDF](research/output/pdf/cut-covers.pdf) | The proposed algorithms list every attainable weight and one matching for each. On Birkhoff–von Neumann graphs, including bipartite graphs, the parameter can be the number of distinct totals or their span. For general graphs these bounds use the bipartite double cover. |
 | [Fixed groups](research/fixed-group.md) · [PDF](research/output/pdf/fixed-group.pdf) | A proposed deterministic algorithm finds all attainable matching sums in bipartite graphs over any fixed finite abelian group. Its polynomial exponent depends on the group. |
 | [Changes along alternating cycles](research/bounded-change.md) | In general graphs a fixed bound on each change gives a polynomial algorithm. For [three distinct change magnitudes](research/hexagon.md), one case still requires two boundary optimizations. |
 | [Determinant cancellation](research/interior.md) | On a complete $12\times12$ board every red count occurs. All 1,408 matchings with one red edge cancel in a particular weighted determinant. This rules out that test. |
@@ -61,7 +61,7 @@ $$|M\cap R|=r\,?$$
 
 | 方向 | 结果与边界 |
 | --- | --- |
-| [可达权值种数少的情形](research/span.md) · [PDF](research/output/pdf/span.pdf) | 草稿给出以不同总权值的个数为参数的确定性算法。即使相邻权值之间的差很大，也能在二分图上列出全部可达值。 |
+| [可达总权值较少的情形](research/span.md) · [二分图 PDF](research/output/pdf/span.pdf) · [推广](research/cut-covers.md) · [PDF](research/output/pdf/cut-covers.pdf) | 草稿中的算法列出所有可达总权值，并为每个值给出一个匹配。在包含二分图的 Birkhoff–von Neumann 图类上，可以用总权值的种数或跨度作参数。对一般图，这些参数要在二分双覆盖上计算。 |
 | [固定群上的匹配](research/fixed-group.md) · [PDF](research/output/pdf/fixed-group.pdf) | 草稿给出一个确定性算法，能在二分图上求出任意固定有限阿贝尔群中的全部可达匹配和。多项式的次数依赖群。 |
 | [沿交替环翻转](research/bounded-change.md) | 在一般图中，若每次翻转的红边数改变量有固定上界，就有多项式算法。只限制为[三种绝对改变量](research/hexagon.md)时，其中一类情形还有两条边界的优化问题没解决。 |
 | [行列式相消](research/interior.md) | 一张 $12\times12$ 的完整棋盘能取到所有红边数。恰用一条红边的 1,408 个匹配，在一组特定赋权下全部相消。这个例子排除了该判据。 |
