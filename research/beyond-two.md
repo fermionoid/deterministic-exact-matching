@@ -1,223 +1,227 @@
-# 加法标号的碰撞上界，指数底数严格超过 2
+# A collision bound with exponential base strictly above two for additive labels
 
-> **研究草稿 · 待独立复核**　来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。这里研究一类固定行列式检测的限制。一般图上的 Deterministic Exact Matching 仍然开放。本文未做首发判断。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[英文稿](output/pdf/beyond-two.pdf) · [TeX](beyond-two.tex) · [基本界](birkhoff.md) · [内部目标](interior.md#中文) · [程序](phase.py) · [核验](verify_phase.py) · [测试](test_phase.py)
+[PDF](output/pdf/beyond-two.pdf) · [TeX](beyond-two.tex) · [Basic bound](birkhoff.md) · [Interior targets](interior.md) · [Code](phase.py) · [Verification](verify_phase.py) · [Tests](test_phase.py)
 
-## 1. 结论
+This draft studies a limitation of fixed determinant tests. No priority claim is made.
 
-给 $K_{n,n}$ 的各条边赋阿贝尔群 $G$ 中的标号 $a_{ij}$。在简单环上将边标号交替加减，结果为零时称环平衡。称一个标号满足条件 $(*)$，若所有长度能被 4 整除的简单环都不平衡。允许长度为 $4j+2$ 的平衡环。
+## 1. Result
 
-取独立均匀排列 $\pi,\sigma$，记 $a(\pi)=\sum_i a_{i,\pi(i)}$。以下对数为自然对数，指数里的常数没有优化。
+Assign each edge of $K_{n,n}$ a label $a_{ij}$ in an abelian group $G$. A simple cycle is balanced if its alternating sum of labels is zero. Condition $(*)$ requires every simple cycle of length divisible by four to be unbalanced. Balanced cycles of length $4j+2$ are allowed.
 
-**定理。** 如果满足 $(*)$，则充分大的 $n$ 都有
+Take independent uniform permutations $\pi,\sigma$ and put $a(\pi)=\sum_i a_{i,\pi(i)}$. Logarithms are natural unless indicated. We have not optimized the constants.
+
+**Theorem.** Under $(*)$, for all sufficiently large $n$,
 
 $$p=\Pr(a(\pi)=a(\sigma))\le (2+2^{-256})^{-n}.\tag{1}$$
 
-由 Cauchy–Schwarz，不同的匹配和至少有 $(2+2^{-256})^n$ 个。特别地，若用 $d$ 位二进制向量作标号并要求每个简单环的异或和都非零，则 $d\ge n\log_2(2+2^{-256})$。关于它与网格码的关系见 [Kane、Lovett 和 Rao 第 1.1 节](https://arxiv.org/pdf/1702.05773#page=2)。[Coregliano 和 Jeronimo](https://arxiv.org/pdf/2007.05841#page=4) 讨论的一般 Birkhoff 图独立集不必由加法标号给出。本文的严格加强只适用于有加法结构的情形。
+By Cauchy–Schwarz there are at least $(2+2^{-256})^n$ distinct matching sums. In particular, for $d$-bit labels with nonzero XOR on every simple cycle, $d\ge n\log_2(2+2^{-256})$. For the relation to grid codes see [Kane, Lovett and Rao, Section 1.1](https://arxiv.org/pdf/1702.05773#page=2). General independent sets in the Birkhoff graph as studied by [Coregliano and Jeronimo](https://arxiv.org/pdf/2007.05841#page=4) need not arise from additive labels. The strict improvement here depends on additivity.
 
-**证明路线。** 随机选一个群特征标，将边标号变成单位复数。先证明这个矩阵的算子范数达到 $n/32$ 的概率指数小，再把结论移到分拆的第一行。最后只需使用长度与 $n$ 同阶的循环。为避免循环论证，第一步只调用一个指数底数为 $\sqrt2$ 的初始界。
+**Proof plan.** A random group character turns the labels into a matrix of complex numbers of modulus one. We show that the probability of operator norm at least $n/32$ is exponentially small, then transfer this to the first row of a partition. The last step uses only cycles of length proportional to $n$. To avoid circularity, the first step uses only a starting bound of base $\sqrt2$.
 
-只需证明有限群情形。所有标号生成一个有限生成阿贝尔群，把自由坐标模一个充分大的整数即可同时保持本图所有匹配和、环交替和的相等关系。
+It suffices to consider finite groups. The labels generate a finitely generated abelian group. Reducing the free coordinates modulo a large enough integer simultaneously preserves the equality relations among all matching sums and alternating cycle sums on this graph.
 
-## 2. 初始界与局部匹配
+## 2. Starting bound and partial matchings
 
-若 $b$ 阶方阵满足 $(*)$，由[基本稿第 6 节](birkhoff.md)的单循环计算，
+For an order-$b$ board satisfying $(*)$, the [single-cycle calculation in Section 6 of the basic note](birkhoff.md) gives
 
 $$p_b\le 2^{33}\,2^{-b/2}.\tag{2}$$
 
-这里直接使用碰撞概率。为核对，取偶数阶子阵最大化 $p_m2^{m/2}$。如果原阶为奇数，先按一行的像分组，平方范数的凸性保证某个小一阶子阵的碰撞概率不降。若 (2) 失效，最大值至少为 $2^{32}$，故 $m\ge64$。基本稿第 6 节从此处只用 $p_m\ge 2^{-m/2}$ 和这个极大性，得到一对恰差 $m$ 循环的等和排列，违反 $(*)$。
+Here we use collision probability directly. Maximize $p_m2^{m/2}$ over even-order submatrices. If the original order is odd, first group by one row's image and use convexity of the squared norm to pass to a submatrix one order smaller with no loss of collision probability. Failure of (2) would give a maximum at least $2^{32}$ and hence $m\ge64$. From here Section 6 uses just $p_m\ge2^{-m/2}$ and maximality. It produces equal-sum permutations differing by a single $m$-cycle, contrary to $(*)$.
 
-对于不完整的 $b$ 阶方阵，给每个空位加一个新的独立坐标上的单位向量，原有位置的新坐标全为零。经过空位的简单环不平衡。所以原有完美匹配中的有序等和对数也至多为 $(b!)^2 2^{33}2^{-b/2}$。空位只用于证明上界。
+For an incomplete board of order $b$, fill each absent position with a unit vector in its own new coordinate, setting all new coordinates of old positions to zero. Every simple cycle through a filled position is unbalanced. The number of ordered equal-sum pairs among the original perfect matchings is therefore at most $(b!)^2 2^{33}2^{-b/2}$. The filling is only for the bound.
 
-取任一满足 $(*)$ 的 $t$ 阶二分图 $H$，允许缺边。用 $\xi$ 表示 $G$ 的均匀随机特征标，下文的 $\mathbb E$ 和 $L^2$ 范数若无注明都按这个均匀分布取。令 $z_e=\xi(a_e)$，$u=2^{-10}$。考虑包括空匹配在内的多项式
+Let $H$ be any bipartite graph with $t$ vertices per side satisfying $(*)$, possibly with missing edges. Take a uniform character $\xi$ of $G$. Expectations and $L^2$ norms below are for this distribution unless specified. Put $z_e=\xi(a_e)$ and $u=2^{-10}$. Include the empty matching in
 
-$$Z_H(\xi)=\sum_{M\text{ 为匹配}}(u/t)^{|M|}\prod_{e\in M} z_e.$$
+$$Z_H(\xi)=\sum_{M\text{ a matching}}(u/t)^{|M|}\prod_{e\in M} z_e.$$
 
-固定 $b$ 个行、列后，对应子阵的永久式的模平方期望恰等于有序等和对数。按端点集合分组并用三角不等式，
+For fixed sets of $b$ rows and columns, the expectation of the squared modulus of the corresponding permanent equals the ordered collision count. Group by endpoint sets and use the triangle inequality to get
 
 $$\|Z_H\|_2\le 2^{17}\sum_{b=0}^t\binom tb^2 b!(u/t)^b 2^{-b/4}
 \le 2^{17}\exp(2^{-1/4}ut).\tag{3}$$
 
-另一方面，对任意给定的单位相位，都有
+On the other hand, for any fixed unit phases,
 
 $$\log|Z_H|\ge (u/t)\sum_{e\in H}\Re z_e-8u^2t.\tag{4}$$
 
-**证明。** 考察所有子图 $D$，仍用原来的 $t$。逐点删除递推，对 $v\in D$ 定义 $R(D,v)=Z_D/Z_{D-v}$，则
+**Proof.** For every subgraph $D$ use the original $t$. The vertex-deletion recurrence with $R(D,v)=Z_D/Z_{D-v}$ gives
 
 $$R(D,v)=1+\sum_{vw\in D}\frac{(u/t)z_{vw}}{R(D-v,w)}.$$
 
-由顶点数归纳，$|R-1|\le u/(1-2u)\le2u$，也就证明了分母和分子都非零。把每个倒数换为 1 产生的误差至多 $2u^2/(1-2u)\le3u^2$。对 $|y|\le 2u$，有 $\log|1+y|\ge\Re y-|y|^2$，可由对数级数直接估计。只按次序删除 $t$ 个行点，每条边恰出现一次。相加即得 (4)。
+Induction on the number of vertices yields $|R-1|\le u/(1-2u)\le2u$, proving that numerator and denominator are nonzero. Replacing all reciprocals by 1 costs at most $2u^2/(1-2u)\le3u^2$. For $|y|\le2u$, the logarithmic series gives $\log|1+y|\ge\Re y-|y|^2$. Delete only the $t$ row vertices in sequence so every edge appears once. Summing gives (4).
 
-## 3. 将同一批频率的平均实部提高到接近 1
+## 3. Raising the mean real parts of the same frequencies
 
-记 $\mathcal A$ 为特征标群的非空子集，均匀测度为 $\alpha$。给定 $S\subseteq G$。假设每个 $s\in S$ 都满足
+Let $\mathcal A$ be a nonempty subset of the character group of uniform measure $\alpha$. For $S\subseteq G$, assume each $s\in S$ satisfies
 
 $$\mathbb E_{\xi\in\mathcal A}\Re\xi(s)\ge\delta,\qquad \delta=2^{-21}.$$
 
-**引理。** 存在特征标群上的非负概率密度 $g$，使
+**Lemma.** There is a nonnegative probability density $g$ on the character group with
 
 $$\mathbb Eg=1,\qquad
 \log\|g\|_\infty\le 2^{52}\log(1/\alpha),\qquad
 \mathbb E g(\xi)\Re \xi(s)\ge1-2^{-10}\quad(s\in S).\tag{5}$$
 
-这里 $g$ 不要求支撑在 $\mathcal A$ 上。下面先做一个有限 Riesz 乘积，再对其 Fourier 系数做卷积。第一步与 [James R. Lee 的广义 Riesz 乘积与大谱覆盖](https://arxiv.org/abs/1508.07109)相关，给出所用版本的全部细节。
+The support of $g$ need not lie in $\mathcal A$. We first form a finite Riesz product and then smooth the distribution given by its Fourier coefficients. The first step is related to [James R. Lee's generalized Riesz products and large-spectrum covering](https://arxiv.org/abs/1508.07109). We give the details needed here.
 
-**第一步。** 从密度 $f=1$ 开始。只要某个 $s\in S$ 的 $Y(\xi)=\Re \xi(s)$ 满足 $\mathbb E f Y<\delta/2$，就把 $f$ 乘 $(1+\theta Y)^2$ 再除以新的平均值，其中 $\theta=\delta/6$。
+**Step 1.** Start with $f=1$. While some $s\in S$ gives $Y(\xi)=\Re \xi(s)$ with $\mathbb E f Y<\delta/2$, multiply $f$ by $(1+\theta Y)^2$ and divide by its new mean, with $\theta=\delta/6$.
 
-每一步 $\mathbb E_{\mathcal A}\log f$ 至少增加 $\theta\delta-3\theta^2=\delta^2/12$。分子用 $2\log(1+\theta Y)\ge2\theta Y-2\theta^2$，归一化常数的对数至多为 $\theta\delta+\theta^2$。而 Jensen 不等式给出 $\mathbb E_{\mathcal A}\log f\le\log(1/\alpha)$。因此至多 $D\le12\delta^{-2}\log(1/\alpha)$ 步即停。
+At each step $\mathbb E_{\mathcal A}\log f$ increases by at least $\theta\delta-3\theta^2=\delta^2/12$. Use $2\log(1+\theta Y)\ge2\theta Y-2\theta^2$ for the multiplier. The log of the normalization constant is at most $\theta\delta+\theta^2$. Jensen gives $\mathbb E_{\mathcal A}\log f\le\log(1/\alpha)$, so the process stops after $D\le12\delta^{-2}\log(1/\alpha)$ steps.
 
-令 $\sqrt f=\sum_{v\in G} h_v\,\xi(v)$。由于每个 $1+\theta Y>0$，这是有限个一次因子的乘积，$h_v\ge0$，支撑在所选 $D$ 个元素系数为 $0,\pm1$ 的和上。且 $Q(v)=h_v^2$ 是概率分布。终止条件给出每个 $s\in S$ 的亲和度
+Write $\sqrt f=\sum_{v\in G} h_v\,\xi(v)$. Each $1+\theta Y$ is positive, giving a product of linear factors with $h_v\ge0$, supported on sums of the $D$ chosen elements with coefficients $0,\pm1$. By orthogonality $Q(v)=h_v^2$ is a probability distribution. At termination each $s\in S$ has affinity
 
 $$\sum_v\sqrt{Q(v)Q(v+s)}=\mathbb E f\Re\xi(s)\ge\delta/2.$$
 
-由 Cauchy–Schwarz 作用于平方根的差与和，总变差距离至多为 $\sqrt{1-\delta^2/4}$。故重叠质量满足
+Cauchy–Schwarz on the sums and differences of square roots bounds total variation by $\sqrt{1-\delta^2/4}$. Thus the overlap satisfies
 
 $$\rho=\sum_v\min(Q(v),Q(v+s))\ge\delta^2/8=2^{-45}.$$
 
-**第二步。** 固定 $s$，令 $Q_k$ 为 $Q$ 的 $k=2^{65}$ 次卷积。以概率 $\rho$ 按与 $\min(Q(v),Q(v+s))$ 成比例的分布抽 $v$，再用公平硬币从 $v,v+s$ 中选一个。每个位置用掉的质量都不超过 $Q$，剩余质量直接补足。于是 $k$ 次独立抽样中，使用硬币的次数 $J$ 服从参数 $(k,\rho)$ 的二项分布。
+**Step 2.** Fix $s$ and let $Q_k$ be the $k=2^{65}$ fold convolution of $Q$. With probability $\rho$ choose $v$ proportionally to $\min(Q(v),Q(v+s))$, then choose $v$ or $v+s$ with a fair coin. At each point this uses at most its mass under $Q$. Fill the residual mass directly. In $k$ independent draws the number $J$ of coin uses has the binomial distribution with parameters $(k,\rho)$.
 
-在固定次数、底点和其余取值之后，总和等于一个固定元加上 $\operatorname{Bin}(J,1/2)$ 倍的 $s$。将它平移 $s$ 的总变差距离至多为公平二项概率的最大值，因为整数上的单峰概率列平移一步的总变差就是峰值，再映到群上只会降低。这个峰值至多 $1/\sqrt{J+1}$。偶数 $J=2a$ 时从 0 开始用相邻峰值比 $(2a+1)/(2a+2)$ 归纳，奇数时峰值与下一偶数相等。因此
+Conditional on this number, the base points and the other outcomes, the sum equals a fixed element plus $\operatorname{Bin}(J,1/2)$ times $s$. Translation by $s$ has total variation cost at most the peak fair-binomial probability. A unimodal sequence of probabilities on the integers has this distance from its unit translate, and mapping to the group can only decrease it. The peak is at most $1/\sqrt{J+1}$. For $J=2a$ use induction from zero with successive peak ratio $(2a+1)/(2a+2)$. For odd $J$ the peak equals that of the next even index. Thus
 
 $$d_{\rm TV}(Q_k,Q_k(\cdot+s))\le \mathbb E(J+1)^{-1/2}
 \le\sqrt{\frac{1-(1-\rho)^{k+1}}{(k+1)\rho}}\le 2^{-10}.$$
 
-最后令 $g(\xi)=|\sum_v\sqrt{Q_k(v)}\,\xi(v)|^2$。这同一个 $g$ 对全部 $s$ 都适用。其期望为 1，所需亲和度至少为重叠质量。由支撑大小，
+Finally take $g(\xi)=|\sum_v\sqrt{Q_k(v)}\,\xi(v)|^2$. The same $g$ works for every $s$. Its expectation is one, and the needed affinity is at least the overlap. By the support bound,
 
 $$\log\|g\|_\infty\le D\log(2k+1)\le 2^{52}\log(1/\alpha).$$
 
-这证明了 (5)。再由 $|1-z_1z_2z_3|\le\sum_j |1-z_j|$ 和平方的 Cauchy–Schwarz 不等式，任意三个 $S$ 中元素的带符号和 $v$ 都满足
+This proves (5). Since $|1-z_1z_2z_3|\le\sum_j |1-z_j|$, squaring and using Cauchy–Schwarz shows that any signed sum $v$ of three members of $S$ satisfies
 
 $$\mathbb E g(\xi)\Re\xi(v)\ge1-9\cdot 2^{-10}.\tag{6}$$
 
-## 4. 把稠密的好边变成近乎完整的方阵
+## 4. From dense good edges to an almost complete board
 
-**引理。** 设 $n$ 阶二分图有至少 $\delta n^2$ 条边，且满足 $(*)$，其中 $\delta=2^{-21}$。当 $n$ 充分大时，存在一个 $t$ 阶二分图 $H$，$t\ge2^{-161}n$，密度至少 $127/128$，仍满足 $(*)$，且每个新标号都是三个原标号的交替和。
+**Lemma.** Suppose an order-$n$ bipartite graph has at least $\delta n^2$ edges, satisfies $(*)$ and $\delta=2^{-21}$. For sufficiently large $n$ there exists a bipartite graph $H$ of order $t\ge2^{-161}n$ with density at least $127/128$ satisfying $(*)$, each new label being the alternating sum of three old labels.
 
-**选端点。** 设 $\beta=2^{-76}$。若从行 $i$ 到列 $j$ 的长三游走 $i,v,u,j$ 少于 $\beta n^2$ 条，就称 $(i,j)$ 较差。对每条中间边 $(u_0,v_0)$，在 $I=N(v_0)$ 与 $J=N(u_0)$ 内数较差对。对所有中间边相加，总数至多 $\beta n^4$。每对被统计的次数就是对应的游走数。
+**Endpoints.** Set $\beta=2^{-76}$. Call $(i,j)$ poor if there are fewer than $\beta n^2$ walks $i,v,u,j$ of length three from row $i$ to column $j$. For each middle edge $(u_0,v_0)$ count the poor pairs in $I=N(v_0)$ and $J=N(u_0)$. Summed over middle edges, the count is at most $\beta n^4$, since each pair is counted once per walk.
 
-两端度数都至少 $\delta n/4$ 的中间边有至少 $\delta n^2/2$ 条，因此有一条使 $I\times J$ 中较差对占比至多 $32\beta/\delta^3=1/256$，且 $|I|,|J|\ge\delta n/4$。
+At least $\delta n^2/2$ middle edges have both endpoint degrees at least $\delta n/4$. Thus one has poor fraction at most $32\beta/\delta^3=1/256$ in $I\times J$ and $|I|,|J|\ge\delta n/4$.
 
-**分配内部点。** 置 $L=2^{80}$，$t=\lfloor\beta n/(8(L+1))\rfloor$。从 $I,J$ 各自均匀无放回选 $t$ 个点作中心行和终点列。在未选的行和列中，为每个中心行随机依次分配 $L$ 对内部点 $(u,v)$，所有这些对都不重用行或列。若一对能走通 $i,v,u,j$，就可用它实现新边 $ij$，标号为 $a_{iv}-a_{uv}+a_{uj}$。同一行的多条新边可以共用一对内部点。
+**Internal vertices.** Set $L=2^{80}$ and $t=\lfloor\beta n/(8(L+1))\rfloor$. Sample $t$ center rows and $t$ terminal columns uniformly without replacement from $I,J$ respectively. From unused rows and columns, randomly allocate $L$ pairs $(u,v)$ of internal vertices to each center row in succession. Never reuse a row or column in the allocation. If $i,v,u,j$ is a walk, the pair can realize a new edge $ij$ of label $a_{iv}-a_{uv}+a_{uj}$. Several edges of the same center row may use the same allocated pair.
 
-对给定的非较差端点，每次抽样时每侧至多已有 $(L+1)t$ 个不可用点，至多排除 $2(L+1)tn$ 对，故每次仍以至少 $\beta/2$ 的概率成功。全部失败的概率至多 $e^{-\beta L/2}=e^{-8}<1/256$。按期望有一种选择，缺边不超过 $1/128$。每条存在的新边固定一种实现即可。
+For any nonpoor endpoints, at most $(L+1)t$ vertices on either side are unavailable at each draw. This excludes at most $2(L+1)tn$ pairs, leaving success probability at least $\beta/2$. All trials fail with probability at most $e^{-\beta L/2}=e^{-8}<1/256$. By expectation some allocation leaves at most a $1/128$ fraction of missing edges. Fix one realization per present edge.
 
-**环的核对。** 新图的简单环每次经过一个中心行时，若左右两条边用不同的内部点对，展开后占 6 条边。若用相同的一对，两条路径共用的前两条边来回抵消，保留叶行 $u$ 和两个终点列之间的 2 条边。两种长度都模 4 余 2。不同中心行用的内部点完全分离，内部点也不在端点集中，所以展开并约去公共段后得到简单环，交替和不变，长度模 4 也不变。这说明 $(*)$ 得以保留。
+**Cycles.** Whenever a simple cycle visits a center row and uses distinct internal pairs on its two incident edges, expansion gives six edges. If it uses the same pair, the two common initial edges cancel in reverse order, leaving two edges from row $u$ to the terminal columns. Both lengths are 2 modulo 4. Internal vertices for different centers are disjoint and outside the terminal sets. After cancellation the expanded cycle is simple, with unchanged alternating sum and unchanged length modulo 4. Thus $(*)$ persists.
 
-## 5. 随机相位矩阵的谱范数
+## 5. Operator norm of the phase matrix
 
-取 $Z(\xi)=(\xi(a_{ij}))$，算子范数指最大奇异值。若满足 $(*)$，则充分大的 $n$ 都有
+Let $Z(\xi)=(\xi(a_{ij}))$ and let the operator norm be the largest singular value. Under $(*)$, for sufficiently large $n$,
 
 $$\Pr_\xi\{\|Z(\xi)\|_{\rm op}\ge n/32\}\le \exp(-2^{-226}n).\tag{7}$$
 
-记左侧事件为 $\mathcal A$，概率为 $\alpha$，可设其非零。事件上有
+Call the event $\mathcal A$, of probability $\alpha$, assumed positive. On the event,
 
 $$n^{-4}\operatorname{tr}((ZZ^*)^2)
 =\mathbb E_{i,i',j,j'}\Re\xi(a_{ij}-a_{i'j}+a_{i'j'}-a_{ij'})
 \ge 32^{-4}=2\delta.$$
 
-在 $\mathcal A$ 上平均，再固定合适的 $i',j'$，使对 $i,j$ 的平均仍至少 $2\delta$。于是至少 $\delta$ 比例的位置满足括号内新标号的特征标实部在 $\mathcal A$ 上的均值至少为 $\delta$。减去行、列势不改变环交替和。这些好边的标号集合 $S$ 满足第 3 节的假设。
+Average over $\mathcal A$, then fix $i',j'$ so that the average over $i,j$ remains at least $2\delta$. At least a $\delta$ fraction of the positions therefore have mean real character value at least $\delta$ on $\mathcal A$ for the adjusted label in parentheses. Subtracting row and column potentials preserves alternating sums. The label set $S$ of these good edges satisfies the hypothesis of Section 3.
 
-用第 4 节把好边变成 $t$ 阶的 $H$，由 (6) 每条新边的相位在密度 $g$ 下实部均值至少 $1-9/1024$。因此由 (4) 得
+Use Section 4 to turn the good edges into an order-$t$ graph $H$. By (6) the mean real part of each new edge phase under $g$ is at least $1-9/1024$. Equation (4) gives
 
 $$\mathbb E g\log |Z_H|\ge
 \left(\frac{127}{128}\left(1-\frac9{1024}\right)-8u\right)ut>0.97ut.$$
 
-由 Jensen 不等式和 (3)，
+Jensen's inequality and (3) give
 
 $$\mathbb E g\log |Z_H|
 \le\tfrac12\log\|g\|_\infty+\log\|Z_H\|_2
 \le\tfrac12\log\|g\|_\infty+17\log2+0.85ut.$$
 
-所以当 $n$ 充分大时，$\log\|g\|_\infty\ge2^{-13}t$。用 (5) 和 $t\ge2^{-161}n$ 即得 (7)。
+For sufficiently large $n$ it follows that $\log\|g\|_\infty\ge2^{-13}t$. Now (5) and $t\ge2^{-161}n$ prove (7).
 
-## 6. 从谱范数到长行的概率
+## 6. From operator norm to the probability of a long row
 
-沿用[基本稿第 2 至 4 节](birkhoff.md)的记号。以下先设 $n$ 为偶数，$\Pi$ 是基本稿在情形 B 中定义的概率分布。写 $v_\xi(\pi)=\xi(a(\pi))$，对每个 $\xi$ 另定义
+Use the notation of [Sections 2–4 of the basic note](birkhoff.md). Assume first that $n$ is even and let $\Pi$ be the distribution in case B there. Put $v_\xi(\pi)=\xi(a(\pi))$ and define for each character
 
 $$Y^\xi_\lambda=\mathbb E_{\pi,\sigma}v_\xi(\pi)\overline{v_\xi(\sigma)}\chi^\lambda(\sigma^{-1}\pi),
 \qquad \Pi^\xi_\lambda=f^\lambda Y^\xi_\lambda.$$
 
-这里排列独立均匀，不加相等条件。各 $Y^\xi_\lambda$ 为平均加权酉矩阵的 Frobenius 范数平方。因 $|v_\xi|=1$，正则特征标给出 $\sum_\lambda\Pi^\xi_\lambda=1$。群特征标正交性则给出 $\mathbb E_\xi\Pi^\xi=\Pi$。
+Here $\pi,\sigma$ are independent uniform permutations without conditioning. Each $Y^\xi_\lambda$ is the squared Frobenius norm of an average of weighted unitary matrices. Since $|v_\xi|=1$, the regular character gives $\sum_\lambda\Pi^\xi_\lambda=1$. Orthogonality of group characters gives $\mathbb E_\xi\Pi^\xi=\Pi$.
 
-由有序固定点矩的分支律，固定 $n-b$ 个公共位置，得
+Use the ordered fixed-point branching rule with $n-b$ common positions. It gives
 
 $$\sum_{\lambda}f^{\lambda/(b)}Y^\xi_\lambda
 =\mathbb E_{I,J}\left|\frac{\operatorname{per} Z(\xi)_{I,J}}{b!}\right|^2.$$
 
-$I,J$ 是独立均匀的 $b$ 元行列子集。固定部分的单位相位相消。和基本稿 (3) 相同，固定位置的顺序与其共同像双射共贡献 $((n-b)!)^2$。若 $\lambda=(b,\mu)$，则重数为 $f^\mu$，且 $f^\lambda\le\binom nb f^\mu$，所以
+Here $I,J$ are independent uniform $b$-element sets of rows and columns. The phases on the fixed positions cancel. As in (3) of the basic note, the order of the fixed positions and their common image bijection contribute $((n-b)!)^2$. For $\lambda=(b,\mu)$ the multiplicity is $f^\mu$ and $f^\lambda\le\binom nb f^\mu$, so
 
 $$\Pi^\xi\{\lambda_1=b\}\le\binom nb\max_{I,J}
 \left|\frac{\operatorname{per} Z(\xi)_{I,J}}{b!}\right|^2.\tag{8}$$
 
-对任意 $b$ 阶矩阵 $T$，有 $|\operatorname{per} T|\le\|T\|_{\rm op}^b$。取向量 $(b!)^{-1/2}\sum_{\pi\in S_b} e_{\pi(1)}\otimes\cdots\otimes e_{\pi(b)}$，它是单位向量，且 $T^{\otimes b}$ 在它上面的矩阵元就是永久式。
+For a $b$-by-$b$ matrix $T$, we have $|\operatorname{per} T|\le\|T\|_{\rm op}^b$. The vector $(b!)^{-1/2}\sum_{\pi\in S_b} e_{\pi(1)}\otimes\cdots\otimes e_{\pi(b)}$ has norm one and its matrix element under $T^{\otimes b}$ is the permanent.
 
-当 $\|Z\|_{\rm op}<n/32$ 且 $b\ge n/3$，由 (8) 得上界 $2^n(3e/32)^{2n/3}<0.82^n$。例外时使用 $\Pi^\xi$ 总质量为 1。对 $\xi$ 平均并使用 (7)，得
+When $\|Z\|_{\rm op}<n/32$ and $b\ge n/3$, (8) gives the bound $2^n(3e/32)^{2n/3}<0.82^n$. On the exceptional event use total mass one for $\Pi^\xi$. Average over $\xi$ and use (7) to get
 
 $$\Pi\{\lambda_1\ge n/3\}\le e^{-\gamma n},\qquad\gamma=2^{-228}.\tag{9}$$
 
-另由基本稿 (3) 的求和形式，取 $L=\lambda'_1$，
+Also, summing (3) of the basic note with $L=\lambda'_1$ gives
 
 $$\Pi\{L>n/\sqrt{\log n}\}\le
 \sum_{b>n/\sqrt{\log n}}\binom nb\,b^b/(b!)^2
 \le e^{-\Omega(n\sqrt{\log n})}.\tag{10}$$
 
-最后一步对每项用 $\binom nb\le2^n$ 和 $b!\ge(b/e)^b$。
+The last step uses $\binom nb\le2^n$ and $b!\ge(b/e)^b$ term by term.
 
-## 7. 只用线性长度的循环
+## 7. Cycles of linear length suffice
 
-取 $A=2^{-117}$，$W=An$。写
+Take $A=2^{-117}$ and $W=An$. Write
 
 $$\Psi_\lambda=\sum_{\substack{2\le\ell\le n-W\\\ell\ {\rm even}}}
 \ell\,2^{-\ell}\chi^\lambda((n-\ell)).$$
 
-条件 $(*)$ 排除了所有这些循环，故由基本稿 (1)，
+Condition $(*)$ excludes all these cycle types, so by (1) of the basic note,
 
 $$\mathbb E_\Pi\,\Psi_\lambda/f^\lambda=0,\qquad
 \Pi_{(n)}=p,\qquad\Psi_{(n)}\ge1/2.\tag{11}$$
 
-$|\Psi_\lambda|/f^\lambda\le2$，故 (10) 中长列可以整体略去，以下设 $L\le n/\sqrt{\log n}$。
+Since $|\Psi_\lambda|/f^\lambda\le2$, the long columns in (10) can be discarded together at a negligible cost. Assume $L\le n/\sqrt{\log n}$.
 
-令 $r=n-\lambda_1$，$\mu$ 为去掉首行后的分拆。由基本稿 (5)，从首行开始的边条贡献为 $\sum_i(-1)^i w^*_{r-i} f^{\mu/(1^i)}$，其中
+Let $r=n-\lambda_1$ and let $\mu$ be the shape below the first row. By (5) of the basic note, the ribbons beginning in the first row contribute $\sum_i(-1)^i w^*_{r-i} f^{\mu/(1^i)}$, where
 
 $$w^*_j=\sum_{\substack{2\le\ell\le n-W\\\ell\ {\rm even}}}\ell\,2^{-\ell}\binom\ell j,\qquad
 w_j=2j+1+\frac{(-1)^j(2j-1)}{3^{j+2}}.$$
 
-下面只需要第一行公式，不必假设整个特征标由第一行给出。
+This formula only concerns the first-row part of the character.
 
-* 若 $r\le n/2-W$，对于所有 $j\le r$ 都有 $0\le w_j-w^*_j=o(1)$。在 $n-W<\ell\le2n$ 用二项式尾界 $2^{-\ell}\binom\ell j\le e^{-W^2/(4n)}$，以后用 $e^{-\ell/8}$。因 $w_{j+1}-w_j>1$，截短权仍递增，乘随 $i$ 不增的表数后交错求和非负。这一步的[条件性判据](even-cycle.md#中文)已用 Lean 核查。
-* 若 $|r-n/2|\le W$，则加权首行项在除以 $f^\lambda$ 前，绝对值至多 $O(n^2) f^\mu$。由[定量稿第 5 节](birkhoff-quant.md)中的钩长比值和二项式估计，$f^\mu/f^\lambda\le n^{O(1)}2^{-n}e^{4A^2 n}$。乘 (9) 得此区间的负部期望至多 $2^{-n}\exp(-\gamma n/2)$，因为 $4A^2<\gamma/2$。
+* For $r\le n/2-W$, uniformly in $j\le r$ we have $0\le w_j-w^*_j=o(1)$. Use $2^{-\ell}\binom\ell j\le e^{-W^2/(4n)}$ for $n-W<\ell\le2n$ and $e^{-\ell/8}$ thereafter. Since $w_{j+1}-w_j>1$, the truncated weights still increase. Multiplication by tableau counts nonincreasing in $i$ gives a nonnegative alternating sum. The [conditional criterion for this step](even-cycle.md) was checked in Lean.
+* For $|r-n/2|\le W$, before division by $f^\lambda$ the first-row term has absolute value at most $O(n^2) f^\mu$. The hook ratio and binomial estimates in [Section 5 of the quantitative note](birkhoff-quant.md) give $f^\mu/f^\lambda\le n^{O(1)}2^{-n}e^{4A^2 n}$. Multiply by (9) to bound the expected negative part here by $2^{-n}\exp(-\gamma n/2)$, since $4A^2<\gamma/2$.
 
-**其余边条。** 考虑起始行为 $i\ge2$ 的边条，或 $i=1$ 且 $\lambda_1<n/2-W$ 的边条。令 $c=n-\ell\ge W$，移去后剩余形状为 $\tau$。置 $l_j=\lambda_j+L-j$。有效移动把 $l_i$ 减去 $c$，有 $c\le l_i\le n/2+L$。由[定量稿 (Q2)](birkhoff-quant.md) 的 Vandermonde 维数公式，
+**Remaining ribbons.** Consider a ribbon starting in row $i\ge2$, or in row one with $\lambda_1<n/2-W$. Write $c=n-\ell\ge W$ and let the remaining shape be $\tau$. Put $l_j=\lambda_j+L-j$. A valid move decreases $l_i$ by $c$, and $c\le l_i\le n/2+L$. By [the Vandermonde dimension formula (Q2)](birkhoff-quant.md),
 
 $$2^c\frac{f^\tau}{f^\lambda}
 =\prod_{v=0}^{c-1}\frac{2(l_i-v)}{n-v}
  \prod_{j\ne i}\frac{|l_i-l_j-c|}{|l_i-l_j|}.$$
 
-后一个乘积至多 $\binom{c+L}L^2=e^{o(n)}$，因为 $|l_i-l_j|\ge|i-j|$，且 $L/n\to0$。前一个乘积的对数至多
+The second product is at most $\binom{c+L}L^2=e^{o(n)}$, since $|l_i-l_j|\ge|i-j|$ and $L/n\to0$. The logarithm of the first product is at most
 
 $$\sum_{v=0}^{c-1}\frac{2L-v}{n-v}
 \le O(L^2/n)-\frac{(c-1-2L)^2}{2n}
 \le -(A^2/2-o(1))n.$$
 
-这里先对 $v\le2L$ 的非负项估计，余下的负项用分母 $n$ 代替 $n-v$，且充分大的 $n$ 使 $2L+1<c$。每个归一化贡献为上式乘积的绝对值再乘 $\ell\,2^{-n}$，长度和起始行各至多 $n$ 种。这些损失合计至多 $2^{-n}\exp(-2^{-237}n)$。
+Bound the nonnegative terms for $v\le2L$ first. For the remaining negative terms replace the denominator $n-v$ by $n$. For sufficiently large $n$, $2L+1<c$. The normalized absolute contribution is the product above times $\ell\,2^{-n}$. There are at most $n$ lengths and $n$ starting rows. These losses together are at most $2^{-n}\exp(-2^{-237}n)$.
 
-将三部分代入 (11)，得 $p\le 2^{-n}\exp(-2^{-238}n)$ 对充分大的偶数 $n$ 成立。若 $n$ 为奇数，按某行的像取碰撞概率不减的子阵，损失吸收到指数余量中。由 $\log(1+2^{-257})\le2^{-257}$，得到 (1)。
+Combining the three estimates in (11) gives $p\le 2^{-n}\exp(-2^{-238}n)$ for sufficiently large even $n$. For odd $n$, pass to a submatrix with no smaller collision probability by fixing a row image. The exponential margin absorbs this loss. Now $\log(1+2^{-257})\le2^{-257}$ gives (1).
 
-## 8. 应用和检查范围
+## 8. Application and scope of checks
 
-[基本稿第 7 节](birkhoff.md)与[内部目标构造](interior.md#中文)中，给定 $k$ 阶方块，如果联合乘积总数小于 $(2+2^{-256})^k$，就能选到同时相消的一对排列。因为碰撞概率至少为取值数的倒数，而一个平衡的 $4j$ 环可以补成两个等积异号排列。
+In [Section 7 of the basic note](birkhoff.md) and the [interior-target construction](interior.md), a sufficiently large order-$k$ block with fewer than $(2+2^{-256})^k$ joint products admits two permutations canceling simultaneously. Indeed collision probability is at least the reciprocal of the product count. A balanced $4j$-cycle can be completed to equal-product permutations of opposite signs.
 
-本稿给出渐近结论。固定的正数即便很小也使指数底数严格大于 2。数值常数的作用是让每个余量可以追溯，本文没有给出可实际枚举的起效规模。结论对看完整张图后才选择权值的一般算法无时间下界含义。
+The result is asymptotic. Any positive fixed increment raises the exponential base strictly above two. The explicit constants make the slack in the estimates traceable. We have no practical threshold for the first order at which the result applies. It does not bound the running time of general algorithms choosing weights after seeing the entire graph.
 
-[有限检查](verify_phase.py)核对路径展开、卷积中的平移、相位矩阵的固定点矩和碰撞计数等步骤。[Lean 文件](EvenCycle.lean)只核实了加权判据和权重公式。本文其余推导仍需独立复核。
+The [finite checks](verify_phase.py) cover path expansion, translations in the convolution argument, fixed-point moments of phase matrices and collision counts. The [Lean file](EvenCycle.lean) covers only the weighted criterion and weight formulas. The remaining arguments await independent review.
 
 ~~~sh
 python3 -B -m unittest test_phase
 python3 -B verify_phase.py
 ~~~
 
-例如把下列整数看作四位向量，群运算取逐位异或。
+As an example, read the following integers as four-bit vectors with bitwise XOR as the group operation.
 
 ~~~text
 0  0  0   0
@@ -226,4 +230,4 @@ python3 -B verify_phase.py
 0 12  5   1
 ~~~
 
-24 个排列产生 14 个不同的和，有序碰撞对共 48 个，故 $p=1/12$。去掉自身后，12 个无序碰撞对中有 8 对相差单个六环，4 对涉及不止一个环。没有一对相差单个四环或八环。这说明条件 $(*)$ 的确可以比禁止全部平衡环更弱。核验程序还用 14 组内部点选择检查了 2,856 次简单环展开，进行了 800 次卷积平移检查、138 次子阵碰撞计数和 512 次匹配多项式的删点比值检查。
+The 24 permutations give 14 distinct totals and 48 ordered collision pairs, so $p=1/12$. Excluding the diagonal, eight of the twelve unordered pairs differ by a single six-cycle and four involve multiple cycles. None differs by a single four- or eight-cycle. Thus $(*)$ can be strictly weaker than forbidding all balanced cycles. The checker also tests 2,856 simple-cycle expansions across 14 allocations of internal vertices, 800 convolution translations, 138 submatrix collision counts and 512 vertex-deletion ratios of matching polynomials.

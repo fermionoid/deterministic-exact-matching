@@ -1,179 +1,183 @@
-# 两个循环尺度给出的定量加强
+# A quantitative improvement using two scales of cycle lengths
 
-> **研究草稿 · 待独立复核**　[基本界与应用](birkhoff.md) · [英文稿](output/pdf/birkhoff.pdf) · [分拆验证](verify_birkhoff.py) · [级数验证](check_characters.py)
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-沿用[基本稿第 1 至 4 节](birkhoff.md)的记号，以下不使用第 5 节的密度递增或极限论证。动机来自[许超（Chao Xu）的 Deterministic Exact Matching](https://chaoxu.prof/pages/open-problems.html)。独立数部分针对 [Coregliano 和 Jeronimo 的猜想 1.6](https://arxiv.org/pdf/2007.05841#page=4)。一般图上的原问题仍然开放。
+[Basic bounds and applications](birkhoff.md) · [Illustrated PDF](output/pdf/birkhoff.pdf) · [Partition checks](verify_birkhoff.py) · [Series checks](check_characters.py)
 
-**定理。** 存在绝对常数 $\eta>0$，充分大的 $n$ 满足
+We use the notation of [Sections 1–4 of the main note](birkhoff.md). This proof uses neither the density increment nor the limit argument of its Section 5. The independence-number statement addresses [Coregliano and Jeronimo, Conjecture 1.6](https://arxiv.org/pdf/2007.05841#page=4).
+
+**Theorem.** There is an absolute constant $\eta>0$ such that for all sufficiently large $n$,
 
 $$\alpha(B_n)/n!\ \le 2^{-n}e^{-\eta\sqrt n}.$$
 
-若阿贝尔群边标号使 $K_{n,n}$ 上长度为 4 的倍数的所有简单环交替和非零，则两个独立均匀完美匹配的标号和相同的概率也满足这一上界。
+If the edges of $K_{n,n}$ have labels in an abelian group and every simple cycle of length divisible by four has nonzero alternating sum, the same upper bound holds for the probability that two independent uniform perfect matchings have equal label sums.
 
-## 1. 两个尺度
+## 1. Two scales
 
-以 $p$ 表示独立集的相对密度（A，取奇数 $n$），或标号和的碰撞概率（B，取偶数 $n$）。独立集为空时显然成立。按基本稿的抽样，置 $\Pi_\lambda=p f^\lambda X_\lambda$。这是分拆上的概率分布，$\Pi_{(n)}=p$。凡 $2\le c\le n$ 与 $n$ 同奇偶，都有
+Write $p$ for the relative density of an independent set (A, odd $n$) or the collision probability of label totals (B, even $n$). An empty independent set is immediate. With the sampling rules in the main note, $\Pi_\lambda=p f^\lambda X_\lambda$ is a probability distribution on partitions with $\Pi_{(n)}=p$. For every $2\le c\le n$ with the parity of $n$,
 
 $$\mathbb E_\Pi\frac{\chi^\lambda((c))}{f^\lambda}=0.\tag{Q1}$$
 
-A 中转置不改变这些量，故可合并到 $\lambda_1\ge\lambda'_1$ 一侧，合并后 $\Pi_{(n)}\ge p$。B 中由基本稿 (4) 知道 $\lambda'_1\ge n/8$ 的总质量为 $e^{-\Omega(n\log n)}$，下称例外集。A 中例外集为空。
+In A transposition preserves these quantities. Fold onto $\lambda_1\ge\lambda'_1$, after which $\Pi_{(n)}\ge p$. In B, equation (4) of the main note gives total mass $e^{-\Omega(n\log n)}$ on $\lambda'_1\ge n/8$. Call this the exceptional set. In A the exceptional set is empty.
 
-记 $M=\max(\lambda_1,\lambda'_1)$。证明分两步。
+Put $M=\max(\lambda_1,\lambda'_1)$. There are two steps.
 
-* 取一个 $c\asymp\sqrt n$ 的循环，用 (Q1) 证明 $\Pi(M\ge n/3)\le e^{-\gamma\sqrt n}$，其中 $\gamma>0$ 为绝对常数。
-* 取所有 $c\ge W$ 且与 $n$ 同奇偶的循环，$W=A n^{3/4}$，其中 $A$ 是后选的充分小的正常数。其加权特征标在平凡表示上至少为 $1/2$，负部期望至多 $2^{-n}e^{-\Omega_A(\sqrt n)}$。
+* Use one cycle of length $c\asymp\sqrt n$ in (Q1) to show $\Pi(M\ge n/3)\le e^{-\gamma\sqrt n}$ for an absolute $\gamma>0$.
+* Use all $c\ge W$ with the same parity as $n$, for $W=A n^{3/4}$ and a sufficiently small constant $A>0$ chosen later. Their weighted character is at least $1/2$ on the trivial representation. The expected negative part after normalization is at most $2^{-n}e^{-\Omega_A(\sqrt n)}$.
 
-下文的所有渐近估计都在所选常数固定后取 $n$ 充分大。其他奇偶性只需限制一行。独立集按该行的像分组，选相对密度最大的组。碰撞情形用平方范数的凸性，至少一个子阵的碰撞概率不小于原值。损失的常数可由略减 $\eta$ 吸收。
+Take $n$ sufficiently large after fixing the constants. The other parities cost one row. For an independent set, group by that row's image and take the greatest relative density. For collisions, convexity of the squared norm gives a submatrix with collision probability at least the original one. A slight decrease in $\eta$ absorbs the constant loss.
 
-## 2. 分拆坐标和维数
+## 2. Coordinates and dimensions
 
-设 $L=\lambda'_1$，$D$ 为对角格数，$D\le\sqrt n$。令
+Let $L=\lambda'_1$ and let $D\le\sqrt n$ count the diagonal cells. Define
 
 $$a_i=\lambda_i-i,\qquad b_i=\lambda'_i-i,\qquad \beta_i=b_i+1\quad(1\le i\le D).$$
 
-各对角格上的臂、腿和格本身划分全图，所以 $\sum_i(a_i+\beta_i)=n$。令 $l_i=\lambda_i+L-i$。由 Jacobi–Trudi 在 $p_1=1$、其余幂和为零的代入，先将各行乘 $l_i!$，再取下降阶乘多项式的 Vandermonde 行列式，得
+The diagonal cells and their arms and legs partition the diagram, so $\sum_i(a_i+\beta_i)=n$. Write $l_i=\lambda_i+L-i$. In the Jacobi–Trudi specialization at $p_1=1$ and other power sums zero, multiply row $i$ by $l_i!$ and take the Vandermonde determinant of falling factorial polynomials. This gives
 
 $$f^\lambda=n!\frac{\prod_{i<j}(l_i-l_j)}{\prod_i l_i!}.\tag{Q2}$$
 
-在集合 $\{0,1,\dots,L-1\}$ 中去掉 $L-\beta_i$，加入 $L+a_i$，就得到 $\{l_i\}$。事实上 $L-\beta_j$ 不可能与任何 $l_i$ 相等，因为 $i\le\lambda'_j$ 时 $\lambda_i-i\ge j-i>-\beta_j$，而 $i>\lambda'_j$ 时 $\lambda_i-i\le j-1-i<-\beta_j$。再数元素即可。
+To obtain $\{l_i\}$ from $\{0,1,\dots,L-1\}$, remove $L-\beta_i$ and insert $L+a_i$. Indeed $L-\beta_j$ cannot be any $l_i$. If $i\le\lambda'_j$, then $\lambda_i-i\ge j-i>-\beta_j$. If $i>\lambda'_j$, then $\lambda_i-i\le j-1-i<-\beta_j$. Counting elements proves the identity.
 
-写 $\Delta(a)=\prod_{i<j}(a_i-a_j)$。换一套坐标后，
+With $\Delta(a)=\prod_{i<j}(a_i-a_j)$ the new coordinates give
 
 $$f^\lambda=n!\frac{\Delta(a)\Delta(b)}
 {\prod_i a_i!b_i!\prod_{i,j}(a_i+b_j+1)}.\tag{Q3}$$
 
-为核对，空分拆的 (Q2) 去掉阶乘 $n!$ 后为 1。删去所有 $h_i=L-\beta_i$ 时，Vandermonde 绝对值除以阶乘积的比值乘上 $\Delta(b)/\prod_i b_i!$，因为每个 $h_i$ 与其余旧点的距离积为 $h_i!b_i!$，删去点之间的距离只应计一次。加入 $L+a_i$ 时，它到所有旧点的距离积为 $(L+a_i)!/a_i!$，从中除去到已删点的距离，再计新增点之间的距离便得 (Q3)。
+For verification, the ratio in (Q2) without $n!$ equals one on the initial points for an empty diagram. Deleting all $h_i=L-\beta_i$ multiplies the absolute Vandermonde-to-factorial ratio by $\Delta(b)/\prod_i b_i!$. The product of distances from $h_i$ to the other initial points is $h_i!b_i!$, and distances between deleted points count only once. For each new $L+a_i$ the product of distances to the initial points is $(L+a_i)!/a_i!$. Divide out distances to deleted points and include those between new points to obtain (Q3).
 
-## 3. 一个短循环的特征标
+## 3. The character of a short cycle
 
-令 $m=\max(M,n/4)$。记 $(z)_c=z(z-1)\cdots(z-c+1)$，以下取无穷远 Laurent 展开的 $z^{-1}$ 项。令
+Let $m=\max(M,n/4)$ and $(z)_c=z(z-1)\cdots(z-c+1)$. Coefficient extraction below uses the Laurent expansion at infinity. Put
 
 $$T_\lambda(c)=(n)_c\,\frac{\chi^\lambda((c))}{f^\lambda}.$$
 
-**引理。** 一致地对 $2\le c\le\sqrt n$，
+**Lemma.** Uniformly for $2\le c\le\sqrt n$,
 
 $$T_\lambda(c)=\sum_{i=1}^D\big[a_i^c-(-\beta_i)^c\big]+O(c^2/n)\,m^c.\tag{Q4}$$
 
-**系数公式。** 用基本稿第 4 节的逐行微分，把 $l_i$ 减去 $c$。由 (Q2)，重排后的维数比连同重排符号，乘 $(n)_c$ 后恰为
+**Coefficient formula.** Differentiate row by row as in Section 4 of the main note, decreasing $l_i$ by $c$. By (Q2) the signed dimension ratio after reordering, multiplied by $(n)_c$, is
 
 $$(l_i)_c\prod_{j\ne i}\frac{l_i-l_j-c}{l_i-l_j}.$$
 
-负坐标和碰撞都给零。对 $i$ 求和，等价于取 $-1/c$ 倍的
+Negative coordinates and collisions give zero. Summing over $i$ gives $-1/c$ times
 
 $$[z^{-1}]\ (z)_c\prod_{i=1}^L\frac{z-l_i-c}{z-l_i},$$
 
-因为各有限极点的留数之和正是这个系数。平移 $z\mapsto z+L$ 不变。空分拆的乘积与 $(z+L)_c$ 望远镜化为 $(z)_c$。使用第 2 节的换点公式，得到
+because this coefficient is the sum of the residues at the finite poles. Translation $z\mapsto z+L$ leaves the coefficient unchanged. For the empty diagram the product telescopes with $(z+L)_c$ to give $(z)_c$. The change of points from Section 2 yields
 
 $$T_\lambda(c)=-\frac1c[z^{-1}]\ (z)_c\prod_{i=1}^D(1-cR_i(z)),\qquad
 R_i(z)=\frac{a_i+\beta_i}{(z-a_i)(z+\beta_i-c)}.\tag{Q5}$$
 
-**误差。** 设 $s_i=a_i+\beta_i$。有 $R_i=O(z^{-2})$，对每个 $h\ge2$，
+**Error terms.** Write $s_i=a_i+\beta_i$. We have $R_i=O(z^{-2})$ and, for $h\ge2$,
 
 $$|[z^{-h}]R_i|\le 6s_i m^{h-2}.$$
 
-若 $s_i\ge m/2$，两个极点距离至少 $m/3$，做部分分式即得。若 $s_i<m/2$，两个极点的模均至多 $m/2$，用 $(h-1)2^{2-h}\le 2$。这里 $n$ 充分大从而 $c\le m/6$。
+For $s_i\ge m/2$ the poles are at least $m/3$ apart, so use partial fractions. If $s_i<m/2$, both poles have modulus at most $m/2$. Use $(h-1)2^{2-h}\le 2$. Here $n$ is large enough that $c\le m/6$.
 
-在只取一个 $R_i$ 的项里，先把 $(z)_c$ 换为 $z^c$。由于系数 $|[z^{c-t}] (z)_c|\le(c^2/2)^t/t!$，误差总共至多
+In the terms with a single $R_i$, first replace $(z)_c$ by $z^c$. Since $|[z^{c-t}] (z)_c|\le(c^2/2)^t/t!$, the total error is at most
 
 $$6nm^{c-1}(e^{c^2/(2m)}-1).$$
 
-再把 $R_i$ 换为 $R_i^0=s_i/((z-a_i)(z+\beta_i))$。由 $R_i-R_i^0=cR_i/(z+\beta_i)$，误差至多 $6c(c-1)nm^{c-2}$。而 $[z^{-c-1}]R_i^0=a_i^c-(-\beta_i)^c$。
+Next replace $R_i$ by $R_i^0=s_i/((z-a_i)(z+\beta_i))$. From $R_i-R_i^0=cR_i/(z+\beta_i)$ the error is at most $6c(c-1)nm^{c-2}$. The main term is $[z^{-c-1}]R_i^0=a_i^c-(-\beta_i)^c$.
 
-在取 $j\ge2$ 个 $R_i$ 的项里，把 $c+1-t$ 分成 $j$ 个至少为 2 的有序部分至多有 $\binom{c-j}{j-1}$ 种方法。故所有 $j$ 次项的绝对值之和至多
+For terms with $j\ge2$ factors $R_i$, there are at most $\binom{c-j}{j-1}$ ways to split $c+1-t$ into $j$ ordered parts each at least two. The sum of absolute values of degree-$j$ terms is at most
 
 $$c^{j-1}\frac{(6n)^j}{j!}\binom{c-j}{j-1}m^{c+1-2j}e^{c^2/(2m)},$$
 
-其中 $2j>c+1$ 时取零。除以 $m^c$ 后对 $j\ge2$ 求和，由 $n/m\le4$ 和 $c^2/m\le4$，上界为
+taken as zero when $2j>c+1$. Dividing by $m^c$, summing for $j\ge2$ and using $n/m\le4$ and $c^2/m\le4$ gives the bound
 
 $$e^2\sum_{j\ge2}\frac{24^j(c^2/m)^{j-1}}{j!(j-1)!}=O(c^2/n).$$
 
-三项误差合起来即为 (Q4)。
+The three errors together prove (Q4).
 
-## 4. 长行或长列的概率
+## 4. Probability of a long row or column
 
-取 $c=\delta\sqrt n+O(1)$ 与 $n$ 同奇偶，$\delta>0$ 固定且充分小。令 (Q4) 的误差至多 $m^c/8$。由 $\sum_i(a_i+\beta_i)=n$，所有形状都有 $|T_\lambda(c)|\le5m^c$。
+Take $c=\delta\sqrt n+O(1)$ of the same parity as $n$ with $\delta>0$ small enough that the error in (Q4) is at most $m^c/8$. From $\sum_i(a_i+\beta_i)=n$, every shape has $|T_\lambda(c)|\le5m^c$.
 
-在例外集外，若 $M\ge n/4$，则 $T_\lambda(c)\ge M^c/2$。A 中 $c$ 为奇数，主项各项非负，至少有一个幂的底数不小于 $M-1$。B 中 $c$ 为偶数，但所有 $\beta_i<n/8$，负项合计至多 $n(n/8)^{c-1}$，而 $a_1=M-1$。两种情况均用到 $(1-1/M)^c=1-o(1)$。
+Outside the exceptional set, $M\ge n/4$ implies $T_\lambda(c)\ge M^c/2$. In A, $c$ is odd, so all main terms are nonnegative and one base is at least $M-1$. In B, $c$ is even but each $\beta_i<n/8$. The negative terms have combined magnitude at most $n(n/8)^{c-1}$ while $a_1=M-1$. In both cases $(1-1/M)^c=1-o(1)$.
 
-所以由 (Q1)，
+By (Q1),
 
-$$\tfrac12(n/3)^c\Pi(M\ge n/3,\ \text{非例外})
+$$\tfrac12(n/3)^c\Pi(M\ge n/3,\ \text{nonexceptional})
 \le 5(n/4)^c+5n^c e^{-\Omega(n\log n)}.$$
 
-存在绝对常数 $\gamma>0$ 使
+Thus for some absolute $\gamma>0$,
 
 $$\Pi(M\ge n/3)\le e^{-\gamma\sqrt n}.\tag{Q6}$$
 
-## 5. 长循环的第一行
+## 5. The first row for long cycles
 
-现固定 $A>0$，取 $4A^2<\gamma/2$，置 $W=A n^{3/4}$。考虑
+Fix $A>0$ with $4A^2<\gamma/2$ and let $W=A n^{3/4}$. Consider
 
 $$\Psi_\lambda=\sum_{\substack{2\le\ell\le n-W\\\ell\ {\rm even}}}\ell\,2^{-\ell}\chi^\lambda((n-\ell)).\tag{Q7}$$
 
-有 $\Psi_{(n)}\ge1/2$，$|\Psi_\lambda|/f^\lambda\le 2$，例外集可整体略去，误差为 $e^{-\Omega(n\log n)}$。以下默认在例外集外。
+We have $\Psi_{(n)}\ge1/2$ and $|\Psi_\lambda|/f^\lambda\le2$. Discarding the exceptional set costs $e^{-\Omega(n\log n)}$. The following estimates are outside that set.
 
-记 $r=n-\lambda_1$，$\mu$ 是删去第一行所得的分拆。由基本稿 (5)，第一行的贡献为
+Put $r=n-\lambda_1$ and let $\mu$ be the partition after deleting the first row. By (5) of the main note, the first-row contribution is
 
 $$\Psi_{\lambda,1}=\sum_{i=0}^r(-1)^i w^{*}_{r-i} f^{\mu/(1^i)},\qquad
 w_j^*=\sum_{\substack{2\le\ell\le n-W\\ \ell\ {\rm even}}}\ell\,2^{-\ell}\binom\ell j.$$
 
-**远离中点，$r\le n/2-W$。** 无限和 $w_j=2j+1+(-1)^j(2j-1)/3^{j+2}$ 的相邻差大于 1。对所有 $j\le r$，截去的尾和一致为 $o(1)$。确实，在 $n-W<\ell\le 2n$，由二项分布尾界，
+**Away from the midpoint, $r\le n/2-W$.** The infinite weights $w_j=2j+1+(-1)^j(2j-1)/3^{j+2}$ have adjacent gaps greater than one. Uniformly in $j\le r$ the discarded tail is $o(1)$. For $n-W<\ell\le 2n$ a binomial tail bound gives
 
 $$2^{-\ell}\binom\ell j\le\exp(-(\ell-2j)^2/(2\ell))\le\exp(-W^2/(4n)).$$
 
-在 $\ell>2n$ 时上界可取 $e^{-\ell/8}$。乘 $\ell$ 后分别求和即可。所以 $w^*_j$ 在需要的区间仍递增。表数 $f^{\mu/(1^i)}$ 随 $i$ 不增，故 $\Psi_{\lambda,1}\ge0$。
+For $\ell>2n$ use $e^{-\ell/8}$. Multiply each estimate by $\ell$ and sum over its range. Thus $w_j^*$ is still increasing on the needed interval. Since $f^{\mu/(1^i)}$ is nonincreasing in $i$, we have $\Psi_{\lambda,1}\ge0$.
 
-**中间区间，$|r-n/2|\le W$。** 用 $w^*_j\le w_j$ 得 $|\Psi_{\lambda,1}|\le O(n^2)f^\mu$。设 $h=\lambda_1=n-r\ge n/3$。由钩长公式，
+**Middle range, $|r-n/2|\le W$.** From $w_j^*\le w_j$, we get $|\Psi_{\lambda,1}|\le O(n^2)f^\mu$. Write $h=\lambda_1=n-r\ge n/3$. The hook-length formula gives
 
 $$\frac{f^\mu}{f^\lambda}
 =\binom nr^{-1}\prod_{j=1}^h\left(1+\frac{\mu'_j}{h-j+1}\right)
 \le \binom nr^{-1}\exp\left(\frac rh\sum_{j=1}^h\frac1j\right).$$
 
-最后一步对两个反序数列用重排不等式，缺少的列长补零。
+The last step is the rearrangement inequality for oppositely ordered sequences, padding missing column lengths by zero.
 
-写 $H(t)=-t\log t-(1-t)\log(1-t)$，对数均为自然对数。由二项分布在其整数均值取得最大值，以及 $\log u\le u-1$，有
+Write $H(t)=-t\log t-(1-t)\log(1-t)$ with natural logarithms. The binomial distribution attains its maximum at its mean when that mean is integral. Using also $\log u\le u-1$, we get
 
 $$\binom nr\ge\frac{e^{nH(r/n)}}{n+1},\qquad
 \log2-H(t)\le(2t-1)^2.$$
 
-故此区间的 $|\Psi_{\lambda,1}|/f^\lambda$ 至多 $2^{-n}\exp(4W^2/n+O(\log n))$。整个区间包含在 $M\ge n/3$ 中，再乘 (Q6)，其负部期望至多 $2^{-n}e^{-\Omega(\sqrt n)}$。
+Throughout this range, $|\Psi_{\lambda,1}|/f^\lambda$ is at most $2^{-n}\exp(4W^2/n+O(\log n))$. The whole range lies in $M\ge n/3$. Multiplying by (Q6) bounds the expected negative part here by $2^{-n}e^{-\Omega(\sqrt n)}$.
 
-## 6. 其余边条
+## 6. The other ribbons
 
-考虑长度 $c=n-\ell\ge W$、剩余形状为 $\tau$ 的一次有效移除，起始行记 $i$。只需处理以下两种情形。
+Consider a valid removal of length $c=n-\ell\ge W$ with remaining shape $\tau$, starting in row $i$. Two cases remain.
 
-* $i\ge2$。
-* $i=1$ 且 $\lambda_1<n/2-W$。
+* $i\ge2$.
+* $i=1$ and $\lambda_1<n/2-W$.
 
-我们逐项证明
+We prove term by term that
 
 $$2^c\,f^\tau/f^\lambda\le e^{-\Omega_A(\sqrt n)}.\tag{Q8}$$
 
-从坐标 $\lambda_i-i$ 减去 $c$，有三类移动。两端都非负时只改一条臂，两端都为负时只改一条腿。其余情形恰为一条臂和一条腿同时消失。后一描述来自第 2 节的缺点集合 $\{-\beta_j\}$。
+Subtracting $c$ from $\lambda_i-i$ gives three kinds of moves. Two nonnegative endpoints shorten one arm. Two negative endpoints shorten one leg. A sign change removes an arm and a leg together, as seen from the missing positions $\{-\beta_j\}$ in Section 2.
 
-### 6.1 一条臂或一条腿变短
+### 6.1 Shortening one arm or leg
 
-设改变的臂为 $u=a_i$。由 (Q3)，
+For an arm $u=a_i$, equation (Q3) gives
 
 $$\frac{f^\tau}{f^\lambda}
 =\frac{(u)_c}{(n)_c}\prod_{j\ne i}\frac{|u-c-a_j|}{|u-a_j|}
 \prod_j\frac{u+b_j+1}{u-c+b_j+1}.\tag{Q9}$$
 
-改变一条腿时交换 $a,b$。两种情况下都满足 $u\le n/2$。对臂，当 $i\ge2$ 时 $\lambda_i\le n/2$，第一行则由所处理情形保证。对腿，A 中 $\lambda'_1\le\lambda_1$ 且 $\lambda'_1+\lambda_1\le n+1$，所以 $b_1\le(n-1)/2$。B 中 $\lambda'_1<n/8$。
+Interchange $a,b$ for a leg. In either case $u\le n/2$. For an arm, $\lambda_i\le n/2$ when $i\ge2$, and the first-row case is covered by the restriction above. For a leg, in A we have $\lambda'_1\le\lambda_1$ and $\lambda'_1+\lambda_1\le n+1$, hence $b_1\le(n-1)/2$. In B we have $\lambda'_1<n/8$.
 
-于是
+Consequently,
 
 $$2^c\frac{(u)_c}{(n)_c}
 \le\prod_{t=0}^{c-1}\left(1-\frac{t}{n-t}\right)
 \le e^{-c(c-1)/(2n)}.$$
 
-若 $u\le n/4$，另有上界 $2^{-c}$。两个乘积共至多 $2\sqrt n$ 个因子，每个至多 $2n$。当 $u\le n/4$ 或 $c\ge n/10$ 时，这个粗界已足够，因为 $W\gg\sqrt n\log n$。
+If $u\le n/4$ we also have $2^{-c}$ as an upper bound. The two products in (Q9) have at most $2\sqrt n$ factors in total, each at most $2n$. This crude estimate suffices for $u\le n/4$ or $c\ge n/10$, since $W\gg\sqrt n\log n$.
 
-剩下 $u>n/4$ 且 $c<n/10$。与 $u$ 同类且长度至少 $n/8$ 的坐标至多 8 个，各付出因子 $2n$。其余同类坐标小于 $u-c$，相应的比值不超过 1。异类坐标给出的乘积至多 $(1+7c/n)^{\sqrt n}$。故修正项的对数至多 $O(\log n+c/\sqrt n)=o(c^2/n)$，得到 (Q8)。
+It remains to handle $u>n/4$ and $c<n/10$. At most eight coordinates of the same type as $u$ have length at least $n/8$. Allow a factor $2n$ for each. All shorter coordinates of that type lie below $u-c$ and contribute ratios at most one. The product for the opposite type is at most $(1+7c/n)^{\sqrt n}$. The logarithm of the correction is therefore at most $O(\log n+c/\sqrt n)=o(c^2/n)$, proving (Q8).
 
-### 6.2 一条臂和一条腿同时消失
+### 6.2 Removing an arm and a leg together
 
-设消失的臂和腿长为 $a,b$，则 $c=a+b+1$。由 (Q3) 删除这两个坐标，
+If the disappearing lengths are $a,b$, then $c=a+b+1$. Delete these two coordinates in (Q3) to obtain
 
 $$\frac{f^\tau}{f^\lambda}=
 \frac{c\,a!\,b!}{(n)_c}
@@ -181,24 +185,24 @@ $$\frac{f^\tau}{f^\lambda}=
 \prod_{v\in\{b_i\}\setminus\{b\}}\frac{a+v+1}{|v-b|}
 \le\frac{(2n)^{2\sqrt n}}{\binom nc\binom{c-1}a}.$$
 
-若 $c\le 2n/3$，由 $H(t)/t$ 递减且 $H(2/3)/(2/3)>\log2$，得 $\binom nc\ge 2^c e^{\Omega(c)}/(n+1)$，足够吸收分子。
+For $c\le 2n/3$, the function $H(t)/t$ is decreasing and $H(2/3)/(2/3)>\log 2$. Thus $\binom nc\ge 2^c e^{\Omega(c)}/(n+1)$, which absorbs the numerator.
 
-若 $i\ge2$，边条不碰首行，所以 $c\le n-\lambda_1$。A 中另有 $c\le 2\lambda_1$，故 $c\le2n/3$。B 中若 $\lambda_1\ge n/3$ 则第一条界已足够，否则 $c\le\lambda_1+\lambda'_1-1<2n/3$。
+For $i\ge2$ the ribbon misses the first row, hence $c\le n-\lambda_1$. In A we also have $c\le 2\lambda_1$, so $c\le2n/3$. In B the first bound suffices if $\lambda_1\ge n/3$. Otherwise $c\le\lambda_1+\lambda'_1-1<2n/3$.
 
-最后，若 $c>2n/3$，必为 $i=1$ 且 $\lambda_1<n/2-W$，于是 $a,b\le n/2-W$。置 $s=n-c$，则 $2W-1\le s<n/3$ 且 $|a-b|\le s+1$。因此
+Finally $c>2n/3$ forces $i=1$ and $\lambda_1<n/2-W$, giving $a,b\le n/2-W$. Set $s=n-c$. Then $2W-1\le s<n/3$ and $|a-b|\le s+1$. It follows that
 
 $$\log\binom ns\ge s\log(n/s)\ge s\log 3,\qquad
 \log\frac{2^c}{\binom{c-1}a}
 \le O(\log n)+\frac{(s+1)^2}{c-1}
 \le O(\log n)+(1/2+o(1))s.$$
 
-因 $s\gg\sqrt n\log n$，仍有 (Q8)。
+Since $s\gg\sqrt n\log n$, (Q8) holds here as well.
 
-## 7. 结论
+## 7. Conclusion
 
-(Q7) 中每条剩余边条在除以 $f^\lambda$ 后的绝对贡献为 $\ell\,2^{-n}(2^c f^\tau/f^\lambda)$，长度和起始行至多各 $n$ 种，由 (Q8) 合计至多 $2^{-n}e^{-\Omega_A(\sqrt n)}$。加上第 5 节中间区间和例外集的误差，(Q1) 给出
+After normalization by $f^\lambda$, each remaining ribbon in (Q7) contributes absolute value $\ell\,2^{-n}(2^c f^\tau/f^\lambda)$. There are at most $n$ choices each of length and starting row. By (Q8) their total is at most $2^{-n}e^{-\Omega_A(\sqrt n)}$. Adding the middle range of Section 5 and the exceptional-set error, (Q1) gives
 
 $$0=\mathbb E_\Pi\,\Psi_\lambda/f^\lambda
 \ge p/2-2^{-n}e^{-\Omega_A(\sqrt n)}.$$
 
-这证明了定理。所有估计都只使用指定奇偶性的一类循环。[有限核验程序](verify_birkhoff.py)分别核对三种移除的维数比、第一行贡献及特征标正交性，[另一套程序](check_characters.py)用形式级数复核 (Q5)。这里的常数没有优化，有限样本不构成渐近证明。
+This proves the theorem. Only the designated parity of cycle lengths was used. The [finite checker](verify_birkhoff.py) checks the dimension ratios for all three types of removal, the first-row contribution and character orthogonality. The [series checker](check_characters.py) checks (Q5) by formal power series. The constants have not been optimized. Finite samples cannot establish the asymptotic estimates.

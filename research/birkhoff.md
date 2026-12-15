@@ -1,156 +1,160 @@
-# Birkhoff 图的独立数与行列式的符号相消
+# Independent sets in the Birkhoff graph and determinant cancellation
 
-> **研究草稿 · 待独立复核**　选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。这里研究一个相关的极值问题和一种固定赋权方法的限制。一般图上的 Deterministic Exact Matching 仍然开放。本文不主张首发。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[英文稿](output/pdf/birkhoff.pdf) · [TeX](birkhoff.tex) · [定量加强](birkhoff-quant.md) · [精确计算](birkhoff.py) · [Lean 与有限判据](even-cycle.md#中文) · [分拆核对](verify_birkhoff.py) · [级数核对](check_characters.py) · [测试](test_birkhoff.py)
+[Illustrated PDF](output/pdf/birkhoff.pdf) · [TeX](birkhoff.tex) · [Quantitative strengthening](birkhoff-quant.md) · [Exact arithmetic](birkhoff.py) · [Lean certificate](even-cycle.md) · [Partition checks](verify_birkhoff.py) · [Series checks](check_characters.py) · [Tests](test_birkhoff.py)
 
-## 1. 要证的界
+This note concerns a related extremal problem and limitations of a fixed weighting scheme. We make no priority claim.
 
-$B_n$ 的顶点是 $n$ 个元素的排列。两个排列相邻，当且仅当它们的商恰有一个非平凡循环。换成完全二分图的语言，两个完美匹配的对称差恰是一个简单环。
+## 1. Bounds
 
-[Kane、Lovett 和 Rao](https://arxiv.org/abs/1702.05773) 用对称群表示研究这一问题。[Coregliano 和 Jeronimo 的定理 1.3](https://arxiv.org/pdf/2007.05841#page=3) 给出 $O(n!/1.97^n)$，并在[猜想 1.6](https://arxiv.org/pdf/2007.05841#page=4) 中提出将指数底数推到 $2-o(1)$。以下沿用他们的特征标非负性、固定点矩与长循环约束。关键是选择一组可以直接求和的权重。
+The vertices of $B_n$ are the permutations of $n$ elements. Two are adjacent when their quotient has exactly one nontrivial cycle. Equivalently, the corresponding perfect matchings of the complete bipartite graph differ on a single simple cycle.
 
-**定理 A。** 对每个 $1<C<2$，独立数满足
+[Kane, Lovett and Rao](https://arxiv.org/abs/1702.05773) studied this problem through representations of the symmetric group. [Coregliano and Jeronimo, Theorem 1.3](https://arxiv.org/pdf/2007.05841#page=3) obtained $O(n!/1.97^n)$ and proposed base $2-o(1)$ in [Conjecture 1.6](https://arxiv.org/pdf/2007.05841#page=4). We use their character nonnegativity, fixed-point moments and long-cycle constraints. The key is a choice of weights that can be summed explicitly.
+
+**Theorem A.** For every $1<C<2$ the independence number satisfies
 
 $$\alpha(B_n)=O_C(n! C^{-n}).$$
 
-这给出上述猜想的界。第 2 至 5 节是一个完整的短证明。[定量加强稿](birkhoff-quant.md)另证存在绝对常数 $\eta>0$，使充分大时
+This is the conjectured bound. Sections 2–5 give a short proof. The [quantitative note](birkhoff-quant.md) separately gives an absolute $\eta>0$ such that for sufficiently large $n$,
 
 $$\alpha(B_n)\le n!\,2^{-n} \exp(-\eta\sqrt n).$$
 
-**定理 B。** 给 $K_{n,n}$ 每条边一个阿贝尔群标号。如果每个长度能被 4 整除的简单环沿环交替加减的和都非零，那么两个独立均匀排列的标号总和相等的概率至多 $O_C(C^{-n})$，且同样有 $2^{-n}\exp(-\eta\sqrt n)$ 的加强界。
+**Theorem B.** Label the edges of $K_{n,n}$ in an abelian group. Suppose every simple cycle of length divisible by four has nonzero alternating sum. Then the probability that two independent uniform permutations have equal label totals is at most $O_C(C^{-n})$ and satisfies the stronger bound $2^{-n}\exp(-\eta\sqrt n)$ as well.
 
-[加法标号加强稿](beyond-two.md)把定理 B 的碰撞概率上界再改进到 $(2+2^{-256})^{-n}$，并给出[目标严格位于可达区间内部的例子](interior.md#中文)。这项加强只用于定理 B。
+The [additive-label follow-up](beyond-two.md) improves the collision bound in Theorem B to $(2+2^{-256})^{-n}$. See also an [example with the target strictly inside the attainable range](interior.md). This strengthening applies only to Theorem B.
 
-定理 B 只禁止一部分环，不能直接用定理 A。这里选的环，正是其两种交替匹配的排列符号相反的环。若只用任意顶点着色，按排列奇偶分两类就可以避开这种同色边。定理 B 用到了标号按边相加的条件。
+Theorem B forbids just the cycles whose two alternating matchings have opposite permutation signs. Theorem A does not apply directly. With arbitrary vertex colors, coloring by permutation parity already avoids monochromatic edges of that type. Theorem B uses additivity over edges.
 
-## 2. 两种抽样
+## 2. Two sampling rules
 
-用 $\lambda\vdash n$ 表示分拆，$\lambda'$ 表示转置。记 $f^{\lambda/\mu}$ 为斜形标准 Young 表数，形状不存在时记零，计数含空表。$\chi^\lambda$ 是 $S_n$ 的不可约特征标，维数 $f^\lambda$。
+Write $\lambda\vdash n$ for a partition, $\lambda'$ for its transpose and $f^{\lambda/\mu}$ for the number of standard Young tableaux of a skew shape. Count the empty tableau and use zero for a nonexistent shape. Write $\chi^\lambda$ for the irreducible character of $S_n$ of dimension $f^\lambda$.
 
-* 在 A 中，$p$ 是独立集在 $S_n$ 中的密度，从该集合独立均匀取两个排列 $\pi,\sigma$。先取奇数 $n$。
-* 在 B 中，$p$ 是两个独立均匀排列标号和相等的概率。以下在相等事件下取 $(\pi,\sigma)$。先取偶数 $n$。
+* In A let $p$ be the density of a nonempty independent set in $S_n$. Sample $\pi,\sigma$ independently and uniformly in this set. Start with odd $n$.
+* In B let $p$ be the probability that two independent uniform permutations have equal label totals. Sample $(\pi,\sigma)$ conditional on equality. Start with even $n$.
 
-记 $\theta=\sigma^{-1}\pi$，
+For $\theta=\sigma^{-1}\pi$, put
 
 $$X_\lambda=\mathbb E\chi^\lambda(\theta),\qquad
 \Pi_\lambda=p f^\lambda X_\lambda.$$
 
-两种情况下 $X_\lambda\ge0$。在给定同一类后，两个排列独立同分布，期望特征标是酉表示矩阵的平均的 Frobenius 范数平方。B 中再按类混合。并且 $X_{(n)}=1$。正则表示的特征标给出 $\sum_\lambda f^\lambda X_\lambda=n!\Pr(\pi=\sigma)=1/p$，故 $\Pi$ 是概率分布。
+In both cases $X_\lambda\ge0$. Conditional on a common class the permutations are independent with the same distribution. The expected character is the squared Frobenius norm of the mean unitary representation matrix. In B mix these expectations over the classes. Also $X_{(n)}=1$. The regular character gives $\sum_\lambda f^\lambda X_\lambda=n!\Pr(\pi=\sigma)=1/p$, so $\Pi$ is a probability distribution.
 
-以 $(c)$ 记一个 $c$ 循环及其余固定点，$2\le c\le n$。由列正交性，只要这种循环不出现，就有
+Use $(c)$ to denote a single $c$-cycle with the remaining points fixed, $2\le c\le n$. Whenever this cycle type is absent, column orthogonality gives
 
 $$\sum_{\lambda\vdash n}X_\lambda\chi^\lambda((c))=0.\tag{1}$$
 
-因此对每个偶数 $\ell$，只要 $c=n-\ell\ge2$，式 (1) 都成立。A 中这种循环有奇长度，B 中有偶长度。B 中若两个等和匹配仅在一个这样的循环上不同，就出现了禁止的平衡环。
+Thus (1) holds for every even $\ell$ with $c=n-\ell\ge2$. In A these cycles have odd lengths. In B they have even lengths, and two equal-sum matchings differing on just such a cycle would yield a forbidden balanced graph cycle.
 
-**转置。** $\chi^{\lambda'}((c))=(-1)^{c-1}\chi^\lambda((c))$。A 中把转置的一对合并到第一行较长的一侧，即选 $\lambda_1\ge\lambda'_1$ 的代表，平局任选，系数相加，自转置只计一次。B 中不能这样合并，下面控制长列的总质量。
+**Transposition.** We have $\chi^{\lambda'}((c))=(-1)^{c-1}\chi^\lambda((c))$. In A fold each transpose pair onto the representative with $\lambda_1\ge\lambda'_1$, breaking ties arbitrarily. Add the two coefficients and count self-transposes once. In B this folding is unavailable, so we bound the total mass of long columns instead.
 
-## 3. 固定点矩与加法标号的额外限制
+## 3. Fixed-point moments and a constraint from additivity
 
-以 $(F)_m=F(F-1)\cdots(F-m+1)$ 表示下降阶乘，$F$ 是 $\theta$ 的固定点数。对有序的 $m$ 个互异位置的置换作用和分支律给出
+Let $F$ count fixed points of $\theta$ and write $(F)_m=F(F-1)\cdots(F-m+1)$. The permutation action on ordered lists of $m$ distinct positions and the branching rule give
 
 $$\mathbb E(F)_m=\sum_{\lambda} f^{\lambda/(n-m)}X_\lambda.\tag{2}$$
 
-乘符号后，右边把 $X_\lambda$ 换成 $X_{\lambda'}$。相关的表示论事实见 [Coregliano 和 Jeronimo 第 3 节](https://arxiv.org/pdf/2007.05841#page=6)。
+Multiplying the left integrand by the sign replaces $X_\lambda$ by $X_{\lambda'}$ on the right. For the representation theory see [Coregliano and Jeronimo, Section 3](https://arxiv.org/pdf/2007.05841#page=6).
 
-**B 的长列界。** 固定 $m$ 个位置及共同像，剩下 $b=n-m$ 行列上的排列仍按标号和发生碰撞。其带符号的未归一化碰撞数为
+**Long columns in B.** Fix $m$ common positions and their common images. On the remaining $b=n-m$ rows and columns we still condition on collisions of label totals. The unnormalized signed collision count satisfies
 
 $$\sum_g \left|\sum_{\tau:\,w(\tau)=g}\operatorname{sgn}(\tau)\right|^2\le b^b.$$
 
-事实上左侧是把边标号代为单位模特征标后，行列式模平方的平均。由 Hadamard 不等式即得。有限群直接用特征标正交性即可。一般阿贝尔群只用到有限多个标号生成的子群。可把其中的自由坐标模一个充分大的数，在所有相关有限和上保持相等关系。
+Indeed the left side is the average squared modulus of the determinant obtained by evaluating edge labels under a unitary character. Apply Hadamard's inequality. For finite groups this uses character orthogonality directly. In an arbitrary abelian group only the subgroup generated by finitely many labels matters. Reduce its free coordinates modulo an integer large enough to preserve equality among all relevant finite sums.
 
-将共同的部分双射求和，分母为原碰撞概率，得
+Sum over the common partial bijections and normalize using the original collision probability to get
 
 $$0\le\mathbb E\big[\operatorname{sgn}(\theta)(F)_m\big]\le\frac{b^b}{(b!)^2p}.\tag{3}$$
 
-为看清系数，固定无序的剩余行列各 $b$ 个后，公共部分有 $m!$ 种双射，固定位置还有 $m!$ 种顺序，且 $\binom nb^2(m!)^2/(n!)^2=1/(b!)^2$。
+For fixed unordered sets of $b$ remaining rows and columns, there are $m!$ common bijections and $m!$ orders of the fixed positions. The factor is $\binom nb^2(m!)^2/(n!)^2=1/(b!)^2$.
 
-对第一行长度 $b$ 的 $\lambda=(b,\mu)$，式 (2) 的对应重数为 $f^\mu$。另一方面 $f^\lambda\le\binom nb f^\mu$，只要选出下方各行使用的数字即可。所以任意固定 $\delta>0$ 都满足
+For $\lambda=(b,\mu)$ with first row of length $b$, the corresponding multiplicity in (2) is $f^\mu$. Also $f^\lambda\le\binom nb f^\mu$, by choosing which entries belong below the first row. For every fixed $\delta>0$ this gives
 
 $$\sum_{\nu:\,\nu'_1\ge\delta n}\Pi_\nu
 \le\sum_{b\ge\delta n}\binom nb\, b^b/(b!)^2
 =\exp(-\Omega_\delta(n\log n)).\tag{4}$$
 
-## 4. 一个长循环的第一行项
+## 4. The first-row contribution of a long cycle
 
-置 $r=n-\lambda_1$，$\mu=(\lambda_2,\lambda_3,\ldots)$。当 $\lambda_1>\ell$ 时，
+Put $r=n-\lambda_1$ and $\mu=(\lambda_2,\lambda_3,\ldots)$. When $\lambda_1>\ell$,
 
 $$\chi^\lambda((n-\ell))=
 \sum_{i=0}^r(-1)^i\binom{\ell}{r-i}\,f^{\mu/(1^i)}.\tag{5}$$
 
-一般情形下，右边恰为只考虑从第一行开始移去长为 $n-\ell$ 的边条的贡献。这里 $(1^i)$ 是一列 $i$ 格。
+In general the right side gives just the contribution of removing a ribbon of length $n-\ell$ starting in the first row. The shape $(1^i)$ is a column of $i$ cells.
 
-**推导。** 用 [Frobenius 特征公式和 Jacobi–Trudi 行列式](https://www.symmetricfunctions.com/schur.htm)。令 $h_j$ 为完全对称函数，$h_0=1$、负下标取零。对 $s_\lambda=\det(h_{\lambda_i-i+j})$ 施加 $c\,\partial/\partial p_c$，$p_c$ 是幂和，随后取 $p_1=1$，其他幂和取零，乘 $\ell!$。这正给出 $\chi^\lambda((c))$，并将一次被微分的 $h_j$ 换为 $h_{j-c}$。每一项相当于把该行的数 $\lambda_i-i$ 减去 $c$。若与别行碰撞则为零，否则按降序排回，得到相应边条的符号与剩余形状的表数。也可对照 [Murnaghan–Nakayama 规则](https://www.symmetricfunctions.com/murnaghanNakayama.htm)。
+**Derivation.** Use [the Frobenius character formula and Jacobi–Trudi determinant](https://www.symmetricfunctions.com/schur.htm). Write $h_j$ for the complete symmetric functions with $h_0=1$ and negative indices zero. Apply $c\,\partial/\partial p_c$ to $s_\lambda=\det(h_{\lambda_i-i+j})$, where $p_c$ is the power sum. Set $p_1=1$, all other power sums zero, and multiply by $\ell!$. This gives $\chi^\lambda((c))$, replacing a differentiated $h_j$ by $h_{j-c}$. Each row term decreases $\lambda_i-i$ by $c$. A collision with another row gives zero. Otherwise reordering into descending order yields the ribbon sign and the tableau count of the remaining shape, with invalid shapes contributing zero. Compare the [Murnaghan–Nakayama rule](https://www.symmetricfunctions.com/murnaghanNakayama.htm).
 
-沿被微分的第一行展开。第 $i+1$ 列留下的余子式正是 $\mu/(1^i)$ 的斜形行列式，在上述代入后为 $f^{\mu/(1^i)}/(r-i)!$，而第一行因子为 $1/(\ell-r+i)!$，负阶乘的倒数记零。这给出式 (5)。若 $\lambda_1>\ell$，不从第一行开始会留下太多格，其他项都为零。
+Expand along the differentiated first row. At column $i+1$ the minor is precisely the skew determinant for $\mu/(1^i)$, evaluating to $f^{\mu/(1^i)}/(r-i)!$. The first-row factor is $1/(\ell-r+i)!$, with reciprocal negative factorials taken as zero. This gives (5). If $\lambda_1>\ell$, removing from below the first row would leave too many cells, so all other terms vanish.
 
-## 5. 短证明
+## 5. Short proof
 
-反设对某个 $1<C_0<2$，所求上界不成立。取 $C_0<C<2$。可沿无穷多个规模取 $p\ge C_0^{-n}$。A 中若规模为偶数，固定一个位置的像选出相对密度至少为原密度的部分。B 中若规模为奇数，按某行的像分组。原和的分布是若干小方阵和分布平移后的平均，平方范数的凸性保证有一个小方阵的碰撞概率至少为 $p$。因此只用相应奇偶性的规模即可，必要时微增 $C_0$。
+Suppose the bound fails for some $1<C_0<2$. Choose $C_0<C<2$. Infinitely many orders have $p\ge C_0^{-n}$. In A, if the order is even, fix one image so the relative density of the resulting section is at least the original density. In B, if the order is odd, group by the image of one row. The distribution of the original sum is the average of translates of the smaller boards' sum distributions. Convexity of the squared norm gives a smaller board with collision probability at least $p$. A slight increase of $C_0$ absorbs this one-step change in size.
 
-A 中再只保留独立集中人数较多的一个符号，至多损失因子 2，仍可略增 $C_0$。在所有保留奇偶性的限制中最大化 $p_m C^m$，所取规模仍趋于无穷。A 允许固定部分双射，B 取行列子阵。把所选规模重新记为 $n$。此时 $p\ge C^{-n}$，且对于每个偶数 $m<n$，
+In A keep just the more frequent permutation sign, losing at most a factor two which can again be absorbed by increasing $C_0$ slightly. Among restrictions preserving the chosen parity maximize $p_m C^m$, using partial bijections in A and row-column submatrices in B. The maximizing sizes still tend to infinity since the unrestricted objectives grow at least as $(C/C_0)^n$. Relabel the chosen order $n$. Now $p\ge C^{-n}$ and for each even $m<n$,
 
 $$\mathbb E(F)_m\le C^m.\tag{6}$$
 
-A 中，对固定的 $m$ 个有序位置，任一像的概率至多 $C^m/(n)_m$，相同像的概率至多是这个最大值。B 中，两排列在这些位置取同一像的原概率为 $1/(n)_m$，此后相等总和的条件概率至多 $C^mp$。两种情况再乘 $(n)_m$ 即可。
+For A, on any ordered list of $m$ positions, each image has probability at most $C^m/(n)_m$. The probability of agreement is at most this maximum. For B, before conditioning on a collision the probability of agreeing there is $1/(n)_m$, and the conditional probability of a collision given the agreement is at most $C^mp$. In both cases multiply by $(n)_m$.
 
-对 A 使用第 2 节的合并系数，对 B 只保留第一行不短于第一列的分拆。对于每个固定的 $\ell$，能贡献式 (1) 的分拆必须有 $\lambda_1+\lambda'_1-1\ge n-\ell$，因为边条长度受首行首列之和限制。B 中被省去的可能贡献者因而有长列，由 (4) 和 $p\ge C^{-n}$，总误差趋零。保留者有 $\lambda_1\ge(n-\ell+1)/2$，$\mu_1\le\ell+1$，且 $r\le(n+\ell-1)/2$。
+In A use the folded coefficients of Section 2. In B retain only partitions with first row at least as long as first column. For any fixed $\ell$, only $\lambda_1+\lambda'_1-1\ge n-\ell$ can contribute to (1), by the ribbon length bound. Omitted contributors in B have long columns, so (4) and $p\ge C^{-n}$ make their total contribution $o(1)$. Retained contributors satisfy $\lambda_1\ge(n-\ell+1)/2$, $\mu_1\le\ell+1$ and $r\le(n+\ell-1)/2$.
 
-对同一个 $r$ 的这些分拆，用式 (2)、(6)，取 $m$ 为不超过 $\min(2r,n-\ell-1)$ 的最大偶数。对充分大的 $n$ 有 $m\ge r$。删去第一行的前 $n-m$ 格后，剩下的首行与 $\mu$ 不共列，故重数恰是 $\binom mr f^\mu$。A 中用原矩乘 2 作上界需注意合并前的转置项。前面已取同一符号，此后限制仍为同一符号，于是 $X_{\lambda'}=X_\lambda$。由 $m=2r-O_\ell(1)$ 得
+For these shapes at a common $r$, apply (2) and (6) with $m$ the largest even integer at most $\min(2r,n-\ell-1)$. For sufficiently large $n$ we have $m\ge r$. After removing the first $n-m$ cells of row one, its remainder shares no column with $\mu$. The multiplicity is therefore $\binom mr f^\mu$. In A the original moment times two bounds the folded sum, since restricting to a common sign gives $X_{\lambda'}=X_\lambda$ before folding, and further restrictions preserve that property. As $m=2r-O_\ell(1)$ we obtain
 
 $$\sum_{\mu} f^\mu X_{(n-r,\mu)}
 \le O_\ell\big((r+1)(C/2)^{2r}\big).\tag{7}$$
 
-这里的 $X$ 在 A 中使用合并后的值。这个界足以对固定 $\ell$ 控制式 (5) 的尾和，因为绝对值至多 $2^\ell f^\mu$。
+Here $X$ in A denotes the folded coefficient. This controls the tail of (5) for fixed $\ell$ because the absolute value is at most $2^\ell f^\mu$.
 
-沿共同子列，让每个固定 $\mu$ 的系数收敛到 $x_\mu\ge0$，其中 $x_\varnothing\ge1$。对**全部**固定尾形的极限有 $\sum_{\mu\vdash r}f^\mu x_\mu\le 2C^{2r}/\binom{2r}r$，因为固定 $r$ 后可直接取 $m=2r$。由式 (7) 过极限，式 (5) 对每个偶数 $\ell$ 的加权总和为零。
+Take a common subsequence along which the coefficient of each fixed $\mu$ tends to $x_\mu\ge0$, with $x_\varnothing\ge1$. For all fixed tail shapes of size $r$ the limiting bound is $\sum_{\mu\vdash r}f^\mu x_\mu\le 2C^{2r}/\binom{2r}r$, since for fixed $r$ we may take $m=2r$. By (7) we can pass to the limit in (1). The weighted sum of (5) vanishes for each even $\ell$.
 
-将这些等式乘 $\ell\,2^{-\ell}$ 再相加。二项式项的权变成
+Multiply these equations by $\ell\,2^{-\ell}$ and sum. The resulting weight of the binomial term is
 
 $$w_j=\sum_{\ell\ {\rm even}}\ell\,2^{-\ell}\binom\ell j
 =2j+1+\frac{(-1)^j(2j-1)}{3^{j+2}}.$$
 
-对 $\sum_{\ell\ge0}\binom\ell j x^\ell=x^j/(1-x)^{j+1}$ 用 $x\,d/dx$，再对 $x=\pm1/2$ 取平均即可。$w_0=8/9$，且 $w_j$ 严格递增。极限系数的指数衰减与 $w_j=O(j+1)$ 保证绝对收敛。因此
+Apply $x\,d/dx$ to $\sum_{\ell\ge0}\binom\ell j x^\ell=x^j/(1-x)^{j+1}$, then average at $x=\pm1/2$. The weights have $w_0=8/9$ and are strictly increasing. Exponential decay of the limiting coefficients and $w_j=O(j+1)$ justify absolute convergence. Hence
 
 $$0=\sum_{r\ge0}\sum_{\mu\vdash r} x_\mu
 \sum_{i=0}^r (-1)^i w_{r-i} f^{\mu/(1^i)}.$$
 
-内和非负。因为 $f^{\mu/(1^i)}$ 等于在 $\mu$ 的标准表中最小的 $i$ 个数全在第一列的表数，随 $i$ 不增。与 $w_{r-i}$ 相乘后仍不增，交错和从正项开始。空分拆项至少为 $8/9$，矛盾。定理 A、B 的基本界得证。
+Every inner sum is nonnegative. The count $f^{\mu/(1^i)}$ is the number of standard tableaux of shape $\mu$ with the smallest $i$ entries all in the first column, so it is nonincreasing in $i$. Multiplying by $w_{r-i}$ keeps it nonincreasing. The alternating sum begins with a positive sign. The empty partition contributes at least $8/9$, a contradiction. This proves the basic bounds in A and B.
 
-**另一种收尾。** [Lean 证明](EvenCycle.lean)给出了同一加权法的有限判据。[配套说明](even-cycle.md#中文)解释怎样先选尾形大小的阈值，再选有限多个循环类别，省去共同子列。形式化只覆盖加权判据及相关权重公式。
+**A finite alternative.** The [Lean proof](EvenCycle.lean) supplies a finite criterion for the same weighting. The [accompanying guide](even-cycle.md) explains how to choose the tail-shape cutoff before choosing finitely many cycle classes, avoiding the common subsequence. Only the weighted criterion and related weight formulas are formalized.
 
-## 6. 只用一个循环长度的显式版本
+## 6. An explicit bound from one cycle length
 
-在定理 B 中，设所有匹配的标号和至多有 $R$ 种。令 $N$ 为不超过 $n$ 的最大偶数。若
+In B suppose all matching labels take at most $R$ totals. Let $N$ be the largest even integer at most $n$. If
 
 $$N-2\log_2 R\ge64,$$
 
-则有一个平衡简单环，边数是 4 的倍数，且至少有 $2(N-2\log_2 R)$ 条边。
+there is a balanced simple cycle of length divisible by four with at least $2(N-2\log_2 R)$ edges.
 
-先取任一 $N$ 阶子阵，其每个和都能用同一补全平移回原阵，故碰撞概率至少为 $1/R$。在其中最大化偶数阶子阵的 $p_m 2^{m/2}$，最优阶数 $m\ge N-2\log_2 R$。此时 $p_m\ge2^{-m/2}$，且式 (6) 对 $C=\sqrt2$ 成立。
+Take any submatrix of order $N$. All its sums translate back by the same completion, so its collision probability is at least $1/R$. Within it maximize $p_m 2^{m/2}$ over even-order submatrices. The maximizing order satisfies $m\ge N-2\log_2 R$. We have $p_m\ge2^{-m/2}$ and (6) with $C=\sqrt2$.
 
-看 $m$ 循环。其特征标只在钩形 $(m-j,1^j)$ 上非零，值为 $(-1)^j$，相应系数记 $H_j$。对 $j=1$，式 (2) 取两个固定点，扣去平凡项，得到 $H_1\le(2-1)/2=1/2$。对奇数 $3\le j\le(m-4)/2$ 取 $2j+2$ 个固定点，有
+For an $m$-cycle the only nonzero characters are on hooks $(m-j,1^j)$ with value $(-1)^j$. Write $H_j$ for the corresponding coefficient. For $j=1$, use (2) with two fixed points and subtract the trivial term to obtain $H_1\le(2-1)/2=1/2$. For odd $3\le j\le(m-4)/2$, use $2j+2$ fixed points to obtain
 
 $$ H_j\le 2^{j+1}/\binom{2j+2}{j}.$$
 
-从 $j=3$ 起首项 $2/7$，步长 2 的比为 $(j+1)(j+4)/((2j+3)(2j+5))<1/3$，故合计至多 $3/7$。余下的奇数 $j$ 满足 $j+1\ge m/2$，对应式 (3) 取 $b=j+1$。用 $b!\ge(b/e)^b$，这些项的和至多 $m(30/m)^{m/2}<1/14$。所以奇数项总和小于 1，而 $H_0=1$。式 (1) 左侧严格为正，必有一对等和排列相差一个 $m$ 循环。
+Starting at $j=3$ the first bound is $2/7$, and the ratio with step two is $(j+1)(j+4)/((2j+3)(2j+5))<1/3$. These terms sum to at most $3/7$. The remaining odd $j$ satisfy $j+1\ge m/2$. Use (3) with $b=j+1$ and $b!\ge(b/e)^b$ to bound their sum by $m(30/m)^{m/2}<1/14$. All odd terms sum to less than one, while $H_0=1$. The left side of (1) is positive, forcing equal-sum permutations differing on one $m$-cycle.
 
-## 7. 对固定行列式检测的限制
+## 7. Limits of fixed determinant tests
 
-在 $n$ 阶红蓝二分图上固定目标 $r$。设有若干组预先指定的边因子。每组中，位置 $(i,j)$ 上的元素为非零因子乘 $z^{[ij\text{ 红}]}$，缺边置零。非零因子可依赖 $n,r,i,j$ 和**该边自身的颜色**，在可乘消去的交换群中计算，例如某个域中的非零元素或非零有理函数。不同组可用不同域。检测规则用某组行列式的 $z^r$ 系数非零作为通过条件。
+Fix a target $r$ on red and blue bipartite graphs of order $n$ per side. Consider several predetermined arrays of edge factors. In each array the entry at $(i,j)$ is a nonzero factor times $z^{[ij\text{ red}]}$ on present edges and zero otherwise. The factor may depend on $n,r,i,j$ and **that edge's own color**. Factors multiply in an abelian group, for instance nonzero field elements or nonzero rational functions. Different arrays can use different fields. The rule accepts if at least one determinant has a nonzero coefficient of $z^r$.
 
-令 $m=\min(r,n-r)$，$k=n-m$。称出现 $m$ 次的颜色为少数色，平局时约定为红。只看前 $k$ 行、列的多数色因子。把每个位置在所有组下的因子合并成直积群标号。若全部 $k!$ 个排列只产生 $R$ 种不同的联合乘积，碰撞概率至少为 $1/R$。因此要使上述测试对所有输入都正确，充分大的 $k$ 必须满足
+Put $m=\min(r,n-r)$, $k=n-m$. Call the color occurring $m$ times the minority, choosing red on a tie. Look only at the majority factors in the first $k$ rows and columns. Combine the factors of each position across all arrays into one direct-product group label. If the $k!$ permutations realize $R$ distinct joint products, their collision probability is at least $1/R$. Thus for the test to work on every input, sufficiently large $k$ must satisfy
 
 $$R\ge 2^k\exp(\eta\sqrt k)$$
 
-其中 $\eta>0$ 可略取小。这也适用于取 $m=0$ 的情形。
+for a possibly smaller $\eta>0$. This includes $m=0$.
 
-**构造。** 若 $R$ 比上述下界小，由定理 B 得到两个联合乘积相同、仅差一个偶长度循环的排列。前 $k$ 行中只把这两排列的并涂成多数色，其余边全用少数色。最后 $m$ 行也全部用少数色。这张图可以是完全二分图。恰好达到目标的匹配必须在前 $k$ 行只用多数色。它们只有两种前缀选择，每种都能以最后 $m$ 阶子阵的任意排列补全。一共 $2m!$ 个解。配上相同后缀的两项符号相反，所有测试的目标系数同时为零。
+**Construction.** If $R$ is smaller, Theorem B gives two permutations with equal joint products differing by a single even cycle. Color only their union in the first $k$ rows with the majority color. Use the minority color everywhere else, including the last $m$ rows. The board can be complete. A target matching must use only majority edges in the first $k$ rows. There are exactly two prefix choices, each completable by any permutation in the last $m$ rows and columns. This gives $2m!$ solutions. Terms with the same suffix have opposite signs, so all target coefficients vanish simultaneously.
 
-若把最后 $m$ 行、列形成的方块中除对角以外的边删掉，则只剩两个目标匹配。每个非空行集 $X$ 仍满足 $|N(X)|\ge\min(n,|X|+k)$，列侧同理。事实上若碰到前 $k$ 行就看到全部列，否则看到前 $k$ 列和自己的对角列。
+Deleting off-diagonal edges in the final $m$-by-$m$ block leaves exactly two target matchings. Every nonempty row set $X$ still has $|N(X)|\ge\min(n,|X|+k)$, and likewise for columns. A set meeting the first $k$ rows sees every column. Otherwise it sees the first $k$ columns and its own diagonal columns.
 
-**例子。** 0 起编号。用 $t^{ij}$ 和 $t^{ij^2}$ 两组赋权。在五阶多数色方块，排列 $(0,2,4,1,3)$ 和 $(1,0,4,3,2)$ 的指数和都为 $(25,75)$，符号分别为负、正。增加一个全红行并取目标 1，得到
+**Example.** With zero-based indices use the weightings $t^{ij}$ and $t^{ij^2}$. On five majority rows the permutations $(0,2,4,1,3)$ and $(1,0,4,3,2)$ both have exponent sums $(25,75)$ and opposite signs, negative then positive. Add an all-red row, complete the board to order six and take target 1.
 
 ~~~text
 BBRRRR
@@ -161,13 +165,13 @@ RRBBRR
 RRRRRR
 ~~~
 
-两组行列式的一次项都消失。这是一个便于核验的例子，远小于渐近论证要求的规模。
+Both linear coefficients vanish. This small example is well below the sizes required by the asymptotic argument.
 
-**范围。** 每组仅能产生 $n^{O(1)}$ 种乘积时，至少需要 $\Omega(n/\log n)$ 组。例子包括指数绝对值为多项式的单变量单项式，也允许额外的正负号。任意多项式或有理函数即便次数很小，也可能产生极多不同的乘积。因子若能根据整张图自适应改变，也超出了论证范围。构造把目标放在可达范围的端点，普通最优化就能识别，所以没有给一般算法的时间下界。另一个[固定权值的反例](affine-family.md)针对不同的公式。
+**Scope.** If each array yields just $n^{O(1)}$ products, at least $\Omega(n/\log n)$ arrays are necessary. Examples include univariate monomials with polynomially bounded absolute exponents and optional signs. General polynomial or rational-function factors can have many distinct products even at low degree. Factors depending adaptively on the whole graph are also outside this argument. The construction puts the target at an extremum detectable by ordinary optimization. It gives no general running-time lower bound. A [different fixed-weight example](affine-family.md) addresses another formula.
 
-## 8. 复算
+## 8. Reproduction
 
-在本目录执行，只用 Python 3 标准库。
+Run in this directory using the Python 3 standard library.
 
 ~~~bash
 python3 -B -m unittest -v test_birkhoff
@@ -175,4 +179,4 @@ python3 -B verify_birkhoff.py
 python3 -B check_characters.py
 ~~~
 
-第一组测试含固定点矩、带符号碰撞数和行列式的子集递推。第二个程序将边条直接按连通斜形枚举，与移动分拆坐标的计算比较，并复核第一行公式、转置符号、维数与列正交。覆盖大小 1 至 21 的 3,505 个分拆和 62,646 个循环特征标值。最后一个程序用独立的形式级数乘法计算 24,164 个值，另抽查较大形状的短循环估计。它们都不能代替渐近证明，也没有外部复核者署名。
+The unit tests include fixed-point moments, signed collision counts and a determinant recurrence over subsets. The second program enumerates ribbons as connected skew shapes and compares with moving partition coordinates. It checks the first-row formula, transpose signs, dimensions and column orthogonality on 3,505 partitions of sizes 1 through 21 and 62,646 cycle character values. The last program independently multiplies formal series for 24,164 values and samples the short-cycle estimate on larger shapes. These are internal finite checks of ingredients of an asymptotic argument.
