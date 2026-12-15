@@ -1,317 +1,319 @@
-# 二分图完美匹配的模 4 判定
+# Bipartite perfect matchings modulo four
 
-> **研究草稿 · 待独立复核**　选题来自[许超的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。这里只处理二分图上的同余问题。一般图的 Deterministic Exact Matching 仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[English PDF](output/pdf/mod4.pdf) · [TeX](mod4.tex) · [实现](mod4.py) · [测试](test_mod4.py) · [有限复核](verify_four.py) · [模 3 的另一种方法](mod3.md) · [Klein 四元群](klein.md)
+[PDF](output/pdf/mod4.pdf) · [TeX](mod4.tex) · [Implementation](mod4.py) · [Tests](test_mod4.py) · [Finite checks](verify_four.py) · [A different method modulo three](mod3.md) · [Klein four-group](klein.md)
 
-## 1. 结论和证明路线
+## 1. Results and proof plan
 
-**定理 A**　在二分多重图上，边带任意整数标号。可以确定性多项式时间判定是否存在标号和等于指定模 4 余数的完美匹配，并在可行时构造一个。
+**Theorem A.** In a bipartite multigraph with arbitrary integer edge labels, a deterministic polynomial-time algorithm decides whether some perfect matching has a given sum modulo four and constructs one when feasible.
 
-这给出 [Cargèse 2024 第 6 题](https://www.cargese.org/2024/open-problems.pdf#page=2) 的模 4 情形的一条候选证明。请特别检查第 4 节的换路、第 5 节从分数权重抽取子族的步骤，以及第 6 节的整数流论证。第 9 节说明常数和计算实验的边界。
+This is a proposed proof for the modulo-four case of [Problem 6 at Cargèse 2024](https://www.cargese.org/2024/open-problems.pdf#page=2). Important steps for review are the switches in Section 4, extraction from fractional weights in Section 5 and the integral flow argument in Section 6. Section 9 discusses constants and computational limits.
 
-以下加法默认在 $\mathbb Z/4\mathbb Z$ 中。对有向图 $D$，称简单有向环为环，允许自环与平行弧。环的值是弧标号之和。称值为 $1$ 或 $3$ 的环为奇环。**环组**由若干两两顶点不交的环组成，值为各环值之和。
+Addition below is in $\mathbb Z/4\mathbb Z$ unless stated otherwise. In a digraph $D$, a cycle means a simple directed cycle. Loops and parallel arcs are allowed. Its value is the sum of its arc labels. Call a cycle odd if its value is 1 or 3. A **cycle collection** consists of pairwise vertex-disjoint cycles and has value equal to the sum of their values.
 
-**定理 B**　存在绝对常数 $K$。若 $D$ 没有值为 2 的环组，则奇环的分数填充数小于 $K$，因而有大小有界的点集击中全部奇环。
+**Theorem B.** There is an absolute constant $K$ such that if $D$ has no cycle collection of value 2, the fractional packing number of its odd cycles is less than $K$. Consequently a bounded number of vertices hits all odd cycles.
 
-这里分数填充数 $F$ 是给每个奇环 $C$ 赋非负数 $z_C$，使每个顶点上经过它的环权之和至多 1 时，$\sum_C z_C$ 的最大值。
+The fractional packing number $F$ maximizes $\sum_C z_C$ over nonnegative weights on odd cycles with total weight at each vertex at most one.
 
-定理 B 的后半句用到 [Kawarabayashi、Kreutzer、Kwon、Xie 的定理 1.2](https://arxiv.org/pdf/2007.12257#page=2)。给定 $k$，或有 $k$ 个有向奇环使每点至多被用两次，或有至多 $f(k)$ 个点击中所有有向奇环。把本图奇标号弧换成长度 3 的有向路，偶标号弧换成长度 4 的有向路，内部点各自独有，即可套用按长度计奇偶的版本。击中路内点可以改击中原弧的一个端点。前一种情形投回原图并给每个环权 $1/2$，会有 $F\ge k/2$。后面只用到这个存在性结论，算法无须计算 $f$。
+For the second part use [Kawarabayashi, Kreutzer, Kwon and Xie, Theorem 1.2](https://arxiv.org/pdf/2007.12257#page=2). Given $k$, there are either $k$ directed odd cycles with every vertex used at most twice, or at most $f(k)$ vertices hitting all directed odd cycles. To use the length-parity version, replace odd-labeled arcs by directed paths of length three and even-labeled arcs by paths of length four, each with private interior. A hit in a path interior can be moved to an original endpoint. In the first case project back and give each cycle weight $1/2$, getting $F\ge k/2$. We need only the existence statement. The algorithm does not compute $f$.
 
-证明大意如下。若 $F$ 很大，用线性规划选出大量最短奇环，它们值相同、两两相交、每一点只承载很小的相对权重。对任意两个环，它们每次相遇时的相对位置和标号奇偶差都服从同一个方程。三个环的方程可能相容或不相容。
+If $F$ is large, linear programming gives many shortest odd cycles of one value, pairwise intersecting with low relative weight through each vertex. Every meeting of a pair of cycles obeys the same equation for relative position and parity of labels. The equations of a triple can be consistent or inconsistent.
 
-* 全部三元组不相容的大族被第 4 节排除。
-* 第 5 节保证可以抽出全部相容的子族，并保留每点权重很小的性质。只用通常的 Ramsey 定理抽取一批环不够，因为抽出的环可能全经过同一点。
-* 在相容族中，沿各环的顶点能放到同一个周期上。第 6 节用整数流在一个周期内同时安排两条路径，避开重复顶点并使总值为 2。
+* Section 4 excludes a large family with every triple inconsistent.
+* Section 5 extracts an all-consistent subfamily while keeping low weight at each vertex. Ordinary Ramsey extraction alone might give cycles through a single common vertex.
+* For a consistent family the vertices align on a common period. Section 6 uses integral flow to fit two paths into one period, avoiding repeated vertices and giving total value 2.
 
-## 2. 最短奇环和相对位置
+## 2. Shortest odd cycles and relative positions
 
-反设没有值为 2 的环组。尤其没有值为 2 的单环，同值的两个奇环必相交。设有 $n>0$ 个顶点。将分数填充的目标改成
+Assume there is no collection of value 2. In particular there is no single cycle of value 2, and any two odd cycles of the same value intersect. For $n>0$ vertices change the fractional packing objective to
 
 $$\max \sum_C (1-\epsilon |C|)z_C,\qquad \epsilon=1/(2n).$$
 
-新最优值至少为 $F/2$。令 $y_v$ 是最优对偶解给顶点的非负价格，给每条离开 $v$ 的弧赋长度 $\ell_v=y_v+\epsilon>0$。对偶约束保证每个奇环长至少 1，互补松弛保证所有正权环长恰为 1。选一种值，使这种值的正权环的总权重至少为 $F/4$。必要时把所有弧标号取负，使这些环的值为 1。记选出的环族为 $\mathcal C$。总权重归一化后，每点上经过它的环的概率至多 $4/F$。
+The optimum is at least $F/2$. Let $y_v$ be nonnegative optimal dual prices and give each arc leaving $v$ length $\ell_v=y_v+\epsilon>0$. Every odd cycle has length at least one by dual feasibility. Complementary slackness gives length exactly one for those of positive weight. When $F>0$, choose a value with total cycle weight at least $F/4$, negating all arc labels if necessary to make the value 1. Call the chosen family $\mathcal C$. Normalize its weights to a probability distribution. At every vertex the probability of being visited is at most $4/F$.
 
-任一闭游走均可拆成简单环。奇值闭游走长至少 1，值为 2 的闭游走长至少 2，因为后者至少包含两个奇环。由长度严格为正，长为 1 的奇值闭游走本身就是简单环。
+Every closed walk decomposes into simple cycles. An odd-valued closed walk has length at least one. A closed walk of value 2 has length at least two since it must contain at least two odd cycles in a decomposition. By strict positivity of lengths, a length-one odd closed walk is simple.
 
-**两环换路。** 取族中两个环 $i,j$ 的不同公共点 $x,y$。将沿 $i$ 的 $x\to y$ 段和沿 $j$ 的 $y\to x$ 段相接，另两段也相接。得到两条非空闭游走，总长 2、总值 2。若其中一条值为 2，它单独就要长至少 2，矛盾。所以两者都是长为 1 的奇环。由此
+**Switching two cycles.** Take distinct common vertices $x,y$ of cycles $i,j$ in the family. Join the $x\to y$ segment of $i$ to the $y\to x$ segment of $j$ and likewise join the complementary segments. These two nonempty closed walks have total length two and total value 2. If one had value 2 it alone would have length at least two, impossible. Thus both are odd cycles of length one. Consequently
 
 $$\ell_i(x,y)=\ell_j(x,y),\qquad
 w_i(x,y)-w_j(x,y)\in\{0,2\}.$$
 
-这里下标指沿该环的正向段，$w$ 表示标号和。特别地，公共点在两环上的循环顺序相同。
+Subscripts specify forward segments along the cycles, with $w$ the sum of labels. In particular the common vertices have the same cyclic order.
 
-在每个环 $i$ 上任选起点，对顶点 $v$ 定义实数模 2 的位置
+Choose an origin on each cycle $i$ and define the position of $v$ in $\mathbb R/2\mathbb Z$ by
 
-$$h_i(v)=\text{起点到 }v\text{ 的长度}-\text{同段的整数标号和}\pmod {2\mathbb Z}.$$
+$$h_i(v)=\text{length from the start to }v\text{}-\text{sum of integer labels on this segment}\pmod {2\mathbb Z}.$$
 
-改变弧标号的整数代表不影响结果。环一周长 1、值为 1，故位置也不依赖绕行圈数。两环相交时
+Changing integer representatives of labels makes no difference. A full turn has length one and value 1, so winding does not affect this position. When two cycles meet,
 
 $$d_{ij}=h_i(v)-h_j(v)\in\mathbb R/2\mathbb Z$$
 
-与所选公共点 $v$ 无关。称三元组 $i,j,k$ **相容**，若 $d_{ij}+d_{jk}+d_{ki}=0$。换起点不影响相容性。三环共点时必相容。一个族中全部三元组相容，等价于可给各环的位置加常数，使公共点处位置完全相同。只需选一条参考环，把其余环与它对齐即可。
+is independent of the common vertex $v$. Call a triple $i,j,k$ **consistent** if $d_{ij}+d_{jk}+d_{ki}=0$. This is independent of origins. Three cycles meeting at a vertex are consistent. Consistency of all triples is equivalent to adding constants to individual positions so that positions agree at every common vertex. Align every cycle with one reference cycle.
 
-## 3. 不相容三元组的间隔规则
+## 3. Gap rules for an inconsistent triple
 
-设 $i,j,k$ 不相容。在三对环上各选一个公共点，分别为 $x\in i\cap j$、$q\in j\cap k$、$p\in k\cap i$。三点互异。依次沿 $i$ 从 $p$ 到 $x$，沿 $j$ 从 $x$ 到 $q$，沿 $k$ 从 $q$ 到 $p$ 得一条闭游走，剩下的三段也构成一条闭游走。总长 3、总值 3。若两值为 1 和 2，各自长度恰好为 1 和 2。前一条游走的长度减去整数标号和模 2 就是 $d_{ij}+d_{jk}+d_{ki}$，这将给出相容性。故**两值只能为 0 和 3**。
+For an inconsistent $i,j,k$, choose $x\in i\cap j$, $q\in j\cap k$ and $p\in k\cap i$. These are distinct. Go from $p$ to $x$ along $i$, then to $q$ along $j$ and back to $p$ along $k$. The remaining three segments form another closed walk. Total length and total value are both three. If the values were 1 and 2, the lengths would be exactly one and two respectively. For the first walk, length minus the integer label sum modulo two is $d_{ij}+d_{jk}+d_{ki}$, giving consistency. The two values must therefore be **0 and 3**.
 
-在 $i,j$ 的公共点序列上称相邻两点间的开段为一个间隔。同一对端点 $x,y$ 给出 $i$ 上的间隔 $I$ 和 $j$ 上的对应间隔 $J$。若只有一个公共点，去掉该点后的整段作为唯一间隔。记 $\delta=w_i(x,y)-w_j(x,y)$，唯一区间时按绕一周计算。
+Call the open segment between successive common vertices of $i,j$ a gap. The same successive endpoints $x,y$ give a gap $I$ on $i$ and a corresponding gap $J$ on $j$. With only one common vertex the whole open remainder is the unique gap. Put $\delta=w_i(x,y)-w_j(x,y)$, using a full turn in the unique-gap case.
 
-* 若 $\delta=2$，将前述三角游走在 $i,j$ 上的转接点从 $x$ 改成 $y$，值的改变量为 $\delta-\mathbf1_{p\in I}+\mathbf1_{q\in J}$。两次所得的值都在 $\{0,3\}$ 中，不能相差 2。所以 $p\in I$ 和 $q\in J$ 恰有一个成立。
-* 若 $\delta=0$，这两个条件等价。否则取 $i$ 的间隔段加上 $j$ 的补段，或交换 $i,j$，得到一条长 1、值 1 的新环，同时经过 $p,q$。新环和 $k$ 的相对位置在 $p,q$ 必须相同，因为第 2 节的两环论证适用于任意长 1、值 1 的两环。新环的位置在两段上分别与原环相差常数，两常数由转接点固定。这恰给出 $d_{ij}+d_{jk}+d_{ki}=0$，矛盾。只有一个公共点时等价性直接成立。
+* If $\delta=2$, switching the transfer between $i,j$ in the triangular walk from $x$ to $y$ changes its value by $\delta-\mathbf1_{p\in I}+\mathbf1_{q\in J}$. Both old and new values belong to $\{0,3\}$, so their difference cannot be 2. Exactly one of $p\in I$ and $q\in J$ holds.
+* If $\delta=0$, the two membership conditions are equivalent. Otherwise take the gap segment of $i$ and the complementary segment of $j$, or interchange them, to get a new cycle of length one and value 1 through both $p,q$. Its relative position with $k$ must agree at $p,q$ by the two-cycle argument of Section 2, which applies to any two length-one cycles of value 1. On its two segments the new cycle's positions differ by constants from the old positions, with the constants fixed at the switch. This gives precisely $d_{ij}+d_{jk}+d_{ki}=0$, a contradiction. With a unique gap the equivalence is immediate.
 
-固定 $q$，让 $p$ 遍历所有 $i,k$ 公共点。它属于哪些间隔已被确定，所以全在同一个间隔内。交换角色也成立。由此还有下面的精确描述。
+Fix $q$ and vary $p$ over all contacts of $i,k$. The gap membership of $p$ is determined, so all contacts lie in one gap. This also holds with the roles exchanged. We have the following precise description.
 
-1. 若所有 $\delta=0$，则 $k$ 和 $i,j$ 的相遇位于两个环上的同一编号间隔内。
-2. 否则恰有两个间隔的 $\delta=2$，因为两组间隔指示向量各恰有一个 1，且只在这些位置不同。$k$ 在这两个间隔中与 $i,j$ 各遇一次或多次，所用的间隔编号不同。
+1. If all $\delta=0$, the contacts of $k$ with $i,j$ occur in the same indexed gap on the two cycles.
+2. Otherwise exactly two gaps have $\delta=2$, since each of the two gap indicator vectors has one 1 and they differ precisely at these indices. The meetings of $k$ with $i$ and $j$ use different ones of these two gaps, possibly several times.
 
-这也说明，在 $i$ 上，和 $j$ 的相遇、和 $k$ 的相遇不可能按 $j,k,j,k$ 交错出现。
+In particular contacts with $j$ and $k$ cannot alternate as $j,k,j,k$ along $i$.
 
-## 4. 所有三元组都不相容的族大小有界
+## 4. A bound on all-inconsistent families
 
-下文写 $R_k(t;c)$ 为把 $k$ 元子集染成 $c$ 色时保证出现 $t$ 点同色子集的任一通用 Ramsey 上界。
+Let $R_k(t;c)$ denote a universal Ramsey upper bound guaranteeing a monochromatic $t$-set in a $c$-coloring of the $k$-subsets.
 
-考虑所有三元组均不相容的族。若 $k,l$ 在 $i$ 上分别与 $i$ 相遇于不同的 $ij$ 间隔，称 **$ij$ 分开 $k,l$**。第 3 节保证用 $j$ 作观察环也得到相同结论。
+Consider a family with every triple inconsistent. Say **$ij$ separates $k,l$** if the contacts of $k,l$ with $i$ lie in different $ij$ gaps. Section 3 shows that observing along $j$ gives the same answer.
 
-**间隔的一个推论。** 在某条环上以符号 $p$ 表示与 $p$ 的全部相遇。若 $p$ 分开 $a,q$，则 $p,a$ 在同一 $q$ 间隔内。事实上 $q$ 全在一个 $p$ 间隔中，外侧包含全部 $p,a$。因此对任意别的 $b$，$q$ 分开 $a,b$ 当且仅当 $q$ 分开 $p,b$。
+**A gap consequence.** On one cycle write $p$ for all contacts with $p$. If $p$ separates $a,q$, then $p,a$ lie in a common $q$ gap. Indeed, all of $q$ lies in a single $p$ gap, whose exterior contains all of $p,a$. Hence for any other $b$, $q$ separates $a,b$ exactly when it separates $p,b$.
 
-于是四个环中的分开对互不共端点。先用 Ramsey 定理使所有环对同属第 3 节的第一类或第二类。
+It follows that separating pairs among four cycles have no common endpoint. Apply Ramsey first to make every pair of the same type, 1 or 2 in Section 3.
 
-**第二类。** 在任意四个环中，可找一种两两配对，使两对都不分开另两个环。因为分开对构成匹配，至多排除三种配对中的一种。对其中一对 $ij$，两个外环在 $i$ 上都落在同一个特殊间隔，在 $j$ 上都落在另一个特殊间隔。取 $i$ 上不含它们的特殊间隔段和 $j$ 上的补段。它们接成一条长 1、值 $1+2=3$ 的环，完全避开另两条原环。另一对也能得到这样一条环。两条新环不交，总值 2，矛盾。
+**Type 2.** On four cycles we can pair them so that neither pair separates the other two. The separating pairs are a matching, excluding at most one of the three possible pairings. For one chosen pair $ij$, both outside cycles meet $i$ in one special gap and $j$ in the other special gap. Take on $i$ the special gap segment not meeting them, and on $j$ its complementary segment. These form a length-one cycle of value $1+2=3$ avoiding the other two original cycles entirely. Repeat with the other pair. The two new cycles are disjoint and total 2, a contradiction.
 
-**第一类。** 若 $ij$ 分开 $k,l$ 且 $kl$ 分开 $i,j$，在 $i$ 上取含 $k$ 的间隔段，在 $j$ 上取对应补段，形成一条值 1 的环。它在四种跨对相遇中只用到 $ik,jl$。同样在 $k$ 上取含 $j$ 的段，在 $l$ 上取补段，只用到 $jk,il$。两环不交，又矛盾。故任意四个环至多有一个分开对。
+**Type 1.** If $ij$ separates $k,l$ and $kl$ separates $i,j$, take on $i$ the gap segment containing $k$ and on $j$ the corresponding complement. This cycle has value 1 and uses just $ik,jl$ among the four cross-pair contact types. Similarly take on $k$ the gap segment containing $j$ and on $l$ the corresponding complement, using only $jk,il$. The two cycles are disjoint, again impossible. Thus any four cycles have at most one separating pair.
 
-将环编号并再次用 Ramsey 定理，使任意四个环中分开对的位置固定。用 12 表示四个环中第一、第二个分开其余两个，其他情形同理。在五个有序环上，任何固定的非空位置都不可能。
+Number the cycles and apply Ramsey again so the position of the separating pair is fixed on every four-set. Write 12 for the first and second cycles separating the other two, and similarly for other positions. On five ordered cycles every fixed nonempty position is impossible.
 
-* 若是 12，则在环 1 上，3、4、5 在三个不同的 2 间隔中。故 3 无法分开 4、5，与四元组 1345 矛盾。34 对称。若是 14，仍在环 1 上，2、3、4 在三个不同的 5 间隔中，4 无法分开 2、3。
-* 若是 23，在环 2 上，3 分开 1、4，4 分开 1、5。由上面的推论，4 分开 3、5。在四元组 2345 中这是 13。
-* 若是 13，在环 4 上，1 分开 5、2，2 分开 5、3。故 2 分开 1、3。在四元组 1234 中这是 24。24 的情况反转编号。
+* For 12, on cycle 1 the contacts with 3, 4 and 5 are in three different gaps of 2. Then 3 cannot separate 4 and 5, contrary to the quadruple 1345. Position 34 follows by reversal. For 14, again on cycle 1, the contacts with 2, 3 and 4 are in three different gaps of 5, so 4 cannot separate 2 and 3.
+* For 23, on cycle 2 the contacts with 3 separate 1 and 4, and those with 4 separate 1 and 5. By the gap consequence, 4 separates 3 and 5. On the quadruple 2345 this is position 13.
+* For 13, on cycle 4 the contacts with 1 separate 5 and 2, and 2 separates 5 and 3. Hence 2 separates 1 and 3. On 1234 this is position 24. Reverse numbering for position 24.
 
-**没有分开对。** 现在每对环 $ij$ 的全部相遇在各自环上都形成一整块，块内没有与其他环的相遇。因为只有一个编号间隔含有其他环，而且它在两边对应，两边的块有同一个首点 $e_{ij}$。每个环在两块之间切开，按行进方向给各块排成线性顺序。记 $P_i(v)$ 为从切口到 $v$ 的标号和。
+**No separating pair.** The contacts of each pair $ij$ form one block on each cycle with no contacts with other cycles inside. Only one indexed gap contains contacts with the other cycles. It corresponds on both sides, giving a common first vertex $e_{ij}$ of the block. Cut each cycle between blocks to order its blocks linearly in the forward direction. Let $P_i(v)$ denote the label sum from the cut to $v$.
 
-对 $i<j$ 按 $P_i(e_{ij})-P_j(e_{ij})$ 的四种取值染色。在同色子集中，再对有序三元组按三条环上另外两个块的先后关系染色，一共八种颜色。取两种规则都齐次的四个环，依次编号 1、2、3、4。
+Color $i<j$ by one of the four values $P_i(e_{ij})-P_j(e_{ij})$. Inside a homogeneous set, color ordered triples by the order of the other two blocks on each cycle, giving eight colors. Choose four cycles homogeneous for both rules and call them 1, 2, 3 and 4 in order.
 
-沿着
+Switch at the corresponding first vertices along
 
 $$1\ \longrightarrow\ 3\ \longrightarrow\ 2\ \longrightarrow\ 4\ \longrightarrow\ 1$$
 
-在每对相应的首点转接。所得闭游走是简单环。每次转接时，进来的环到首点就停止，所以不会和出发的环在该块内重叠。只须防止 12 和 34 两块被重复经过。在环 1 和 2 上，3、4 两块先后次序相同，另外的同侧块或者在两者之前，或者在两者之后。这由三元组颜色相同得出，例如在环 2 上比较 1 与 3、1 与 4 的结果相同。两条路径一条从 4 走到 3，一条从 3 走到 4，恰有一条越过切口，也只有这一条经过 12 块。对 34 同理。
+The resulting closed walk is simple. At each switch the incoming cycle stops at the first vertex of the block, preventing overlap with the departing cycle in that block. It remains to avoid double visits to blocks 12 and 34. On cycles 1 and 2 the order of blocks 3 and 4 agrees. The remaining block on their own side lies either before both or after both. This follows from triple homogeneity. For example on cycle 2 the comparison of 1 with 3 agrees with that of 1 with 4. One segment goes from 4 to 3 and the other from 3 to 4. Exactly one crosses its cut and only that segment uses block 12. The argument for 34 is the same.
 
-四个转接处的前缀差按正负各两次抵消。越过两次切口各贡献 1，合计 2，矛盾。
+The four prefix differences cancel with two of each sign. The two crossings of cuts each contribute 1, giving total 2, a contradiction.
 
-综上，没有大小为以下数值的全不相容子族，
+Thus an all-inconsistent subfamily cannot have size
 
 $$r_0=R_2\big(R_4(\max\{5,R_2(R_3(4;8);4)\};64);2\big).$$
 
-## 5. 保持低点负荷的相容子族
+## 5. Extracting a consistent family with low vertex loads
 
-称环族上一个概率分布的**点负荷**为任一顶点被随机环经过的概率，最大点负荷取所有顶点的最大值。
+For a distribution on cycles the **load** of a vertex is the probability that a random cycle visits it. Take the maximum over all vertices for the maximum load.
 
-**抽取引理。** 给定 $0<\alpha<1/2$，若原族最大点负荷足够小，则存在全部三元组相容的子族及其上的一个概率分布，最大点负荷至多 $\alpha$。允许改变分布。
+**Extraction lemma.** Given $0<\alpha<1/2$, if the original maximum load is sufficiently small, there is an all-consistent subfamily with a probability distribution of maximum load at most $\alpha$. The distribution may change.
 
-本节给出具体常数以说明算法是有效的。取
+Here are explicit constants to make the bound effective. Set
 
 $$p=2^{\lceil8/\alpha\rceil},\quad m=p^4,\quad
 H=R_3(\max(r_0,m+1);2),\quad Q=R_2(p;2),\quad \rho=1/(32mp).$$
 
-从 $d_m=2^{-H-1}$ 出发，依次对 $s=m,\ldots,1$ 令
+Starting with $d_m=2^{-H-1}$, define for $s=m,\ldots,1$,
 
 $$\sigma_s=(d_s/2)(\rho/2)^p,\qquad d_{s-1}=(d_s/2)\sigma_s^p.$$
 
-设原分布为 $\mu$，最大点负荷至多
+Assume the original distribution $\mu$ has maximum load at most
 
 $$\beta=\min\left\{\frac1{4H^2},\ \frac{\sigma_1}{32mp},\
 \frac{\alpha\sigma_1}{4Q^{4^{2mp}}}\right\}.$$
 
-独立抽 $H$ 条环，重复概率至多 $\binom H2\beta$，因为单条环的质量至多 $\beta$。若全不同，必有 $m+1$ 条全部相容。由并合界，$m+1$ 个独立样本互异且全部相容的概率至少 $1/(2\binom H{m+1})\ge d_m$。固定其中一条参考环 $o$，使其余 $m$ 条达到上述条件的概率仍至少为 $d_m$。
+Sample $H$ cycles independently. Repetition has probability at most $\binom H2\beta$ since any one cycle has mass at most $\beta$. If distinct, some $m+1$ are all consistent. By the union bound, $m+1$ independent samples are distinct and all consistent with probability at least $1/(2\binom H{m+1})\ge d_m$. Fix one reference cycle $o$ so that the remaining $m$ samples still meet these conditions with probability at least $d_m$.
 
-在其余环上建图 $J$，$i,j$ 相邻当且仅当 $o,i,j$ 相容。以下一直用原质量，不必把去掉 $o$ 后的分布归一化。$J$ 的团是全部相容的环族。若 $a$ 和 $i,j$ 都相邻，则 $a,i,j$ 相容当且仅当 $i,j$ 相邻。将 $a,i,j$ 的位置分别与 $o$ 对齐便看出这两点。由此，若 $i,j$ 不相邻且都邻接 $a$，在 $a$ 上它们的相遇集合不交且不交错。
+Make a graph $J$ on the other cycles, with $i,j$ adjacent precisely when $o,i,j$ are consistent. Keep the original masses, without renormalizing after removing $o$. Cliques of $J$ are all-consistent families. When $a$ is adjacent to both $i,j$, the triple $a,i,j$ is consistent exactly when $i,j$ are adjacent. Both facts follow by aligning positions with $o$. In particular, if $i,j$ are nonadjacent and both adjacent to $a$, their contact sets on $a$ are disjoint and nonalternating.
 
-### 5.1 一种够用的结构
+### 5.1 A sufficient structure
 
-如果有 $m$ 组、每组 $p$ 条环，不同组间全部相邻，每组内部都是独立集，就能完成抽取。
+It suffices to find $m$ groups of $p$ cycles each, complete between groups in $J$ and independent within each group.
 
-从每组独立均匀选一条。所得必是团。固定一条环 $a$，沿其线性展开的顺序看其他某一组。每个顶点至多遇到该组一个成员。忽略没遇到的顶点后，任意两个成员的符号不会出现交错的四项子序列。因此相邻符号的变化次数至多 $2\binom p2$，每对符号至多贡献两次。将空位沿用前一符号，开头空位用第一个符号填充。每个成员都与 $a$ 相交，所以填充总能完成。
+Choose one cycle from each group independently and uniformly. They form a clique. Fix a cycle $a$ and inspect another group along a linearization of $a$. At each vertex at most one member of that group occurs. After ignoring vertices with no contact, two symbols cannot form an alternating subsequence of length four. Thus the number of symbol changes is at most $2\binom p2$, with each pair contributing at most two. Fill gaps with the preceding symbol and initial gaps with the first symbol. This is possible since every member meets $a$.
 
-把其他各组的符号同时看作一个向量，沿 $a$ 至多出现 $1+mp^2$ 个向量。若某个顶点被超过 $\alpha m$ 条选中的环经过，任选其中一条作 $a$。在某个上述向量中，至少 $\lfloor\alpha m\rfloor$ 个其他组的符号与抽取相同。由独立性和并合界，发生这种情形的概率至多
+Read the symbols of the other groups simultaneously as a vector. At most $1+mp^2$ vectors occur along $a$. If a vertex is visited by more than $\alpha m$ selected cycles, choose any one as $a$. For some such vector, at least $\lfloor\alpha m\rfloor$ other groups must have chosen the displayed symbol. Independence and a union bound give probability at most
 
 $$mp(1+mp^2)\,2^m p^{-\lfloor\alpha m\rfloor}<1.$$
 
-最后一个不等式由 $\lfloor\alpha m\rfloor\ge\alpha m/2$、$\log_2 p\ge 8/\alpha$ 和 $m=p^4$ 得出。取一个没有这种顶点的样本，赋均匀权。
+The final inequality follows from $\lfloor\alpha m\rfloor\ge\alpha m/2$, $\log_2 p\ge8/\alpha$ and $m=p^4$. Choose an outcome with no such vertex and give the selected cycles uniform mass.
 
-### 5.2 存在缺边少的子集
+### 5.2 A subset with few missing edges
 
-对任意环集合 $W$，将 $W$ 中互异且不相邻的有序对的 $\mu\times\mu$ 质量记为 $b(W)$。若有 $\mu(W)\ge\sigma_1$ 且 $b(W)\le\rho\mu(W)^2$，删去在 $W$ 中不相邻的其他环质量超过 $2\rho\mu(W)$ 的环。剩余集合 $S$ 的质量至少为 $\sigma_1/2$，其中每条环的不相邻质量至多 $4\rho\mu(S)$。
+For a cycle set $W$, let $b(W)$ be the $\mu\times\mu$ mass of ordered pairs of distinct nonadjacent vertices in $W$. Suppose some $W$ has $\mu(W)\ge\sigma_1$ and $b(W)\le\rho\mu(W)^2$. Remove cycles having more than $2\rho\mu(W)$ mass of distinct nonneighbors in $W$. The remaining $S$ has mass at least $\sigma_1/2$, with nonneighbor mass at most $4\rho\mu(S)$ per cycle inside $S$.
 
-依次选取 $2m$ 组，每组 $p$ 条。每一轮只用 $S$ 中与全部已选环相邻且未被选过的候选环。已选集合记为 $A$。被排除的质量至多
+Select $2m$ groups of $p$ cycles in turn. At each round use only candidates in $S$ not already selected and adjacent to all previously chosen cycles. Denote the selected set by $A$. The excluded mass is at most
 
 $$2mp(4\rho\mu(S)+\beta)\le\mu(S)/2.$$
 
-每一轮希望组内全相邻或全不相邻，并且对每条 $a\in A$，同一新组内的环与 $a$ 的相遇集合两两不交。下面说明如何做到，或者直接得到所求子族。
+We seek a new group either complete or independent internally, with pairwise disjoint contact sets on each $a\in A$. We show how to choose it or obtain the desired subfamily directly.
 
-沿 $a$ 切开为一条线。若两个候选环不相邻，则它们在 $a$ 上的相遇集合 $X,Y$ 不交且不交错。故 $X$ 完全先于 $Y$，或 $X$ 完全处于 $Y$ 的某个内部间隔，或两种关系的反向之一。内部间隔指线性次序上相邻两个点之间的开区间。这四个关系分别是严格偏序，包括包含于间隔的关系也满足传递性。
+Cut $a$ into a line. Two nonadjacent candidates have disjoint and nonalternating contact sets $X,Y$ on $a$. Thus $X$ is wholly before $Y$, wholly inside an internal gap of $Y$, or in one of the two reverse relations. An internal gap is the open interval between consecutive contacts in the linear order. These four relations are strict partial orders. In particular, containment in an internal gap is transitive.
 
-对每个 $a\in A$ 选一个方向的偏序，取所有这些偏序的交，至多得到 $4^{2mp}$ 个偏序。每一缺边的某个定向都被至少一个偏序覆盖。如果某个偏序中有 $Q$ 个元素的链，则任意两个在所有 $a$ 上的相遇集合都不交。从该链用 Ramsey 定理选出 $p$ 个全相邻或全不相邻的元素。第一轮 $A$ 为空时，直接用候选中的 $Q$ 条环即可，候选数量由 $\beta$ 的界保证。
+Choose one of the four orders for each $a\in A$ and intersect the chosen orders. This gives at most $4^{2mp}$ partial orders covering some orientation of every missing edge. If one has a chain of $Q$ elements, each pair has disjoint contacts on every $a$. Apply Ramsey within this chain to take $p$ elements forming a clique or an independent set. In the first round $A$ is empty and we can simply take $Q$ candidates, available by the bound on $\beta$.
 
-若所有链的长度都小于 $Q$，对每个候选记下在各偏序中以它为末项的最大链长。至多 $Q^{4^{2mp}}$ 种记录。同记录者必相邻，所以有一个团的质量至少 $\sigma_1/(4Q^{4^{2mp}})$。取条件分布即得最大点负荷至多 $\alpha$，完成抽取。
+If every chain has length below $Q$, record for each candidate the maximum length of a chain ending there in each order. There are at most $Q^{4^{2mp}}$ records. Equal records imply adjacency, so some clique has mass at least $\sigma_1/(4Q^{4^{2mp}})$. Its conditional distribution has maximum load at most $\alpha$, proving the lemma in this case.
 
-否则顺利选出 $2m$ 组，其中 $m$ 组内部同属一种情形。若组内全不相邻，应用 5.1。若组内全相邻，则这 $mp$ 条环构成团。每点至多被 $p+m-1$ 条经过，因为从经过它的最早一组选一个成员，后面每组至多有一个成员能在该点遇到它。均匀分布满足要求。
+Otherwise the construction produces $2m$ groups. Select $m$ of the same internal kind. For independent groups use Section 5.1. For complete groups all $mp$ cycles form a clique. At most $p+m-1$ pass through a given vertex. Indeed take one member of the earliest group visiting it. Each later group has at most one member meeting that cycle at the vertex. The uniform distribution meets the load bound.
 
-### 5.3 所有大子集都缺很多边
+### 5.3 Every large subset has many missing edges
 
-最后设每个质量至少 $\sigma_1$ 的 $W$ 都满足 $b(W)>\rho\mu(W)^2$。初始区域是 $J$ 的全体顶点，其中有序 $m$ 元团的乘积质量至少 $d_m$。下设当前区域内有序 $s$ 元团质量至少 $d_s$。
+Finally suppose every $W$ of mass at least $\sigma_1$ has $b(W)>\rho\mu(W)^2$. Begin with all vertices of $J$, in which ordered $m$-cliques have product mass at least $d_m$. Suppose the current region has ordered $s$-clique mass at least $d_s$.
 
-取其中的有序 $(s-1)$ 元团 $T$。那些在当前区域内共同邻居集 $U_T$ 质量至少 $d_s/2$ 的 $T$ 自身总质量至少 $d_s/2$，因为按 $T$ 对 $\mu(U_T)$ 积分即为 $s$ 元团质量。$s=1$ 时空元组的质量为 1。
+For an ordered $(s-1)$-clique $T$, let $U_T$ be its common neighborhood inside the region. The $T$ with $\mu(U_T)\ge d_s/2$ have total mass at least $d_s/2$, since integrating $\mu(U_T)$ over $T$ gives the $s$-clique mass. For $s=1$ the empty tuple has mass one.
 
-在每个这样的 $U_T$ 中，有序 $p$ 元独立集的质量至少 $\sigma_s^p$。从当前候选集 $W$ 选下一个元素时，至少有 $(\rho/2)\mu(W)$ 质量的元素，在 $W$ 中有至少 $(\rho/2)\mu(W)$ 质量的互异非邻居。否则与缺边下界矛盾。取这样的元素后只保留它的互异非邻居。做 $p$ 次选择，候选和每步可选的质量都不小于 $\sigma_s\ge\sigma_1$。
+In each such $U_T$ the ordered independent $p$-tuples have mass at least $\sigma_s^p$. Indeed, in a current candidate set $W$, at least $(\rho/2)\mu(W)$ mass consists of elements having at least $(\rho/2)\mu(W)$ mass of distinct nonneighbors in $W$. Otherwise the assumed missing-edge bound fails. Choose such an element and keep only its distinct nonneighbors. Over $p$ steps the candidate mass and the eligible mass at each choice stay at least $\sigma_s\ge\sigma_1$.
 
-于是将 $(T,\text{独立集})$ 改按独立集先求和，可固定一个 $p$ 元独立集，其在当前区域内的共同邻居中，$(s-1)$ 元团质量至少 $(d_s/2)\sigma_s^p=d_{s-1}$。将区域缩到这个共同邻居集。反复 $m$ 次恰得到 5.1 的结构。抽取引理得证。
+Sum the joint mass of $T$ and an independent tuple in the opposite order. We can fix an independent $p$-set whose common neighborhood in the current region has $(s-1)$-clique mass at least $(d_s/2)\sigma_s^p=d_{s-1}$. Restrict to that neighborhood. Repeating $m$ times yields exactly the structure in Section 5.1, completing the extraction lemma.
 
-## 6. 相容时的双路流
+## 6. Two units of flow in a consistent family
 
-取
+Take
 
 $$N=R_3(5;36),\qquad \alpha=(100 N^5\,36^{10})^{-1}.$$
 
-设有一个全部相容的族，最大点负荷至多 $\alpha$。把各条环的 $h_i$ 加常数后对齐，记公共位置为 $h(v)$。取模 1 后，每个顶点都有唯一时间。沿一条环连续向前走，时间按各弧的正长度增加，走一周恰好增加 1。选择一个没有顶点的时间切开，把各环写成从 0 到 1 的有向路径。我们称每条这样的路径为一条线。同一原顶点只保留一个公共节点，此处允许换线，无论有几条线经过。线上的弧仍按原线分别保留。
+Suppose an all-consistent family has maximum load at most $\alpha$. Align its $h_i$ by additive constants and write $h(v)$ for the common position. Reducing modulo one gives each vertex a unique time. Along any cycle time increases by the positive arc lengths and advances exactly one per turn. Cut at a time containing no vertex and write the cycles as directed paths from time zero to one. Call these paths lines. Use one common node per original vertex, allowing movement between any incident lines. Keep the arcs of different lines separate.
 
-### 6.1 选两条有足够绕路的线
+### 6.1 Choosing two lines with enough detours
 
-记两线 $i,j$ 的最早、最晚相遇时间为 $F_{ij},L_{ij}$。只相遇一次时二者可以相等。每个三元组 $x<y<z$ 有三个最早时间的排序和三个最晚时间的排序。无并列时共 36 种。
+Let $F_{ij},L_{ij}$ be the first and last meeting times of two lines. They coincide if the lines meet just once. A triple $x<y<z$ has a ranking of its three first times and one of its three last times. With no ties there are 36 possibilities.
 
-**抽样细节。** 独立抽 $N$ 条线，用抽取顺序编号。可以保证它们互异，每个三元组的两种排序分别没有并列，且满足下述可替换性。对任一选出的有序五元子集，固定第二、第四条，从分布独立重抽另外三条，重现该五元组中全部三元组排序且保持互异的概率大于 $6\alpha$。
+**Sampling.** Sample $N$ lines independently and order them by draw index. We can ensure distinct lines, both rankings free of ties for every triple and the following replacement property. For any ordered five-subset of the sample, fix its second and fourth lines. Redrawing the other three independently reproduces every triple ranking of that five-set, still with distinct lines, with probability greater than $6\alpha$.
 
-事实上，重复概率至多 $\binom N2\alpha$。三元组有并列必有第三条线经过某一对的首点或末点，概率合计至多 $6\binom N3\alpha$。固定五个位置并给定第二、第四条的值后，至多有 $36^{10}$ 种无并列排序记录。抽到概率不超过 $6\alpha$ 的一种记录的总概率至多 $6\alpha\,36^{10}$。对所有五元组求并合界，三项相加仍小于 1。
+Indeed repetition has probability at most $\binom N2\alpha$. A triple tie requires one line to meet the first or last contact of a pair, costing in total at most $6\binom N3\alpha$. With five positions fixed, condition on their second and fourth lines. There are at most $36^{10}$ tie-free records. The total probability of drawing a distinct, tie-free record whose probability is at most $6\alpha$ is at most $6\alpha\,36^{10}$. Taking a union bound over all five-sets still gives total failure probability below one.
 
-由 Ramsey 定理，取排序记录在所有三元组上相同的五条线，记作
+By Ramsey choose five lines with the same record on all triples, ordered as
 
 $$k_0<i<k_1<j<k_2.$$
 
-对任意指定的两个原顶点，可把三条辅助线重抽为都避开这两个点的线，且所有上述排序不变。这是因为三条新线有一条撞到两个点之一的概率至多 $6\alpha$。所选的 $i,j$ 不必改变。
+For any two prescribed original vertices the three auxiliary lines can be redrawn to avoid both while preserving every ranking. The probability that one of the three meets either vertex is at most $6\alpha$. We keep $i,j$ fixed.
 
-**绕路引理。** 对指定起线 $i$ 或 $j$，可以在 $F_{ij}$ 之前换到辅助线上，在 $L_{ij}$ 之后换回 $i,j$ 中的某一条，中间最多换一次线。指定终线也有同样结论。
+**Detour lemma.** Starting on either prescribed line $i$ or $j$, we can leave for an auxiliary line before $F_{ij}$ and return to either $i$ or $j$ after $L_{ij}$, with at most one intervening switch. We may instead prescribe the ending line.
 
-证明只须处理起线 $i$。反转编号即可处理起线 $j$，反转时间和路径再反向读回即可指定终线。在有序三元组 $x<y<z$ 中，以小写 $a,b,c$ 分别表示 $xy,xz,yz$ 的最早时间，大写 $A,B,C$ 表示相应的最晚时间。记号只用于同一三元组内的比较。
+It suffices to prescribe start $i$. Reverse the numbering for start $j$, and reverse time and directions and read the result backwards to prescribe an end. In an ordered triple $x<y<z$ let $a,b,c$ stand for the first times of $xy,xz,yz$ respectively, and $A,B,C$ for their last times. Use these letters only for comparisons within one triple.
 
-如果没有经一条辅助线的绕路，则
+If there is no detour via a single auxiliary line, the following implications hold.
 
-* $a<c$ 时 $C$ 最大，否则经 $k_0$ 可绕路。
-* $a<b$ 时 $B$ 最大，否则经 $k_1$ 可绕路。
-* $b<a$ 时 $A$ 最大，否则经 $k_2$ 可绕路。
+* If $a<c$, then $C$ is largest, or $k_0$ gives a detour.
+* If $a<b$, then $B$ is largest, or $k_1$ gives a detour.
+* If $b<a$, then $A$ is largest, or $k_2$ gives a detour.
 
-后两条必有一条适用，故 $c<a$。下表给出所有剩余情形的绕路。前两次按最早时间换线，最后一次按最晚时间换线。
+One of the last two applies, so $c<a$. These are the remaining detours. Use first meetings for the first two switches and a last meeting for the final switch.
 
-| 最早次序 | 最晚时间的最大项 | 路径所用的线 |
+| First ranking | Largest last time | Lines |
 | --- | --- | --- |
 | $c<a<b$ | $B$ | $i\to k_1\to k_0\to j$ |
 | $c<b<a$ | $A$ | $i\to k_2\to k_0\to i$ |
 | $b<c<a$ | $A$ | $i\to k_2\to k_1\to i$ |
 
-第一行在 $k_0,i,k_1$ 上用 $c<b$，在 $k_0,k_1,j$ 上用 $a<b$，保证换线顺序。由 $a<b$ 和 $B>C$，离开早于 $F_{ij}$，返回晚于 $L_{ij}$。第二行用 $k_0,i,k_2$ 上的 $c<b<a$，再用 $b<a$ 和 $A>C$。第三行用 $i,k_1,k_2$ 上的 $b<c<a$，再用 $b<a$ 和 $A>B$。引理得证。
+The first row uses $c<b$ on $k_0,i,k_1$ and $a<b$ on $k_0,k_1,j$ for switch order. The comparisons $a<b$ and $B>C$ give departure before $F_{ij}$ and return after $L_{ij}$. The second row uses $c<b<a$ on $k_0,i,k_2$, then $b<a$ and $A>C$. The third uses $b<c<a$ on $i,k_1,k_2$, then $b<a$ and $A>B$. This proves the lemma.
 
-### 6.2 公共节点可以同时留出余量
+### 6.2 Simultaneous slack at common nodes
 
-在切开的网络中只从 $i,j$ 的两个起点出发，只在 $i,j$ 的两个终点结束，接入超级源和超级汇。起点和终点的连接弧容量各为 1，每个原节点也用一条容量 1 的内部弧表示点容量。其余弧容量取 3。其他线的悬空首尾可截去。按时间网络是无环的。
+In the cut-open network attach a supersource and supersink only at the starts and ends of $i,j$. Give each terminal arc capacity one and split every original vertex with a unit internal arc. Give other arcs capacity three. Trim dangling ends of auxiliary lines. The network is acyclic in time.
 
-先让两条路径分别沿 $i,j$ 直走，得到整数向量 $x_0$。它满足流守恒和流量 2 的条件，只在 $i,j$ 的公共节点处占用 2 个单位。称这些节点为重合点。
+Following $i,j$ straight gives an integer vector $x_0$ satisfying conservation and flow value two. It uses two units only on the internal arcs of vertices shared by $i,j$. Call these coincidence vertices.
 
-不存在容量至多 2 且含重合点内部弧的割。设要避开重合点 $g$ 和最多一个其他容量为 1 的位置 $h$。用 6.1 的可替换性让辅助线避开这两个原节点。若 $h$ 是终端连接弧，它不会在辅助线上。若 $h$ 在 $F_{ij}$ 之前，选一条起线避开它。若在 $L_{ij}$ 之后，选一条终线避开它。若在二者之间或恰好同一时刻，绕路在这段时间内始终处于辅助线上。于是总有一条源汇路径避开所删的两处。另一方面，不含重合点的单个容量 1 位置不可能挡住两条直走路径。
+There is no cut of capacity at most two containing a coincidence arc. To avoid a coincidence vertex $g$ and at most one other unit location $h$, use Section 6.1 to choose auxiliary lines avoiding the corresponding original vertices. A terminal arc $h$ is automatically off the auxiliary lines. If $h$ comes before $F_{ij}$ prescribe a starting line avoiding it. If after $L_{ij}$ prescribe an ending line avoiding it. In between, including equality at either time, the detour stays on auxiliary lines. In every case a source-to-sink path survives both deletions. A single unit location outside the coincidences cannot block both straight paths either.
 
-由此所有割容量至少为 2，而且涉及重合点的割容量至少为 3。将所有重合点容量各降低同一足够小的正数，仍有流量 2 的可行流 $y$。将 $y$ 与足够小正比例的 $x_0$ 作凸组合，在原容量下仍可行。
+All cuts thus have capacity at least two and those involving coincidence arcs at least three. Decrease all coincidence capacities by one common sufficiently small positive number. A feasible real flow $y$ of value two remains. A convex combination of $y$ with a sufficiently small positive fraction of $x_0$ is still feasible at the original capacities.
 
-### 6.3 模 2 的换线代价
+### 6.3 Switching costs modulo two
 
-在每条线 $i$ 的首点给一个整数初值，之后沿弧加上原标号，得到前缀 $P_i(v)$。可选择初值使
+Give the start of each line $i$ an integer initial value and add original labels along the arcs, obtaining prefixes $P_i(v)$. The initial values can be chosen so that
 
 $$t(v)-P_i(v)=h(v)\pmod {2\mathbb Z},$$
 
-其中 $t(v)\in(0,1)$ 为时间。这是因为 $t(v)$ 是对齐后位置的小数部分，且两边沿该线按相同增量变化。时间切口的平移同时作用于 $h$。于是同点的各条线前缀奇偶相同。在 $v$ 从 $i$ 换到 $j$ 的代价为
+where $t(v)\in(0,1)$ is the time. Indeed $t(v)$ is the fractional part of the aligned position, and both sides change by the same increment along a line. Translate $h$ together with the time cut. Prefixes of meeting lines now agree in parity. Give a switch from $i$ to $j$ at $v$ cost
 
 $$c_v(i,j)=(P_i(v)-P_j(v))/2\pmod2.$$
 
-这是一个弧线性代价。任选该点的一条线作基准，进入的弧计前缀相对基准的半差，离开的弧计相反半差。一条弧可以同时收到两个端点的贡献。直走的总代价为零。
+This cost is linear in the arcs. Choose a reference line through each vertex. Charge an incoming arc half its prefix difference from the reference and an outgoing arc the negative half difference. An arc may receive contributions from both ends. Going straight has total cost zero.
 
-一个可行整数二单位流给出两条点不交的路径。把切口同名的首尾接回去，得到原图的环组。每个原节点只在一个时间出现，且容量 1，所以没有重复顶点。若路径在首尾交换了两条线，接回去便是一个环。两条路径的原标号和为
+An integral feasible two-unit flow gives two vertex-disjoint paths. Reconnect equal-named starts and ends across the cut to get a collection of cycles in the original graph. Every original vertex appears at only one time and has capacity one, so no vertex repeats. If the paths exchange the line ends, reconnection gives a single cycle. The original sum of the two paths is
 
 $$2+2c(x)\pmod4.$$
 
-这是逐段作前缀差的结果。每条线走满一周贡献 1，两个起点与两个终点的初值相消，每次转接产生对应的前缀差。切口穿过的弧可整体放在时间段末尾，重接时每条所选切口弧只计一次。
+This follows by summing prefix differences on successive segments. A full traversal of each selected line contributes 1. Initial values at the two starts cancel those at the two ends. Each switch contributes the corresponding prefix difference. An arc crossing the time cut may be counted entirely at the end of the interval, using each selected cut arc exactly once upon reconnection.
 
-### 6.4 从可行流推到直走向量
+### 6.4 From feasible flows to the straight vector
 
-若不存在值 2 的环组，则所有整数二单位流都有代价 $1\bmod 2$。取其中一个 $x$。存在性由 6.2 和整数最大流定理保证。
+If no cycle collection has value 2, every integral two-unit flow must have cost $1\bmod2$. Choose one such flow $x$, which exists by Section 6.2 and integrality of maximum flow.
 
-在 $x$ 的残量网络中，任一简单有向环的有符号代价为偶数。因为沿它增广一个单位得到另一可行整数二单位流。以下说明这会迫使 $x_0$ 也有相同代价。
+In the residual network of $x$ each simple directed cycle has even signed cost, since augmenting one unit around it produces another feasible integral two-unit flow. We show this forces $x_0$ to have the same parity.
 
-由 6.2，有可行实流 $z=(1-\lambda)y+\lambda x_0$，其中 $\lambda>0$。若 $x_0$ 与 $x$ 在一条弧上不同，且 $x$ 处于该弧的上下界之一，那么 $z$ 一定能从该界移开。对于重合点弧取足够小的 $\lambda$ 使 $z$ 严格介于两界。其余弧上 $x_0$ 本身满足界限。若 $x$ 在该弧上已经处于内部，则两个方向都有残量。故每条 $x_0-x$ 支撑中的弧的两端都在残量网络的同一强连通分量内。对在界上的弧，这是因为实环流 $z-x$ 可按残量方向分解成环。
+By Section 6.2 there is a feasible real flow $z=(1-\lambda)y+\lambda x_0$ with $\lambda>0$. On an arc where $x_0$ differs from $x$ and $x$ is at a bound, $z$ can be taken strictly away from that bound. For coincidence arcs choose $\lambda$ small enough that $z$ is strictly between both bounds. Elsewhere $x_0$ respects the bounds. If $x$ is already interior on the arc, both residual directions exist. Thus every arc in the support of $x_0-x$ has endpoints in the same strongly connected component of the residual network. For bound arcs this follows by decomposing the real circulation $z-x$ into cycles in residual directions.
 
-因此整数环流 $x_0-x$ 是残量有向环的整数线性组合。确实，将每条弧按可用残量方向写出，允许负系数。对每条负系数弧，加足够多条含它的有向环使系数非负，再将非负整数环流分解成环，最后减回所加的环。这里只做线性组合，不要求同时增广。
+It follows that the integer circulation $x_0-x$ is an integer linear combination of residual directed cycles. Write each arc in an available residual direction, allowing negative coefficients. For each negative coefficient add enough copies of a directed cycle through the arc to make it nonnegative. Decompose the resulting nonnegative integer circulation into cycles, then subtract the added cycles. This is a linear combination without any requirement to augment simultaneously.
 
-故 $c(x_0)=c(x)=1\bmod2$，与直走代价为零矛盾。这排除了低点负荷的相容族。
+Thus $c(x_0)=c(x)=1\bmod2$, contradicting the zero cost of going straight. This excludes a consistent family with the specified low loads.
 
-结合第 2 至 6 节，若没有值 2 的环组，必有 $F<4/\beta$。定理 B 得证。
+Combining Sections 2–6, if no collection has value 2 then $F<4/\beta$. This proves Theorem B.
 
-## 7. 回到匹配
+## 7. Returning to matchings
 
-先找任一完美匹配 $M$。若不存在即答否。把 $M$ 的配对收缩成点，点名取行号。记第 $i$ 行在 $M$ 中的列为 $m(i)$，对应边的标号为 $w_i$。每条边 $e=(i,m(j))$ 产生弧
+Find any perfect matching $M$, rejecting if none exists. Contract each pair to the row vertex. Let $m(i)$ be the column matched to row $i$ and $w_i$ its matched label. Each edge $e=(i,m(j))$ gives an arc
 
 $$i\to j,\qquad g_e=w(e)-w_i.$$
 
-保留 $M$ 本身的零值自环。另一完美匹配就是每点入度、出度均为 1 的弧集，等价于一个环组并在未用点填零值自环。值的改变量就是环组的值。
+Retain the zero loops of $M$. Another perfect matching selects indegree and outdegree one everywhere. Equivalently, select a cycle collection and fill unused vertices with zero loops. The change in value is the sum of the collection.
 
-若当前值和目标奇偶不同，需先找一个奇环。把每点换成两个奇偶状态，每条弧把状态加上弧值模 2。在所有点 $v$ 中取从 $(v,0)$ 到 $(v,1)$ 的最短路的全局最短者，若全不可达则无解。投影为奇值闭游走，因弧长取正，最短者必为简单奇环。沿环更换匹配后重建有向图。此时若目标仍未达到，差值必为 2。
+If the current value has the wrong parity, find an odd cycle first. Make two parity states per vertex, with each arc changing parity according to its label. Among all vertices $v$ take a globally shortest path from $(v,0)$ to $(v,1)$. If all are unreachable, reject. The projection is an odd closed walk. Positive lengths ensure a globally shortest one is a simple odd cycle. Switch the matching along that cycle and rebuild the digraph. If the target is still missed, its difference is now 2.
 
-第 8 节给出一个确定性多项式过程，若直接答是则必有值 2 的环组，否则 $F$ 有绝对常数上界。后一情形下，由第 1 节的半整数填充定理，依次枚举大小从 0 递增的点集，找到击中所有奇环的集合 $T$ 时，$t=|T|$ 必受绝对常数约束。
+Section 8 gives a deterministic polynomial procedure that either certifies a collection of value 2 or gives an absolute bound on $F$. In the latter case enumerate vertex sets in increasing size from zero until a set $T$ hits all odd cycles. By the half-integral packing theorem of Section 1, $t=|T|$ is bounded by an absolute constant.
 
-在 $D-T$ 的每个强连通分量内，检测是否存在顶点势 $\pi$ 满足
+In each strongly connected component of $D-T$ test for vertex potentials satisfying
 
 $$g_{uv}=\pi(v)-\pi(u)\pmod4.$$
 
-从根沿有向路传播即可。用模 2 做同一检测正好检查是否还有奇环。理由是若所有简单环值都为零，所有闭游走值亦为零。到同一顶点的两条路可接同一条回根路，值必相同。因此模 2 通过而模 4 失败时，有值非零的偶环，即值 2，可直接答是。
+Propagate from a root along directed paths. The same test modulo two detects remaining odd cycles. Indeed if all simple cycle sums vanish, all closed walk sums vanish. Two paths to one vertex can be closed by the same return path and must have equal sums. If the test passes modulo two but fails modulo four, a nonzero even cycle exists and has value 2. Accept.
 
-否则每个剩余强连通分量内部都已知模 4 的势。将 $T$ 中各点拆成开头的一个行点和结尾的一个列点。中间各强连通分量按拓扑序排列，每个分量的行数、列数相同。所有跨块弧都从较早的行指向较晚的列。
+Otherwise each remaining strongly connected component has known potentials modulo four. Split each vertex of $T$ into a row at the beginning and a column at the end. Order the intermediate components topologically, with equal row and column counts per component. Cross-block arcs go from earlier rows to later columns.
 
-**动态规划。** 先给开头的 $t$ 行各选一条边，目标列互异。状态是尚未处理而已被占用的列集和累计弧值。待占列始终恰有 $t$ 个。处理分量 $B$ 时，设其中被占列数为 $h$，则必有恰好 $h$ 行要指向更晚的列。枚举这 $h$ 行及其出边，要求新目标列互异且未占。删除相应的行和已经被占的列后，在剩余块内用普通二分匹配判断能否补全。若能，任何补全的总值都是
+**Dynamic programming.** Choose one edge from each of the first $t$ rows, requiring distinct destination columns. The state records the set of occupied yet unprocessed columns and the accumulated arc value. Exactly $t$ columns stay reserved. If $h$ columns of the current component $B$ are already occupied, exactly $h$ of its rows must go to later columns. Enumerate these rows and their outgoing edges, with distinct unoccupied destinations. Delete these rows and the occupied columns of the block. Test ordinary bipartite matching for the remainder. Every completion has value
 
-$$\sum_{\text{剩余列 }v}\pi(v)-\sum_{\text{剩余行 }u}\pi(u).$$
+$$\sum_{\text{remaining columns }v}\pi(v)-\sum_{\text{remaining rows }u}\pi(u).$$
 
-因此更新状态无需知道选用了哪个补全。处理结束时检查被占列集正好是末尾的 $T$ 且累计值为 2。每个匹配对应一条状态路径，反向沿路径选取各块补全也给出匹配。
+Thus updating the state is independent of the choice of local completion. At the end require the reserved columns to be precisely the final $T$ and the accumulated value to be 2. Each matching gives a state path. Conversely choose completions along a successful path to recover a matching.
 
-同端同标号的平行边可先合并。状态数和时间均不超过 $n^{O(1+t)}$，这里 $n$ 为每侧点数。构造可沿动态规划回溯，也可在能判定后依次试选边、删除两端、减去标号并再次判定。定理 A 得证。
+First merge parallel edges with identical endpoints and labels. State count and time are at most $n^{O(1+t)}$ for $n$ vertices per side. Construct witnesses by tracing the dynamic program or by self-reduction, requiring candidate edges in turn, deleting endpoints, shifting the target and retesting. This proves Theorem A.
 
-## 8. 一个有效但极大的常数和不用解 LP 的算法
+## 8. An effective large constant and an algorithm avoiding linear programming
 
-前面的线性规划只用于存在性证明。以下细节给出不依赖未知点集大小的统一实现。
+The packing linear program was used only for existence. We give an implementation independent of the unknown size of the hitting set.
 
-把 $T_0(x)=x$，$T_{h+1}(x)=2^{T_h(x)}$。可取
+Write $T_0(x)=x$ and $T_{h+1}(x)=2^{T_h(x)}$. We may take
 
 $$K=T_{128}(256)\ \ge\ 4/\beta.$$
 
-这里说明宽松上界的来源。对 $k\le4,c\le64$，可用 $R_k(t;c)\le T_{10}(\max(t,256))$。从 $R_1(t;c)\le ct$ 开始，每次令 $L=R_{k-1}(t;c)+1$，用 $(L+1)c^{L^k}$ 即足够。依次选 $L$ 个点，选第 $j$ 个点后按新增的 $\binom{j-1}{k-2}$ 个 $(k-1)$ 元组与后继单点的颜色划分余下点，只留最大一类。总损失因子至多 $c^{L^k}$，另计选出的点。每个 $(k-1)$ 元组对后继单点颜色恒定，应用低一阶的界即可。对 $x\ge256$，$L\le x+1$ 时 $(L+1)c^{L^k}\le T_2(x)$。这些递推也可作为全文中 Ramsey 数的具体取法。
+For a coarse bound, when $k\le4,c\le64$ use $R_k(t;c)\le T_{10}(\max(t,256))$. Start with $R_1(t;c)\le ct$. At each step put $L=R_{k-1}(t;c)+1$. Then $(L+1)c^{L^k}$ suffices. Select $L$ points in turn. After point $j$, partition the remaining points by the colors they form with the $\binom{j-1}{k-2}$ new $(k-1)$-tuples and retain a largest class. The total loss factor is at most $c^{L^k}$ plus the selected points. Each $(k-1)$-tuple has constant color with later single points. Apply the previous bound. For $x\ge256$ and $L\le x+1$, we have $(L+1)c^{L^k}\le T_2(x)$. These recurrences can be used as the Ramsey bounds throughout.
 
-将 $T_h(256)$ 简写为 $T_h$。可依次界住 $r_0\le T_{40}$、$N\le T_{10}$、$\alpha^{-1}\le T_{11}$、$p\le T_{13}$、$m\le T_{14}$、$H,Q\le T_{50}$。令 $L_s=\log_2(1/d_s)$，$C=1+p\log_2(2/\rho)$，则
+Abbreviate $T_h(256)$ by $T_h$. Successively bound $r_0\le T_{40}$, $N\le T_{10}$, $\alpha^{-1}\le T_{11}$, $p\le T_{13}$, $m\le T_{14}$ and $H,Q\le T_{50}$. Put $L_s=\log_2(1/d_s)$ and $C=1+p\log_2(2/\rho)$. Then
 
 $$L_m=H+1,\quad L_{s-1}=(p+1)L_s+1+pC,\quad
 \log_2(1/\sigma_1)=L_1+C.$$
 
-特别地 $L_1+C\le(p+2)^m(H+C+2)$。因 $p,m,H,Q,C\le T_{51}$，右端小于 $T_{53}$，而 $Q^{4^{2mp}}<T_{55}$。代回 $\beta$ 的式子得 $4/\beta<T_{60}$。程序保留了额外余量。若 $n<K$，直接知道 $F\le n<K$，用截断运算比较，不必实际生成这个常数。
+In particular $L_1+C\le(p+2)^m(H+C+2)$. As $p,m,H,Q,C\le T_{51}$, the right side is below $T_{53}$ and $Q^{4^{2mp}}<T_{55}$. Substituting in the formula for $\beta$ gives $4/\beta<T_{60}$. The implementation leaves additional slack. If $n<K$, then $F\le n<K$. Compare by capped arithmetic without ever constructing the full constant.
 
-若 $n\ge K$，用下列过程找分数填充。给每个顶点的使用次数 $a_v$ 初始化为零，重复 $n^2$ 步，每步按正长度 $2^{a_v}$ 找最短奇环，并将其经过的点的次数加 1。若无奇环则 $F=0$。用第 7 节奇偶双层图上的非负最短路即可完成。
+For $n\ge K$, initialize each vertex usage count $a_v$ to zero. Repeat $n^2$ steps, each time finding a shortest odd cycle under positive lengths $2^{a_v}$ and incrementing usage at its vertices. If none exists then $F=0$. Use nonnegative shortest paths in the two parity layers of Section 7.
 
-在 $F>0$ 时，令 $W=\sum_v 2^{a_v}$。对一个最优分数填充求加权平均可知所选环长至多 $W/F$。所以每轮 $W$ 至多乘以 $1+1/F$。最终
+For $F>0$ put $W=\sum_v2^{a_v}$. Averaging over an optimal fractional packing gives a chosen cycle of length at most $W/F$. Each round multiplies $W$ by at most $1+1/F$. At the end,
 
 $$\max_v a_v\le\log_2 n+n^2\log_2(1+1/F)
 \le\log_2 n+2n^2/F\le 3n^2/F.$$
 
-对选到的每个环赋权 $1/\max_v a_v$，重复的环累加权重，得到质量 $F'=n^2/\max_v a_v$ 的可行填充，满足 $F/3\le F'\le F$。若 $F'\ge K$ 直接答是，否则 $F<3K$。所有整数的位数为 $O(n^2+\log n)$。取第 1 节所引定理中的 $k=6K$，枚举 $T$ 的大小在需要时有统一常数界。程序不调用该文的算法。
+Give each selected occurrence weight $1/\max_v a_v$, adding weights of repeated cycles. This is a feasible packing of mass $F'=n^2/\max_v a_v$ with $F/3\le F'\le F$. If $F'\ge K$ accept directly. Otherwise $F<3K$. The integers have $O(n^2+\log n)$ bits. Use $k=6K$ in the theorem cited in Section 1 to bound the size of $T$ in the enumeration whenever it is needed. The program does not call an algorithm from that paper.
 
-## 9. 复核与边界
+## 9. Verification and limits
 
 ~~~sh
 python3 -B -m unittest -v test_mod4
 python3 -B verify_four.py
 ~~~
 
-第一组对照独立的子集枚举程序，覆盖不可行、平行边、负标号、变换奇偶、多个待占列、最短奇环和填充过程。第二组另查全部 36 种首末次序和 6 种单个分开对的位置。对三行三列的图，固定一组零值对角匹配，非对角六个位置各有缺边或四种标号，共 15,625 种。按直接枚举，8,300 种能得到 2，剩下的按最小击中集大小 0、1、2 分别有 1,477、5,592、256 种。程序的全部余数与枚举一致。以上有限检查不参与定理的证明。
+The first suite compares to an independent subset enumerator. It covers infeasibility, parallel edges, negative labels, parity switches, multiple reserved columns, shortest odd cycles and the packing procedure. The second checks all 36 first/last rankings and all six positions of one separating pair. On three rows and columns, fix a zero diagonal matching and allow the other six positions to be absent or have one of four labels. Among the 15,625 boards, direct enumeration finds 8,300 with value 2. The other boards have minimum hitting set sizes 0, 1 and 2 in 1,477, 5,592 and 256 cases respectively. Every computed residue set agrees with enumeration. These finite checks are separate from the proof.
 
-**算法边界。** 理论常数远超过任何可用的实例规模。实际实现依靠短环、普通匹配和小击中集搜索，最坏的实际运行时间可能很长。小规模对照不能覆盖触发巨大阈值的分支，也不能证明结构引理。模 4 只确定同余性，例如十六边环交替染红蓝，可达红边数只有 0 和 8，目标 4 与二者同余却不可达。
+**Algorithmic limits.** The theoretical constant exceeds any practical instance size. The implementation relies on short cycles, ordinary matching and searching for small hitting sets. Actual worst-case runtime can be very long. Small examples do not exercise the huge-threshold branch or prove the structural lemmas. Modulo four only gives congruences. A 16-cycle alternating red and blue has red counts 0 and 8. Target 4 has the same residue but is unattainable.

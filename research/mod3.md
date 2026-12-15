@@ -1,180 +1,182 @@
-# 二分图完美匹配的模 3 判定与构造
+# Deciding and constructing bipartite perfect matchings modulo three
 
-> **研究草稿 · 待独立复核**　选题来自[许超的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。一般图的 Deterministic Exact Matching 仍然开放。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[英文证明与推广](output/pdf/mod3.pdf) · [实现](mod3.py) · [算法测试](test_mod3.py) · [小图结构穷举](verify_mod3.py)
+[PDF with extensions](output/pdf/mod3.pdf) · [Implementation](mod3.py) · [Algorithm tests](test_mod3.py) · [Small-graph structure checks](verify_mod3.py)
 
-这处理了 [Cargèse 2024 公开问题集第 6 题](https://www.cargese.org/2024/open-problems.pdf#page=2)中的模 3 情形。下面先讲模 3，第 8 节说明任意模数下避开两个值的推广。
+This draft addresses the modulo-three case of [Problem 6 in the Cargèse 2024 open problems](https://www.cargese.org/2024/open-problems.pdf#page=2). Section 8 extends the argument to avoiding two values for arbitrary moduli.
 
-## 1. 结论
+## 1. Results
 
-**定理 A**　设 $G=(U,V,E)$ 是二分多重图，两侧各 $n$ 点，每条边有一个 $\mathbb Z/3\mathbb Z$ 标号。可以确定性多项式时间求出所有完美匹配的标号和的余数集合，并为指定可达余数构造一个匹配。合并同端点同余数的重边之后，下面的判定算法使用 $O(n^4)$ 次基本操作。
+**Theorem A.** Let $G=(U,V,E)$ be a bipartite multigraph with $n$ vertices per side and edge labels in $\mathbb Z/3\mathbb Z$. A deterministic polynomial-time algorithm finds all attainable residues of perfect matching sums and constructs a matching for any requested attainable residue. After merging parallel edges with equal labels, the decision procedure below uses $O(n^4)$ elementary operations.
 
-对红边标 1、蓝边标 0 即得红边数模 3 的版本。若指定的余数不可达，可直接排除该整数目标。反方向不成立。比如一个交替着色的八环只有 0 和 4 两个可达值，余数 1 可达，整数 1 不可达。
+Label red edges 1 and blue edges 0 for red counts modulo three. A missing residue excludes the corresponding exact target, but the converse fails. An alternately colored eight-cycle has counts 0 and 4. Residue 1 occurs while exact count 1 does not.
 
-**定理 B（结构核心）**　一个二分图称为 brace，如果它在每侧有 $n$ 个点，对行侧 $1\le |X|\le n-2$ 都有 $|N(X)|\ge |X|+2$，并且连通且每条边都可扩展为完美匹配。若 $n\ge4$，且所有完美匹配没有用完三个余数，则存在顶点 $z$ 和模 3 顶点势 $\pi$，使每条不与 $z$ 相接的边都满足
+**Theorem B. Structural statement.** A brace is a connected matching-covered bipartite graph with $n$ vertices per side and $|N(X)|\ge |X|+2$ for every row set $1\le |X|\le n-2$. Matching covered means that each edge extends to a perfect matching. If $n\ge4$ and at least one residue is missing, there exist a vertex $z$ and vertex potentials $\pi$ modulo three such that every edge avoiding $z$ satisfies
 
 $$w(uv)=\pi_u+\pi_v\pmod 3.$$
 
-因此一个匹配的余数完全由 $z$ 处选了哪条边决定。这个结论只适用于图分解后的上述分块。例外 $K_{3,3}$ 的三个行列下标取 $0,1,2$，令 $w_{ij}=[j-i\equiv1\pmod3]$。三个偶排列的余数为 0，三个奇排列的余数为 1，没有任何一颗星能决定该余数。
+Thus the residue of a perfect matching is determined by its edge at $z$. This applies to the stated pieces after decomposition. For the exception $K_{3,3}$, index rows and columns by $0,1,2$ and put $w_{ij}=[j-i\equiv1\pmod3]$. The three even permutations have residue 0 and the three odd ones residue 1. No single star determines the residue.
 
-下面给出两个定理的证明和一个对整数规划的推论。判断优先权、外部审稿和原题的通用解法均不在此证明之内。
+We prove both results and give an integer programming consequence. We make no priority claim.
 
-## 2. 仿射表示失败时，必有一个特殊的 $K_{3,3}$
+## 2. Failure of affinity forces a special subdivision of $K_{3,3}$
 
-若缺一个余数，可在某一行的所有边同时加上一个常数，使允许值为 0 和 1。之后把每个匹配的余数取为普通整数 $f(M)\in\{0,1\}$。所谓仿射表示，指 $f(M)=c+\sum_{e\in M}a_e$，其中系数为实数。此时实数上的等式比模 3 的等式更强。
+If a residue is missing, add a constant to all edges of one row to leave only 0 and 1 as possible sums. Read each residue as an ordinary integer $f(M)\in\{0,1\}$. By an affine representation we mean $f(M)=c+\sum_{e\in M}a_e$ over the reals, a stronger identity than a modular one.
 
-称一个**带符号的细分**为如下子图。用内部顶点互不相交的奇长路径替换 $K_{3,3}$ 的每条边，在余下顶点上指定一个固定的完美匹配。选中原边时取相应路径的奇数位边，未选中时取偶数位边。原图的六个排列由此给出六个完美匹配。要求三个偶排列的 $f$ 都相同，三个奇排列的 $f$ 都取另一个值。
+A **signed subdivision** replaces each edge of $K_{3,3}$ by an odd path, with mutually disjoint interiors, and comes with a fixed perfect matching on the remaining vertices. Take odd-position edges on paths corresponding to selected edges, even positions otherwise. This produces six full matchings from the permutations. Require the three even permutations to have one common $f$ value and the three odd ones the other.
 
-**引理 1**　对任意二分图，当 $f$ 没有仿射表示时，存在带符号的细分。
+**Lemma 1.** In a bipartite graph, if $f$ has no affine representation, then a signed subdivision exists.
 
-**基本事实。** 如果两对匹配的关联向量之和相等，两对的 $f$ 之和也相等。因为两者在模 3 下相等，且作为整数都在 $[0,2]$ 内。特别地，若两部分可以独立选择，则固定另一个基准选择后，两部分的 $f$ 增量可以普通整数相加。
+**Basic fact.** Two pairs of matchings with equal total incidence vectors have equal sums of $f$, since their sums agree modulo three and both lie in $[0,2]$ as integers. In particular when two parts can be chosen independently, their changes from fixed reference choices add as ordinary integers.
 
-**归纳。** 按顶点数与边数之和归纳。删去不用的边。图不连通时由上述事实可把函数拆成各分量的限制函数之和减去常数。某个分量必非仿射，把其余部分固定即可。重边可先取一条代表，换成另一副本的 $f$ 增量属于 $\{-1,0,1\}$，由模 3 差唯一决定，故可计入该边。
+**Induction.** Induct on vertices plus edges. Delete unusable edges. In a disconnected graph the basic fact writes $f$ as the sum of component restrictions minus a constant. One restriction must be non-affine, so fix the rest. With parallel edges retain a representative. Switching copies gives an increment in $\{-1,0,1\}$ uniquely determined by its difference modulo three, so absorb it into the edge coefficient.
 
-余下考虑连通简单、每条边都可用于完美匹配的图。对每个非空真行集 $X$ 有严格 Hall 不等式 $|N(X)|\ge |X|+1$。若等号仅为 $|X|$，外侧行通向 $N(X)$ 的边都不可用，违反连通性。反过来，严格 Hall 条件也保证连通且每条边都可用，删去一条指定边两端后用 Hall 定理即可。
+The remaining graph is simple, connected and matching covered. For every nonempty proper row set $X$ we have strict Hall, $|N(X)|\ge |X|+1$. Equality in ordinary Hall would make every edge from outside rows to $N(X)$ unusable, contradicting connectivity. Conversely for $n\ge2$ strict Hall guarantees connectivity and usability, by deleting the ends of a prescribed edge and applying Hall.
 
-### 2.1 紧割收缩与细分的还原
+### 2.1 Tight-cut contraction and lifting a subdivision
 
-若有 $1\le |X|\le n-2$ 且 $|N(X)|=|X|+1$，记 $T=N(X)$。每个匹配恰用一条从 $U\setminus X$ 到 $T$ 的边。分别收缩 $X\cup T$ 与它的补集，保留每条割边的身份。匹配等价于两侧选择相同割边 $e$ 的匹配 $M_1,M_2$。
+Suppose $1\le |X|\le n-2$ with $|N(X)|=|X|+1$. Put $T=N(X)$. Each matching uses exactly one edge from $U\setminus X$ to $T$. Contract $X\cup T$ and its complement in turn, retaining cut-edge identities. A matching corresponds to two matching choices $M_1,M_2$ using the same cut edge $e$.
 
-对每个 $e$ 各选一个补全 $L_i(e)$。小图上的限制函数通过将另一侧补全的内部标号和加到 $e$ 上得到。基本事实给出
+For each $e$ choose completions $L_i(e)$ on both sides. The restricted function on one contraction comes from adding the opposite completion's internal label sum to $e$. The basic fact gives
 
 $$f(M_1,M_2)=f(M_1,L_2(e))+f(L_1(e),M_2)-f(L_1(e),L_2(e)).$$
 
-末项只依赖 $e$。若两限制函数均仿射，原函数也仿射。因此一侧含引理所需的细分。以下解释为何它能还原到原图。
+The last term depends only on $e$. If both restrictions were affine, so would be the original function. Thus one side contains a signed subdivision by induction. We show it lifts to the original graph.
 
-在这六个匹配的并中，收缩点与 1、2 或 3 条边相接。每条出现的边都被两个符号的匹配使用。理由是它要么总使用，要么对应某个排列位置被选中或未被选中，任一种均有两种奇偶性。于是对于每条出现的割边，另一侧任何可行的内部补全都具有相同的模 3 标号和。否则一个非零平移会把 $\{0,1\}$ 中的某个值移到 2。
+The contracted vertex meets one, two or three edges in the union of the six matchings. Each of these edges occurs in matchings of both signs. Either it is always used, or it corresponds to selecting or avoiding one permutation position, both possible with either parity. Hence for each used cut edge, all feasible internal completions on the opposite side have one common label sum modulo three. Otherwise some nonzero translation would move one of $\{0,1\}$ to 2.
 
-将收缩点展开。被展开区域的一侧多一个点，相应的至多三个端口 $t_i$ 位于多数侧。指定外边后须在区域内恰好漏掉它的端口。只用一个端口时直接补全。两个端口时，取两个内部匹配的对称差，沿连接端口的偶长交替路还原，把其他部分固定。端口重合时路长可为零。
+Expand the contracted vertex. The expanded region has one extra vertex of one bipartition class, with at most three relevant ports $t_i$ in that majority class. A selected external edge must leave just its own port uncovered internally. For one port use any completion. For two ports use the even alternating path joining them in the symmetric difference of the two internal matchings, keeping the rest fixed. Coincident ports allow length zero.
 
-三个端口时，先固定一个漏掉 $t_1$ 的内部匹配 $J$。在多数侧建有向图，若少数侧点 $b$ 在 $J$ 中匹配 $v$，每条边 $ub$ 给出弧 $u\to v$。比较 $J$ 与漏掉其他端口的匹配可知，从 $t_1$ 能到达另外两点。取根为 $t_1$ 的一棵有向出树中连接这三点的最小子树。每条树边由子点在 $J$ 中的伴点细分一次，不同子点的伴点不同。所得树从三端口的中位点到每个端口各有一条偶长臂，三臂内部互不相交。中位点可以就是某一端口。把树按选定的漏点重新定根，每条细分边上的少数侧点匹配离根较远的端点。树外保留 $J$。这样还原出的三条原路径仍为奇长，六个符号不变。
+For three ports take an internal matching $J$ missing $t_1$. Build a digraph on the majority class. If a minority vertex $b$ has mate $v$ in $J$, each edge $ub$ gives arc $u\to v$. Comparing $J$ with matchings missing either other port shows both are reachable from $t_1$. Take the minimal subtree connecting the three ports in an out-tree rooted at $t_1$. Subdivide each tree edge once with the child's mate in $J$. Different children have different mates. From the median of the three ports the resulting tree has three internally disjoint even arms, allowing the median to be a port. Reroot at the chosen missed port and match each subdividing minority vertex to the endpoint farther from the root. Keep $J$ off the tree. This restores three odd paths and preserves all six signs.
 
-### 2.2 没有非平凡紧割时的归纳
+### 2.2 Induction without a nontrivial tight cut
 
-此时得到 brace。每个不相交的边对均可同时扩展为完美匹配，删四端点后用扩张条件即可。对 $n\ge3$，两侧最小度至少为 3，列侧扩张性质由行侧取补得到。
+The remaining graph is a brace. Every disjoint pair of edges extends to a perfect matching by deleting their four endpoints and applying expansion. For $n\ge3$ the minimum degree on both sides is at least three. Column expansion follows from row expansion by complements.
 
-$n\le2$ 时没有非仿射情形。$n=3$ 时只有 $K_{3,3}$。其完美匹配多面体维数为 4，三个偶排列与三个奇排列的关联向量之和相等，给出唯一独立仿射关系。若 $f$ 破坏它，两边的整数和相差非零的 3 的倍数，只能分别为 0 和 3。因此得到带符号的细分。
+For $n\le2$ every function is affine. For $n=3$ the only simple brace is $K_{3,3}$. Its perfect matching polytope has dimension four. Equality of the sums of the even and odd permutation vectors is the only independent affine relation. If $f$ violates it, the two integer sums differ by a nonzero multiple of three and must be 0 and 3. This is a signed subdivision.
 
-对 $n\ge4$，假设没有带符号的细分。任意删边子图也没有，故按归纳其限制函数可仿射表示。下面把这些表示拼合。
+Let $n\ge4$ and suppose there is no signed subdivision. No deletion subgraph has one either, so induction gives an affine representation on each proper deletion subgraph. We now glue these representations.
 
-记 $P_e$ 为不使用边 $e$ 的面。每次删除仍满足严格 Hall 条件时，多面体维数为剩余边数减 $2n-1$。事实上所有匹配的平均点逐边为正，仿射包由顶点度方程给出，连通二分图中这些方程的秩为 $2n-1$。这里用到了二分图匹配多面体的标准描述。
+Write $P_e$ for the face avoiding edge $e$. After any deletion preserving strict Hall, the dimension is the number of remaining edges minus $2n-1$. Indeed, the average matching is strictly positive on all remaining edges. In the standard bipartite matching polytope description the degree equations give the affine hull, with rank $2n-1$ in a connected bipartite graph.
 
-删一条边总满足严格 Hall 条件。固定 $e$，把 $P_e$ 上的仿射表示延拓并从 $f$ 减去，得到在 $P_e$ 上恒零的函数 $g$。若再删 $p$ 仍满足严格 Hall 条件，就称 $p$ 合适。此时 $P_e\cap P_p$ 在 $P_p$ 内余维一，$g$ 在 $P_p$ 上仿射且在交面为零，故有 $g(x)=c_p x_e$。要证 $g$ 全局仿射，只须说明使用 $e$ 的匹配全取同一值。
+Deleting one edge always preserves strict Hall. Fix $e$, extend the affine representation on $P_e$ and subtract it from $f$ to get $g$ zero on $P_e$. Call $p$ suitable if deleting it as well preserves strict Hall. Then $P_e\cap P_p$ has codimension one in $P_p$. On $P_p$, the function $g$ is affine and zero on the intersection, giving $g(x)=c_p x_e$. It remains to prove that $g$ takes the same value on all matchings using $e$.
 
-若有度至少 4 的点，换侧使其为行点，在它处取两边 $e,p$。这时 $p$ 合适。单点行集仍有两个邻点。对大小为 2 到 $n-2$ 且含该点的行集，去掉这个点再用原扩张性。大小 $n-1$ 的行集仍能看到全部列。每个使用 $e$ 的匹配都避开 $p$，结论成立。
+If a vertex has degree at least four, put it on the row side and choose incident edges $e,p$. Then $p$ is suitable. The singleton retains at least two neighbors. For a row set of size 2 to $n-2$ containing that vertex, omit it and use the original expansion. Sets of $n-1$ rows still see all columns. Every matching containing $e$ avoids $p$, proving the assertion.
 
-余下为三正则图。取 $e=uv$，$u$ 为行点，在行中选一个不与 $v$ 相邻的点 $a$。断言 $a$ 处至少有两条合适边。若 $p_1,p_2$ 均不合适，各有行集 $X_i$ 在删去 $e,p_i$ 后的邻集 $T_i$ 满足 $|T_i|=|X_i|$。这是因为删边后任何行集最多损失两个邻点，而大小 $n-1$ 的行集仍能看到全部列。于是 $u,a\in X_i$ 且 $v\notin T_i$。
+Otherwise the graph is cubic. Take $e=uv$ with $u$ a row vertex and choose a row $a$ nonadjacent to $v$. At least two edges incident with $a$ are suitable. Suppose $p_1,p_2$ are unsuitable, with row sets $X_i$ having neighborhoods $T_i$ of size $|X_i|$ after deleting $e,p_i$. Such sets exist since a row set loses at most two neighbors and $n-1$ rows still see all columns. This forces $u,a\in X_i$ and $v\notin T_i$.
 
-只删 $e$ 时，$X_1\cup X_2$ 的邻集包含于 $T_1\cup T_2$，因为 $p_i$ 在另一次中保留且 $a\in X_1\cap X_2$。该并不是全行集，否则会看到 $v$。严格 Hall 条件与容斥给出
+With only $e$ deleted, the neighborhood of $X_1\cup X_2$ lies in $T_1\cup T_2$. Indeed each $p_i$ survives the other deletion and $a\in X_1\cap X_2$. The union is proper since otherwise $v$ would be visible. Strict Hall and inclusion-exclusion give
 
 $$|T_1\cap T_2|\le |X_1\cap X_2|-1.$$
 
-若交集还有 $u,a$ 以外的点，去掉这两个点再用扩张性即矛盾。否则 $u$ 除 $v$ 外的两个邻点都在 $T_1\cap T_2$ 中，也矛盾。
+If the row intersection contains vertices besides $u,a$, remove these two and use expansion for a contradiction. Otherwise both neighbors of $u$ besides $v$ lie in $T_1\cap T_2$, also a contradiction.
 
-取 $a$ 处合适的 $p,q$ 和第三条边 $t$。有匹配同时用 $e,t$，所以 $c_p=c_q$。所有使用 $e$ 的匹配至少避开 $p,q$ 中之一，故 $g=c_p x_e$ 在全部匹配上成立。引理 1 得证。
+Take suitable $p,q$ at $a$ and write $t$ for its third edge. Some matching uses $e,t$ together, so $c_p=c_q$. Every matching using $e$ avoids at least one of $p,q$. Thus $g=c_p x_e$ on all matchings, proving Lemma 1.
 
-## 3. 大 brace 排斥带符号的细分
+## 3. Large braces exclude signed subdivisions
 
-**引理 2**　若 $n\ge4$ 的 brace 中所有匹配的标号和都在 $\{0,1\}$ 内，则不能含引理 1 的带符号细分。
+**Lemma 2.** A brace with $n\ge4$ and all matching sums in $\{0,1\}$ contains no signed subdivision of Lemma 1.
 
-**建立有向图。** 假设存在这样的细分，三个行端记为 $u_i$，三个列端为 $v_j$。把余图指定的匹配及每条细分路的偶数位边取作基准 $J$。除六端外每点都被覆盖。收缩 $J$ 中各边，把其他边从行指向列。所得 $u_i$ 为源，$v_j$ 为汇，其他点称为内部点。若一条弧的尾部来自内部点，从其标号减去尾部那条 $J$ 边的标号。这样，三条内部顶点不交的源汇路配上一些与它们不交的有向环，对应匹配的总标号等于 $w(J)$ 加上路和环的标号和。
+**Directed model.** Suppose one exists, with row terminals $u_i$ and column terminals $v_j$. Take the fixed exterior matching and even-position edges of every subdivided path as a base $J$. All vertices except the six terminals are covered. Contract the edges of $J$ and orient other edges from row to column. The $u_i$ are sources, the $v_j$ sinks and other vertices internal. At an arc leaving an internal vertex subtract the weight of its tail's $J$ edge from the label. Three internally disjoint paths pairing the sources and sinks, together with disjoint directed cycles avoiding them, represent a matching whose weight is $w(J)$ plus the total labels of the paths and cycles.
 
-九条原路变成内部不交的有向路 $P_{ij}$，路权记 $L_{ij}$。称这些路的并为核。一个内部核点带有其所在路的行、列下标。以下计算都在模 3 下进行。
+The nine paths become internally disjoint directed paths $P_{ij}$ of weights $L_{ij}$. Their union is the core. Each internal core vertex inherits its path's row and column indices. Calculations below are modulo three.
 
-**消环。** 若一个有向环只在一条核路的内部接触核，或只在两条行列都不同的核路内部接触核，则环权为零。事实上，避开这一个或两个排列位置的排列中仍有奇偶两类，二者均可额外选上此环。全在核外的环也一样。
+**Erasing cycles.** A directed cycle has weight zero if it meets the core only inside one path, or only inside two paths whose rows and columns are both distinct. Indeed, permutations avoiding those one or two positions still have both parities and can take the cycle in addition. The same applies to cycles entirely outside the core.
 
-**连接段。** 设一段有向路从核点 $A$ 走到核点 $B$，内部不碰核。$A$ 在第 $k$ 行的路上或就是 $u_k$，$B$ 在第 $l$ 列的路上或就是 $v_l$。沿核路前缀到 $A$，走此连接段，再沿核路后缀离开 $B$，所得总权一定为 $L_{kl}$。若重复顶点，只会在同一条核路上折回，按上一段可消环。其他两个行端与列端的两种配对都仍可用，因为前缀属第 $k$ 行，后缀属第 $l$ 列。总权改变会把这两种配对的某个标号移到 2，故不可能。此论证也适用于沿原核路走的一条弧。
+**Connectors.** Take a directed path from core vertex $A$ to core vertex $B$ with no internal core visit. Suppose $A$ is on a row-$k$ path or is $u_k$, and $B$ is on a column-$l$ path or is $v_l$. Follow the core prefix to $A$, this connector, then the suffix from $B$. The total must equal $L_{kl}$. A repeated vertex can arise only by doubling back on one core path. Erase the cycle as above. Both pairings of the two other row and column terminals are available since the prefix is in row $k$ and the suffix in column $l$. A different total would move one of the two resulting sums to 2. This argument includes a single arc of an original core path.
 
-**关键限制。** 沿任意源汇有向游走，把依次经过的内部核点标为各自的 $(i,j)$，开头只写源的行号，末尾只写汇的列号。不可能先以改变行号的方式进入一个内部核点，再以改变列号的方式离开同一个或稍后的内部核点。
+**Key restriction.** Along any directed source-to-sink walk label successive internal core visits by $(i,j)$, writing just the source row at the beginning and the sink column at the end. The walk cannot enter an internal core vertex by a row change and then leave that or a later internal core vertex by a column change.
 
-否则选距离最短的这样一对进入与离开。中间所有内部核点同属 $P_{ij}$，否则会有更近的一对。前一个点 $A$ 具有行号 $k\ne i$，后一个点 $B$ 具有列号 $l\ne j$。取从 $u_k$ 到 $A$ 的核路前缀、游走中从 $A$ 到 $B$ 的部分和从 $B$ 到 $v_l$ 的核路后缀。由连接段公式逐段相消，权为
+Otherwise take such a pair with minimum gap. All intervening internal core visits lie on the same $P_{ij}$, or there would be a closer pair. The preceding point $A$ has row $k\ne i$ and the following point $B$ has column $l\ne j$. Concatenate the prefix from $u_k$ to $A$, the portion of the walk from $A$ to $B$ and the suffix from $B$ to $v_l$. The connector formula telescopes to
 
 $$L_{kj}+L_{il}-L_{ij}.$$
 
-具体地，若中间首次和末次接触 $P_{ij}$ 时的前缀权为 $s,t$，三段分别贡献 $L_{kj}-(L_{ij}-s)$、$t-s$、$L_{il}-t$。中间段即便逆序绕行，连接段公式仍给出每一步的前缀权差。
+Indeed, if the first and last intervening contacts with $P_{ij}$ have prefix weights $s,t$, the three contributions are $L_{kj}-(L_{ij}-s)$, $t-s$ and $L_{il}-t$. Even when the intermediate contacts occur backwards, the connector formula still gives the prefix difference at each step.
 
-中部发生的重复只涉及 $P_{ij}$ 与核外点。若首尾两条核路重叠，则它们只能同为 $P_{kl}$。由于 $i\ne k,j\ne l$，这些环都可以消去，不改权。所得简单路可替换使用 $(k,l)$ 但避开 $(i,j)$ 的那个排列中的 $P_{kl}$。另外两路既不属第 $k$ 行或第 $l$ 列，也不是 $P_{ij}$，故确实不交。
+Repetitions in the middle involve only $P_{ij}$ and exterior vertices. If the initial and final core paths overlap, both must be $P_{kl}$. Since $i\ne k,j\ne l$, erase all these cycles at no cost. The resulting simple path can replace $P_{kl}$ in the permutation using $(k,l)$ but avoiding $(i,j)$. Its other two paths use neither row $k$ nor column $l$ and are distinct from $P_{ij}$, hence are disjoint from the replacement.
 
-设同时使用 $(k,l),(i,j)$ 的排列标号为 $a$。交换这两项后的排列标号为 $1-a$。刚才用于替换的排列也具有标号 $1-a$。所以替换后的匹配标号是
+Let $a$ be the label of the permutation using both $(k,l),(i,j)$. Exchanging those positions gives $1-a$. The permutation in which we made the replacement also had label $1-a$. Its new label is
 
 $$(1-a)+(L_{kj}+L_{il}-L_{ij}-L_{kl})=(1-a)+(1-2a)=2\pmod3,$$
 
-矛盾。这证明关键限制。
+a contradiction proving the restriction.
 
-**利用扩张性。** 每个内部点 $z$ 至少能从两个不同的源到达，也至少能到达两个不同的汇。取能到达 $z$ 的内部点集 $S$，含 $z$ 自身。其相应列点只有 $S$ 中各自的行点和能到达它们的源可作为邻点。因 $1\le|S|\le n-3$，扩张不等式迫使至少有两个源。汇的结论同理。
+**Expansion.** Each internal vertex $z$ is reachable from at least two sources and reaches at least two sinks. Let $S$ be the internal vertices that reach $z$, including $z$. Their corresponding columns can be adjacent only to the rows of $S$ and sources reaching them. As $1\le|S|\le n-3$, expansion forces at least two sources. Reverse the argument for sinks.
 
-若 $z$ 是 $P_{ij}$ 的内部点，就能从不同于 $u_i$ 的源经过 $z$ 到达不同于 $v_j$ 的汇。这条游走必在到达 $z$ 之前或当时改变行号，在 $z$ 或其后改变列号，违反关键限制。
+If $z$ is internal to $P_{ij}$, a walk through $z$ can start at a source different from $u_i$ and finish at a sink different from $v_j$. It must change rows by the time it reaches $z$ and change columns at or after $z$, violating the restriction.
 
-若没有内部核点，因 $n\ge4$ 仍有核外内部点 $z$。固定两个不同的源各到 $z$ 的路，及 $z$ 到两个不同的汇的路。四种拼接都可消环并适用连接段公式。因此相应 $2\times2$ 子阵的两个对角和相等，交换这两项不改变排列标号，与符号条件矛盾。引理得证。
+If there are no internal core vertices, $n\ge4$ still gives an exterior internal vertex $z$. Choose paths to $z$ from two distinct sources and from $z$ to two distinct sinks. All four concatenations permit cycle erasure and the connector formula. Thus the two diagonal sums on the corresponding $2\times2$ submatrix agree. Exchanging these positions would preserve the permutation label, contrary to the sign condition. This proves Lemma 2.
 
-## 4. 由仿射性到一颗星
+## 4. From affinity to a single star
 
-由前两个引理，$f$ 在大 brace 上仿射。若所有匹配同标号，先在一行减去常数使其为零。否则取一个 $f=0$ 的匹配 $M$。收缩每条 $M$ 边，以行到列为方向，把实仿射表示中的边权减去其行上 $M$ 边的权，得到有向弧长。
+By the two lemmas $f$ is affine on a large brace. For a constant label sum, subtract that constant in one row to make it zero. Otherwise take a matching $M$ with $f(M)=0$. Contract its edges, orient from rows to columns and subtract each row's matching coefficient from its edge coefficients in the real affine representation. This gives arc lengths.
 
-所得有向图强连通，因为每条边都在某个匹配中，故每条弧都在有向环上，而原图连通。每个简单有向环的长度就是翻转后的 $f$ 值，只能为 0 或 1。于是无负环，且所有闭游走长度都是整数。取固定根的最短路距离 $d$，将弧 $i\to j$ 的长度换成原长加 $d(i)-d(j)$。新长度均非负且为整数。为证整数性，在两条从根到 $j$ 的路后拼上同一条回根的路，得到两个整数闭游走长度，相减即可。
+The digraph is strongly connected. Every edge is usable and hence every arc is on a directed cycle, while the original graph is connected. Each simple directed cycle has length equal to the value of $f$ after flipping it, either 0 or 1. There is no negative cycle and all closed walks have integer lengths. Take shortest-path distances $d$ from a root and change each arc $i\to j$ to its old length plus $d(i)-d(j)$. The new lengths are nonnegative integers. For integrality append one common return path to two root-to-$j$ walks. Subtract the resulting integer closed-walk lengths.
 
-匹配的 $f$ 等于相应弧的新长度和。每条边都可使用，故新长度只能为 0 或 1。所有为 1 的边必两两相交，因为任何两条不交边均可同在某个完美匹配中。二分图上两两相交的边都属于同一颗星。
+Each matching has $f$ equal to the sum of its new arc lengths. Every edge is usable, so these lengths can only be 0 or 1. The weight-one edges must be pairwise intersecting since disjoint edges extend together to a matching. In a bipartite graph such edges belong to one star.
 
-把原模 3 标号减去上述 0/1 边标，所得标号的全部匹配和恒定。对收缩图上的弧再减去其行的参考边标号，每个有向环的模 3 和为零。强连通性保证弧标是势差，沿根到点的路积分即可。还原被减掉的行标，就得到原二分图上的行势与列势之和。除那颗星外，原标号全为此形式，定理 B 得证。
+Subtract the 0/1 edge labels from the modular weights. The resulting matching sums are constant. In the contraction subtract the reference label of each row as well. Every directed cycle now has sum zero modulo three. By strong connectivity, integrating from a root expresses arc labels as potential differences. Restoring the subtracted row labels gives sums of row and column potentials in the original graph. This represents every original weight outside the star, proving Theorem B.
 
-## 5. 算法如何处理所有紧割
+## 5. Handling all tight cuts
 
-先找任意完美匹配。若不存在，余数集为空。否则收缩该匹配并对其他边按行到列定向。不同强连通分量之间的弧不在任何匹配里。分量独立，最后对各余数集取模 3 和集。
+Find a perfect matching or return the empty spectrum. Contract it and orient the other edges from row to column. Arcs between distinct strongly connected components occur in no perfect matching. Treat the components independently and combine their residue sets by addition modulo three.
 
-对一个连通且每边都可用的部分，标记一个行点 $r$。子程序对每个相邻列点 $v$ 返回如下表
+In one connected matching-covered part mark a row $r$. The subroutine returns, for each adjacent column $v$, the table entry
 
 $$S_v=\{w(M\setminus\{rv\}):rv\in M\}.$$
 
-这里忽略标记边本身的标号。还允许返回一个特殊结论，表示至少有一个 $S_v$ 是全部三种余数。最外层把标记边的可选标号与相应表项相加再取并。遇到特殊结论，全部余数立即可达。
+The marked edge's own label is omitted. The subroutine can instead report that at least one entry contains all three residues. At the top, add the available labels of each marked edge to its entry and take the union. The special report immediately gives all residues.
 
-**在 brace 上。** 每侧至多三点直接枚举。其余情形枚举一个点 $z$，尝试在删去 $r,z$ 后用图遍历求解 $w(uv)=\pi_u+\pi_v$。若所有尝试都失败，至少有一个 $S_v$ 含全部余数。否则每个 $S_v$ 都能单独平移进 $\{0,1\}$。将各标记边重新赋予相应平移量，定理 B 保证某个 $z$ 的势一定存在，矛盾。
+**Braces.** Enumerate directly for at most three vertices per side. Otherwise try each vertex $z$ and solve $w(uv)=\pi_u+\pi_v$ by graph traversal after deleting $r,z$. If all attempts fail, some $S_v$ contains all residues. Otherwise each $S_v$ could be translated separately into $\{0,1\}$. Relabel each marked edge by that translation. Theorem B then guarantees potentials for some $z$, a contradiction.
 
-一旦势存在，就能精确填表。固定 $rv$，若 $z$ 是其端点，余下全部边权之和就是未覆盖顶点的势和。否则枚举 $z$ 处与 $rv$ 不交的每条边并计入其标号，再加还未覆盖顶点的势和。每种选择都能扩展，所以此表无多余值，也无遗漏。重边的不同标号逐一处理。
+When potentials are found the table can be computed exactly. Fix $rv$. If $z$ is an endpoint, the remaining sum is just the potential sum on uncovered vertices. Otherwise enumerate each edge incident to $z$ and disjoint from $rv$, add its label and then add the potential sum on still uncovered vertices. Every choice extends, giving precisely the table. Treat different labels on parallel copies separately.
 
-**分割。** 若收缩匹配后的有向图删去某个点不再强连通，取剩下的非空真闭集 $X$，即没有向外弧的集合。由严格 Hall 条件知原图 $T=N(X)$ 恰比 $X$ 多一点。反过来任何非平凡紧割都可这样找到，删除 $T$ 中与 $X$ 的匹配列不同的那一个点即可。
+**Splitting.** If deleting a vertex in the contracted digraph destroys strong connectivity, take a nonempty proper closed set $X$ of the remainder, with no outgoing arc. Strict Hall gives $|T|=|X|+1$ for the original neighborhood $T=N(X)$. Conversely any nontrivial tight cut can be found this way, deleting the one vertex for the column in $T$ not matched to $X$.
 
-割的两侧各有一个多数侧端口集合。先处理不含 $r$ 的一侧，加入一个人工标记点，连接可能在割上被用到的内部端口。必要时交换行列。返回的表给出各端口可行的内部标号和。将这一侧收缩为一个点，在留下的图中给每条割边加上相应端口表的所有选择。标号相同的重边可以合并。再对留下的一侧递归一次，仍标记 $r$。
+Each shore has ports in its majority class. First process the shore without $r$, adding an artificial marked vertex adjacent to the possible internal ports of cut edges. Interchange rows and columns if needed. The returned table gives the possible internal sums for each port. Contract this shore to one vertex and on the retained side add every choice of the appropriate port entry to each cut-edge label. Merge parallel copies with identical labels. Recurse once more on the retained side, still marking $r$.
 
-若 $rv$ 本身跨割，第二次递归忽略了这条边的全部标号，故在恢复原来的 $S_v$ 时要单独加回第一侧对应端口的内部贡献。若任一次递归报告某表项为全部三值，固定另一侧一个兼容的补全即可把三值都传播上来。即使标记边跨割，也可固定其实际端口。这里使用了每条割边都能扩展为完美匹配。两侧的收缩图均保持连通且每条边可用。
+If $rv$ itself crosses the cut, the second call ignores its full label, so add back the internal contribution of the appropriate first-side port separately when recovering the original $S_v$. If either call reports a full three-residue entry, a compatible fixed completion of the other side propagates all three values. Even for a crossing marked edge one can fix its actual port. This uses extendibility of each cut edge. Both contractions remain connected and matching covered.
 
-**时间。** 每次分割两个子图的每侧点数 $n_1,n_2$ 满足 $n_1+n_2=n+1$ 且均至少为 2，所以总共 $O(n)$ 个结点。每个结点找一次匹配、尝试逐点删除并检查强连通性，或枚举 $z$ 进行势检验，均用 $O(n^3)$ 次操作。整个判定为 $O(n^4)$。若要匹配本身，依次尝试固定某一行的一条边，删去两端，目标减去其标号，调用判定程序。保留可行的一次并继续。定理 A 得证。
+**Time.** On splitting, child side sizes satisfy $n_1+n_2=n+1$, both at least two. Thus there are $O(n)$ nodes. Finding a matching, trying each vertex deletion with a strong-connectivity test, or trying each $z$ for the potential test takes $O(n^3)$ operations per node. The whole decision algorithm takes $O(n^4)$. To find a witness, try edges of a chosen row, delete the two endpoints and subtract the chosen label from the target. Keep a feasible choice and continue. This proves Theorem A.
 
-## 6. 推论与边界
+## 6. Consequences and limits
 
-模 3 结果也适用于有向网络上的整数循环流可行性。每条弧按容量拆成单位副本。每个副本设置一个行点和一个列点。可以用标号为 0 的对角边表示未选，也可以在弧 $i$ 的终点等于弧 $j$ 的起点时连 $i\to j$，标号取弧 $i$ 的标号。选用的副本恰分解成有向闭游走。反过来，整数循环流在每个点把入弧与出弧配对即可构造匹配。若容量以二进制给出，先截到 2 即可。任一可行循环流分成单位环，取同余数的最少环子集，若有三个或更多环，前缀和中有重复，可以删掉一个非空零和段。
+The modulo-three result also gives integer circulation feasibility with a specified residue on a directed network. Split each arc into unit-capacity copies, giving each copy a row and a column. A zero diagonal represents an unused copy. If arc $i$ ends where arc $j$ begins, add the edge $i\to j$ labeled by arc $i$. Selected copies then decompose into directed closed walks. Conversely, pair incoming and outgoing units at each vertex to construct a matching from a circulation. For binary capacities it suffices to truncate each capacity to two. Decompose a feasible circulation into unit cycles and take a smallest subcollection giving the same residue. With three or more cycles two prefix sums coincide, so a nonempty zero-sum segment can be removed.
 
-这还给出一个基于已有分解定理的推论。对于全幺模矩阵 $T$，可以确定性强多项式时间判定
+There is a further consequence via an existing decomposition theorem. For a totally unimodular matrix $T$, deterministic strongly polynomial feasibility and solution recovery follow for
 
 $$Tx\le b,\quad x\in\mathbb Z^n,\quad \gamma^\top x\equiv r\pmod3$$
 
-的可行性并寻找解。这里引用 Nägele、Santiago 和 Zenklusen 关于[基础块和其余情况的区分](https://arxiv.org/pdf/2109.03148#page=10)、[定理 22、23 及定理 2 的递归证明](https://arxiv.org/pdf/2109.03148#page=14)。该分解本身确定，随机步骤来自网络矩阵的基础情形，作者在[第 4 页](https://arxiv.org/pdf/2109.03148#page=4)明确指出了来源。在模 3 下至多分三次尝试各个目标余数。对网络矩阵令目标函数为零，由[引理 36 和断言 37](https://arxiv.org/pdf/2109.03148#page=26)化为容量至多 2 的循环流，再用上面的算法替换原来的随机步骤即可。这个推论不包括附带任意费用的优化版本。代码实现了匹配算法，未实现整套全幺模分解。
+We use Nägele, Santiago and Zenklusen's [distinction between base blocks and the remaining cases](https://arxiv.org/pdf/2109.03148#page=10) and [Theorems 22–23 and the recursive proof of Theorem 2](https://arxiv.org/pdf/2109.03148#page=14). The decomposition is deterministic. The authors identify the network-matrix base case as the source of randomness on [page 4](https://arxiv.org/pdf/2109.03148#page=4). Modulo three, at most three individual target residues need testing. On a network matrix set the objective to zero and use [Lemma 36 and Claim 37](https://arxiv.org/pdf/2109.03148#page=26) to reduce to circulations of capacity at most two. Replace the randomized step by the procedure above. This does not cover optimization with arbitrary costs. The code implements the matching algorithm only.
 
-## 7. 独立复核
+## 7. Checks
 
-在本目录运行以下命令，只用 Python 标准库。
+Run these commands in this directory with the Python standard library.
 
 ~~~bash
 python3 -B -m unittest -v test_mod3.py
 python3 -B verify_mod3.py
 ~~~
 
-第一个程序对照独立的子集动态规划，核查余数集、匹配见证及标记表，覆盖了平行边、负标号、无解、细分和紧割。第二个程序专门检查结构定理。每侧 4 或 5 点的简单 brace 的二分补图最大度不超过 2，故同构类型可以通过路径和偶环的并穷尽。固定一个匹配和包含它的生成树，用顶点势把树上标号化为零，匹配余数同步平移到基准为零。必要时先交换允许的两个标签。对非树边位置的匹配关联向量取模 3 线性基，只需枚举这些基匹配的 0/1 值，即可覆盖所有不出现 2 的标号。用有理数消元检验仿射表示，再直接检验删去一颗星后的势方程。
+The first set of tests compares against a separate subset dynamic program for spectra, witnesses and marked tables, including parallel edges, negative labels, infeasible inputs, subdivisions and tight cuts. The second program checks the structural theorem. A simple brace on four or five vertices per side has bipartite complement of maximum degree at most two. Unions of paths and even cycles therefore cover the isomorphism types. Fix a matching and a spanning tree containing it. Vertex potentials zero the tree labels and normalize the reference sum to zero. Interchange the two permitted values if needed. On nontree edge positions take a basis of the matching incidence vectors modulo three. Enumerating just the 0/1 sums of these basis matchings covers all assignments missing 2. Check affinity by rational elimination, then check the potential equations after deleting a star.
 
-| 每侧点数 | 保留二分侧的同构类型 | 带编号的简单 brace | 等价归约所覆盖的规范标号数 | 其中只出现 0、1 或单值 | 非仿射例外 |
-|---|---:|---:|---:|---:|---:|
+| Side size | Side-preserving isomorphism types | Labeled simple braces | Normalized labelings covered | Only 0 and 1 or a single value | Non-affine exceptions |
+| --- | ---: | ---: | ---: | ---: | ---: |
 | 3 | 1 | 1 | 81 | 11 | 1 |
 | 4 | 5 | 209 | 357,939 | 4,761 | 0 |
 | 5 | 75 | 278,586 | 22,903,374,996 | 12,216,861 | 0 |
 
-这里的覆盖数按同构类大小与规范化后的自由度计算。程序用线性基筛去不符合条件的赋值，没有逐个运行数百亿次判定。
+Coverage counts use isomorphism class sizes and degrees of freedom after normalization. The linear basis filters out inadmissible assignments without individually running billions of decisions.
 
-## 8. 任意阿贝尔群中避开两个值
+## 8. Avoiding two values in an arbitrary abelian group
 
-设边权属于阿贝尔群 $\Gamma$，问是否存在标号和落在给定集合 $B$ **以外**的匹配，其中 $|B|\le2$。这也可以确定性多项式时间求解，只需群加法、取负和判等。给定二进制编码的任意模数也适用。这个方向与指定一个目标余数有区别，模 3 时两者才直接等价。
+Let edge weights belong to an abelian group $\Gamma$. We seek a matching of sum **outside** a given $B$ with $|B|\le2$. Deterministic polynomial time suffices using group addition, negation and equality, including arbitrary binary-encoded moduli. Avoiding two values directly specifies one residue only for modulus three.
 
-若 $B=\{a,a+d\}$ 且 $2d\ne0$，在无解假设下定义普通整数 $f(M)\in\{0,1\}$ 使 $w(M)=a+d f(M)$。因 $0,d,2d$ 互异，第二节的二项等式仍能提升到整数。若仿射性失败，$K_{3,3}$ 的三项等式迫使 $3d=0$，其余证明不变。第三节的替换产生的标号是 $a+(2-3h)d=a+2d$，其中 $h\in\{0,1\}$，仍给矛盾。第四节最后一步减去 $d$ 乘以归约后的 0/1 长度即可。
+Suppose $B=\{a,a+d\}$ with $2d\ne0$. Under the assumption that no matching escapes, define $f(M)\in\{0,1\}$ by $w(M)=a+d f(M)$. Since $0,d,2d$ are distinct, the two-term equality of Section 2 still lifts to an integer equality. Failure of affinity forces $3d=0$ by the triple relation in $K_{3,3}$, with the rest of that proof unchanged. The replacement in Section 3 gives the label $a+(2-3h)d=a+2d$ for $h\in\{0,1\}$, still a contradiction. At the end of Section 4 subtract $d$ times the reduced 0/1 lengths.
 
-将第五节表项的“可平移进 $\{0,1\}$”换为“可平移进 $\{0,d\}$”。只要有一个表项不满足这一条件，任何固定补全都无法把其所有取值压进 $B$，可立即给出肯定判定。能平移进去时表项最多两个元素。若 $2d=0$，则 $B$ 是子群 $\{0,d\}$ 的陪集，只需在商群上检查所有匹配和是否恒等于该陪集。单元素禁集也用同样做法。完整证明在英文稿定理 2 和 3。
+In Section 5 replace translation into $\{0,1\}$ by translation into $\{0,d\}$. If some table entry cannot be so translated, no fixed completion can put all its values in $B$. This certifies existence of an escaping matching. Otherwise each entry has at most two elements. When $2d=0$, the set $B$ is a coset of $\{0,d\}$. Test whether every matching sum in the quotient equals that coset. A singleton forbidden set is treated by the same constancy test. See Theorems 2 and 3 in the PDF.
 
-对任意**固定**有限阿贝尔群，[Nägele、Nöbel、Santiago 和 Zenklusen 定理 16](https://doi.org/10.1007/s10107-024-02148-2)把全幺模约束下的相同问题确定性归约到禁集大小至多 2 的基础块。转置网络矩阵和固定核心分别用该文定理 7、推论 36。对网络矩阵，按引理 32 及其引用的循环流构造，将禁集整体平移，不能拆成单目标再调用避开两值算法。平移来自同一个普通松弛解，弧容量和标号与目标无关。由该文引理 8，严格 3-模整数规划的可行性也因此有确定性强多项式算法。这里“严格 3-模”指矩阵满列秩且所有非零的满阶子式绝对值均为 3。
+For any **fixed** finite abelian group, [Nägele, Nöbel, Santiago and Zenklusen, Theorem 16](https://doi.org/10.1007/s10107-024-02148-2) deterministically reduces the same problem under totally unimodular constraints to base blocks with at most two forbidden values. Transposed network matrices and the fixed core use their Theorem 7 and Corollary 36 respectively. For network matrices use Lemma 32 and its cited circulation construction, translating the entire forbidden set together. Splitting it into individual target queries would not justify applying the two-value avoidance procedure. The translation comes from one ordinary relaxation solution, with capacities and labels independent of the target. Their Lemma 8 then yields deterministic strongly polynomial feasibility for strictly 3-modular integer programming, meaning full column rank and absolute value three for every nonzero full-order minor.
