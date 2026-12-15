@@ -903,7 +903,7 @@ def _residue_proof(V, E, t, stats, known=()):
     def rejected(P, r):
         stats["residue_layers"] += 1
         # Only the rejection side is used. No nested modular calls.
-        state, _ = _gaps(V, P, r, 0, stats, False, True, False)
+        state, _ = _gaps(V, P, r, 0, stats, False, True, False, False)
         return state == "reject"
 
     G, target = E, t
@@ -1131,7 +1131,91 @@ def closed_walk_filter(V, E, t, base, stats):
     return tuple(e for i, e in enumerate(E) if i in good)
 
 
-def _gaps(V, E, t, p, stats, probes=True, deep=True, residues=True):
+def _unfold(E, groups, witness, target):
+    """Pick one original option per chosen representative at the requested sum."""
+    table = {0: ()}
+    for i in witness:
+        out = {}
+        for prefix, partial in table.items():
+            for j in groups[i]:
+                z = prefix + E[j].value
+                if z <= target:
+                    out.setdefault(z, partial + (j,))
+        table = out
+        if not table:
+            return None
+    if target in table:
+        return emit(E, table[target])
+    return None
+
+
+def cheaper_options(V, E, t, p, stats, probes=True, deep=True):
+    """Coalesce same-endpoint prices downward, one common graph per stage.
+
+    Keep an explicit upper set of target totals. At any stage all totals in
+    this set refer to the very same reduced graph. The underlying tests
+    cannot start a second sequence. This bounds their total number by a
+    polynomial without fixing the number of stages in advance.
+    """
+    groups = {j: (j,) for j in range(len(E))}
+    levels = {t}
+    while True:
+        costs = defaultdict(list)
+        for i in groups:
+            e = E[i]
+            costs[e.u, e.v].append(e.value)
+        differences = {
+            abs(x - y)
+            for row in costs.values()
+            for x, y in combinations(row, 2)
+            if abs(x - y) > 1
+        }
+        if not differences:
+            return "unknown", None
+        best = None
+        # Prefer the collapse minimizing the largest remaining price.
+        for step in sorted(differences):
+            bins = defaultdict(list)
+            for i in groups:
+                e = E[i]
+                bins[e.u, e.v, e.value % step].append(i)
+            reps = {min(bucket, key=lambda x: E[x].value): bucket for bucket in bins.values()}
+            key = (max(E[i].value for i in reps), len(reps), -step)
+            if best is None or key < best[0]:
+                best = key, step, reps
+        _, step, reps = best
+        if len(reps) >= len(groups):
+            raise ArithmeticError("nondecreasing option count")
+        stats["price_stages"] += 1
+        groups = {i: tuple(j for k in bucket for j in groups[k]) for i, bucket in reps.items()}
+        F = tuple(_edge(E[i].u, E[i].v, E[i].value, (i,)) for i in groups)
+        lo = optimize(V, F, [e.value for e in F])
+        if lo is None:
+            return "reject", None
+        hi = optimize(V, F, [-e.value for e in F])
+        a, b = val(F, lo), val(F, hi)
+        candidates = set()
+        for y in levels:
+            candidates.update(range(a + (y - a) % step, min(b, y) + 1, step))
+        levels = set()
+        for k in sorted(candidates, reverse=True):
+            stats["price_checks"] += 1
+            status, item = _gaps(V, F, k, p, stats, probes, deep, True, False)
+            if status == "reject":
+                continue
+            if status == "accept":
+                lifted = _unfold(E, groups, item, t)
+                if lifted is not None:
+                    stats["price_lift"] += 1
+                    return "accept", lifted
+            # One unliftable representative cannot rule out a whole total.
+            levels.add(k)
+        if not levels:
+            stats["price_cutoff"] += 1
+            return "reject", None
+
+
+def _gaps(V, E, t, p, stats, probes=True, deep=True, residues=True, options=True):
     """Eliminate edges that cannot contribute to the target, rechecking to closure."""
     fixed = ()
     while True:
@@ -1167,6 +1251,12 @@ def _gaps(V, E, t, p, stats, probes=True, deep=True, residues=True):
             answer, known = _lower(V, E, t, r, p, stats)
             if answer is not None:
                 return "accept", fixed + answer
+        if options:
+            status, proof = cheaper_options(V, E, t, p, stats, probes, deep)
+            if status == "reject":
+                return "reject", None
+            if status == "accept":
+                return "accept", fixed + proof
         if residues and _residue_proof(V, E, t, stats, known):
             return "reject", None
         filtered = closed_walk_filter(V, E, t, r[0], stats)

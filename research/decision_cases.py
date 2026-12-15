@@ -256,6 +256,19 @@ def translated(i):
     return n, [(x, y, w + p[x] + p[y]) for x, y, w in E], t + sum(p), mod
 
 
+def optional(i):
+    """Offer a surcharge on all or a seeded subset of the moves."""
+    n, E, t, H = crossing(7)
+    fee = (103, 111)[i % 2]
+    a = i // 2
+    if a == 0:
+        add = E
+    else:
+        r = Random(510 + i)
+        add = [entry for entry in E if r.randrange(8) < (2, 5, 7)[(a - 1) % 3]]
+    return n, E + [(u, v, k + fee) for u, v, k in add], t
+
+
 def binary(weighted):
     n, E, t = weighted[:3]
     size, arcs, shift = lift(n, E)
@@ -276,6 +289,8 @@ def generate(name):
         return binary(crossing(7))
     if name == "translated":
         return binary(translated(0))
+    if name == "optional":
+        return binary(optional(0))
     if name == "blocks":
         return binary((24, board_graph(triple_blocks()), 43))
     if name == "odd":
@@ -300,6 +315,7 @@ if __name__ == "__main__":
             "shifted",
             "crossing",
             "translated",
+            "optional",
             "blocks",
             "odd",
             "ring",

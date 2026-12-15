@@ -22,6 +22,7 @@ from decision_cases import (
     stacked,
     flip_digits,
     crossing,
+    optional,
     translated,
     shifted,
     ring,
@@ -410,6 +411,33 @@ def checks(n, E, i):
     return dict(counts)
 
 
+def check_price_reduction(i):
+    # Enumerate all totals including failures after coalescing choices.
+    from random import Random
+
+    rng = Random(620491 + i)
+    size = 2 * rng.randint(2, 4)
+    dense = rng.uniform(0.26, 0.61)
+    E = []
+    for a, b in combinations(range(size), 2):
+        if (a % 2 == 0 and b == a + 1) or rng.random() < dense:
+            start = rng.randrange(4)
+            for x in rng.sample(range(5), rng.randint(1, 3)):
+                E.append((a, b, start + 2 * x))
+    truth = table(size, E)
+    F = tuple(d._edge(x, y, w, (j,)) for j, (x, y, w) in enumerate(E))
+    stats = Counter()
+    for t in range(min(truth), max(truth) + 1):
+        state, item = d.cheaper_options(frozenset(range(size)), F, t, 2147483647, stats)
+        stats["exhaustive_labels"] += 1
+        if state == "reject":
+            assert t not in truth
+        if state == "accept":
+            assert t in truth and valid(dict(n=size, edges=E, r=t), item)
+        stats["reduction_" + state] += 1
+    return stats
+
+
 def run(family, start, stop):
     if family.startswith("hard_"):
         return hard(family[5:], start, stop)
@@ -419,7 +447,9 @@ def run(family, start, stop):
     ex = {}
     for i in range(start, stop):
         out["cases"] += 1
-        if family == "filters":
+        if family == "prices":
+            out.update(check_price_reduction(i))
+        elif family == "filters":
             out.update(checks(*sample("general", i), i))
         elif family == "bulk":
             # Subsets of proper matchings known to be present
@@ -443,7 +473,9 @@ def run(family, start, stop):
                 test = d.closed_walk_filter(V, F, t, M, out)
                 assert test is None
         elif family.startswith("digits_"):
-            if family == "digits_layers":
+            if family == "digits_optional":
+                item = optional(i)
+            elif family == "digits_layers":
                 item = stacked(i)
             elif family == "digits_translated":
                 item = translated(i)
@@ -503,6 +535,8 @@ RANGES = {
     "digits_flip4": 6,
     "digits_shift": 4,
     "digits_cross": 16,
+    "digits_optional": 8,
+    "prices": 200,
     "digits_translated": 12,
 }
 

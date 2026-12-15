@@ -1,13 +1,15 @@
 """Checks for the separate decision and certificate-only modes."""
 
 import unittest
-from decision_cases import crossing, translated
 from collections import Counter
 
 import decision as d
 from verify_decision import table, valid
 from decision_cases import (
     petstar,
+    crossing,
+    translated,
+    optional,
     grid,
     generate,
     BOARD,
@@ -180,6 +182,26 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(list(levels), [67, 114])
         full = generate("translated")
         self.assertEqual((full["n"], len(full["edges"])), (4446, 4500))
+
+    def test_repeated_options(self):
+        n, E, t = optional(0)
+        A = table(n, E)
+        self.assertEqual((n, len(E), t), (18, 144, 227))
+        self.assertEqual((len(A), sum(x for x, _ in A.values())), (1312, 117440512))
+        self.assertNotIn(t, A)
+        self.assertTrue(all(any((k - t) % m == 0 for k in A) for m in range(2, 159)))
+        F = tuple(d._edge(a, b, c, (j,)) for j, (a, b, c) in enumerate(E))
+        stats = Counter()
+        state, answer = d.cheaper_options(frozenset(range(n)), F, t, 2147483647, stats)
+        self.assertEqual((state, answer), ("reject", None))
+        self.assertEqual(stats["price_checks"], 2)
+
+    def test_price_witness(self):
+        E = [(0, 1, 1), (0, 1, 12), (2, 3, 4), (2, 3, 15), (4, 5, 2)]
+        F = tuple(d._edge(u, v, w, (j,)) for j, (u, v, w) in enumerate(E))
+        state, item = d.cheaper_options(frozenset(range(6)), F, 18, 101, Counter())
+        self.assertEqual(state, "accept")
+        self.assertTrue(valid(dict(n=6, edges=E, r=18), item))
 
     def test_stopping_rule(self):
         # Exercise the fallback even if the polynomial tests would settle

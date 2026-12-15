@@ -40,6 +40,7 @@ The [JSON format](../oracle.py) uses `n`, `r` and an array `edges` of triples `[
 | `shifted` | 4,044 | 231 | No | Each vertex contributes a fixed offset even though edge costs change. |
 | `crossing` | 4,004 | 227 | No | A missing residue is invisible in the list of price differences. |
 | `translated` | 4,446 | 255 | No | The same obstruction requires checking two projected totals. |
+| `optional` | 22,812 | 227 | No | Every tested residue occurs, but an extra price can only raise the total. |
 | `blocks` | 264 | 43 | No | Exactly one crossing between blocks would be needed. |
 | `odd` | 50 | 5 | No | Each odd block contributes an even count. |
 | `ring` | 46 | 7 | No | The total displacement cannot be zero modulo 23. |
@@ -72,6 +73,19 @@ In `translated` two endpoints receive offsets of $-2$ and each of the other sixt
 
 **Ring.** Use a bipartite board with indices in $\mathbb Z/23$. The diagonal is blue. Every red move has forward displacement in $\{10,11,12,13\}$. Seven red moves have total displacement between 70 and 91, strictly between consecutive multiples of 23. A permutation has zero total displacement modulo 23. The generator renumbers vertices and reorders edges.
 
+### 2.1 A gap invisible to every residue tested on the whole graph
+
+Start from `crossing` and offer each edge a second copy costing 103 more. The expanded instance `optional` has 22,812 vertices. The target remains 227. There are $229376\cdot 2^9=117440512$ matchings. The unit test checks that **for every modulus from 2 to 158**, the largest compressed price, some actual matching has the target residue. The choice of matching can depend on the modulus. At modulus 47, for instance, a base matching of price 171 with one surcharge gives 274, exactly 47 above the target.
+
+Here is a direct proof of the gap. The base prices are nonnegative. Using zero, one or two surcharges leaves a required base sum of 227, 124 or 21 respectively. Three would already exceed the target. The first case is excluded above. For the other two, let $B$ count the selected moves with $s\ge2$. Recall that $\sum s=x(M)+10$. A copy with the 47 term toggles whether that move pays seven, so $|B-j|\le h$.
+
+* A base sum of 21 forces $h=0$, $x(M)=4$ and $j=1$. Then $B=1$, so $\sum s\le3+8=11$, contradicting 14.
+* A base sum of 124 requires $x(M)+7j+47h=114$. If $h=1$, then $x(M)=4$ and $j=9$, so at least eight moves have $s\ge2$, contradicting $\sum s=14$. Otherwise $h=2$, $x(M)=6$ and $j=2$. Then $B\le4$ and $\sum s=16$.
+
+For that last case number cells 0 through 8 in row order, before the vertex permutation in the generator. The two offset lists are $(0,1,0,0,1,1,1,1,1)$ and $(0,0,0,1,1,0,1,0,1)$. The only moves of score $s=3$ are $1\to4$, $5\to8$, $6\to3$ and $7\to4$. At most three can be taken. With $B\le4$, the sum reaches 16 only with three threes, one two and five ones. Thus $5\to8$ and $6\to3$ are forced. Cell 0 must go to 6, consuming the unique two, and cell 2 must go to 5. Now cell 4 has no option. Its row destinations 3 and 5 are taken and its column destinations 1 and 7 would cost another two.
+
+The [previous version](https://github.com/fermionoid/deterministic-exact-matching/blob/0f845f3b5074cff65c29db69419c3018af24d4fc/research/decision.py) returned `unknown` here. Section 4.1 explains how to retain the direction of a price change.
+
 ## 3. Matching-preserving operations
 
 Work with a residual graph $H=(V,E)$, nonnegative integer costs $w$, and the remaining target $t$. Each current edge carries a list of original edges to emit if it is chosen. Equal-cost parallel edges may be merged by keeping one witness. Whenever the algorithm requires an ordinary minimum-cost perfect matching, it uses the Hungarian algorithm on bipartite graphs and a maximum-cardinality weighted matching on other graphs, negating the optimization costs and checking coverage. In a single optimization, keep the best parallel copy for its scalar objective.
@@ -100,6 +114,24 @@ If the count is within the cap, enumerate these profiles. For each one keep exac
 **Residue layers.** Replacing all costs by their nonnegative residues modulo $d$ preserves every matching total modulo $d$. Compute the exact minimum and maximum of the new totals. A required layer is an integer in this interval congruent to the current target. The absence of such a layer is conclusive. We consider every modulus from 2 through the largest current edge price. Larger moduli leave the nonnegative prices unchanged. If any already certified matching total has the required residue, the modulus cannot disprove existence and can be skipped. For each remaining modulus we try the compatible layers until one survives or all have been excluded. When a modulus has a single layer we may continue reducing from it. We follow just one such chain. The largest edge price decreases strictly at each step.
 
 We call the probe on the relabeled instances with further modular calls and Pfaffian tests disabled. Failure of every possible layer for one modulus proves a negative answer. A matching in a projected layer alone cannot be used as an original witness. This matters when parallel prices coalesce. The number of projected calls, including the single chain, is polynomial.
+
+### 4.1 Moving to cheaper parallel copies
+
+An ordinary residue calculation also permits higher totals with the correct residue. In `optional` the unsurcharged graph attains 330, which is congruent to 227 modulo 103. Paying a nonnegative surcharge cannot take 330 down to 227.
+
+Keep a set $T$ of possible totals, initially $\{t\}$. At a stage choose a positive price difference $d>1$ between parallel edges. Group edges by unordered endpoint pair and price modulo $d$, retaining the cheapest edge in each group. This produces one new graph shared by all current totals. It has strictly fewer edges. We prefer the choice minimizing the largest retained price, then the number of remaining edges, then the larger difference. None of these preferences is needed for soundness.
+
+Let $l,h$ be the minimum and maximum matching prices in the new graph. Replace $T$ by
+
+$$\bigcup_{y\in T}\{s\in[l,\min(h,y)]\cap\mathbb Z:s\equiv y\pmod d\}.$$
+
+Any old matching maps to a matching on the same endpoints. Its price decreases by a nonnegative multiple of $d$, proving this necessary condition. In particular, the upper endpoint $y$ in the test is essential to the improvement over plain congruence.
+
+For every new total run the probe with the cheaper-copy sequence disabled. Delete totals it proves impossible. If none remain, reject. When the probe constructs a matching, each selected representative remembers all the original choices it replaced across the stages. Run a sumset calculation over these groups, picking one price per matched pair. A hit at the original target lifts to a genuine matching because the endpoints do not change. Failure to lift a particular matching leaves its total in the table.
+
+Continue on the common reduced graph. The number of stages is at most the initial edge count, with at most $t+1$ candidate totals in any stage. The table merges equal totals, so the proof does not multiply the number of candidates over the stages. An inner probe may still test residues, but those projected calls disable both further modular calls and cheaper-copy stages.
+
+For `optional` the first collapse uses $d=103$ and leaves just 124 and 227 after the extreme bounds. The probe eliminates both. The same mechanism allows the extra option to be present on only a subset of edges.
 
 ## 5. The alternating walk test
 
@@ -184,4 +216,4 @@ The default verifier is a short sample. The full run includes separate tests of 
 | Independent choices, removed diagonal entries and block examples | 645 | 645 | 1 | 644 |
 | **Total** | **39,669** | **153,431** | **128,819** | **24,612** |
 
-The probe alone resolved these queries in our run. All returned matchings were checked on the actual inputs. Additional checks compared 3,065 Pfaffian coefficients to signed enumeration and 6,616 bounds to explicit pairs of points. The walk filter retained all 275,306 tested edge occurrences in solutions and rejected 5,792 examples by modular displacement. The 66 tests with family names starting with `digits_` also ruled out their targets without branching. They include the two regression cases for modulus 47. The comparisons were written within this project. They cover only the stated finite inputs.
+The probe alone resolved these queries in our run. All returned matchings were checked on the actual inputs. Additional checks compared 3,065 Pfaffian coefficients to signed enumeration and 6,616 bounds to explicit pairs of points. The walk filter retained all 275,306 tested edge occurrences in solutions and rejected 5,792 examples by modular displacement. The 74 tests with family names starting with `digits_` also ruled out their targets without branching. They include the two regression cases for modulus 47 and eight with optional surcharges. As a standalone test, Section 4.1 was also run on 3,135 targets in 200 weighted multigraphs. It produced 2,116 verified witnesses, 679 correct exclusions and 340 undecided results. Those 340 refer to that one test in isolation. The comparisons were written within this project and cover only the stated inputs.
