@@ -1,0 +1,580 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=25mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{526873}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Bipartite Exact Matching with few distinct totals}]{hyperref}
+\setlength{\emergencystretch}{1em}\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 15 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Bipartite Exact Matching with few distinct totals}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{accent}\fontsize{15}{17}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\pic}[3]{\par\nobreak\IfFileExists{tmp/pdfs/#1.pdf}{\centerline{\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}}}{}\nobreak
+{\small\color{muted}#3\par}}
+\newcommand{\gr}{\Gamma}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wn}{\operatorname{ord}}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\RR}{\mathbf R}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13.2}{13.2}{8.6}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{13.2}{18.8}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\newcommand{\A}{\mathcal A}
+\newcommand{\hd}{\operatorname{head}}
+\newcommand{\tl}{\operatorname{tail}}
+\newcommand{\Q}{\mathbf Q}
+{\fontsize{24}{28}\selectfont\bfseries Bipartite Exact Matching\\
+with few distinct totals\par}
+\vspace{5pt}
+Let a bipartite multigraph have integer edge weights in binary. Let
+$\A$ be the set of distinct total weights of its perfect matchings.
+When $\A$ is nonempty, write
+\[
+           D=\max\A-\min\A,\qquad s=|\A|.
+\]
+Let $N$ denote input length, including the vertices. Absence of a perfect
+matching can be detected first.
+
+\claim{Theorem}
+There are deterministic algorithms listing $\A$ and returning one matching
+for each value, with running times
+\[
+             f(D)\operatorname{poly}(N)\quad\text{and}\quad
+             g(s)\operatorname{poly}(N)
+\]
+for computable $f,g$. Neither the list nor $s$ is required in advance.
+The polynomial exponents are independent of the parameters. The parameter
+dependence in the proof can be very large.
+
+\sect{Where the work is}
+Two optimal dual solutions reduce the first problem to at most $D$
+choices of edges between levels. Enumerating those choices directly
+would cost $N^{O(D)}$. Instead, for each position we keep a bounded
+number of edges. The proof uses a determinant expansion in which the
+selected connections form paths. Small cuts and linear dependencies
+produce the candidate lists. Recombining entries from different paths
+allows the algorithm to handle cancellations.
+
+The second algorithm recovers a bounded-width encoding from integer
+samples and the degree-three generation theorem for the Birkhoff model.
+It can handle very large gaps between totals.
+
+The motivating problem is
+\href{https://chaoxu.prof/pages/open-problems.html}{Chao Xu's Problem 1}.
+With weights zero and one, $D$ may be much larger than both the target
+and its distance from the minimum. The unrestricted problem remains open.
+This AI-assisted draft awaits independent review. No priority is claimed.
+
+\newpage
+\sect{1 \quad Dual heights and crossing edges}
+Let both sides have size $n$. Take integral optimal assignment duals
+$(a_i,b_j)$ and $(a'_i,b'_j)$ for minimizing $w$ and $-w$. For each
+edge $e=ij$ let
+\[
+      c_e=w_e-a_i-b_j\ge0,\qquad c'_e=-w_e-a'_i-b'_j\ge0.
+\]
+Give row $i$ height $h_i=-a_i-a'_i$ and column $j$ height $g_j=b_j+b'_j$.
+Their difference is $c_e+c'_e\ge0$. Thus each perfect matching $M$ satisfies
+\[
+ \sum_{e=ij\in M}(h_i-g_j)=D,\qquad
+ \sum_{e\in M}c_e=w(M)-\min\A.                                  \tag{1}
+\]
+Call an edge with a strict decrease a crossing edge. There are at most
+$D$ such edges in any matching. Edges within a level have both slacks zero.
+
+At each height $x$ occurring among the vertices the number of selected
+edges with $g_j<x\le h_i$ is
+\[
+          b(x)=|\{i:h_i\ge x\}|-|\{j:g_j\ge x\}|.
+\]
+The sum of these demands is at most $D$ since every integer drop is at
+least the number of distinct thresholds it crosses. Discard edges with
+drop above $D$ or crossing a zero demand. The upper height of every
+remaining crossing edge is an active threshold, and its lower height
+immediately precedes an active threshold in the sorted heights.
+There are at most $D^2(D+1)$ types $(h_i,g_j,c_e)$. No scan through
+the numerical range is needed.
+
+\claim{Slots}
+Enumerate multisets of types meeting all demands. For a fixed multiset,
+give each occurrence a separate slot, even for equal types. Let $q\le D$
+be their number. The domain of a slot initially contains every edge of
+its type. Different slots choose independently. Repetitions will be
+excluded by the matching condition. The multiset determines the final
+weight by (1).
+
+It suffices to find a completion for a prescribed multiset, or prove
+none exists, in $F(q)\operatorname{poly}(N)$ time. If $q=0$, ordinary
+matching suffices. Below assume $q>0$.
+
+\newpage
+\sect{2 \quad Completing a specified tuple}
+Within each level choose a maximum matching of the same-level edges.
+Contract the matched pairs. Keep unmatched vertices. Orient every other
+same-level edge from its row to its column, dropping loops. Let $B$ be
+the disjoint union of these digraphs.
+
+Unmatched rows are fixed inputs and unmatched columns fixed outputs.
+A chosen crossing edge adds an output at its tail in the higher level
+and an input at its head in the lower level. Use the contracted vertices
+as endpoints. Denote the lists in a level by $U,V$ in this order.
+
+Reject if a level has lists of different lengths or if either total number
+of fixed terminals exceeds $q$. Indeed a completion would use $n-q$
+same-level edges, so the maximum same-level matching has at least this size.
+
+\claim{Linkages}
+Completion is equivalent to linking the inputs to the outputs in every
+level by vertex-disjoint directed paths with free pairing. A repeated
+vertex on the same list is forbidden. If it occurs on both lists it
+uses a length-zero path. In particular this accounts for a crossing
+edge using a previously unmatched endpoint. The equivalence follows
+by taking the symmetric difference with the same-level matching and
+discarding alternating cycles. Conversely flip along the paths and
+retain the remaining matched pairs.
+
+Give each arc of $B$ an independent commuting variable. For adjacency
+matrix $A$ put $K=(I-A)^{-1}$ over the field of rational functions.
+The expansion at zero counts walks. For vertex sets $X,Y$,
+\[
+ \operatorname{rank}K[X,Y]=\text{maximum size of a linkage from $X$ to $Y$}.
+\]
+Set the variables on disjoint simple paths to one and all others to
+zero for the lower bound. The chosen minor specializes to a permutation
+matrix and the inverse remains defined. For the upper bound split every
+walk at its first visit to a minimum vertex cut, allowing deletion of
+endpoints. This factors the matrix through the cut. Apply Menger's theorem.
+
+The tuple is therefore feasible exactly when the product over levels
+of $\det K[U,V]$ is nonzero. Empty determinants are one. List positions
+are distinguished even if the corresponding rows or columns coincide.
+
+\newpage
+\sect{3 \quad A decomposition at selected vertices}
+Start with the set $Z$ of all fixed terminals. We may enlarge it.
+Write $z=|Z|$. Denote by $R$ the walk matrix after deleting $Z$, padded
+by zero rows and columns on $Z$. Block inversion gives
+\[
+       K=Q+R,\qquad Q=K[:,Z]\,K[Z,Z]^{-1}K[Z,:].                  \tag{2}
+\]
+The inverse in the middle exists since its argument specializes to an
+identity at zero. The rank of $Q$ is at most $z$. For a crossing edge
+$e$ define its two vectors
+\[
+             x_e=K[Z,\tl(e)],\qquad y_e=K[\hd(e),Z].
+\]
+The second is a row vector. Testing membership in the linear span of
+other endpoint vectors of the same kind takes two ordinary maximum flow
+computations, by comparing ranks on page 3.
+
+\claim{Expansion}
+In each determinant of $Q+R$ select a partial matching of rows to columns
+whose entries come from $R$, leaving the complementary minor of $Q$.
+Since fixed terminals are in $Z$, a nonzero $R$ entry connects the head
+of one slot $i$ to the tail of another $j$. Write $i\to j$ for this link.
+Let $L$ denote the collection of these links over all levels.
+
+Each slot has at most one incoming and one outgoing link. Travel along
+a slot strictly decreases the height. Hence the links form disjoint
+directed paths on the slots, including singletons. Call the ordered slots
+of a path a string. Write $Q_L$ for the product of the complementary
+$Q$ minors. The corresponding summand has the form
+\[
+           \pm Q_L\prod_{i\to j\in L}R[\hd(e_i),\tl(e_j)].        \tag{3}
+\]
+
+\claim{Only two vectors}
+With all other strings fixed, $Q_L$ depends on a string through a
+constant times a linear function of its first $x$ and a linear function
+of its last $y$. All interior rows and columns of the string have been
+deleted. The two remaining ends occur in distinct levels. Each enters
+one determinant in a single row or column, linearly by (2). This includes
+singleton strings, whose two ends belong to the same edge.
+
+\newpage
+\sect{4 \quad Disjoint interiors of a string}
+Consider any sequence of slots $P=(i_1,\ldots,i_\ell)$ whose successive
+levels agree in the direction of travel. A realization chooses one edge
+at each position and connects consecutive choices by paths in $B-Z$.
+
+For $\ell\ge2$ its interior runs from the head of the first edge to the
+tail of the last, including those vertices. The first tail and last
+head are free. A singleton just chooses one edge.
+
+\pic{span-levels}{1}{An example with three slots. The green arrows are
+paths inside the levels. The orange arrows are crossing choices. The
+outermost levels are excluded when packing interiors.}
+
+The maximum number of disjoint interiors is given by ordinary vertex
+flow. Use the intermediate levels of $B-Z$, adding every eligible
+crossing edge for the intermediate slots. Use the available first
+heads as sources and last tails as sinks. The intermediate levels are
+distinct and every route must traverse the prescribed slots in order.
+
+If at least $m$ disjoint interiors exist, number a list of $m$ such
+realizations. For each link in the string define
+\[
+ R_j[a,b]= R[\hd(e_{i_j}^{\,a}),\tl(e_{i_{j+1}}^{\,b})],
+                     \qquad 1\le a,b\le m .
+\]
+Then every principal submatrix $R_j[I,I]$ has full rank. Its corresponding
+disjoint linkage is supplied by the realizations with indices in $I$.
+This is stronger than requiring nonzero diagonal entries.
+
+If there are fewer than $m$, a cut of fewer than $m$ internal vertices
+hits every realization. Adding it to $Z$ destroys this string in these
+domains. Subsequent changes only enlarge $Z$ or restrict domains.
+
+\newpage
+\sect{5 \quad Testing unknown linear functions}
+Choose positive parameters $m,H$ depending only on $q,z$, as on page 8.
+For a singleton use $m=H=1$. The following property is required at the
+end of the search.
+
+\claim{List property}
+Impose between one and $H$ linear tests at each end of a string, on
+its first $x$ and its last $y$. Each test asks for a nonzero value.
+If one realization satisfies every test, then some stored list of $m$
+realizations with disjoint interiors satisfies every test on every member.
+
+We need no access to the test coefficients. Process all possible strings.
+Skip those with no realizations. For a nonsingleton, a cut of size
+below $m$ on the unrestricted domains can be added to $Z$ immediately,
+restarting all strings. Otherwise run the following search.
+
+\sect{6 \quad A local search using spans}
+For each of $H$ possible tests on each side, maintain a subspace spanned
+by some endpoint vectors, initially the zero space. The intention is to
+know a subspace of the kernel of that test. Exclude candidate endpoints
+in any of the subspaces on their side, using the rank procedure of page 4.
+
+If either side has no remaining candidates, close this local node.
+For a singleton also close it if no edge passes the restrictions on
+both sides. Otherwise attempt to pack $m$ disjoint interiors with the
+remaining ends, or choose one eligible edge for a singleton.
+
+On success store the list. For each member, each end and each subspace
+on its side, branch by adding that vector to that subspace. Each such
+step increases the dimension by one or more. Depth is at most $2Hz$.
+If packing fails, perform the global split of page 7 and interrupt the
+local search.
+
+\claim{Why a completed search works}
+Fix actual tests with a witness, repeating tests as needed to reach $H$
+on each side. Follow the search from the root. Either the stored list
+passes all tests or a failing vector can be added to the subspace for
+a test that it fails. That subspace stays in the kernel, so the original
+witness is never excluded. Bounded depth proves the list property.
+
+\newpage
+\sect{7 \quad Covering the domains on a failed search}
+
+Suppose the local search has a nonempty remaining domain at each end
+of a nonsingleton but its flow is below $m$. Let $C$ be an internal
+vertex cut of size below $m$ in this filtered network. Since the imposed
+kernel guesses are provisional, we must cover all original edge tuples,
+including the excluded ones.
+
+\claim{Inside one space}
+For each side and each of its subspaces, form a child restricting that
+endpoint's slot domain to the edges whose vector lies in the subspace.
+Skip empty children. Some candidate on that side remained outside,
+so this restriction strictly decreases the rank of that slot's vectors
+on that side.
+
+\claim{Outside all spaces}
+In one more child, restrict both end domains to the remaining choices.
+Add $C$ to $Z$. Even for an empty cut, this makes the string unrealizable
+in the new domains.
+
+Every tuple belongs to at least one child. Restart the search for all
+strings separately in each child, discarding previous lists if desired.
+Membership in $Z$ changes the auxiliary decomposition only. The original
+within-level graphs are always used for the final completion test.
+
+\sect{8 \quad Termination}
+There are at most $T(q)$ possible ordered strings for a computable
+function $T$. Each outside child and each direct cut destroys a previously
+realizable string permanently. Hence $z$ starts at most $2q$ and grows
+at most $T(q)$ times by $z\mapsto z+m(q,z)$ or less.
+
+Between destructions $Z$ remains fixed. The sum of all slot ranks at
+both ends is at most $2qz$ and drops at every inside child. Global
+branching is bounded by $2H+1$. Local branching is bounded by $2mH$.
+All bounds depend only on $q$. Each operation involves polynomially
+many ordinary flow calls and elementary set operations.
+
+\claim{Final search}
+At a leaf collect for each slot all edges at that position on any
+stored list. Enumerate the full Cartesian product of the resulting
+bounded sets and check each tuple by ordinary matching. We must prove
+that some feasible tuple is kept whenever one exists. The full product
+allows mixing positions from different realizations.
+
+\newpage
+\sect{9 \quad Choosing a maximal summand}
+At the current value of $z$ take
+\[
+     B_0=z+2q,\quad a_0=1,\quad a_{j+1}=1+B_0a_j^q.
+\]
+At most $p=\lfloor q/2\rfloor$ strings in a disjoint family can be
+nonsingletons. For nonsingletons set $m=a_p$ and $H=m^q$, allowing
+$H=1$ if $p=1$. If $m>2n$ every nonsingleton is absent or admits
+a direct cut, so large integers beyond this comparison need not be built.
+
+Suppose some tuple in the domains has a completion. In (3) there is a
+nonzero summand. Among all nonzero summands over \emph{all tuples} in
+the current domains, take one maximizing $|L|$. Its own full determinant
+product might vanish. This maximal choice is for the proof only.
+
+Process singletons first, then index the nonsingleton strings arbitrarily
+as $P_1,\ldots,P_b$ with lengths $\ell_i$. Set $m_i=a_{b-i+1}$. Thus
+\[
+                m_i>B_0\prod_{j>i}m_j^{\ell_j}.                  \tag{4}
+\]
+For each singleton we can select one stored edge, and for each $P_i$ we
+can take $m_i$ members of one stored list, so that $Q_L$ stays nonzero
+for every combination of one whole realization per string.
+
+Indeed, keep the maximal summand's choices on strings still to come.
+For the current string, each combination of earlier choices gives two
+linear tests by page 4. By induction these are all nonzero on the original
+choice. The number per side is at most $m^q$ and is one while processing
+singletons or the sole nonsingleton. Apply the list property of page 6.
+This proves the assertion by induction.
+
+For $I\subseteq L$ write $F_I$ for the product of the complementary
+minors of the \emph{full} $K$, after deleting the rows and columns of $I$.
+On every combination just obtained,
+\[
+                             F_L=Q_L\ne0.                        \tag{5}
+\]
+All its chosen $R$ links are nonzero. An additional nonzero term in the
+expansion of $F_L$ using any further $R$ links would therefore contradict
+global maximality when multiplied by those original links.
+
+\newpage
+\sect{10 \quad Restoring one string}
+Let $I$ contain the links of earlier strings and let $L_i$ be the links
+of $P_i$. Fix every choice outside $P_i$. Suppose $F_I$ vanishes on all
+independent choices at its slots from the $m_i$ selected realizations.
+
+\claim{Restoration lemma}
+At most $B_0$ indices $a$ of whole realizations can have
+$F_{I\cup L_i}\ne0$. Call the set of such indices $J$.
+
+Suppose $J$ is nonempty. In each intermediate level, the complementary
+matrix $C=K[U_0,V_0]$ obtained by also removing this string's row and
+column is fixed and has nonzero determinant $d_j$. In the first and last
+levels the determinants are nonzero for the respective ends of every
+member of $J$. Unaffected levels also have nonzero determinants.
+
+Restore the one missing row and column in an intermediate level, taking
+the head $v_a$ at slot $j$ from realization $a$ and the tail $u_b$
+at the next slot from realization $b$. With the restored row and column
+last, the matrix of determinants on indices $a,b\in J$ has entries
+\[
+ T_j[a,b]=d_j\big(K[v_a,u_b]-K[v_a,V_0]C^{-1}K[U_0,u_b]\big).
+\]
+The second term is zero for an empty $C$. Fixed reordering signs are
+immaterial. By (2),
+\[
+ \operatorname{rank}(T_j-d_jR_j[J,J])
+           \le |Z\cap\{\text{vertices of this level}\}|
+                        +\operatorname{order}(C)=:B_j.
+\]
+The intermediate levels are distinct and the total number of input
+positions over all levels is at most $2q$. Thus $\sum_jB_j\le B_0$.
+
+Start with all indices in $J$ and propagate the reachable indices by
+nonzero entries of each $T_j$ in order. If $J'$ is the current set, the
+principal submatrix on $J'$ has rank at least $|J'|-B_j$ by page 5.
+At least that many columns are nonzero, so at most $B_j$ indices are
+lost in this step. If $|J|>B_0$, some route survives to the end.
+It gives slot choices making every factor of $F_I$ nonzero, a
+contradiction. \finish
+
+\newpage
+\sect{11 \quad Restoring all strings}
+Suppose no tuple in the Cartesian product of the retained sets is
+feasible. Fix the singleton choices of page 8. Then $F_\varnothing$
+vanishes for every independent selection from the lists of the
+nonsingletons, allowing different indices in different slots.
+
+Process $P_1,\ldots,P_b$ in order. Suppose we have fixed one whole
+realization of every earlier string and added their links to $I$,
+with $F_I$ vanishing identically for the remaining independent choices.
+For any fixed later selection, page 9 bounds by $B_0$ the indices of
+$P_i$ for which $F_{I\cup L_i}$ might be nonzero. Over all later
+selections the number of exceptional indices is at most
+\[
+                    B_0\prod_{j>i}m_j^{\ell_j}<m_i .
+\]
+Fix one index outside this union. We have the induction hypothesis
+with $I\cup L_i$ in place of $I$.
+
+At the end we have one whole realization per string with $F_L=0$,
+contradicting (5). If there are no nonsingletons, (5) already supplies
+a solution. This proves the first algorithm. \finish
+
+\sect{12 \quad Why recombination matters}
+Consider a directed chain numbered from left to right. It has a fixed
+input at the first vertex and a fixed output at the last. Add an input
+at an internal vertex $i$ and an output at an internal vertex $j$.
+
+\pic{span-recombine}{.93}{At $i=j$, the extra pair must occupy its vertex
+and blocks the fixed path. At $i>j$, link the fixed input to $j$ and
+$i$ to the fixed output.}
+
+Every same-index realization fails in this context, while every pair
+with $i>j$ succeeds. Even a long list of disjoint individual interiors
+would be insufficient if the algorithm had to keep the choices paired.
+
+\newpage
+\sect{13 \quad Sampling integer relations}
+We turn to $s=|\A|$ as the parameter. Fix a reference matching $M_0$,
+contract its pairs, and orient edges from rows to columns. Subtract the
+reference weight of each row from the edges of that row. A simple
+directed cycle $C$ gives a matching $M_C$ whose increment is the sum
+of the new arc weights on $C$. Loops include parallel choices. Ignore
+arcs between strong components, which cannot be used in a permutation.
+
+In each component choose a root, a path $P_v$ from the root to every
+$v$, and a return path $R_v$. For each arc $e=uv$, decompose both walks
+\[
+                  P_u e R_v,\qquad P_v R_v
+\]
+into simple directed cycles. These are polynomially many samples.
+List their distinct nonzero increments as a column
+$b=(b_1,\ldots,b_t)$, with $t\le s-1$.
+
+For each arc $e$ let $B_e$ be the integral row counting the occurrences
+of each increment in the first decomposition minus the second. Use
+zero rows between components. Every matching $M$ satisfies
+\[
+                w(M)-w(M_0)=\sum_{e\in M}B_e b.                 \tag{6}
+\]
+
+\claim{Vector identity}
+More is true before grouping by increments. Let $v(M)$ be the incidence
+vector of $M$ minus that of $M_0$. Use $v(M_C)$ in place of each
+sample increment, retaining even the zero-increment cycles for now.
+In nonreference coordinates the difference of the two cycle lists is
+the arc vector $P_u+e-P_v$, ignoring reference loops. Summing over the
+permutation cancels every path term and leaves the nonreference entries
+of $v(M)$. These determine its reference entries by the zero row sums.
+Thus this is a genuine integer relation.
+
+A useful encoding will preserve this relation after changing numerical
+increments. Our search only enumerates functions on the sampled $t$
+values. We next prove that some sufficiently small functions on the
+unknown full set will suffice to make this work.
+
+\newpage
+\sect{14 \quad Compressing the weights}
+Let $S=\A-w(M_0)$. Consider rational-valued maps $\phi$ on this finite
+set with $\phi(0)=0$, preserving all
+three-term sum equalities on $S$. These are linear equations with
+row $\ell_1$ norm at most six. The solution space contains the identity
+map and has a rational basis of integer vectors bounded in absolute
+value by $6^s$. Select a nonsingular pivot minor, set one free coordinate
+to its determinant and the other free coordinates to zero, and apply
+Cramer's rule and Hadamard's bound.
+
+\href{https://www.keisu.t.u-tokyo.ac.jp/data/2013/METR13-05.pdf#page=5}
+{Yamaguchi, Ogawa and Takemura, Theorem 2.1} gives generation of the
+Birkhoff model by moves of degree at most three. Equivalently, any two
+decompositions of the same bipartite edge multiset into perfect matchings
+are connected by replacing at most three matchings at a time. No move
+can introduce an edge missing from the multiset. Parallel copies can
+be distributed in each move and their identities adjusted at the end
+by pairwise exchanges. Orders below three follow directly.
+
+Consequently $\phi$ preserves the integer relation on page 11.
+Expand the reference subtractions and move negative terms across the
+equality. Each move preserves the total of increments, and shorter
+equalities can be padded with zeros. Zero increments may now be omitted.
+Coordinatewise application to $b$ therefore gives
+\[
+          \phi\big(w(M)-w(M_0)\big)=\sum_{e\in M}B_e\phi(b).       \tag{7}
+\]
+
+Starting at $H=1$, enumerate the integer vectors $v\in[-H,H]^t$.
+Retain linearly independent vectors for which weights $B_e v$ have
+span at most $2H$, tested by ordinary optimization. Increase $H$,
+retesting earlier rejected vectors. Stop when the retained vectors
+span $b$ over the rationals. If $t=0$ the original weight is constant.
+Otherwise (7) guarantees stopping by $H=6^s$.
+
+The tests do not require identifying the true maps $\phi$. Combine
+the retained objectives in radix $2H+1$. Equality of encodings forces
+equality of each coordinate by reducing differences modulo the radix.
+By (6) this determines the original weight. The new span is at most
+$(2H+1)^t-1$. Use the first algorithm and reweigh its witnesses. \finish
+
+\newpage
+\sect{15 \quad Implementation and checks}
+The
+\href{https://github.com/fermionoid/deterministic-exact-matching/tree/main/research}
+{research directory} contains the companion Python code.
+The assignment duals, vertex flow and matching routines use only the
+standard library. The scalar compression also uses the rational row
+reduction in the integer search module.
+
+For a short comparison, from that directory run
+\par{\small\ttfamily
+python3 -B -m unittest test\_span\par
+python3 -B verify\_span.py\par}
+The second command accepts a family name after
+\texttt{--family} and half-open index ranges using
+\texttt{--start} and \texttt{--stop}.
+
+\sect{16 \quad What the experiments cover}
+\begin{itemize}
+\item \textbf{masks.} Every one of $4^9$ three-row boards with each
+position empty, blue, red or both. Parallel red and blue edges are
+distinct choices.
+\item \textbf{binary.} All $2^{16}$ complete four-row boards colored
+red or blue. A separate subset recurrence compares the full set of
+attainable totals, including gaps.
+\item \textbf{signed and huge.} Another 3,000 signed instances and
+600 instances with large integers. The latter also test the compression
+algorithm. We checked 950,401 witnesses on these four families of
+331,280 inputs against the original edges.
+\item \textbf{flow and structures.} Flow compared with vertex deletions
+on 2,000 small digraphs. Another 35 target queries exercise long lists,
+cuts and endpoint restrictions. A directed chain checks recombination
+for 100 choices of the two internal indices.
+\item \textbf{conditioned.} Three specified slots, one direct choice,
+and many parallel ways through an intermediate level. After fixing
+the direct choice an independent reachability test decides feasibility.
+Of 512 cases, 199 were feasible and 313 infeasible. All agreed.
+\end{itemize}
+
+The implementation keeps all singleton candidates when there are at
+most $2|Z|$ of them and allocates hypothetical tests lazily. The small
+exhaustive families alone do not force every branch of the proof.
+These are internal checks. They do not certify the asymptotics or settle
+the unrestricted question.
+\end{document}
