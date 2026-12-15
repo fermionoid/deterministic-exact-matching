@@ -25,6 +25,8 @@ python3 research/decision_cases.py rare > rare.json
 python3 research/decision.py --probe rare.json
 ```
 
+**A checkable negative answer.** On a 296-vertex graph, 105 and 107 red edges are possible but 106 is not. The [proof](research/learned-cuts.md) uses the target to remove blue edges before checking parity. The [verifier](research/learned_cuts.py) checks the [saved certificate](research/proof_shutters.json) with the Python standard library alone. The number of states can still grow exponentially on other graphs.
+
 ### Other research
 
 | Direction | Result and limit |
@@ -78,6 +80,8 @@ $$|M\cap R|=r\,?$$
 python3 research/decision_cases.py rare > rare.json
 python3 research/decision.py --probe rare.json
 ```
+
+**可以复核的无解证书。** 在一张 296 个顶点的图上，红边数可以是 105 或 107，却不能是 106。[证明](research/learned-cuts.md)先根据目标数排除不可能使用的蓝边，再检查奇偶性。[验证器](research/learned_cuts.py)只用 Python 标准库就能核对[保存的证书](research/proof_shutters.json)。换一张图，所需的状态数仍可能随规模指数增长。
 
 ### 其他进展
 

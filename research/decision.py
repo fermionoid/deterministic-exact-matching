@@ -1570,6 +1570,27 @@ def _gaps(V, E, t, p, stats, probes=True, deep=True, residues=True, options=True
             stats["walk_discarded"] += len(E) - len(filtered)
             E = filtered
             continue
+        if probes and residues and options:
+            # Recheck only certificates in this residual graph. The
+            # standalone solver can instead certify the raw input.
+            import learned_cuts
+
+            order = {u: j for j, u in enumerate(sorted(V))}
+            query = dict(n=len(V), r=t, edges=[(order[e.u], order[e.v], e.value) for e in E])
+            result = learned_cuts.solve(
+                query,
+                bounded=True,
+                rounds=min(32, len(V) + 1),
+                width=min(4096, (len(V) + 1) ** 2),
+            )
+            stats["cut_trials"] += result["stats"]["trials"]
+            if result["verdict"] != "unknown":
+                if not learned_cuts.verify(query, result):
+                    raise ArithmeticError("invalid cut certificate")
+                stats["cut_" + result["verdict"]] += 1
+                if result["verdict"] == "no":
+                    return "reject", None
+                return "accept", fixed + emit(E, result["witness"])
         if probes:
             cert = _pf_probe(V, E, t, r, p, stats)
             if cert is not None:

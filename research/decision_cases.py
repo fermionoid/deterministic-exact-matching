@@ -386,6 +386,73 @@ def budget():
     return n, E, 230
 
 
+def corridor(k):
+    """Two blue cliques, one blue bridge and two costly diagonal choices."""
+    from itertools import combinations
+
+    if k < 1:
+        raise ValueError("positive k required")
+    m = 4 * k
+    E = [(u, v, 0) for b in (0, m) for u, v in combinations(range(b, b + m), 2)]
+    E.append((0, m + 1, 0))
+    E.extend((i, i + m, m + 1 if i < 2 else 1) for i in range(m))
+    return binary((2 * m, E, m + 1 + 2 * k))
+
+
+def bottleneck(k, s=None):
+    """Two even cliques, s universal vertices, s further vertices and one long path."""
+    from itertools import combinations
+
+    m = 4 * k
+    if s is None:
+        s = m
+    if k < 1 or s < 1:
+        raise ValueError("k and s must be positive")
+    Z = range(2 * m, 2 * m + s)
+    D = range(2 * m + s, 2 * m + 2 * s)
+    E = [
+        (u, v, 0) for block in (range(m), range(m, 2 * m), Z) for u, v in combinations(block, 2)
+    ]
+    E.extend((z, v, 0) for z in Z for v in range(2 * m + 2 * s) if v not in Z)
+    E.extend((u, v, 0) for u in D for v in (0, m))
+    E.extend((i, i + m, 1 if i else m + 1) for i in range(m))
+    return binary((2 * m + 2 * s, E, m + 1 + 2 * k))
+
+
+def two_pools():
+    """An assignment with two limited sets of reserve columns."""
+    costs = [5] * 5 + [25] * 5 + [2] * 6 + [7] * 6
+    n = 31
+    edges = [(u, n + v, 0) for u in range(9) for v in range(n)]
+    for i in range(9, n):
+        reserve = range(4) if i < 19 else range(4, 9)
+        edges.extend((i, n + j, 0) for j in reserve)
+    diag = [(i, n + i, w) for i, w in enumerate(costs, start=9)]
+    rng = Random(1)
+    rng.shuffle(edges)
+    edges.sort(key=lambda e: e[1] >= n + 9)
+    rng.shuffle(diag)
+    return binary((2 * n, edges + diag, 132))
+
+
+def shutters(k):
+    """The expensive pair blocks all escape edges from the selectors."""
+    from itertools import combinations
+
+    if k < 0:
+        raise ValueError("nonnegative k required")
+    m = 4 * k + 2
+    n = m + 1
+    A, B = range(n), range(n, 2 * n)
+    E = [(a, b, 0) for G in (A, B) for a, b in combinations(G, 2)]
+    E.extend((a, n + a, 0) for a in range(1, n))
+    E.append((0, n, m + 1))
+    for i in range(1, n):
+        u = 2 * n + i - 1
+        E.extend(((u, 0, 0), (u, n, 0), (u, i, 2), (u, n + i, 1)))
+    return binary((2 * n + m, E, 2 * m + 1 + m // 2))
+
+
 def binary(weighted):
     n, E, t = weighted[:3]
     size, arcs, shift = lift(n, E)
@@ -394,6 +461,12 @@ def binary(weighted):
 
 def generate(name):
     """All these inputs have independently known answers."""
+    if name == "shutters":
+        return shutters(10)
+    if name == "two_pools":
+        return two_pools()
+    if name == "bottleneck":
+        return bottleneck(10)
     if name == "budget":
         return binary(budget())
     if name == "periods":
@@ -445,6 +518,9 @@ if __name__ == "__main__":
             "regular",
             "periods",
             "budget",
+            "two_pools",
+            "shutters",
+            "bottleneck",
             "gated",
             "separate",
             "rows",

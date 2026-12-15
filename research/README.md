@@ -14,6 +14,8 @@
 
 [What the solver proves](decision.md) · [Solver](decision.py) · [Examples](decision_cases.py) · [Tests](test_decision.py) · [Checks](verify_decision.py)
 
+[Negative certificates](learned-cuts.md) · [Verifier](learned_cuts.py) · [Shared resources](agreement.md) · [Limits of projected counts](joint-counts.md)
+
 The polynomial probe can stop with `unknown`. The full decision procedure may need exponential search. [Section 9](decision.md#9-reproduction) gives the verification ranges and distinguishes full graph decisions from checks of individual filters.
 
 ### Algorithms and special cases
@@ -213,6 +215,8 @@ tectonic --outdir output/pdf unbounded.tex
 ### 一般图上的原题
 
 [原理和边界](decision.md) · [判定程序](decision.py) · [算例](decision_cases.py) · [测试](test_decision.py) · [复核](verify_decision.py)
+
+[无解证书](learned-cuts.md) · [验证器](learned_cuts.py) · [共用资源](agreement.md) · [计数投影的局限](joint-counts.md)
 
 多项式时间的检查可能返回 `unknown`，完整判定过程最坏可能需要指数时间。[第 9 节](decision.md#9-reproduction)列出复算范围，并区分整张图的判定和单项判据的核对。
 

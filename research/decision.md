@@ -4,7 +4,7 @@
 >
 > We are working on [Chao Xu's Problem 1, Deterministic Exact Matching](https://chaoxu.prof/pages/open-problems.html). The uniform deterministic polynomial-time problem remains open. No priority claim is made.
 
-[Solver](decision.py) · [Endpoint agreement](agreement.md) · [Limits of simultaneous integer projections](joint-counts.md) · [Input generator](decision_cases.py) · [Unit tests](test_decision.py) · [Reproduction](verify_decision.py) · [Bipartite optimizer](span_flow.py)
+[Solver](decision.py) · [Updating the blue graph and checking negative certificates](learned-cuts.md) · [Endpoint agreement](agreement.md) · [Limits of simultaneous integer projections](joint-counts.md) · [Input generator](decision_cases.py) · [Unit tests](test_decision.py) · [Reproduction](verify_decision.py) · [Bipartite optimizer](span_flow.py)
 
 ## 1. What the program decides
 
@@ -15,7 +15,7 @@ Given a loopless undirected graph on $n$ vertices, with individually indexed edg
 | `--probe` | `yes`, `no`, `unknown` | Deterministic polynomial time. Every conclusive answer is sound. |
 | Default | `yes`, `no` | Complete deterministic decision. The last step may branch exponentially. |
 
-A positive answer includes the indices of an actual matching, checked on the raw input. A negative answer is obtained by elimination or by exhausting the branches. The statistics are a diagnostic record. The implementation does not export a standalone proof of infeasibility.
+A positive answer includes the indices of an actual matching, checked on the raw input. A negative answer is obtained by elimination or by exhausting the branches. The statistics are a diagnostic record. The combined solver does not export a standalone proof of infeasibility. A [separate exact algorithm](learned-cuts.md) returns a checkable list of vertex sets for a negative answer on the original graph. Its verification can take exponential time.
 
 **The missing step.** After the last reduction, can a residual graph always be decided or further reduced in polynomial time? A proof that the probe never needs `unknown` would suffice. We have no such proof. A graph returning `unknown` would disprove completeness of this particular probe while leaving the underlying question open.
 
@@ -47,6 +47,8 @@ The [JSON format](../oracle.py) uses `n`, `r` and an array `edges` of triples `[
 | `gated` | 174 | 43 | No | The connected grid would need 3 or 23. |
 | `periods` | 1,032 | 258 | No | Three bounded counts miss the midpoint. |
 | `budget` | 604 | 230 | No | Eight rows need the same seven columns. |
+| `two_pools` | 426 | 132 | No | The same selection must meet both capacity bounds. |
+| `shutters` | 296 | 106 | No | At this target, all bridges are unavailable. |
 | `blocks` | 264 | 43 | No | Exactly one crossing between blocks would be needed. |
 | `odd` | 50 | 5 | No | Each odd block contributes an even count. |
 | `ring` | 46 | 7 | No | The total displacement cannot be zero modulo 23. |
@@ -210,6 +212,10 @@ In `gated` duplicate the cell $(0,0)$ on both sides. For the 26 rows, there are 
 Every group passes on the same number $j$ of arrivals. The 26 grid rows pay $x$ red edges and the groups pay $20j$. Exactly two grid rows feed the entrance, since the three original destinations receive $j$ edges from the last group and the extra row always feeds the entrance. Thus the grid moves still preserve the coordinate multisets. At total 43, $x$ would be 3 or 23. The displacement argument again excludes both. The graph is connected. We check actual matchings at 42 and 44.
 
 For the two inputs in [the generator](decision_cases.py), the computed $D$ is 19 and 20 respectively. Relative to the new minimum, the layers are $\{3,22\}$ and $\{3,23\}$. The walk test from the minimum excludes the first layer and the one from the maximum excludes the second. Both examples are literal binary inputs, with no subdivision needed. The [earlier version](https://github.com/fermionoid/deterministic-exact-matching/blob/a058617d1312a94eafc6d63efe9b8e3f62a2f462/research/decision.py) returned `unknown` on both, after 23,036 and 24,555 joint projections respectively.
+
+### 5.2 Reusing failed completions
+
+After the walk checks the combined probe can make a bounded call to [the cut-based procedure](learned-cuts.md). It learns inequalities from the inability to complete a selected set of positive edges with zero-cost edges. A table for the target also identifies zero-cost edges that no surviving selection can use. The call is restricted to the main graph, with at most $\min(32,|V|+1)$ trials and $\min(4096,(|V|+1)^2)$ states in a table layer. We check a conclusive result on the residual graph, translating a positive witness back to the input indices. An inconclusive result leaves the main calculation unchanged.
 
 ## 6. A positive test using the Pfaffian
 
