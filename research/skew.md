@@ -1,148 +1,152 @@
-# 为什么二次秩界的指数不能降低
+# Why the quadratic rank exponent cannot be decreased
 
-> **研究草稿 · 待独立复核**　问题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。本文给出匹配扩展问题的极值界。它限制某种筛查能证明什么，不给一般 Exact Matching 的时间下界。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[英文稿](output/pdf/skew.pdf) · [TeX](skew.tex) · [两种构图](skew.py) · [枚举](verify_skew.py) · [测试](test_skew.py) · [分层与秩界](layered.md)
+[PDF](output/pdf/skew.pdf) · [TeX](skew.tex) · [Two constructions](skew.py) · [Enumeration](verify_skew.py) · [Tests](test_skew.py) · [Layered flow and rank](layered.md)
 
-## 1. 结论
+This extremal bound concerns the matching extension tests below. It gives no running-time lower bound for general Exact Matching.
 
-沿用[匹配扩展问题](layered.md)。二分图有一组必选行列，已知必选部分有零费用完美匹配。在其余行和列中各选一个，问能否扩展成总费用为 $d$ 的完美匹配。费用是非负整数。记收缩基准匹配后的费用分层流量为 $\nu_d$，传递矩阵 $P(z)=E-DA^{-1}C$ 的 $d$ 次系数的符号秩为 $\rho_d$，其中 $A$ 是必选方块。
+## 1. Results
 
-**定理 1。** 对所有充分大的 $d$ 都有无解实例满足
+Use the [matching extension problem](layered.md). A bipartite graph has mandatory rows and columns with a known zero-cost perfect matching. Choose one additional row and one additional column and ask for a perfect matching on the selected vertices of total cost $d$. Costs are nonnegative integers. Write $\nu_d$ for the cost-layered flow after contracting the base matching, and $\rho_d$ for the symbolic rank of the degree-$d$ coefficient of $P(z)=E-DA^{-1}C$, with $A$ the mandatory block.
+
+**Theorem 1.** For every sufficiently large $d$, some negative instance satisfies
 
 $$
 \rho_d=\nu_d\ge d^2\exp\big(-O(\sqrt{\log d})\big).
 $$
 
-可以使图是连通、简单、最大度 3、路径宽至多 2 的红蓝二分图。结合[秩上界](layered.md) $\rho_d\le d^2$，这排除了对任何固定 $\eta>0$ 使用 $O(d^{2-\eta})$ 的普遍上界。是否总有 $\rho_d=o(d^2)$ 是更细的问题。
+The graph can be connected, simple, bipartite, red and blue, with maximum degree three and pathwidth at most two. Together with the [rank upper bound](layered.md) $\rho_d\le d^2$, this rules out a universal $O(d^{2-\eta})$ bound for any fixed $\eta>0$. Whether $\rho_d=o(d^2)$ always holds is a finer question.
 
-**定理 2。** 若收缩后只看内部点的无向底图，树宽至多为 $w$，则无解时
+**Theorem 2.** Suppose the undirected graph underlying the contracted internal vertices has treewidth at most $w$. On a negative instance,
 
 $$
 \rho_d\le\nu_d\le (w+1)d(d+1).
 $$
 
-若每个弱连通分量至多有 $b$ 个点，则有更强的
+If each weak component has at most $b$ vertices, a stronger bound is
 
 $$\nu_d\le b(d+1)^2\exp(-\Omega((\log(d+1))^c))$$
 
-其中 $c>0$ 是绝对常数。这个结论允许不同的正边权及任意重边。定理 1 的加权版本已经可以取 $b=1$，红蓝展开之后只保证前述路径宽界。
+for an absolute $c>0$. This allows different positive costs and arbitrary parallel edges. The weighted construction in Theorem 1 already works with $b=1$. After red and blue expansion we retain the pathwidth claim.
 
-**为什么 $\rho_d\le\nu_d$。** 将必选方块按层复制，原矩阵的 $j$ 次系数放入每个从第 $i$ 层到第 $i+j$ 层的方块。任选行只在第 0 层，任选列只在第 $d$ 层。这个上三角分块矩阵的必选部分可逆，其逆的相应方块就是 $A^{-1}$ 的级数系数，由卷积公式直接验证。故消去必选部分后得到 $[z^d]P$。若它有非零的 $r$ 阶子式，则扩充相应任选行列的分层矩阵有非零行列式，必有匹配。根据[分层匹配公式](layered.md)，$\nu_d\ge r$。不必假设同一变量在不同层独立。
+**Why $\rho_d\le\nu_d$.** Duplicate the mandatory block by layers. Place the degree-$j$ coefficient of the original matrix in every block from level $i$ to $i+j$. Optional rows occur only at level zero and optional columns only at level $d$. The mandatory part is block upper triangular and invertible. Convolution shows that the corresponding inverse blocks are the series coefficients of $A^{-1}$. Eliminating the mandatory part therefore yields $[z^d]P$. A nonzero minor of order $r$ gives a nonzero determinant of the layered matrix extended by those optional rows and columns, hence a matching. The [layered matching formula](layered.md) gives $\nu_d\ge r$. Copies of the same variable in different layers need not be independent.
 
-## 2. 斜角和匹配的精确对应
+## 2. An exact correspondence with skew corners
 
-设 $F\subseteq\{0,\ldots,L-1\}^2$。称
+For $F\subseteq\{0,\ldots,L-1\}^2$ a **skew corner** is a triple
 
 $$(x,p),\ (x,p+h),\ (x+h,q),\qquad h\ne0$$
 
-为一个 **skew corner**，下文称斜角。$h$ 可以是负数，第三点的第二坐标任意。用 $s(L)$ 表示无斜角点集的最大大小。
+The step $h$ may be negative and the last point may have any second coordinate. Write $s(L)$ for the maximum size of a set without such a triple.
 
-给定 $d\ge4L$。给 $F$ 的每个非空行 $x$ 一个内部点，设
+Take $d\ge4L$. Create one internal vertex for every nonempty row $x$ of $F$ and put
 
 $$s_x=L+x,\qquad a_x=d-s_x>d/2.$$
 
-它有费用 0 的基准对角边，以及费用 $a_x$ 的另一条对角边。收缩后后者是一条正费用自环。给每个点 $(x,p)$ 一个专用任选行和一个专用任选列。任选行走到内部点 $x$ 费用为 $p$，从 $x$ 走到该任选列费用为 $s_x-p$。
+It has a base diagonal of cost zero and another diagonal of cost $a_x$, which becomes a positive loop upon contraction. Give every point $(x,p)$ a private optional row and column. Entry from the optional row to $x$ costs $p$. Exit from $x$ to the optional column costs $s_x-p$.
 
-**等价性。** 一个扩展必从 $(x,u)$ 的任选行进入，再从同一内部点走到 $(x,v)$ 的任选列，费用为 $s_x+u-v<d$。还必须且只能在另一个内部点 $y$ 选一个收费自环。总费用为 $d$ 当且仅当
+**Equivalence.** Every extension enters from the optional row of $(x,u)$ and exits at the optional column of some $(x,v)$ through the same internal vertex. The cost $s_x+u-v$ is below $d$. Exactly one positive loop at a different internal vertex $y$ is required, since each loop costs more than $d/2$. The total is $d$ precisely when
 
 $$ y=x+u-v.$$
 
-因 $y\ne x$，这正是以 $(x,v),(x,u)$ 为前两点的斜角。每个有第三行可用的有序点对恰给一组匹配，第三行里有几个点不影响计数。
+Since $y\ne x$, this is a skew corner beginning with $(x,v),(x,u)$. Each ordered pair for which that third row exists gives exactly one matching, regardless of the number of points in the third row.
 
-**流量和秩。** 对每个点，任选行进入后取自己内部点的收费自环一次，再从配套任选列出去。总费用恰为 $d$。各点使用的两个内部层为 $p$ 和 $p+a_x$，前一批小于 $L$，后一批大于 $d/2$，彼此不撞。故 $\nu_d=|F|$。
+**Flow and rank.** For every point enter on its private row, take the loop at its own internal vertex once and leave on its paired column. The cost is $d$. The internal levels used are $p$ and $p+a_x$. The first set lies below $L$, the second above $d/2$, and there are no collisions. Thus $\nu_d=|F|$.
 
-同一行的传递条目，忽略非零边变量因子，有形式
+Up to nonzero edge-variable factors, a transfer entry within one row has the form
 
 $$
 \frac{z^{s_x+u-v}}{\alpha_x+\beta_x z^{a_x}},
 $$
 
-$\alpha_x,\beta_x$ 为两条对角边的变量。只有取一次正费用项、且 $u=v$ 时才会贡献 $z^d$。不同行的条目为零。故 $[z^d]P$ 为对角非奇异矩阵，$\rho_d=|F|$，把各边变量都代成 1 也成立。
+where $\alpha_x,\beta_x$ are the diagonal variables. A degree-$d$ contribution requires taking exactly one positive term and $u=v$. Entries across rows vanish. Thus $[z^d]P$ is diagonal and nonsingular, and $\rho_d=|F|$. This still holds with every edge variable evaluated at one.
 
-所以在这批实例中，无解时两个量的最大值都**恰为 $s(L)$**。
+In this family the maximum of either quantity over negative instances is **exactly $s(L)$**.
 
-## 3. 从大点集得到简单红蓝图
+## 3. From large sets to simple red and blue graphs
 
-[Adrian Beker 的定理 1.1 与第 2 节](https://arxiv.org/pdf/2402.19169#page=3)给出 $s(L)\ge L^2\exp(-O(\sqrt{\log L}))$。这里复述构造，避免把加法组合的部分误当作新的结果。
+[Adrian Beker, Theorem 1.1 and Section 2](https://arxiv.org/pdf/2402.19169#page=3) gives $s(L)\ge L^2\exp(-O(\sqrt{\log L}))$. We recall the construction to make clear which part comes from additive combinatorics.
 
-从 $\{0,\ldots,m-1\}^r$ 中选取平方长度相同的最大一层作为 $x$。对每个 $x$ 再选内积 $x\cdot p$ 相同的最大一层作为 $p$。两次分层都至多有 $1+r(m-1)^2$ 类。将向量用 $2m$ 进制编码。两向量相加无进位，所以斜角要求的等式会变成 $x'=x+p'-p$。若 $p'\ne p$，内积相等给出
+In $\{0,\ldots,m-1\}^r$ choose a largest class of common squared length for $x$. For each $x$ choose a largest class of common inner product $x\cdot p$ for $p$. Each partition has at most $1+r(m-1)^2$ classes. Encode vectors in base $2m$. Adding two vectors has no carries, so a skew corner gives the vector identity $x'=x+p'-p$. For $p'\ne p$ the equal inner products yield
 
 $$\|x'\|^2=\|x\|^2+\|p'-p\|^2>\|x\|^2,$$
 
-矛盾。取 $r=\lfloor\sqrt{\log L}\rfloor$，$m=\lfloor L^{1/r}/2\rfloor$。点数至少 $m^{2r}/(1+r(m-1)^2)^2$，给出上式。令 $L=\lfloor d/4\rfloor$ 即得定理 1 的数量级。
+a contradiction. Set $r=\lfloor\sqrt{\log L}\rfloor$ and $m=\lfloor L^{1/r}/2\rfloor$. There are at least $m^{2r}/(1+r(m-1)^2)^2$ points, giving the bound. Take $L=\lfloor d/4\rfloor$ for Theorem 1.
 
-**红蓝展开。** 以下在收缩图上描述，每个内部点还原成一对行列点，加入蓝色对角边。非对角的弧从其尾的行走向其头的列。对非空行 $x$ 做以下安排。
+**Red and blue expansion.** We describe the contracted graph. Expand every internal vertex into a row-column pair with a blue diagonal. Each off-diagonal arc goes from the row of its tail to the column of its head. For each nonempty row $x$, use the following construction.
 
-* 设中心点为 $c$。作红色链 $A_{\max p}\to\cdots\to A_0$ 和蓝弧 $A_0\to c$。每个任选行以蓝弧进入相应的 $A_p$。
-* 作红色链 $c=B_0\to B_1\to\cdots\to B_{\max(s_x-p)}$。每个 $B_{s_x-p}$ 以蓝弧进入对应的任选列。
-* 在 $c$ 上接一个长为 $a_x$ 的红色有向环。不同部分只共用 $c$。
-* 顺序连接相邻的非空行。从前一条出链的末端到下一条入链的首端，用 $d+1$ 步的新红路。费用至多 $d$ 时这些桥不可能用完，也不能只用一部分。
+* Take a center $c$, a red chain $A_{\max p}\to\cdots\to A_0$ and a blue arc $A_0\to c$. Each optional row enters its $A_p$ by a blue arc.
+* Use the red chain $c=B_0\to B_1\to\cdots\to B_{\max(s_x-p)}$. Each $B_{s_x-p}$ goes to its corresponding optional column by a blue arc.
+* Attach a red directed cycle of length $a_x$ at $c$. The pieces share only $c$.
+* Connect consecutive nonempty rows in order. Use a fresh red path of $d+1$ steps from the end of the preceding exit chain to the start of the next entry chain. At cost at most $d$ these bridges cannot be traversed in full, and a partial traversal cannot occur.
 
-这保留了上述匹配计数。分层时，同一行不同 $p$ 的通路经过共同链段时已经支付的费用不同，经过收费环时也不同，故流量仍满。求传递矩阵时，消掉各有向链的内部点，只会把沿链边变量相乘、除以非零对角变量并附上符号。中心上的收费环贡献一个非零单项式乘 $z^{a_x}$，所以同样得到对角非零的 $d$ 次系数。桥只贡献更高次项。
+The matching counts are preserved. In the layered graph two routes at different $p$ on a common chain segment have paid different amounts, also while traversing the positive cycle. Full flow survives. In the transfer matrix, eliminating directed chain interiors multiplies the edge variables along the chain, divides by nonzero diagonal variables and contributes a sign. The cycle adds a nonzero monomial times $z^{a_x}$ at the center, so the degree-$d$ coefficient again has nonzero diagonal and zero off-diagonal. Bridges contribute only higher terms.
 
-每条链只需 $O(d)$ 个点，共 $O(d^2)$ 个点和边。每个内部点入度、出度各至多 2，展开后最大度至多 3。基准边与主链组成一条主路。任选点是叶，收费环的展开是在主路上某条基准边两端另接一条内部不交的新路。沿主路扫描可得宽度 2 的路径分解。处理叶时同时保留它和邻点，处理新路时保留起端和沿新路当前相邻的两个点，抵达终端后沿主路继续。收缩图的无向底图同样有宽度 2 的分解。
+Each chain uses $O(d)$ vertices, giving $O(d^2)$ vertices and edges in total. Internal indegree and outdegree are at most two, so the expanded maximum degree is three. Base edges and main chains form a main path. Optional vertices are leaves. An expanded positive cycle adds an internally disjoint path between the ends of one base edge. Scan the main path to obtain a path decomposition of width two. For a leaf retain it and its neighbor together. For a detour retain its start and the current two consecutive vertices until the far endpoint, then continue on the main path. The underlying undirected contracted graph also has a width-two decomposition.
 
-**闭合为普通问题。** 若有 $m=|F|>0$ 个任选行，在每两个连续任选行间加一个新列，只用蓝边连这两个行。任选列一侧对称处理。于是各侧恰有一个任选点留给原图，且决定它后延拓唯一。最大度仍至多 3。这里的秩和流量都指闭合前的扩展问题，闭合后不主张同样的路径宽界。
+**Closing the extension problem.** With $m=|F|>0$ optional rows, insert a new column between every consecutive pair, joined to just those two rows in blue. Do the same with rows and columns reversed. Each side leaves exactly one optional vertex for the old graph, and fixing it makes the completion unique. Maximum degree stays at most three. The flow and rank refer to the extension before closure. We make no claim that the same pathwidth survives closure.
 
-## 4. 树宽给出的二次上界
+## 4. Quadratic upper bound from treewidth
 
-取任意一族分层不交路径。假设无解，投影后的每条费用 $d$ 游走都经过内部点，否则直达边已给出解。每个内部点在全部投影中总共出现至多 $d+1$ 次。
+Take any family of disjoint layered paths in a negative instance. Every projected walk of cost $d$ uses an internal vertex, or a direct edge would solve the instance. Each internal vertex occurs at most $d+1$ times in total.
 
-**增长引理。** 若有若干两两不交的内部区域，每个区域都容纳一条源汇游走的全部内部点，则区域数至多 $d$。
+**Growth lemma.** If disjoint internal regions each contain all internal vertices of some source-to-sink walk of cost $d$, there are at most $d$ regions.
 
-按任意次序处理这些区域。从 $A=\{0\}$ 开始，记录在已处理的每个区域内至多选一个简单有向环所能组成的全部费用和，截到 $[0,d]$。新区域必须让 $A$ 严格变大。否则在不超过 $d$ 时，$A$ 对加上该新区域任一单环费用封闭。取其中的费用 $d$ 游走，分解成一条简单源汇路径和若干简单环。即使这些环相交，逐个加费用也表明其总和属于先前的 $A$。在其他区域实现这个和，配上新区域的简单路径，即得目标匹配。故每步至少增加一个值，至多有 $d$ 步。
+Process the regions in any order. Starting with $A=\{0\}$, maintain all sums in $[0,d]$ obtained by choosing at most one simple directed cycle in each processed region. Each new region strictly enlarges $A$. Otherwise $A$ would be closed, up to $d$, under adding the cost of any single cycle there. Decompose the region's walk into a simple path and simple cycles. Even if the cycles intersect, adding their costs one at a time shows that their total belongs to the previous $A$. Realize that total in the other regions and use the new region's simple path to obtain a solution. This contradiction forces at least one new value per region and hence at most $d$ regions.
 
-在内部无向底图的宽度 $w$ 树分解上，取所有碰到某条游走内部点集的袋。由于内部点集连通，这些袋组成子树。每袋至多被 $(w+1)(d+1)$ 条游走用到。将分解树定根，反复选取最靠近根的节点深度最大的子树，再删掉所有与其相交的子树。每个被删子树都含选中子树的最高点，因为它们的最高点都在根到公共节点的路上。故每轮删去至多 $(w+1)(d+1)$ 条游走。最终选中的子树互不相交，对应的内部点集亦不交。增长引理表明至多进行 $d$ 轮，得所需的上界。
+In a width-$w$ tree decomposition take the bags meeting the internal vertices of each walk. They form a subtree because the internal vertex set is connected. A bag meets at most $(w+1)(d+1)$ walks. Root the tree, choose a subtree whose highest vertex has greatest depth and delete every subtree intersecting it. Each deleted subtree contains the chosen highest vertex, since both highest vertices lie on the root path to a mutual intersection. Thus each round removes at most $(w+1)(d+1)$ walks. Chosen subtrees are disjoint and so are their internal vertex sets. The growth lemma gives at most $d$ rounds, as claimed.
 
-## 5. 分量大小有界时，斜角反过来限制流量
+## 5. Bounding flow by skew corners in small components
 
-设内部弱连通分量各至多有 $b$ 个点，$N=d+1$，$d\ge1$。记 $L_i\subset[1,d]$ 为分量 $i$ 中可由单个简单环实现的正费用。以下假设无解。对任意正整数 $R$，证明
+Suppose the internal weak components have size at most $b$. Put $N=d+1$ with $d\ge1$. Let $L_i\subset[1,d]$ be the positive costs realized by a single simple cycle in component $i$. On a negative instance, for every positive integer $R$ we claim
 
 $$\nu_d\le \frac{2bdN}{R}+4bR^5 s(N).\tag{1}$$
 
-取最大分层路径族。每条游走只用一个分量，增长引理保证至多 $d$ 个分量被使用。每个分量总共至多 $bN$ 次内部点访问。用[叠层证明中的消环步骤](layered.md)分解各游走，简单路径仍使用原来的第一条边，因为源没有入弧。
+Take a maximum family of disjoint layered paths. Each projected walk uses one component. At most $d$ components are used by the growth lemma, each with at most $bN$ internal visits. Decompose walks by the [cycle removal step in the layered proof](layered.md). The simple path retains the original first edge since a source has no incoming arcs.
 
-1. 忽略消出超过 $R$ 个正费用环的游走。每条消耗超过 $R$ 次内部访问，共忽略至多 $bdN/R$ 条。
-2. 称费用 $a$ 稀少，若它至多属于 $R$ 个 $L_i$。稀少费用在所有列表中总共出现至多 $Rd$ 次。忽略提供超过 $R^2$ 种稀少费用的分量，又忽略至多 $bdN/R$ 条游走。
+1. Discard walks producing more than $R$ positive cycles. Each costs more than $R$ internal visits, so at most $bdN/R$ walks are discarded.
+2. A cost $a$ is rare if it belongs to at most $R$ sets $L_i$. Rare costs have at most $Rd$ occurrences across these lists. Discard components offering more than $R^2$ rare costs, losing at most another $bdN/R$ walks.
 
-对保留游走，按分量 $i$ 和第一个内部点 $v$ 分组。在同组中，入口费用 $p$ 两两不同，因为 $(v,p)$ 的分层容量为 1。令这些费用组成 $P_{iv}^{(0)}\subseteq[0,d]$。
+Group the survivors by component $i$ and first internal vertex $v$. Within a group the entrance costs $p$ are distinct because $(v,p)$ has capacity one. Write $P_{iv}^{(0)}\subseteq[0,d]$ for these costs.
 
-**筛去不能替换的入口。** 共做 $R$ 轮。每轮每组都从上一轮的集合 $P$ 出发。如果某个稀少费用 $a\in L_i$ 使满足
+**Filtering entrances.** Do $R$ rounds. Each group starts the round with its preceding set $P$. Delete $p$ if for some rare cost $a\in L_i$ there are fewer than $R$ components $j$ satisfying
 
 $$ j\ne i,\qquad \exists b'\in L_j\quad p+a-b'\in P $$
 
-的分量 $j$ 少于 $R$ 个，就在这一轮删除 $p$。候选替换可使用全图的其他分量，包括前两步忽略的那些。每个删除取一个这样的见证 $a$。
+Replacements may use all other components, including those discarded above. Retain one witnessing $a$ for each deletion.
 
-若某个 $p$ 活过全部轮次，取它原来的游走，正费用环的费用为 $a_1,\ldots,a_t$，$t\le R$。从第 $R$ 轮往回走，每步在一个尚未使用的其他分量选简单环。
+If an entrance $p$ survives all rounds, take the associated original walk, whose positive cycle costs are $a_1,\ldots,a_t$ with $t\le R$. Work backwards from round $R$, choosing one fresh external component and a simple cycle at each step.
 
-* 对稀少费用 $a$，存活保证至少 $R$ 个不同分量可选，其中必有一个尚未使用。以所选环的费用 $b'$ 将 $p$ 更新为 $p+a-b'$，仍在上一轮的集合中。
-* 对其他费用，有至少 $R$ 个其他分量能提供原价 $b'=a$，不必改入口。
+* For a rare $a$, survival gives at least $R$ possible components, so one remains unused. With its cycle cost $b'$, replace $p$ by $p+a-b'$, which belongs to the preceding set.
+* For any other cost, at least $R$ other components supply the same cost $b'=a$, so keep the entrance unchanged.
 
-最后得到一个原有入口费用 $p'$。任选源允许改变，故可沿新入口到同一个 $v$，保留原简单路径在 $v$ 之后的部分，再选上刚才的外部环。由 $p'+\sum b'=p+\sum a_j$，费用正好是 $d$，矛盾。因此所有入口都被删去。
+The final $p'$ is an original entrance cost. The optional source may change, so use that entrance to the same $v$, keep the original simple path after $v$ and choose the external cycles. The identity $p'+\sum b'=p+\sum a_j$ gives cost $d$, a contradiction. Thus every entrance was deleted.
 
-**给每一轮的删除计数。** 给每次删除 $(i,v,p)$ 及其选定见证 $a$ 记录三个序号。
+**Counting deletions in one round.** Give each deletion $(i,v,p)$ with selected witness $a$ three indices.
 
-* $v$ 在分量中的序号，至多 $b$。
-* $a$ 在分量 $i$ 的稀少费用中的序号，至多 $R^2$。
-* $i$ 在提供 $a$ 的分量中的序号，至多 $R$。
+* The index of $v$ in its component, at most $b$.
+* The index of $a$ among rare costs of $i$, at most $R^2$.
+* The index of $i$ among components offering $a$, at most $R$.
 
-固定三序号，同一分量只能对应一个 $a$，同一 $a$ 也只对应一个分量。所以 $(a,p)$ 无重复地编码了这一类删除。以概率 $1/(2R)$ 独立选择各行 $a$。仅在本行被选且上述少于 $R$ 个候选分量所对应的其他行都没选时，才保留这个点。按并界每个点的保留概率至少 $1/(4R)$。
+At fixed indices, a component specifies a unique $a$, and $a$ specifies a unique component. Thus $(a,p)$ encodes each deletion in this class without repetition. Select each row $a$ independently with probability $1/(2R)$. Keep a point only when its row was selected and the other rows corresponding to the fewer than $R$ candidate components above were all unselected. The union bound gives retention probability at least $1/(4R)$.
 
-保留点中不可能出现 $(a,p),(a,p+h),(a+h,q)$，$h\ne0$。否则对第二点，第三点所在分量可用费用 $b'=a+h$ 把入口从 $p+h$ 换回 $p$，而第一点说明 $p$ 确在上一轮的集合中。该分量的行也被选中，违反第二点的保留条件。每类因而至多 $4R s(N)$ 个点。乘以 $bR^3$ 类和 $R$ 轮即得式 (1)。
+The retained points have no skew corner $(a,p),(a,p+h),(a+h,q)$ with $h\ne0$. Otherwise, for the second point the third point's component would offer $b'=a+h$ to change the entrance from $p+h$ back to $p$. The first point shows that $p$ was in the preceding set. The third point's row was also selected, contrary to retention of the second point. Thus each class has at most $4R s(N)$ points. Multiplying by $bR^3$ classes and $R$ rounds proves (1).
 
-取 $R=\lceil(N^2/s(N))^{1/6}\rceil$，得到 $\nu_d=O(bN^2(s(N)/N^2)^{1/6})$。代入 [Luka Milićević，定理 1](https://arxiv.org/pdf/2404.07180#page=2) 的斜角上界即可。该文也列出了 Jaber、Lovett 和 Ostuni 的独立结果。这里使用的是极值上界，无需计算这些费用集合的算法。
+Choose $R=\lceil(N^2/s(N))^{1/6}\rceil$ to obtain $\nu_d=O(bN^2(s(N)/N^2)^{1/6})$. Apply the upper bound in [Luka Milićević, Theorem 1](https://arxiv.org/pdf/2404.07180#page=2), which also cites the independent result of Jaber, Lovett and Ostuni. This use of an extremal bound requires no algorithm for computing the sets of cycle costs.
 
-## 6. 复算
+## 6. Reproduction
 
 ~~~bash
 python3 -B -m unittest -v test_skew
 python3 -B verify_skew.py
 ~~~
 
-构图只用标准库，检验另需 NetworkX。点集不计顺序和重数。复算遍历边长 1 到 3 的全部 527 个非空点集，402 个含有斜角。对照闭合后独立枚举的**匹配数**，并核对分层流量和系数矩阵。另对 65 张红蓝展开图检查简单性、连通性、度数、仙人掌图结构、流量和匹配计数，其中边长至多 2 的还直接计算矩阵。
+The construction uses only the standard library. The checks also require NetworkX. Points have no order or multiplicity. Enumeration covered all 527 nonempty sets of side length one through three, of which 402 contained skew corners. We compared **matching counts** after closure to independent enumeration and checked the layered flow and coefficient matrix. For 65 expanded red and blue graphs we also checked simplicity, connectivity, degrees, cactus structure, flow and matching counts. At side lengths at most two we computed the matrices directly as well.
 
-作为小型非渐近例子，可把以下九个点按数字位作四次直积。
+For a concrete example take the fourfold digitwise product of these nine points.
 
 ~~~text
 x = 0   p = 0, 3
@@ -151,4 +155,4 @@ x = 2   p = 0, 3
 x = 4   p = 0, 1
 ~~~
 
-模 6 时已没有非零步长的斜角。若六进制四位数中存在斜角，取步长的最低非零位，就会得到模 6 的斜角。边长 1,296，点数 6,561，取 $d=5,184$。程序在点集上直接复核斜角条件，流量和秩由定理给出。该例已经超过线性阈值 $d$。
+There is no skew corner of nonzero step modulo 6. A corner among four-digit base-six numbers would give one modulo 6 by looking at the lowest nonzero digit of the step. This gives side length 1,296 and 6,561 points at $d=5,184$. The program checks the corner condition directly on the point set. The theorem supplies the flow and rank, both already above the linear threshold $d$.

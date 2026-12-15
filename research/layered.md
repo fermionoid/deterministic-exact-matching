@@ -1,28 +1,30 @@
-# 多一行、一列时的精确权值匹配
+# Exact-weight matching with one extra row and column
 
-> **研究草稿 · 待独立复核**　问题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。本文给出一个充分条件和一个代数必要条件。一般图上的 Deterministic Exact Matching 仍然开放。文中所有程序都是项目内部复算。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-**后续改进。** [更小的截集与另一种秩证明](walks.md)将无解时的分层流量上界改进至 $d(d+1)^3(d+2)/12$，另有[近二次下界](skew.md)。本页保留原来基于重接的证明。程序采用两个界中较小的一个。
+[Illustrated PDF](output/pdf/layered.pdf) · [TeX](layered.tex) · [Layered algorithm](layered.py) · [Rerouting](reroute.py) · [Rank test](transfer_cost.py) · [Tests](test_layered.py) · [Graph enumeration](verify_layered.py) · [Algebraic checks](verify_cost_rank.py)
 
-[英文稿与图示](output/pdf/layered.pdf) · [TeX](layered.tex) · [分层算法](layered.py) · [路径重接](reroute.py) · [秩检验](transfer_cost.py) · [测试](test_layered.py) · [图枚举](verify_layered.py) · [代数枚举](verify_cost_rank.py)
+This note gives a sufficient condition and an algebraic necessary condition. The computations are internal checks. A [follow-up with a smaller hitting set and another rank proof](walks.md) improves the upper bound on layered flow in a negative instance to $d(d+1)^3(d+2)/12$. See also the [near-quadratic lower bound](skew.md). We retain the rerouting proof here. The code uses the smaller of the two bounds.
 
-## 1. 哪一步能得到见证
+## 1. When can we construct a witness?
 
-二分多重图有 $n$ 个必选行点、$n$ 个必选列点，以及两端各一组任选点 $S,T$。所有边权均为非负整数。必选点之间有一个零权完美匹配 $M$。要覆盖全部必选点，同时恰好选用 $S$ 中一点和 $T$ 中一点，使总权为 $d$。
+A bipartite multigraph has $n$ mandatory rows and $n$ mandatory columns, plus optional rows $S$ and columns $T$. Edge weights are nonnegative integers. The mandatory part has a given zero-weight perfect matching $M$. Cover all mandatory vertices and exactly one vertex from each of $S,T$ at total weight $d$.
 
-将 $M$ 的每条边缩成一个点，其他边从行指向列，允许环和重边。任选行只作源，任选列只作汇。解等价于从 $S$ 到 $T$ 的一条路径及一些环，它们两两顶点不交、总费用为 $d$。未用的收缩点保留匹配边。
+Contract each edge of $M$ and orient every other edge from row to column, allowing loops and parallel arcs. Optional rows are sources only, optional columns sinks only. A solution is an $S$-to-$T$ path and some cycles, all vertex-disjoint and of total cost $d$. Retain the matching edges of unused contracted vertices.
 
-建 $d+1$ 层，点 $(v,j)$ 的第二坐标是已经支付的费用。费用为 $a$ 的弧 $uv$ 给出 $(u,j)\to(v,j+a)$，只保留不超过 $d$ 的层。记从 $S\times\{0\}$ 到 $T\times\{d\}$ 的最大点不交路径数为 $\nu_d$，端点也计容量。一条分层路径投影下来可能反复经过同一原点。
+Build $d+1$ layers. The second coordinate in $(v,j)$ is the cost already paid. Each arc $uv$ of cost $a$ gives $(u,j)\to(v,j+a)$ whenever the latter layer is at most $d$. Let $\nu_d$ be the maximum number of vertex-disjoint paths from $S\times\{0\}$ to $T\times\{d\}$, counting endpoint capacities too. A layered path may project to a walk revisiting original vertices.
 
-**定理 1。** 设
+**Theorem 1.** Put
 
 $$B_0=1,\qquad B_1=2,\qquad B_d=1+(2d+1)(400(d+1)^8-1)\quad(d\ge2).$$
 
-若 $\nu_d\ge B_d$，则有解，可以在输入规模和 $d$ 的确定性多项式时间内构造。否则可以返回一个大小小于 $B_d$ 的分层点割，截住所有费用恰为 $d$ 的源汇游走。费用为 1 时的改进界见第 5 节。这里的界没有针对实用规模优化。
+If $\nu_d\ge B_d$, a solution exists and can be constructed in deterministic time polynomial in the input size and $d$. Otherwise one can return a layered vertex cut of size below $B_d$ hitting every source-to-sink walk of cost exactly $d$. Section 5 proves the sharper threshold for cost 1. These bounds have not been optimized for practical sizes.
 
-**切勿把小割当成否定。** 只有一个任选源汇对，二者有一条直达的零费用弧。另有一个孤立收缩点带费用 2 的自环。此时 $\nu_2=0$，却可取直达弧和自环。反过来，若只有一个内部点，唯一通路为源到它、它到汇，两弧费用均为 0，另有该点的费用 1 自环，则 $\nu_1=1$，却无解。故 $B_1=2$ 不能再降。
+**A small cut leaves the decision open.** With one optional pair joined by a direct zero-cost arc and an isolated contracted vertex bearing a cost-2 loop, $\nu_2=0$ but the arc and loop together solve the problem. Conversely, suppose a single internal vertex lies on the only source-to-sink route, both arcs cost zero and it has a cost-1 loop. Then $\nu_1=1$ but no solution exists. Thus $B_1=2$ is sharp.
 
-**用法。** 输入的行、列各自从 0 开始编号，先必选再任选。边的输入位置从 0 开始，重边按位置区分。下例每条费用 1 的游走都要在一个点上走一次正费用自环。可从一条走法中拿零费用通路，从另一条中拿自环。
+**Usage.** Rows and columns are numbered separately from zero, mandatory vertices first. Zero-based input positions identify edges, including parallel copies. Here every cost-1 walk takes a positive loop. We can take the zero-cost route of one walk and the loop of the other.
 
 ~~~python
 from layered import screen
@@ -33,99 +35,101 @@ print(result.status, result.flow)   # yes 2
 print([E[i] for i in result.witness])
 ~~~
 
-## 2. 让重复经过的点分开
+## 2. Separating repeated visits
 
-$d=0$ 直接取一条路。先对所有 $d\ge1$ 证明较大的界。记 $p=d+1$，$L=400p^8$。给定超过 $(2d+1)(L-1)$ 条分层点不交路径，将它们投影。每个原点在全部游走中出现的总次数至多为 $p$。
+At $d=0$ take a path directly when one exists. First prove the larger bound for all $d\ge1$. Write $p=d+1$ and $L=400p^8$. Project more than $(2d+1)(L-1)$ vertex-disjoint layered paths. The total number of occurrences of each original vertex across the walks is at most $p$.
 
-沿每条游走从头走到尾，每当遇到当前简单路径上的点，就把这次闭合的简单环取出。保留最终的简单路径和所有正费用环，丢掉零费用环。把环的起终点只算一次，则每个点的总出现次数不会增加。每条游走给出一条源汇路径和至多 $d$ 个正费用环。
+Scan each walk from start to finish. Upon revisiting a vertex on the current simple path, remove the newly closed simple cycle. Keep the final simple path and all positive-cost cycles. Discard zero-cost cycles. Counting the start and end of a cycle only once, this does not increase the total occurrences of any vertex. Each walk gives a source-to-sink path and at most $d$ positive cycles.
 
-按种类和费用装入列表。路径有 $0,\ldots,d$ 共 $d+1$ 类，环有 $1,\ldots,d$ 共 $d$ 类。称少于 $L$ 项的列表稀少。所有稀少列表的项总共至多 $(2d+1)(L-1)$，故有一条游走的分解不含任何稀少项。仅记录这个分解的种类和费用，包括重数。
+List the pieces by type and cost. There are $d+1$ path classes of costs $0,\ldots,d$ and $d$ cycle classes of costs $1,\ldots,d$. A list is sparse if it has fewer than $L$ entries. There are at most $(2d+1)(L-1)$ entries on sparse lists, so at least one walk has no sparse piece. Record its types and costs with multiplicity.
 
-对于每一项，从相应完整列表独立均匀抽样。同一列表可抽多次。每个点出现在某一次抽样中的概率至多
+For each recorded piece sample uniformly and independently from the corresponding full list. The same list may be sampled several times. For any one draw, a vertex appears with probability at most
 
 $$p/L=1/(400p^7).$$
 
-在每个样本内剪开所有正费用弧。一个含 $a$ 条正费用弧的环贡献 $a$ 条零费用路径，一条这样的源汇路径贡献 $a+1$ 条。允许单点路径。每项取其费用作为路径数上界，源汇项另加 1，总上界是 $p$。
+Cut every sampled piece at its positive arcs. A cycle with $a$ positive arcs gives $a$ zero-cost paths, and such a source-to-sink path gives $a+1$. Singleton paths are allowed. Bound the number of paths by the cost per piece, plus one for the source-to-sink piece. The bounds sum to $p$.
 
-应用[重接引理 2](spread.md)。它的确定性版本用成对的点割检查和条件期望，在显式列表中逐组选定样本。把抽到的全部正费用弧保留，重接零费用路径的起终点，配对可变。一个正费用弧若选了两次，会导致重复的起点和终点，不可能通过。重接后恰有一个任选源、一个任选汇，其他使用的点各一进一出，总费用保持为 $d$。最后展开 $M$ 即可。
+Apply [rerouting Lemma 2](spread.md). Its deterministic version selects samples from the explicit lists by pairwise separator tests and conditional expectation. Keep every selected positive arc and reconnect the endpoints of zero-cost paths, allowing a change in pairing. Selecting a positive arc twice would duplicate a start and an end and cannot pass the test. After rerouting, exactly one optional source and one optional sink are used. Every other used vertex has one incoming and one outgoing arc. The total cost stays $d$. Expand $M$ to finish.
 
-程序在小规模先尝试直接使用一条游走上的全部正费用弧。若需要重接，只考虑实际出现的分解类型和原有列表。有限次快捷尝试不会影响多项式界。所有见证均检查覆盖和权值。
+The program first tries the positive arcs from a single walk on small instances. When rerouting is needed, it uses only observed decomposition types and the original lists. The bounded shortcut attempts preserve the polynomial bound. Every witness is checked for coverage and cost.
 
-## 3. 额外要求保留若干对端点
+## 3. Additional fixed endpoints
 
-在有向图中另给 $q$ 个固定源 $A$ 和 $q$ 个固定汇 $B$，所有端点互异。源无入弧，汇无出弧。假设能用零费用路径把 $A$ 与 $B$ 同时接通，配对自由。还要额外选一对 $S,T$ 的端点，使全部路径及可选的环总费用为 $d$。
+Suppose there are also $q$ fixed sources $A$ and $q$ fixed sinks $B$, all endpoints distinct. Sources have no incoming arcs and sinks have no outgoing arcs. Assume simultaneous disjoint zero-cost paths from $A$ to $B$ exist, with pairing free. We want one extra pair of endpoints from $S,T$ and total cost $d$ over all paths and optional cycles.
 
-先删去 $A,B$，在余图测得分层流量 $m$。若
+Delete $A,B$ and measure the remaining layered flow $m$. If
 
 $$m\ge B_d+q(d+1),$$
 
-则可以同时满足全部要求。新增的限制只按端点数计费，原有零费用路径多长都可以。
+then all requirements can be met. The extra term counts endpoints, independently of the original zero-cost path lengths.
 
-**证明。** 每个内部点设一行一列，加入零权对角边。将 $A$ 作必选额外行、$B$ 作必选额外列。已知零费用路径给出零权基准匹配。设内部点数为 $N$。做分层二分图，各必选行列在每层复制，任选行只放第 0 层，任选列只放第 $d$ 层。边按费用向上连接。
+**Proof.** Give each internal vertex a row and column with a zero diagonal. Use $A$ as additional mandatory rows and $B$ as additional mandatory columns. The known zero paths give a zero-weight base matching. With $N$ internal vertices, form a layered bipartite graph duplicating every mandatory row and column at each level. Put optional rows only at level zero and optional columns only at level $d$. Edges ascend by their costs.
 
-在去掉 $A,B$ 时，$m$ 条路给出大小为 $N(d+1)+m$ 的匹配。加回这些端点后，最大匹配不会变小。从每层的零权基准匹配出发，沿增广路扩充到最大，已覆盖的点始终有匹配边。与原基准相比，至少产生 $m-q(d+1)$ 条彼此不交的增广路。收缩各层的基准边，便是定理 1 所需的分层路径。原图中的端点配对允许改变。
+Without $A,B$, the $m$ paths give a matching of size $N(d+1)+m$. Restoring those endpoints cannot reduce maximum matching size. Start with the zero base matching in every layer and augment to maximum size. All vertices already covered stay covered. Comparison with the base gives at least $m-q(d+1)$ disjoint augmenting paths. Contracting the base edges in each layer yields the paths of Theorem 1. The original endpoint pairing may change.
 
-同一论证也说明，若只在第 1 节的实例上分层，$\nu_d$ 就是分层二分图最大匹配大小减去 $n(d+1)$。所以换一个零权基准匹配不会改变 $\nu_d$。
+On the instance of Section 1, the same proof identifies $\nu_d$ with the maximum layered bipartite matching size minus $n(d+1)$. Thus changing the zero-weight base matching preserves $\nu_d$.
 
-## 4. 一个不受二分性限制的秩界
+## 4. A rank bound for general graphs
 
-现在允许一般无向图。必选点间仍有零权完美匹配，任选点分两个互不相交的集合 $S,T$，各选一个。每条边给独立变量 $x_e$，在 Tutte 反对称矩阵中使用 $x_e z^{w_e}$ 和其相反数。按必选点在前的顺序编号，取行指标为必选点和 $S$、列指标为必选点和 $T$ 的矩形部分。二分图也可以直接用行到列的带权矩阵。写为
+Now allow general undirected graphs. The mandatory vertices still have a zero-weight perfect matching. Select one optional vertex from each of two disjoint sets $S,T$. Give each edge an independent variable $x_e$ and put $x_e z^{w_e}$ and its negative into the skew-symmetric Tutte matrix. Order mandatory vertices first. Take the rectangular submatrix with mandatory vertices and $S$ as rows, mandatory vertices and $T$ as columns. For bipartite graphs we may instead use the weighted row-to-column matrix. Write
 
 $$
 M(z)=\begin{pmatrix}A&C\\D&E\end{pmatrix},\qquad
 P(z)=E-DA^{-1}C .
 $$
 
-$A$ 是必选方块，$A(0)$ 在有理函数域上可逆。令 $P_d=[z^d]P$。
+Here $A$ is the mandatory block and $A(0)$ is invertible over the rational function field. Put $P_d=[z^d]P$.
 
-**定理 2。** 若没有权值 $d$ 的解，则一般图的 $\operatorname{rank}P_d\le 2d^2$，二分矩阵的界为 $d^2$。可在特征零或任意奇特征下使用。这个秩界不需要枚举分层路径。
+**Theorem 2.** In the absence of a weight-$d$ solution, $\operatorname{rank}P_d\le 2d^2$ for general graphs and $\operatorname{rank}P_d\le d^2$ for the bipartite matrix. The argument works in characteristic zero or any odd characteristic without enumerating layered paths.
 
-一般图令 $c(z)=\operatorname{Pf}(A(z))/\operatorname{Pf}(A(0))$，二分图换成行列式之比。对每个任选点对，乘上 $c(z)$ 后，$P(z)$ 相应条目就是加上该对顶点的 Pfaffian 或行列式除以固定分母。一般图中可用同时对行列做消元、行列式为 1 的合同变换把扩大的反对称矩阵化为 $A$ 和一个二阶反对称块的直和，直接得到这个等式。
+For general graphs put $c(z)=\operatorname{Pf}(A(z))/\operatorname{Pf}(A(0))$. Use the determinant ratio in the bipartite case. For each optional pair the corresponding entry of $c(z)P(z)$ is the extended Pfaffian or determinant divided by the fixed denominator. In the skew case a determinant-one congruence, eliminating rows and columns together, splits the enlarged matrix into $A$ and a two-by-two skew block. This gives the identity.
 
-令 $F$ 为以零权边变量为参数的有理函数域，$R=F[x_1,\ldots,x_m]$，此处只给正费用边编号。把 $x_i$ 的次数记作相应费用。$P_j$ 和 $c_j=[z^j]c(z)$ 都是加权 $j$ 次齐次多项式。缺解时
+Let $F$ be the field of rational functions in the zero-weight edge variables and $R=F[x_1,\ldots,x_m]$ with just the positive-cost edges numbered here. Grade each $x_i$ by its cost. Both $P_j$ and $c_j=[z^j]c(z)$ are homogeneous of weighted degree $j$. Without a solution,
 
 $$ P_d=-\sum_{j=1}^d c_j P_{d-j},$$
 
-故它的条目都在理想 $I=(c_1,\ldots,c_d)$ 中。
+so all entries lie in the ideal $I=(c_1,\ldots,c_d)$.
 
-**保留变量的小引理。** 可保留至少 $m-d$ 个原变量，使只用它们的多项式环和 $I$ 的交为零。$m\le d$ 时保留空集即可。以下给出计数证明。
+**Retaining variables.** We can keep at least $m-d$ original variables whose polynomial subring intersects $I$ in zero. If $m\le d$ keep none. Here is a counting proof in the other case.
 
-否则每个大小为 $m-d$ 的变量子集都有一个只用这些变量的非零齐次关系落在 $I$ 里。按同一种单项式顺序取首项。把这些首项中最大的单变量指数记为 $b$。不被任一首项整除的单项式，至多有 $m-d-1$ 个指数达到 $b$。所以这样的单项式中加权次数不超过 $t$ 的有 $O(t^{m-d-1})$ 个，常数可依赖当前实例。用所选关系约化任一齐次多项式，余项是这些单项式的组合，差属于 $I$。把差写成 $c_j$ 乘更低次数齐次多项式之和，递归处理。因此加权次数至多 $t$ 的整个空间由这些余项单项式乘 $c_1,\ldots,c_d$ 的幂乘积张成。后者至多 $O(t^d)$ 种。空间维数至多 $O(t^{m-1})$，与直接数单项式得到的 $\Omega(t^m)$ 矛盾。
+Otherwise each set of $m-d$ variables supports a nonzero homogeneous relation in $I$. Take leading monomials in a common term order. Let $b$ be the largest individual exponent among them. A monomial divisible by none of these leaders has at most $m-d-1$ exponents at least $b$. There are $O(t^{m-d-1})$ such monomials of weighted degree at most $t$, with the constant allowed to depend on this instance.
 
-**恢复至多 $d$ 个变量。** 在 $R/I$ 上工作，$P_d$ 起始为零。将未保留变量逐个替换成全新的独立变量。每次若新矩阵加撇号，则
+Reduce homogeneous polynomials by the chosen relations. Each remainder is a combination of these monomials and the difference lies in $I$. Express the difference as a sum of $c_j$ times lower-degree homogeneous polynomials and recurse. Thus the entire space through weighted degree $t$ is spanned by remainder monomials times power products of the $c_j$. The latter have at most $O(t^d)$ possibilities. The resulting $O(t^{m-1})$ dimension contradicts the direct monomial count $\Omega(t^m)$.
+
+**Restoring at most $d$ variables.** Work over $R/I$, where initially $P_d=0$. Replace discarded variables one at a time by fresh independent variables. Denoting the matrix after each change by a prime, we have
 
 $$ P'-P=
 \begin{pmatrix}-D'(A')^{-1}&I_S\end{pmatrix}
 (M'-M)
 \begin{pmatrix}-A^{-1}C\\ I_T\end{pmatrix}.$$
 
-改变费用 $a>0$ 的一条边，中央差矩阵至多有两项，二分图只有一项，每项含 $z^a$。取 $z^d$ 的系数时，每项的左右乘积至多给出 $d-a+1\le d$ 个外积，$a>d$ 时贡献为零。因此恢复后矩阵是至多 $2d^2$ 或 $d^2$ 个外积的和。由 Cauchy–Binet，更大子式全为零，即便商环有零因子也成立。最后的子式只用保留变量和新变量。按小引理，回到原多项式环也必须为零。这证明了定理 2。
+Changing an edge of cost $a>0$ gives at most two entries in the central difference, or one for the bipartite matrix. Each contains $z^a$. At coefficient $z^d$ the factors on its sides yield at most $d-a+1\le d$ outer products, with no contribution for $a>d$. After restoration the matrix is a sum of at most $2d^2$ or $d^2$ outer products. By Cauchy–Binet all larger minors vanish, even if the quotient ring has zero divisors. The final minors involve only retained and fresh variables, so by the lemma they also vanish over the original polynomial ring. This proves Theorem 2.
 
-[数值检验](transfer_cost.py)在固定素域上接受每条边的一个数值。常数块可逆且算出的秩超过上界时，是肯定证书。秩低可能仅仅是取值碰巧造成的抵消，不能据此否定。
+The [numerical check](transfer_cost.py) uses one value per edge over a fixed prime field. If the constant block is invertible, rank above the bound certifies feasibility. Low evaluated rank can arise from accidental cancellation and is inconclusive.
 
-## 5. 费用 1 的精确阈值
+## 5. The sharp threshold for cost one
 
-二分情形下有 $\operatorname{rank}P_1=\nu_1$。在第 4 节的差公式中取常数项的左右因子，得到
+In the bipartite case $\operatorname{rank}P_1=\nu_1$. Taking constant terms of the outside factors in the difference formula of Section 4 gives
 
 $$P_1=\sum_{e=uv,\ w_e=1}x_e\,l_u r_v.$$
 
-$l_u$ 是左因子的第 $u$ 列，$r_v$ 是右因子的第 $v$ 行。对任何费用 1 的边集 $F$，相应的 $l_u$ 线性无关，当且仅当能从不同任选行走不交零费用路到这些尾。证明时取同样多的任选行，在常数方块右侧加上标出这些尾的单位列。扩大的方阵行列式等于常数方块行列式乘上述列的相应子式。单位列固定后，不同匹配有不同单项式。对照基准匹配，可行匹配恰对应所需的路及可选零环。尾本身就是任选行时允许零长前缀。重复同一尾则两侧都失败。右因子及后缀同理。
+Here $l_u$ is column $u$ of the left factor and $r_v$ row $v$ of the right one. For a set $F$ of cost-one edges the corresponding $l_u$ are independent exactly when distinct optional rows have disjoint zero-cost paths to those tails. To see this, take the same number of optional rows and append unit columns marking the tails to the right of the constant block. The enlarged determinant equals the determinant of the constant block times the corresponding minor of the columns, up to sign. Once the unit columns are fixed, different matchings have different monomials. Comparison with the base identifies these matchings with the required paths and optional zero cycles. A tail that is itself an optional row permits a zero-length prefix. Repeated tails fail both tests. The right factor and suffixes are symmetric.
 
-由 Cauchy–Binet，任一子式中同一批正费用边的单项式系数等于上述两个子式的乘积。故秩就是两侧能各自接通的最大边集大小。两批零费用路在不同层，互相允许重复使用原点。这正是 $\nu_1$。定理 2 给出缺解时 $\nu_1\le1$。构造时枚举唯一的正费用边和一对任选端点，做普通匹配即可。
+By Cauchy–Binet, the coefficient in any minor of a monomial on a given set of positive edges is the product of the two corresponding minors. Thus the rank is the maximum size of an edge set routable independently on the two sides. The two batches of zero paths occupy different layers and can reuse original vertices across layers. This is precisely $\nu_1$. Theorem 2 gives $\nu_1\le1$ on a negative instance. For construction enumerate the unique positive edge and the optional endpoint pair, then test ordinary completion.
 
-## 6. 哪些容量不能放宽
+## 6. Why the endpoint capacities matter
 
-若只要求两条红边之间的部分分散，首尾的零费用段可以任意集中，则再多候选也不能推出精确可行。
+Arbitrarily many dispersed segments between two red edges do not imply feasibility if the initial and final zero-cost portions can concentrate.
 
-取奇数 $N=2m+1\ge3$。在模 $N$ 的行列编号中，每行 $i$ 有三条边，分别到列 $i,i+2,i+1$，前两条蓝，最后一条红。相对于对角匹配，弧的顺时针步长为 0、2、1。每个排列的步长总和是 $N$ 的倍数，且在 $[0,2N]$。总和为 0 或 $2N$ 时全蓝，否则等于 $N$，所以红边数必为奇数。反过来，给定任意奇数 $1\le r\le N$，取 $r$ 步 1 和 $(N-r)/2$ 步 2 走完一圈。中间部分和严格递增，得到简单环，余点用对角线。可达集合恰为
+Take odd $N=2m+1\ge3$. Each row $i$ has edges to columns $i,i+2,i+1$ modulo $N$, the first two blue and the last red. Relative to the diagonal matching the clockwise steps are 0, 2 and 1. A permutation has total step length a multiple of $N$ in $[0,2N]$. At zero or $2N$ all edges are blue. Otherwise the total is $N$, forcing an odd red count. Conversely, for any odd $1\le r\le N$, go around once using $r$ unit steps and $(N-r)/2$ double steps. Interior partial sums strictly increase, giving a simple cycle. Retain the diagonal elsewhere. The spectrum is exactly
 
 $$\{0\}\cup\{1,3,\ldots,N\}.$$
 
-然而 $2i\to 2i+1\to 2i+2$，$0\le i<m$，给出 $m$ 个不同的两红段，内部点互不相同，每一段都能沿蓝色步长 2 的环走回起点。若要整段顶点也不交，隔一个取一个，数量仍无界。这些闭游走没有给出两红匹配，蓝色回程的拥挤不能忽略。图的每一侧非空大小至多 $N-2$ 的集合都有至少多两个邻点，因为连续取两次与单位平移的并，在占满之前每次至少增加一点。
+Yet $2i\to 2i+1\to 2i+2$, $0\le i<m$, give $m$ different two-red segments with distinct internal vertices. Each can return along the blue step-two cycle. Even requiring all segment vertices disjoint leaves unboundedly many by taking alternate segments. These closed walks give no two-red matching. Congestion on the blue return matters. On either side every nonempty set of at most $N-2$ vertices has at least two extra neighbors, since taking the union with a unit translate twice gains at least one vertex at each step until full.
 
-## 7. 怎样复算
+## 7. Reproduction
 
-在本目录运行，除 Python 标准库外使用 NetworkX。
+Run in this directory with Python and NetworkX.
 
 ~~~bash
 python3 -B -m unittest -v test_layered test_spread
@@ -133,8 +137,8 @@ python3 -B verify_layered.py
 python3 -B verify_cost_rank.py
 ~~~
 
-* 一侧一个必选点、两个任选点时，固定唯一的必选零边，其余八个位置各取缺边、蓝边或红边。全部 19,683 个目标查询中有 13,691 个肯定见证。另做 1,080 个含重边和权值的查询，589 次返回见证，98 次有解但只返回割集。这些比例不用于估计一般成功率。
-* 另一套二分匹配计算对照分层流量。带额外端点的 1,000 个实例均满足第 3 节的界。直接枚举删点集核对 6,300 个有序路径对判定。独立子集递推核查所有从 3 到 201 的奇数环。
-* 在 160 个二分实例和 160 个一般图实例上，直接按带符号匹配展开，核对 20,010 个系数等式。在这 160 个二分实例上，所选数值代入得到的一阶秩恰等于分层流量。第 5 节的定理指符号秩。
+* With one mandatory and two optional vertices per side, fix the mandatory zero edge and give each of the other eight positions the choice of absent, blue or red. Among 19,683 target queries, 13,691 gave witnesses. In 1,080 more weighted queries with parallel edges, 589 gave witnesses and 98 were feasible but returned only a cut. These fractions are not estimates of general success rates.
+* A separate bipartite matching computation checked the layered flow. All 1,000 instances with additional fixed terminals met the bound in Section 3. Direct enumeration of deletion sets checked 6,300 ordered path-pair decisions. An independent subset recurrence tested all odd rings from 3 through 201.
+* On 160 bipartite and 160 general instances, direct signed matching expansion checked 20,010 coefficient identities. For these 160 bipartite instances the particular numerical first-order ranks equaled the layered flows. Section 5 concerns symbolic rank.
 
-这一筛查只解决了指定的充分条件。许超原题没有许诺一个大的分层流量，也没有给一条能把全部红边串在一起的路径。
+The screen applies under a sufficient condition. The original question promises neither a large layered flow nor one path carrying all red edges.

@@ -1,134 +1,138 @@
-# 截住指定权值的游走
+# Hitting walks of a prescribed weight
 
-> **研究草稿 · 待独立复核**　问题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。这里加强[匹配扩展的分层与秩检验](layered.md)，没有解决一般图上的 Deterministic Exact Matching。
+> **Research draft · Awaiting independent review**
+>
+> This note studies [Problem 1 on Chao Xu’s Open Problems page](https://chaoxu.prof/pages/open-problems.html). The general deterministic polynomial-time problem remains open.
 
-[英文稿](output/pdf/walks.pdf) · [TeX](walks.tex) · [整数算法](ascent.py) · [有限群算法](group_walk.py) · [核验](verify_walks.py) · [测试](test_walks.py)
+This strengthens the [layered flow and rank tests for matching extensions](layered.md).
 
-## 1. 三个结论
+[PDF](output/pdf/walks.pdf) · [TeX](walks.tex) · [Integer algorithm](ascent.py) · [Finite groups](group_walk.py) · [Verification](verify_walks.py) · [Tests](test_walks.py)
 
-有向图的顶点分为内部点、源点集 $S$ 和汇点集 $T$。源无入弧，汇无出弧。自环、平行弧允许。扩展由一条从任一源到任一汇的简单路径和若干简单环组成，所有部分两两顶点不交，费用按弧相加。游走可以重复经过顶点，费用按重数计算。
+## 1. Three results
 
-等价的二分图有必选行列和任选行列。每个内部点对应一对必选行列，另加零费用对角边。源是任选行，汇是任选列。弧从行连到列。要求覆盖全部必选点，同时恰选一对任选点。反过来，只要必选部分有零费用完美匹配，就可先收缩它。
+A digraph has internal vertices, sources $S$ and sinks $T$. No arcs enter a source or leave a sink. Loops and parallel arcs are allowed. An extension consists of a simple path from any source to any sink and some simple cycles, with all parts mutually vertex-disjoint. Costs add over arcs. A walk may revisit vertices and pays with multiplicity.
 
-**定理 1。** 非负整数费用，目标 $d$。可以确定性地在输入长度和 $d$ 的多项式时间内，给出一组解，或给出**原图**中至多
+The equivalent bipartite graph has mandatory and optional rows and columns. Each internal vertex gives a mandatory pair with a zero diagonal edge. Sources are optional rows and sinks are optional columns. Arcs go from rows to columns. Cover the mandatory vertices and exactly one optional pair. Conversely, given a zero-cost perfect matching of the mandatory part, contract it first.
+
+**Theorem 1.** For nonnegative integer costs and target $d$, a deterministic algorithm polynomial in the input length and $d$ either constructs an extension of cost $d$ or finds at most
 
 $$K(d)=\sum_{r=0}^{d-1}(d-r)(r+1)^2=\frac{d(d+1)^2(d+2)}{12}$$
 
-个点，截住每一条费用为 $d$ 的源汇游走。允许删端点。若无解，[分层流量](layered.md)满足 $\nu_d\le(d+1)K(d)$。这把先前的九次上界降到五次。$d=1$ 另有更强的 $\nu_1\le1$。小割仍不能判否，因为解可能把部分费用花在源汇路径以外的环上。
+vertices of the **original graph** meeting every source-to-sink walk of cost $d$. Endpoints are deletable. If there is no solution the [layered flow](layered.md) satisfies $\nu_d\le(d+1)K(d)$. This improves a degree-nine bound to degree five. For $d=1$ there is a stronger bound $\nu_1\le1$. A small cut alone cannot certify infeasibility since a solution may spend part of the cost on cycles outside the path.
 
-**定理 2。** 设 $A\subseteq[0,d]$ 是只匹配必选点时可达的费用。若扩展目标 $d$ 不可达，则[传递矩阵](layered.md)中所有 $P_{d-h}$、$h\in A$ 的列合起来张成至多 $d(|A|-1)$ 维的空间，行也一样。一般图的 Pfaffian 版本上界翻倍。取 $h=0$ 复得二次秩界，证明只用微分和线性代数。
+**Theorem 2.** Let $A\subseteq[0,d]$ consist of attainable costs in this interval for matchings on mandatory vertices alone. If the target $d$ is unattainable for extensions, all columns of the [transfer coefficients](layered.md) $P_{d-h}$, $h\in A$, together span a space of dimension at most $d(|A|-1)$. The same holds for rows. The general-graph Pfaffian bound is twice this. Taking $h=0$ recovers the quadratic rank bound using differentiation and linear algebra alone.
 
-**定理 3。** 费用属于固定有限阿贝尔群 $\Gamma$。若目标 $g$ 对扩展不可达，则可删去只依赖群的有界个顶点，截住全部标号和为 $g$ 的源汇游走。如果内部不交环组的可达和本身构成子群，存在大小至多 $|\Gamma|(|\Gamma|-1)$ 的截集。一般情形使用了[固定群定理 2](fixed-group.md)，因此没有得到对群阶的统一多项式界。
+**Theorem 3.** For costs in a fixed finite abelian group $\Gamma$, if an extension total $g$ is missing, a bounded number of vertices depending only on the group hits every source-to-sink walk of sum $g$. When the attainable sums of internally disjoint cycle collections form a subgroup, at most $|\Gamma|(|\Gamma|-1)$ vertices suffice. The general case uses [Theorem 2 of the fixed-group draft](fixed-group.md), so there is no claim of a uniform polynomial bound in the group order.
 
-## 2. 固定一组正费用边时，分层流量怎样变化
+## 2. How fixing positive edges changes layered flow
 
-在分层有向图中，弧 $uv$ 的费用为 $a$，就连 $(u,j)$ 到 $(v,j+a)$，只取第 0 至 $L$ 层。对于 $B\subseteq\{0,\ldots,L\}$，允许路径从第 0 层的源点到任一层号属于 $B$ 的汇点。流量取最大点不交条数，包括端点在内，同一原点的不同层是不同点。
+For an arc $uv$ of cost $a$ use $(u,j)\to(v,j+a)$ in layers zero through $L$. Given $B\subseteq\{0,\ldots,L\}$, allow paths from layer-zero sources to sinks at levels in $B$. Flow is the maximum number of vertex-disjoint paths, counting endpoints. Different copies of one original vertex in different layers are distinct.
 
-分层二分图把每对必选行列在每层各复制一次，任选行仅在第 0 层出现，任选列仅在 $B$ 各层出现，边也按费用前进。若必选部分有 $n$ 对点，则流量恰为最大匹配大小减去 $n(L+1)$。一方面，每组不交路径在逐层基准匹配上提供同样多的增广。另一方面，从基准匹配增广到最大时，已覆盖的点不会失去覆盖，再与基准取对称差即可。这也适用于 $B$ 含多个费用时。
+In the layered bipartite graph copy each mandatory row and column in every layer. Include optional rows only at level zero and optional columns only in levels in $B$. Edges advance by their costs. With $n$ mandatory pairs, flow equals maximum matching size minus $n(L+1)$. Disjoint paths give simultaneous augmentations from the layerwise base matching. Conversely, augmenting the base to maximum size preserves coverage of already matched vertices. Take the symmetric difference with the base. This works for multiple permitted sink levels.
 
-取必选点的一组费用 $h$ 匹配，固定其中的 $p$ 条正费用边，$p\le h$，去掉被它们占用的行列。改为收缩这组匹配中剩下的零费用边，得到另一个有向图，称为剩余图。两个分层流量之差的绝对值至多
+Take a mandatory matching of cost $h$. Fix its $p$ positive edges, $p\le h$, and remove their rows and columns. Contract the remaining zero edges of that matching to form the residual digraph. The two layered flow values differ in absolute value by at most
 
 $$p(L+1).\tag{1}$$
 
-因为删去的是 $p(L+1)$ 个必选行和同样多的必选列，最大匹配大小至多下降 $2p(L+1)$，要减掉的基准大小正好下降 $p(L+1)$。证明不要求两个基准匹配在原图中只差短路。
+Indeed $p(L+1)$ mandatory rows and as many mandatory columns disappear. The maximum matching size can decrease by at most $2p(L+1)$ while the subtracted base size decreases by exactly $p(L+1)$. The two bases need not differ by short paths in the original graph.
 
-## 3. 不用预知可达费用的算法
+## 3. An algorithm without knowing the attainable costs
 
-每一轮在当前图中工作。若已经没有费用 $d$ 的源汇游走，停止。否则建立一张局部表，只存已经构造出的必选匹配，每个费用保留一个。初始只有费用 0 的基准匹配。
+Work in the current graph each round. If no cost-$d$ walk remains, stop. Otherwise make a local table storing one constructed mandatory matching per known cost, initially just the zero-cost base.
 
-在表中选最大的费用 $h$，使当前图存在费用 $r=d-h$ 的源汇游走。至少有 $h=0$ 可选。按第 2 节固定相应正费用边。记
+Choose the largest table value $h$ for which the current graph has a source-to-sink walk of cost $r=d-h$. At least $h=0$ qualifies. Fix the corresponding positive edges as in Section 2. Put
 
-$$B=\{d-f:f>h,\ f\text{ 在表中}\}.$$
+$$B=\{d-f:f>h,\ f\text{ is in the table}\}.$$
 
-当前图没有费用属于 $B$ 的源汇游走。若 $B$ 非空，在剩余图中用第 0 至 $r-1$ 层，取所有层号在 $B$ 的汇点。由式 (1)，流量至多 $pr$。求一个相应的最小点割，将其投影为剩余图中至多 $pr$ 个点组成的 $X$。若 $B$ 为空，直接取 $X=\varnothing$。
+In the current graph no source-to-sink walk has cost in $B$. If $B$ is nonempty, use residual layers zero through $r-1$ and sink levels in $B$. By (1) the flow is at most $pr$. Project a minimum vertex cut back to at most $pr$ vertices $X$ in the residual graph. For empty $B$ take $X=\varnothing$.
 
-**若剩余图中有避开 $X$ 的费用 $r$ 游走，** 沿路走，每次一重复顶点就取出刚闭合的简单环。丢掉零费用环。若没有正费用环，剩下的是费用 $r$ 的简单路径，配上已固定的正费用边和未用的基准边，得费用 $d$ 的解。
+**If the residual graph has a cost-$r$ walk avoiding $X$**, scan it in order and remove each newly closed simple cycle on the first repetition of a vertex. Discard zero-cost cycles. If there are no positive cycles, the remaining simple path has cost $r$. Combine it with the fixed positive edges and unused base edges for a cost-$d$ solution.
 
-否则只看**第一个**正费用环，费用记为 $a$。将它从此时的游走中删去，就有避开 $X$ 的费用 $r-a$ 游走。此前删掉的都是零费用环，所以它仍是一条连续游走。这个环与已固定的边一起给出当前图的费用 $h+a$ 必选匹配。该费用不在表中，否则 $r-a\in B$，与 $X$ 的定义矛盾。将新匹配加入表中，重新选 $h$。即使新费用暂时不能配上当前图中的游走，表长也确实增加了。
+Otherwise use the **first** positive cycle, of cost $a$. Removing it from the walk at that moment leaves a cost-$(r-a)$ walk avoiding $X$. All previously removed cycles were free, so this is still a continuous walk of that cost. The cycle and fixed edges give a mandatory matching of cost $h+a$ in the current graph. This cost is absent from the table, since otherwise $r-a\in B$, contradicting the definition of $X$. Add the new matching and choose $h$ again. The table has grown even if the new cost cannot yet be paired with a current walk.
 
-**为什么不能随意挑环。** 取游走 $s,u,v,v,u,t$，五条弧费用依次为 $0,2,1,0,0$，没有其他弧。先消掉费用 1 的自环，再消掉费用 2 的二环。原游走费用是 3，但没有费用 1 的源汇游走。若用后一个环声称可以把 3 直接降到 1，就会犯错。
+**Why the order matters.** Consider just the arcs of the walk $s,u,v,v,u,t$, of respective costs $0,2,1,0,0$. Erase the cost-one loop and then the cost-two two-cycle. The original walk has cost three but there is no cost-one source-to-sink walk. Using the second erased cycle to claim a direct reduction from three to one would fail.
 
-**若剩余图中没有这样的游走，** 每条费用 $r$ 的分层路径都经过 $X$ 的某个副本。该流量至多 $pr(r+1)$。再用一次式 (1)，当前图的费用 $r$ 分层流量至多
+**If no such residual walk exists**, every cost-$r$ layered path meets some copy of $X$. The flow is at most $pr(r+1)$. By (1) again, the current graph's cost-$r$ flow is at most
 
 $$pr(r+1)+p(r+1)=p(r+1)^2\le(d-r)(r+1)^2.$$
 
-这个流量为正，故 $r<d$。在当前图中求相应分层点割，将其投影到**当前图**的原顶点，并永久删除。这里删的是第二个割的投影，不把剩余图顶点误当成原基准下的顶点。删内部点就是去掉一对原基准行列，删任选点不影响基准。清空局部表，开始下一轮。
+It is positive, so $r<d$. Find the corresponding minimum layered cut in the current graph and permanently delete its projection to vertices of the **current graph**. This second projection matters, since residual vertices need not be the vertices of the original contraction. Removing an internal vertex removes a pair of original base vertices. Deleting an optional vertex does not affect the base. Clear the local table and start the next round.
 
-每次永久删除都使一种费用 $r<d$ 的游走彻底消失，后续删点不会使它重现。故总删除数至多 $K(d)$，每轮表内至多 $d+1$ 种费用。找到扩展时，将先前永久删掉的内部点用原基准匹配补上即可。若返回割集，它在 $0,\ldots,d$ 层的全部副本构成分层点割。这证明定理 1。
+Each permanent deletion step eliminates some walk cost $r<d$ forever. Summing gives at most $K(d)$ deletions, with at most $d+1$ table entries per round. For a successful extension, restore previously deleted internal pairs using the original base matching. For a returned cut, all copies in layers zero through $d$ give a layered vertex cut. This proves Theorem 1.
 
-## 4. 一个同时控制多种系数的秩界
+## 4. One rank bound for several coefficients
 
-令 $P$ 是消去必选方块后的传递矩阵，$c$ 是必选方块的行列式，或一般图的 Pfaffian。定义和消元见[分层稿第 4 节](layered.md)。这里直接用未归一化的 $c$。每条边的变量独立。整数情形取 $z$ 次数至多 $d$ 的系数，在零费用变量的有理函数域上计算。若目标缺失，就有矩阵等式
+Let $P$ be the transfer matrix after eliminating the mandatory block and let $c$ be its mandatory determinant or, for general graphs, its Pfaffian. See [Section 4 of the layered note](layered.md). Here we use $c$ without normalization. Give every edge a distinct variable. For integers work through degree $d$ in $z$ over the rational function field of the zero-cost edge variables. A missing target gives
 
 $$\sum_{h\in A} c_h P_{d-h}=0.\tag{2}$$
 
-有限群版本把 $d-h$ 换成 $g-h$，$A$ 则是必选匹配的完整群值集合。具体地，在有向图上将弧变量乘以相应群基元，内部邻接矩阵为 $B$，必选方块用 $I-B$，其余块的符号选成使 $P$ 枚举全部源汇游走。$c=\det(I-B)$ 按不交环组展开。逆矩阵的常数项存在，按弧变量次数作形式展开即可。也可分别代入每个复特征标再反变换。群值系数都是弧变量的有理函数。不同可达值的 $c_h$ 为非零多项式且单项式支撑不交。整数情形只看正费用变量时仍成立，因为加权次数不同。
+For finite groups replace $d-h$ by $g-h$ and take $A$ to be the entire set of mandatory matching totals. Multiply each arc variable by the corresponding group basis element. With internal adjacency matrix $B$, take mandatory block $I-B$ and choose signs on the remaining blocks so $P$ enumerates all source-to-sink walks. The expansion of $c=\det(I-B)$ is over collections of disjoint cycles. The inverse has a formal expansion in arc variables since the constant matrix is invertible. Equivalently evaluate separately under each complex character and invert the transform. The group coefficients are rational functions of the arc variables. The $c_h$ for distinct attainable values are nonzero polynomials with disjoint monomial supports. For integer weights the same holds with only the positive variables, by different weighted degrees.
 
-**微分引理。** 设 $a$ 个线性无关的多项式组成列向量 $c$。在特征零下，可以选至多 $a-1$ 个变量，使只对这些变量取混合偏导所得的列向量，包括零阶，在有理函数域上张满 $a$ 维。
+**Differentiation lemma.** Let $c$ be a column of $a$ linearly independent polynomials over a field of characteristic zero. One can choose at most $a-1$ variables such that mixed partial derivatives using these variables alone, including order zero, span dimension $a$ over the rational function field.
 
-先取 $c$。若已经选定的向量未张满，则其中某个向量对某一变量的偏导必在张成空间之外。否则由乘积法则，整个空间在所有偏导下封闭。取简化阶梯基，主元部分是单位矩阵，每个基向量的偏导在全部主元处为零，故只能是零向量。特征零下，这些基向量都是常向量，与 $c$ 的分量线性无关矛盾。每添一维至多新用一个变量，引理成立。
+Start with $c$. Until the span is full, some derivative of a selected vector in some variable must lie outside it. Otherwise the product rule makes the entire span closed under every partial derivative. Take a reduced echelon basis with an identity matrix in the pivot coordinates. Each derivative of a basis vector has all pivot coordinates zero and thus vanishes. In characteristic zero the basis vectors would all be constant, forcing a constant linear relation on the entries of $c$ if the span were proper. Each increase in dimension needs at most one new variable.
 
-对式 (2) 取这些偏导。除所有微分都落在 $c_h$ 上的项之外，其余项至少有一次落在 $P$ 上。沿乘积法则逐项展开，每一项的列都在一个公共小空间里。写
+Apply these derivatives to (2). Except for the term where all derivatives hit $c_h$, every product-rule term differentiates $P$ at least once. The columns of all such terms lie in one small space. Write
 
 $$M=\begin{pmatrix}A_0&C\\D&E\end{pmatrix},\qquad P=E-DA_0^{-1}C.$$
 
-这里 $A_0$ 表示整个必选方块。单次偏导为
+where $A_0$ denotes the whole mandatory block. One derivative gives
 
 $$\partial P=\begin{pmatrix}-DA_0^{-1}&I\end{pmatrix}(\partial M)
 \begin{pmatrix}-A_0^{-1}C\\I\end{pmatrix}.$$
 
-继续求导时也一样。对左因子 $[-DA_0^{-1},I]$ 求导，结果为该左因子乘 $\partial M$ 的必选列部分再右乘 $-A_0^{-1}$，并补零列。故每项最左边仍选取原左因子中由某个被微分变量指明的一列，右边对称。一个变量在二分矩阵中只占一个位置，反对称矩阵至多两个。
+For further derivatives, differentiating the left factor $[-DA_0^{-1},I]$ gives that same factor times the mandatory columns of $\partial M$, followed by $-A_0^{-1}$ and zero-column padding. Thus the leftmost vector is always one column of the original left factor indexed by a differentiated variable. The row argument is symmetric. One variable occupies one position in the bipartite matrix and at most two in the skew matrix.
 
-整数情形只对正费用变量求导。其自带至少一个 $z$，因此每个位置只需左因子第 0 到 $d-1$ 次共 $d$ 个系数列。由微分引理的满秩，每个 $P_{d-h}$ 的列都落在这个公共空间，定理 2 得证。有限群情形每个位置至多用到 $q=|\Gamma|$ 个系数列。因此所有 $P_{g-h}$ 的公共列空间维数至多 $q(|A|-1)$。
+For integer costs differentiate only in positive-cost variables. These carry at least one power of $z$, so per position only the $d$ coefficient columns of degrees zero to $d-1$ of the left factor are needed. By full rank in the differentiation lemma all columns of every $P_{d-h}$ belong to this common space. This proves Theorem 2. For a finite group each position costs at most $q=|\Gamma|$ coefficient columns, giving dimension at most $q(|A|-1)$ for the joint column space of the $P_{g-h}$.
 
-## 5. 环全为零时，怎样从秩得到点割
+## 5. From rank to a cut when all cycles have sum zero
 
-设弧标号在有限阿贝尔群 $Q$ 中，**每个有向环的标号和都是零**。令 $P_g$ 为标号和 $g$ 的全部源汇游走生成矩阵，弧用独立变量。若其符号秩为 $r$，则存在至多 $|Q|r$ 个点，击中所有这样的游走。在有向无环图上，$r$ 个点就够。
+Let arc labels lie in a finite abelian group $Q$ and assume **every directed cycle has label sum zero**. Let $P_g$ be the generating matrix for all source-to-sink walks of sum $g$, with independent arc variables. If its symbolic rank is $r$, then at most $|Q|r$ vertices hit every such walk. In a directed acyclic graph, $r$ suffice.
 
-先调点势，让每个强连通分量内部的弧标号为零。在该分量取一根，以从根到点的路径标号为势。后接同一条回根路可知势与路径无关。源汇势取零。将弧 $uv$ 的标号加上尾势减去头势即可。
+First change vertex potentials to zero all internal labels of each strongly connected component. Take a root per component and use the sum along a path from the root as the potential of its endpoint. Appending a common return path shows independence of path choice. Give sources and sinks potential zero. Add the tail potential minus the head potential to each arc label.
 
-对每个状态 $(v,h)$，记 $a(v,h)$ 为从各源到 $v$、标号和为 $h$ 的游走生成列。源处只有标号零的列非零，是相应的单位向量。初始要求是所有 $(t,g)$，$t\in T$。按强连通分量的逆拓扑序处理，把要求往前推，维护一个待处理状态集和已经选出的割点。每一步都保证原来需击中的游走若避开已有割点，就包含一条通往待处理状态的前缀。所有列始终在原图中计算。
+For state $(v,h)$ let $a(v,h)$ be the column generating walks from the sources to $v$ of label sum $h$. At a source only its sum-zero column is nonzero, equal to the corresponding unit vector. Start with all demands $(t,g)$ for $t\in T$. Process strongly connected components in reverse topological order, maintaining pending states and chosen cut vertices. Every originally demanded walk avoiding the chosen vertices must have a prefix reaching a pending state. Compute all columns in the original graph throughout.
 
-设当前状态列的张成为 $W$，维数 $d'$。要处理的分量为 $C$，其中标号 $h$ 的要求点集为 $T_h$。本步骤暂不处理源。除 $C$ 内要求外，其他状态列的张成为 $W_0$。每条入弧 $e=uv$，$u\notin C,v\in C$，若标号为 $b$，则对状态 $h$ 的前驱列为 $a(u,h-b)$。
+Let the current state columns span $W$ of dimension $d'$. For the component $C$ in this step, let $T_h$ be the vertices demanded at label $h$. Defer sources. Write $W_0$ for the span of the pending columns outside $C$. For each entering arc $e=uv$ with $u\notin C,v\in C$ and label $b$, the predecessor column for state $h$ is $a(u,h-b)$.
 
-把 $W_0$ 及所有已经属于 $W$ 的上述前驱列张成的空间记为 $W'$，维数为 $d''$。这个空间有一组完全不含本分量入弧变量的基。原因是前驱和其余未处理要求都在拓扑序上较早的分量内。是否属于 $W$ 是有理函数域中的判定，选定的那些列本身不含这些变量。
+Let $W'$ be spanned by $W_0$ and all these predecessor columns already in $W$, of dimension $d''$. This space has a basis independent of all arc variables entering $C$. Both predecessors and other pending demands lie in earlier components. Membership in $W$ is tested over a rational function field, but the selected columns themselves contain none of those variables.
 
-**一类标号的割。** 将 $C$ 内标号 $h$ 的要求列模去 $W'$，结果矩阵 $R_h$ 的秩至多 $d'-d''$。取一条前驱列不在 $W$ 内的入弧 $e=uv$。记模掉 $W'$ 的映射为 $L$，$K$ 为 $C$ 内全部游走的传递矩阵，含长度零的游走。每条前缀进入 $C$ 恰一次，内部标号为零，故
+**Cut for one label.** Quotient the label-$h$ demand columns of $C$ by $W'$ to get a matrix $R_h$ of rank at most $d'-d''$. Consider an entering arc $e=uv$ whose predecessor column is outside $W$. Let $L$ denote the quotient map, chosen independently of the entering variables, and $K$ the transfer matrix of all walks in $C$, including length zero. A prefix enters $C$ exactly once and all internal labels are zero. Thus
 
 $$\partial_{x_e}R_h=L a(u,h-b)\, K[v,T_h].$$
 
-右侧的列不在 $R_h$ 的列空间中。对 $R_h$ 的任意右零向量 $y$ 微分 $R_h y=0$，得到 $(\partial R_h)y\in\operatorname{col}R_h$。于是 $K[v,T_h]y=0$。故每个这样的 $v$ 对应的行都在 $R_h$ 的行空间中。
+The column factor on the right lies outside the column space of $R_h$. Differentiating $R_h y=0$ for a right null vector $y$ shows $(\partial R_h)y\in\operatorname{col}R_h$. Hence $K[v,T_h]y=0$. The row of every such $v$ belongs to the row space of $R_h$.
 
-因此从这些坏入口点到 $T_h$ 不可能有超过 $d'-d''$ 条顶点不交路径。否则只把这些路径上的弧变量设为 1，其他设为 0，就在 $K$ 中得到更大的置换子矩阵，代入也合法，因为只保留不交简单路径。由 Menger 定理，删去至多 $d'-d''$ 个点即可截住这一类路径。
+There cannot be more than $d'-d''$ vertex-disjoint paths from these bad entry vertices to $T_h$. Otherwise specialize just the arcs on the disjoint simple paths to one and the other arcs to zero, obtaining a larger permutation submatrix in $K$. The specialization is valid since the retained paths are disjoint and acyclic. Menger's theorem supplies a cut of size at most $d'-d''$ for this label.
 
-合并各标号的割，代价至多 $|Q|(d'-d'')$。避开它们的游走只能从前驱列属于 $W'$ 的入弧进入。把要求换成这些前驱状态，加上原有的其余要求，秩至多为 $d''$。若某个分量就是一个源，则本步直接删该点，前提是它要求零状态。其他标号在源处无游走。也可把所有源留到最后，它们的非零列是不同单位向量，费用不超过剩余秩。各步按秩的下降量求和得证。
+Take the union over labels at cost at most $|Q|(d'-d'')$. Walks avoiding it must enter along arcs whose predecessor columns belong to $W'$. Replace the demands in $C$ by these predecessor states, retaining all other demands. The new rank is at most $d''$. Sources may all be processed last. Only zero states have a walk to a source, and their nonzero columns are distinct unit vectors. Deleting those sources costs at most the remaining rank. Summing the rank drops proves the bound.
 
-**无环图的改进。** 每个分量只有一点。若去掉这个点的要求使秩降低，就直接删点。若秩不降，各要求列都在 $W_0$ 内。对相应入弧变量微分，得每个前驱列也在 $W_0$，可免费把所有要求推回。于是总费用至多 $r$。这个版本不要求标号群有限，只需考虑实际出现的状态。
+**Improvement for acyclic graphs.** Every component is a singleton. Delete its vertex if removing its demands lowers the rank. Otherwise every demand column lies in $W_0$. Differentiate in the entering arc variables to see that all predecessor columns also lie in $W_0$. Thus all demands can move backwards for free. Total cost is at most $r$. This version works even with infinite label groups, using only states that occur.
 
-## 6. 有限群的单路径结论
+## 6. The single-path result for finite groups
 
-先设内部不交环组的可达和 $A=H$ 已是子群，记 $q=|\Gamma|$。将标号投影到 $Q=\Gamma/H$，每个有向环标号和都为零。目标陪集的游走矩阵是
+First assume the set of attainable internal cycle-collection sums $A=H$ is a subgroup. Write $q=|\Gamma|$. Project labels to $Q=\Gamma/H$, where each directed cycle has sum zero. The walk matrix for the target coset is
 
 $$\sum_{h\in H}P_{g-h}.$$
 
-由第 4 节，其秩至多 $q(|H|-1)$。第 5 节给出至多
+Section 4 bounds its rank by $q(|H|-1)$. Section 5 gives at most
 
 $$\frac{q}{|H|}\,q(|H|-1)\le q(q-1)$$
 
-个点，截住所有目标陪集的游走。这也包括目标 $g$ 本身。
+vertices hitting every walk in the target coset, including walks of sum $g$.
 
-若 $A$ 还不是子群，令 $K$ 是环标号生成的群。只考虑内部图的环，分量间的弧不在环中。每个分量内先在 $\Gamma/K$ 上按第 5 节调势，再把势任意提升到 $\Gamma$，使内部弧标号落在 $K$。有 $A\subsetneq K$。由[固定群草稿定理 2](fixed-group.md)，可以删去至多 $b_K$ 个内部点，使剩余环的标号生成真子群。删点只会减少扩展，之前缺失的目标仍缺失。每次群阶至少减半，至多 $\lfloor\log_2 q\rfloor$ 次后即可用上一段。这里明确依赖固定群草稿，不能反过来用本结论证明那里所用的结构定理。
+If $A$ is not a subgroup, let $K$ be the group generated by cycle labels. Only internal cycles matter. Arcs between strongly connected components are on no cycle. Adjust potentials within each component in $\Gamma/K$ as in Section 5 and lift them arbitrarily to $\Gamma$ so the labels of internal component arcs lie in $K$. We have $A\subsetneq K$. By [Theorem 2 of the fixed-group draft](fixed-group.md), deleting at most $b_K$ internal vertices makes the remaining cycles generate a proper subgroup. Deletion only restricts extensions, so the target stays missing. The group order at least halves each time. After at most $\lfloor\log_2 q\rfloor$ steps the preceding subgroup case applies. This uses the fixed-group theorem and cannot in turn be used to prove that structural input.
 
-**实际寻找。** 先把任选行合并成一个新行，任选列合并成一个新列，保留各条边的原端点和身份。调用[固定群匹配算法](fixed_group.py)即可判断并构造。若无解，在状态图 $(v,h)$ 上求从 $(S,0)$ 到 $(T,g)$ 的最小点割，投回原点。上面的存在性保证状态割不超过原图保证大小的 $q$ 倍。若要求存在性证明中的原常数，可枚举原点集，逐个在状态图中检验。算法不需要计算符号秩。
+**Finding a cut.** Merge optional rows into one new row and optional columns into one new column, retaining the original endpoints and edge identities. The [fixed-group matching algorithm](fixed_group.py) decides feasibility and constructs a witness. On failure find a minimum vertex cut from $(S,0)$ to $(T,g)$ in the state graph $(v,h)$ and project it back. The existence proof bounds the state cut by $q$ times the guaranteed original size. For the exact constant in that proof, enumerate original vertex sets and test each in the state graph. The algorithm need not evaluate symbolic ranks.
 
-## 7. 复算与适用范围
+## 7. Reproduction and limits
 
 ~~~bash
 python3 -B -m unittest -v test_walks
 python3 -B verify_walks.py
 ~~~
 
-* [整数接口](ascent.py)与[旧接口](layered.py)采用同一种输入。新接口直接返回原图顶点集，内部点按所显示基准匹配的行号编号，源、汇顺次排在内部点之后。4,000 次整数查询中，得到 1,093 组见证。余下 2,907 次中有 324 次仍有解，另行搜索核对了所有返回的截集。
-* [群接口](group_walk.py)用坐标元组表示群元素。测了 1,008 个目标，其中 515 个无解。单独枚举原图的路径、环组和小截集，另用有限域特征标检查系数矩阵。818 个适用的秩与截集对照均得到相符证据。数值代入只能给出符号秩下界。
+* The [integer interface](ascent.py) accepts the same input as the [earlier interface](layered.py). It returns original vertices directly, numbering internal vertices by the rows of the displayed base matching, then sources and sinks. Of 4,000 integer queries, 1,093 gave witnesses. Of the remaining 2,907, 324 were still feasible. A separate search checked all returned hitting sets.
+* The [group interface](group_walk.py) represents group elements by coordinate tuples. Among 1,008 targets, 515 were impossible. Separate enumeration checked original paths, cycle collections and small hitting sets. Finite-field characters tested coefficient matrices. All 818 applicable rank and cut comparisons were consistent. Numerical evaluations only lower-bound symbolic rank.
 
-扩展要求有一条源汇路径。许超的原问题中，相对于任意基准匹配，解可以只由若干环组成。把一条环剪开时如果两头必须按原来那对端点接回，上述自由选择任选行、列的论证不能直接使用。
+The extension problem requires a source-to-sink path. In Chao Xu's original question a solution relative to a base matching may consist entirely of cycles. Cutting open a cycle and requiring the same endpoints to reconnect removes the freedom of choosing an optional row and column independently.
