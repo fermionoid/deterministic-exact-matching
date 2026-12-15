@@ -1,23 +1,23 @@
 ---
 name: Check a claim · 交叉验证
-about: Coordinate independent methods, replications, and negative results · 围绕一个命题协作
+about: Record a correction or a reproducible check · 记录更正或可复算的核验结果
 title: ""
 ---
 
 ## Claim and version / 命题与版本
 
-Link the task, lemma or instance and the commit being checked.
-附任务、引理或输入链接，以及检查的提交版本。
+Link the note, lemma or instance and the commit being checked.
+附笔记、引理或输入链接，以及检查的提交版本。
 
-## Approach / 拟用方法
+## Method / 方法
 
-Which part will be independent? What have you already read or run?
-准备独立检查哪一部分？此前读过或运行过哪些材料？
+Which part was checked separately? Which notes or scripts were used?
+哪些部分是独立核验的？用了哪些笔记或程序？
 
 ## Result or open step / 结果或待检查之处
 
-A short plan is enough to begin. Add evidence or a PR link when ready.
-先写计划即可，有结论后补证据或 PR 链接。
+Give the evidence, the scope and any remaining gap.
+给出证据、适用范围和仍未解决的问题。
 
 ## Credit / 贡献
 

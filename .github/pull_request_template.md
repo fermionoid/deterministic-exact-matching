@@ -1,7 +1,7 @@
-## Task and scope / 任务与范围
+## Claim and scope / 命题与范围
 
-Link the task or issue, reviewed commit, and precise claim.
-附任务或 Issue、检查的提交版本及具体命题。
+Link the note or issue, reviewed commit, and precise claim.
+附笔记或 Issue、检查的提交版本及具体命题。
 
 ## Finding / 结果
 
