@@ -200,7 +200,9 @@ theorem move {G : Graph V} {p q : V → V} (hp : Legal G p) (hq : Legal G q)
       Stable s u ∧ Stable s v ∧
       (∀ i, (u i = i ↔ ((i = x ∨ i = z) ∧ q i = i) ∨ (i ≠ x ∧ i ≠ z ∧ p i = i))) ∧
       (∀ i, (v i = i ↔ ((i = x ∨ i = z) ∧ p i = i) ∨ (i ≠ x ∧ i ≠ z ∧ q i = i))) ∧
-      s x ∧ s z ∧ (∀ i, s i → (p i = i ∨ q i = i) → i = x ∨ i = z) := by
+      s x ∧ s z ∧ (∀ i, s i → (p i = i ∨ q i = i) → i = x ∨ i = z) ∧
+      (∀ i, ¬s i → v i = q i) ∧ Stable s p ∧ Stable s q ∧
+      (∀ i, u i = p i ∨ u i = q i) := by
   classical
   let l := G.vs.filter (fun i => decide (¬A i))
   have mem (i : V) : i ∈ l ↔ ¬A i := by simp [l, G.full]
@@ -227,7 +229,7 @@ theorem move {G : Graph V} {p q : V → V} (hp : Legal G p) (hq : Legal G q)
   obtain ⟨h₁,s₁⟩ := pick_ok hp hq sp sq
   obtain ⟨h₂,s₂⟩ := pick_ok hq hp sq sp
   refine ⟨z,_,_,s,hxz,(mem z).mp (hs z sz),(final z sz).mpr (.inr rfl),uniq,
-    h₁,h₂,pick_cost G b p q s,s₁,s₂,?_,?_,sx,sz,fun i h => (final i h).mp⟩
+    h₁,h₂,pick_cost G b p q s,s₁,s₂,?_,?_,sx,sz,(fun i h => (final i h).mp),(fun _ h => pick_no h q p),sp,sq,?_⟩
   · intro i
     by_cases h : s i
     · rw [pick_yes h]
@@ -242,6 +244,11 @@ theorem move {G : Graph V} {p q : V → V} (hp : Legal G p) (hq : Legal G q)
       grind
     · rw [pick_no h]
       grind
+
+  · intro i
+    by_cases h : s i
+    · exact .inr (pick_yes h _ _)
+    · exact .inl (pick_no h _ _)
 
 theorem eraseCost (l : List V) (b p : V → V) (x : V) (hx : x ∈ l) :
     costOn l b p = charge b p x + costOn (l.erase x) b p := by
@@ -440,7 +447,7 @@ theorem compress {G : Graph V} {b p : V → V} {r s : V} {C : V → Prop}
     refine ⟨u,hu,by omega,.inr ⟨r,y,inside r hr,cy,?_,?_⟩⟩
     · grind
     · intro i; specialize fu i; grind
-  obtain ⟨y,u,v,S,ry,_,hy,uniq,hu,hv,c,su,sv,fu,fv,sr,sy,et⟩ :=
+  obtain ⟨y,u,v,S,ry,_,hy,uniq,hu,hv,c,su,sv,fu,fv,sr,sy,et,_⟩ :=
     move hb hp b r ((ends r).mpr (.inl rfl)) hr (fun _ => False)
       id (by intro; rfl) (by intro; rfl)
   rw [base_zero] at c

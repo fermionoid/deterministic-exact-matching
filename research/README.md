@@ -30,7 +30,7 @@ The general argument bounds the number of matching edges that have to be guessed
 
 [Sharper bipartite bound](residue-window.md) · [Pin count and arithmetic](residue_window.py) · [Checks](verify_window.py). Two sets of disjoint alternating cycles give a stronger bipartite bound of $2^{O(n^{2/3}\log^{8/3}(2n))}$ on $n$ rows. One set supplies an interval of multiples and the other corrects the residue. See Sections 15–17 of the paper.
 
-[Lean proof of the clique inequality](CliqueCompletion.lean) · [Checker](verify_clique.py) · [Scope](augment-separator.md#7-exactly-what-lean-checks). Section 5.3 gives a second proof using alternating paths. The Lean statement uses matching costs directly.
+[Lean proof of the separator](Separator/Theorem.lean) · [Checker](verify_separator.py) · [Scope](augment-separator.md#7-exactly-what-lean-checks). The [clique inequality](CliqueCompletion.lean) is one step in the verified statement from Section 8.1, which uses matching costs directly.
 
 ### Algorithms and special cases
 
@@ -246,7 +246,7 @@ tectonic --outdir output/pdf unbounded.tex
 
 [二分图改进](residue-window.md) · [边数上界和算术构造](residue_window.py) · [核验](verify_window.py)。二分图里，一组不交的交替环提供一段连续倍数，另一组负责调整余数。对 $n$ 行的图，候选时间界改进到 $2^{O(n^{2/3}\log^{8/3}(2n))}$。见论文第 15 至 17 节。
 
-[补边不等式的 Lean 证明](CliqueCompletion.lean) · [核验程序](verify_clique.py) · [核验范围](augment-separator.md#7-exactly-what-lean-checks)。论文第 5.3 节给出交替路证明。Lean 直接使用匹配代价表述这一结论。
+[分解引理的 Lean 证明](Separator/Theorem.lean) · [核验程序](verify_separator.py) · [核验范围](augment-separator.md#7-exactly-what-lean-checks)。论文第 8.1 节中经核验的命题直接使用匹配代价表述，[补边不等式](CliqueCompletion.lean)是其中一步。
 
 ### 算法与特殊情形
 

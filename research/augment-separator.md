@@ -4,7 +4,7 @@
 >
 > This lemma is part of our approach to [Chao Xu's Problem 1](https://chaoxu.prof/pages/open-problems.html). Its use in [the general-graph argument](general-search.md) gives a proposed subexponential bound. The polynomial-time problem remains open.
 
-[Paper](output/pdf/general-search.pdf) · [Lean proof of clique completion](CliqueCompletion.lean) · [Proof checker](verify_clique.py) · [Enumeration checks](verify_augment.py)
+[Paper](output/pdf/general-search.pdf) · [Lean proof of the separator](Separator/Theorem.lean) · [Proof checker](verify_separator.py) · [Enumeration checks](verify_augment.py)
 
 ## 1. Statement
 
@@ -195,6 +195,7 @@ $$
 If every $C_i$ has size at most $m-W/2$, finish. We have $m-|F|\ge |S_t|$ because the set-aside endpoints are included in $X$. Hence $\mu\ge u_0/2$. Equation (5) proves (1).
 
 Otherwise make the unique larger $C_i$ a clique using Section 2. It is connected within $S_t$. Its complement has size less than $W/2$. Keep the added edges and restart Section 3 with that clique as $K_0$. There can be at most $L$ such additions. They lower the shortest augmenting length by at most $2LT$ in total, leaving it above $2T+1$ as required. Thus the process finishes. When all artificial edges are removed, the partition still satisfies the lemma.
+
 ## 6. Finite checks
 
 Run `python3 -B verify_augment.py --full` with NetworkX 3.x installed. The check does not use a numerical Tutte matrix. It computes shortest alternating paths by direct enumeration and compares them with minimum weights computed by pairing vertices on subsets. It considers all 8,192 simple graphs on six vertices containing two specified matching edges, of which 7,342 have a perfect matching. The remaining 14,400 inputs start from a fixed augmenting path and add edges and sometimes extra matched pairs.
@@ -204,6 +205,7 @@ On the 21,742 eligible inputs, the two length calculations agreed. For each test
 One small example starts with the path $0,1,\ldots,13$, edges $06$, $02$ and $25$, and matching $12,34,56,78,(9,10),(11,12)$. Completing the component $\{0,1,2,5\}$ in $S_1$ adds a shortcut $05$ and lowers the shortest length from six to five. See Figure 1 in the [paper](output/pdf/general-search.pdf).
 
 These computations test intermediate statements. Their graph sizes are well below what would be needed to instantiate the large threshold in the full lemma.
+
 ## 7. Exactly what Lean checks
 
 [`CliqueCompletion.clique`](CliqueCompletion.lean) proves the matching-cost form of the claim in Section 2 for all finite simple undirected graphs. It needs only Lean's `Init`. In a multigraph one may merge parallel edges, keeping the edge of $N$ when present, since all other copies cost one.
@@ -215,14 +217,60 @@ These computations test intermediate statements. Their graph sizes are well belo
 
 The formal proof constructs the alternating exchange in `trace` and `move`, obtains the four-deletion bound in `four` and propagates the inequality in `trans`. At the end it removes all added edges of a new perfect matching. The resulting matching has holes only in $C$. By `compress`, exchanging with the reference on at most two alternating paths gives either a perfect matching or one exposing two vertices in $C$, with no greater cost. If any edge was removed, at least two incidence units were saved. This replaces the shortcut step in the written proof.
 
-The identities between path lengths and the deletion costs are the symmetric-difference observations at the start of Section 2. The Lean statement uses the costs directly. It does not formalize those identities, the harmonic estimate, Tutte–Berge or the complete search algorithm.
+### The full separator estimate
 
-Run from this directory with Lean 4.37.0 on the path.
+[`Separator.longSeparator`](Separator/Theorem.lean) proves the matching-cost form of Section 1, including the construction of odd parts. No graph theory library or external matching theorem is assumed.
+
+The inputs are a finite graph on $m$ vertices, integers $a\ge4$ and $L\ge1$ with $m\le2^L$, a matching $N$ exposing precisely $r,s$, the existence of a perfect matching, and
+
+$$
+  |P\setminus N|>4(L+1)(256aL^2+1)\quad\text{for every perfect matching }P.
+$$
+
+The expression in Lean has a factor of two on both sides because it counts vertices. The usual symmetric-difference argument identifies the minimum of $|P\setminus N|$ with the shortest augmenting length. The algorithm can use this minimum directly. In the prefix a completion with the preferred edge restored differs on at most one more edge. In the suffix a perfect matching using at most $R$ edges outside the open matching adds at most $R$ edges and drops at most $R-1$.
+
+The hypothesis can hold. On the path with $2^{32}$ vertices take $N$ to consist of the even-indexed edges, numbering edges from one. The unique perfect matching consists of all odd-indexed edges. It costs $2^{31}$ nonreference edges, above $151{,}658{,}632$ for $a=4,L=33$. This is a count by the path formula, without constructing that graph in memory.
+
+The conclusion gives an integer $u$ and sets $X,R_0,Z$. The $C_i$ are the components induced by $R_0$, called `R` in the code. They are odd and factor-critical, so deleting any one vertex in a component leaves a perfect matching there. Each component has a unique representative in $Z$. An edge leaving a component goes to $X$. Put $F=V(H)\setminus(X\cup R_0)$ and $b=|Z|$. The verified inequalities are
+
+$$
+ a\le3u,\quad u\le m,\quad u\le m-|F|,\quad
+ u\le2(m-|C_i|)\text{ for each }i,
+$$
+
+$$
+ b\le |X|,\qquad a(|X|+2)\le ab+6u.
+$$
+
+Thus $u\le2\mu$ and Section 1 follows, with the extra factor-critical property.
+
+| Part of the proof | Lean modules |
+| --- | --- |
+| Exchange paths and the cost after completing a clique | [CliqueCompletion](CliqueCompletion.lean) |
+| Finite sums, a dyadic substitute for reciprocal weights and layer averaging | [Counts](Separator/Counts.lean) · [Weights](Separator/Weights.lean) · [Averaging](Separator/Averaging.lean) |
+| Cheap exposures and the cost of reaching a neighbor | [Exposure](Separator/Exposure.lean) · [Pieces](Separator/Pieces.lean) |
+| Minimal augmentable sets, first contact and the matching shortfall | [Segment](Separator/Segment.lean) · [Contact](Separator/Contact.lean) · [Deficiency](Separator/Deficiency.lean) |
+| Forming a layer and repeating with the larger clique | [Layer](Separator/Layer.lean) · [Main](Separator/Main.lean) |
+| Removing vertices until every remaining vertex is exposable in a maximum matching, then proving one hole per component | [Barrier](Separator/Barrier.lean) · [Odd](Separator/Odd.lean) · [Theorem](Separator/Theorem.lean) |
+
+The formal proof takes the partition into odd components **after** removing all artificial edges. For averaging, it replaces the harmonic sums by
+
+$$
+w_L(j)=\sum_{k=0}^L 2^{L-k}\mathbf 1_{j\le 2^k}.
+$$
+
+It uses $2j w_L(j)\ge2^L$ for $1\le j\le 2^L$ and a bound of $(L+1)2^L$ on the sum over distinct positive ranks. Section 4's ordered paths are replaced by minimal vertex sets on which two newly available holes can be covered. These differences give a second derivation of the same separator bound.
+
+### Replaying the proof
+
+Use Lean 4.37.0 on the path. The second command builds all modules in a fresh temporary directory. The third also requires the four proof replay tools.
 
 ~~~sh
-lean -j1 -DwarningAsError=true CliqueCompletion.lean
 python3 -B verify_clique.py
-python3 -B verify_clique.py --full
+python3 -B verify_separator.py
+python3 -B verify_separator.py --full
 ~~~
 
-The last command additionally requires the checker executables named in the script. We compiled the proof and replayed its export with `leanchecker`, `leanchecker-paranoid`, Lean4Lean and Nanoda. The six checked declarations use only `propext`, `Classical.choice` and `Quot.sound`. This is an internal machine check of the statement just described.
+The [driver](verify_separator.py) compiles from source with warnings treated as errors and audits the axiom reports. The proof export was accepted by `leanchecker`, `leanchecker-paranoid`, Lean4Lean and Nanoda. Only `propext`, `Classical.choice` and `Quot.sound` occur in the axiom reports.
+
+**Limit.** This checks the structural implication in matching costs. The statements about alternating-path lengths, the choice and enumeration of pins, the separate solver for the resulting components, and the running time of the complete algorithm are outside the formal claim. The proof scripts and checks are internal to this project.

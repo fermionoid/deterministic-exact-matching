@@ -16,13 +16,13 @@ The README files are bilingual. We use English for technical notes, proofs and r
 
 ### A proposed subexponential bound for general graphs
 
-[Read the 21-page proof draft](research/output/pdf/general-search.pdf) · [Proof online](research/general-search.md) · [Algorithm](research/general_search.py)
+[Read the 22-page proof draft](research/output/pdf/general-search.pdf) · [Proof online](research/general-search.md) · [Algorithm](research/general_search.py)
 
 The draft gives a deterministic way to list all attainable red counts with one witness per count. The proposed bound is $2^{O(n^{3/4}\log^{13/4}(2n))}$ on general graphs of order $n$ after duplicate removal. A [later bipartite argument](research/residue-window.md) gives $2^{O(n^{2/3}\log^{8/3}(2n))}$ for $n$ rows. It reserves short cycles to correct the red count modulo a suitable integer. Both bounds are superpolynomial and await independent review.
 
 The key step is to leave two vertices exposed. A short augmenting path repairs the matching. If every such path is long, [a separator lemma](research/augment-separator.md) lets us split the graph after fixing a few edges. Finding the right edges still requires enumeration in this algorithm. The [checks](research/verify_general.py) cover finite instances.
 
-**Machine-checked step.** A [Lean 4 proof](research/CliqueCompletion.lean) checks the cost inequality used when completing a connected set to a clique. [The scope note](research/augment-separator.md#7-exactly-what-lean-checks) explains which parts of the separator lemma and time bound still need review.
+**Machine-checked step.** [Lean 4](research/Separator/Theorem.lean) verifies the separator lemma in matching costs, including the bound on the odd components. The [scope and replay guide](research/augment-separator.md#7-exactly-what-lean-checks) explains how the statement corresponds to Section 8.1 of the paper. The full algorithm and its running time still need independent review.
 
 ### Testing the original question
 
@@ -82,13 +82,13 @@ $$|M\cap R|=r\,?$$
 
 ### 一般图上的候选次指数时间界
 
-[21 页英文证明稿](research/output/pdf/general-search.pdf) · [在线阅读](research/general-search.md) · [算法](research/general_search.py)
+[22 页英文证明稿](research/output/pdf/general-search.pdf) · [在线阅读](research/general-search.md) · [算法](research/general_search.py)
 
 草稿给出一种确定性方法，列出所有可达红边数，并为每个数构造一个完美匹配。在 $n$ 个顶点的一般图上，去掉重复边后的候选时间界为 $2^{O(n^{3/4}\log^{13/4}(2n))}$。[后续二分图证明](research/residue-window.md)利用一批短环调整红边数的余数，把 $n$ 行情形的时间界改进到 $2^{O(n^{2/3}\log^{8/3}(2n))}$。两个界都高于多项式，证明待独立复核。
 
 关键步骤是暂时留下两个顶点不配对。如果有短增广路，就沿它恢复完美匹配。如果所有增广路都很长，[分解引理](research/augment-separator.md)说明只要固定少量边，就能把图拆开。算法仍需枚举该固定哪些边。[核验程序](research/verify_general.py)只检验了有限实例。
 
-**已通过机器核验的步骤。** [Lean 4 证明](research/CliqueCompletion.lean)核验了给连通区域补边时所用的代价不等式。[范围说明](research/augment-separator.md#7-exactly-what-lean-checks)列出了分解引理和时间界中仍需复核的部分。
+**机器核验范围。** [Lean 4](research/Separator/Theorem.lean) 已核验用匹配代价表述的分解引理，包括奇数块的数量界。[核验范围和重放说明](research/augment-separator.md#7-exactly-what-lean-checks)对应论文第 8.1 节。完整算法及其时间界仍待独立复核。
 
 ### 直接检验原题
 

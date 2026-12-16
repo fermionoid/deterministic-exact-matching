@@ -4,7 +4,7 @@
 >
 > This work addresses [Chao Xu's Problem 1, Deterministic Exact Matching](https://chaoxu.prof/pages/open-problems.html). The requested polynomial running time remains open. This proof has not received independent review. We make no priority claim.
 
-[Illustrated paper](output/pdf/general-search.pdf) · [TeX](general-search.tex) · [Long augmenting paths](augment-separator.md) · [Bipartite argument](short-cycles.md) · [Algorithm](general_search.py) · [Checks](verify_general.py)
+[Illustrated paper](output/pdf/general-search.pdf) · [TeX](general-search.tex) · [Long augmenting paths](augment-separator.md) · [Lean verification and limits](augment-separator.md#7-exactly-what-lean-checks) · [Bipartite argument](short-cycles.md) · [Algorithm](general_search.py) · [Checks](verify_general.py)
 
 ## 1. Result and strategy
 

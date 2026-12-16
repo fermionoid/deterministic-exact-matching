@@ -273,7 +273,7 @@ For the last row compare the matching with four holes to $N$. The minimum on the
 
 For an edge $xy$, $b(x,y)\ge\lambda-1-2t$. The claim propagates the bound along any simple path in $C$. Use $c_{xy}\ge b(x,y)$ and the shortcut argument of Section 5.1. \finish
 
-\cpt{The \href{\repo/blob/main/research/CliqueCompletion.lean}{Lean 4 proof} checks the clique inequality in the matching-cost formulation, including the path exchange. It does not check the translation to path lengths, the rest of Lemma 2 or the running time. See \href{\repo/blob/main/research/augment-separator.md}{the precise statement and replay commands}.}
+\cpt{The \href{\repo/blob/main/research/CliqueCompletion.lean}{Lean 4 proof} checks the clique inequality in the matching-cost formulation, including the path exchange. Section 8.1 explains the formal separator theorem and its scope. See \href{\repo/blob/main/research/augment-separator.md}{the precise statement and replay commands}.}
 
 \newpage
 \sect{6}{Choosing layers relative to a previous clique}
@@ -362,6 +362,30 @@ By Tutte--Berge [5], choose $U\subseteq D$ so the number $b$ of odd components o
  0\le |X|-b=|B_t|+2k_t-2\le6m_t/a-2.
 \]
 If every part has size at most $m-W/2$, we have $\mu\ge m_t/2$ since $m-|F|\ge s_t$. This proves the required inequalities. Otherwise the larger part is connected in $S_t$. Complete it to a clique and repeat with that clique as $K_0$. Now $W$ has more than halved. There can be at most $L$ additions, lowering $\lambda$ by at most $2LT$ in all by Section 5. The original $\lambda>R$ therefore keeps it above $2T+1$. This proves Lemma 2. \finish
+
+\newpage
+\sect{8.1}{A machine-checked form of Lemma 2}
+
+We also prove the separator bound in Lean 4, directly in terms of matching costs. The proof uses only \texttt{Init}. A matching is an involution on the finite vertex set. Fixed points are exposed vertices. An endpoint moving to a different partner than in $N$ contributes one unit to the formal cost. A nonreference edge therefore costs two units.
+
+\claim{Formal statement}
+Take $a\ge4$, $L\ge1$, $m\le2^L$ and $R$ as in Section 4. Assume the graph has a perfect matching and the base matching $N$ exposes exactly two vertices. Suppose every perfect matching $P$ has $|P\setminus N|>R$. The theorem \href{\repo/blob/main/research/Separator/Theorem.lean}{\texttt{Separator.longSeparator}} gives disjoint sets $X,R_0$, representatives $Z\subseteq R_0$ and an integer $u$. The components $C_i$ of $G[R_0]$ each have a unique representative in $Z$. They are odd and factor-critical, meaning every single vertex deletion there leaves a perfect matching. All edges leaving these components go to $X$. With $F=V\setminus(X\cup R_0)$ and $b=|Z|$ the inequalities are
+\[
+\begin{gathered}
+ a\le 3u,\quad u\le m,\quad u\le m-|F|,\quad
+ u\le2(m-|C_i|)\ \text{for each }i,\\
+ b\le |X|,\qquad a(|X|+2)\le ab+6u .
+\end{gathered}
+\]
+Thus $u\le2\mu$, giving Lemma 2 in the cost formulation. Parallel edges can be merged here, keeping the base edge where present.
+
+\claim{Differences from the written proof}
+The formal proof uses dyadic sums of integers instead of real harmonic sums. It works with minimal vertex sets admitting an augmentation. It produces the odd components after all added edges are removed. To obtain them it deletes vertices which no maximum matching can expose, and then proves that every maximum matching has one exposed vertex per remaining component.
+
+\claim{Scope}
+The equivalence of the cost minimum and shortest augmenting length follows by symmetric difference. The formal statement takes the cost premise directly. The subsequent use of the partition, the enumeration algorithm and the running-time analysis remain outside the formal proof.
+
+\cpt{Rebuild from a clean directory with \href{\repo/blob/main/research/verify_separator.py}{\texttt{python3 -B verify\_separator.py}} in the research folder. The \texttt{-{}-full} option replays the exported proof with four checkers. See \href{\repo/blob/main/research/augment-separator.md}{the verification notes} for the requirements.}
 
 \newpage
 \sect{9}{Solving components made of small odd parts}

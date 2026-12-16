@@ -45,11 +45,14 @@ def check(directory, full):
     if not full:
         return
 
-    subprocess.run(["leanchecker", "-v", "CliqueCompletion"], **options)
+    replay(directory, options, "CliqueCompletion", ["CliqueCompletion."+g for g in GOALS])
+
+
+def replay(directory, options, module, targets):
+    subprocess.run(["leanchecker", "-v", module], **options)
     proof = directory / "proof.jsonl"
     with proof.open("xb") as stream:
-        subprocess.run(["leanexport", "CliqueCompletion", "--",
-                        *["CliqueCompletion."+g for g in GOALS]], stdout=stream, **options)
+        subprocess.run(["leanexport", module, "--", *targets], stdout=stream, **options)
     for name, switch in (("leanchecker", "--from-export"),
                          ("leanchecker-paranoid", "--from-export"),
                          ("lean4lean", "--import")):
