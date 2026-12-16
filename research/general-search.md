@@ -12,7 +12,7 @@
 
 $$2^{O(n^{3/4}\log^{13/4}(2n))}\operatorname{poly}(n+|E|).$$
 
-The argument uses ordinary matching algorithms and an identity for Pfaffian minors. It needs no arithmetic circuit lower bound. [Goel's preprint](https://arxiv.org/abs/2612.04427) gets a faster asymptotic bound using permanent lower bounds. The aim here is a direct combinatorial argument for a weaker time bound.
+The argument uses ordinary matching algorithms. The key step has two proofs, one by exchanging alternating paths and another by Pfaffian minors. Neither uses an arithmetic circuit lower bound. [Goel's preprint](https://arxiv.org/abs/2612.04427) gets a faster asymptotic bound using permanent lower bounds. The aim here is a direct combinatorial argument for a weaker time bound.
 
 The [bipartite proof](short-cycles.md) uses a directed graph after contracting a reference matching. In general graphs closing a directed walk can use a matched pair twice in opposite directions. We instead use matchings with two exposed vertices. If a short augmenting path exists, it repairs a short segment of an alternating cycle. If all augmenting paths are long, [the separator lemma](augment-separator.md) supplies a partition. A few edges of the unknown solution suffice to turn the partition into independent problems. Some may remain large, but they reduce to weighted bipartite graphs.
 

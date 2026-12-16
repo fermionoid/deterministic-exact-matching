@@ -65,7 +65,7 @@ For a loopless undirected graph on $n\ge2$ vertices the procedure in this draft 
 \]
 For a bipartite graph with $n$ vertices on each side the bound is
 \[
-2^{O(n^{3/4}\log^2(2n))}\poly(n+|E|).
+2^{O(n^{2/3}\log^{8/3}(2n))}\poly(n+|E|).
 \]}
 
 \claim{Idea}
@@ -74,7 +74,7 @@ Choose the first solution of the desired weight in a fixed order. We will descri
 Short alternating cycles separate the part recoverable in order from the part recoverable by ordinary optimization. In the latter part we open one segment of a long cycle, leaving two vertices exposed. A short augmentation controls the change in red count. If no short augmentation exists, we obtain an approximate Tutte barrier and use a few specified edges to separate independent problems.
 
 \claim{Scope}
-The time bound is asymptotic and still superpolynomial. Goel [2] obtains a faster asymptotic bound using permanent lower bounds. The proof here uses ordinary matching theory and a Pfaffian minor identity, with no circuit lower bound. This AI-assisted draft awaits independent review and makes no priority claim. The polynomial-time question remains open.
+The time bound is asymptotic and still superpolynomial. Goel [2] obtains a faster asymptotic bound using permanent lower bounds. The proof here uses ordinary matching theory. We also give an alternative Pfaffian argument. Neither needs a circuit lower bound. This AI-assisted draft awaits independent review and makes no priority claim. The polynomial-time question remains open.
 
 \cpt{\href{\repo}{Project and contributors} \enspace / \enspace
 \href{\repo/blob/main/research/general-search.md}{Proof notes} \enspace / \enspace
@@ -153,7 +153,7 @@ In total, at most
 \]
 pins suffice. Enumerate partial matchings up to that size, every prefix length and both signs. With all pins imposed, settle the first feasible edge at each remaining prefix row. Optimize the signed cost on the rest. The final pins preserve the earlier choices by the same feasible-set argument. For the right description every tie gives the desired count. Record the actual count and witness from each feasible trial.
 
-With at most $2n^2$ edges, the trial count is $2^{O(n^{3/4}L^2)}$. Each trial costs polynomial time. This proves the bipartite assertion of Theorem A. The argument that closes a directed walk need not work in a general graph, where a walk can use both orientations of a matched pair.
+With at most $2n^2$ edges, the trial count is $2^{O(n^{3/4}L^2)}$. Each trial costs polynomial time. Sections 15--17 will sharpen this time bound. The argument that closes a directed walk need not work in a general graph, where a walk can use both orientations of a matched pair.
 \newpage
 \sect{4}{When two exposed vertices are hard to match}
 
@@ -247,6 +247,33 @@ Take the path $0,1,\ldots,13$ with $N$ pairing $1$ to $2$, $3$ to $4$, and so on
 \end{picture}
 \end{center}
 \cpt{Figure 1. The longer of the two routes to vertex 5 follows $01,12,25$. The new edge goes directly from 0 to 5. The six thick edges are in $N$.}
+
+\newpage
+\sect{5.3}{A second proof by exchanging paths}
+
+There is a purely combinatorial proof of the same claim. Let $c(U)$ be the minimum cost of a perfect matching after deleting an even set $U$, and write $c_{xy}=c(\{x,y\})$. Use infinity for infeasibility. By symmetric difference with $N$,
+\[
+ c(\varnothing)=\lambda,\qquad
+ d(x)=\min_{\rho\in\{r,s\}\setminus\{x\}}c_{\rho x}.
+\]
+For distinct $x,y\in S_t$ put $b(x,y)=c_{xy}-d(x)-d(y)$. We claim that for distinct $x,y,z$ there,
+\[
+ b(x,z)\ge\min\{b(x,y),b(y,z),\lambda-2t\}.
+\]
+
+Assume $c_{xz}$ is finite. Choose a root $\rho$ with $c_{y\rho}=d(y)$. If $\rho=x$, then $b(x,y)=0$ and $b(x,z)\ge0$. The case $\rho=z$ is symmetric. Otherwise superpose minimizing matchings with holes $\{x,z\}$ and $\{y,\rho\}$. Their symmetric difference contains two paths with these four endpoints. Swapping the edges along one path preserves total cost. The resulting sets of holes give one of the bounds
+\[
+\begin{array}{ll}
+ \{x,y\},\{z,\rho\} & c_{xz}+d(y)\ge c_{xy}+d(z),\\
+ \{z,y\},\{x,\rho\} & c_{xz}+d(y)\ge c_{zy}+d(x),\\
+ \varnothing,\{x,y,z,\rho\} & c_{xz}+d(y)\ge\lambda+\min(d(x),d(y),d(z)).
+\end{array}
+\]
+For the last row compare the matching with four holes to $N$. The minimum on the right is zero if the other root is one of $x,y,z$. Otherwise that root starts an even alternating path ending at one of the three. So the matching with four holes costs at least the minimum. Subtracting the three distances proves the claim, since the two largest sum to at most $2t$.
+
+For an edge $xy$, $b(x,y)\ge\lambda-1-2t$. The claim propagates the bound along any simple path in $C$. Use $c_{xy}\ge b(x,y)$ and the shortcut argument of Section 5.1. \finish
+
+\cpt{The \href{\repo/blob/main/research/CliqueCompletion.lean}{Lean 4 proof} checks the clique inequality in the matching-cost formulation, including the path exchange. It does not check the translation to path lengths, the rest of Lemma 2 or the running time. See \href{\repo/blob/main/research/augment-separator.md}{the precise statement and replay commands}.}
 
 \newpage
 \sect{6}{Choosing layers relative to a previous clique}
@@ -506,10 +533,74 @@ The exponent is $o(n)$ as $n$ grows. With the stated constants the cap can never
 First, the proof of clique completion needs a uniform precision along the entire connected set, even when a path through it is very long. Second, the estimate in Section 7 is for every vertex of an internal augmenting path. A bound just for its endpoints would not give (2). Third, the decoder is allowed to retire a component before the point where it appears in the existence proof. This uses independence across allowed components and the persistence in Section 9.
 
 \claim{Data and credit}
-The proof, code and tests are part of the \href{\repo}{Deterministic Exact Matching project}. We credit Chao Xu for the problem page that motivated the project. This is an AI-assisted research draft. The finite checks on the next page are internal and the arguments remain subject to independent review.
+The proof, code and tests are part of the \href{\repo}{Deterministic Exact Matching project}. We credit Chao Xu for the problem page that motivated the project. This is an AI-assisted research draft. The finite checks in Section 18 are internal and the arguments remain subject to independent review.
 
 \newpage
-\sect{15}{Checks and references}
+\sect{15}{A sharper bound on bipartite graphs}
+
+We improve the number of pins in Sections 2--3. The same decoder works. First reserve some cycles which improve the order. Their gains give an interval of multiples of a suitable integer $d$. Then use a second collection of disjoint switches to align the residue modulo $d$. We use the switches in a contradiction, so their edges may be pinned to the reference matching during decoding.
+
+\panel{\claim{Lemma 4}
+For $p\ge1$ let $h=64p\lceil\log_2(2p)\rceil$. Given $h$ positive integers at most $p$, there are $1\le d\le p$ and a multiple $W$ of $d$ with
+\[
+16pd\le W\le17p^2
+\]
+such that every multiple of $d$ in $[W-8pd,W+8pd]$ is a subset sum.}
+
+Order the distinct values $x_i$ by decreasing multiplicity $f_i$. For some $r$ we have $rf_r\ge34p$, since otherwise the total multiplicity is less than $34pH_p\le h$. Put
+\[
+ b=\lceil16p/r\rceil,\quad v=\max_{i\le r}x_i,\quad
+ d=\gcd_{i\le r}x_i,\quad W=b\sum_{i=1}^r x_i.
+\]
+Each of these $r$ values occurs at least $2b$ times. Since $rd\le v\le p$ and $b\le17p/r$, the bounds on $W$ follow.
+
+In the group of multiples of $d$ modulo $v$, take steps $\pm x_i$ with $i\le r$. These generate the group. The $r$ residues of the positive steps are distinct. Their translates by every third vertex of a shortest path are disjoint, as an intersection would shorten the path. Thus every residue in the group is reachable within $3v/(dr)$ signed steps. A shortest path never needs the zero step $v$.
+
+For $|\Delta|\le8pd$ divisible by $d$, take such steps of total $z$ congruent to $\Delta$ modulo $v$. No multiplicity changes by more than $3p/r$. The remaining number of signed copies of $v$ is bounded by
+\[
+ |(\Delta-z)/v|\le8pd/v+3v/(dr)\le11p/r.
+\]
+Starting at $b$ copies of each value permits all these adjustments. This realizes $W+\Delta$. \finish
+
+\newpage
+\sect{16}{Expansion and reserves}
+
+Let $L=\lceil\log_2(2n)\rceil$, $c=\lceil(n/L^2)^{1/3}\rceil$, $D=2cL+1$ and $p=2D+1$. In a connected allowed component with $m$ pairs, impose the following condition whenever needed, for either shore.
+\[
+ |N(U)|\ge |U|+|U|/c\qquad (0<|U|\le m/2).
+\]
+On failure pin all edges of $M$ from outside $U$ into $N(U)$. These number less than $|U|/c$. Now $U$ must use all remaining neighbors. Take allowed components again. Charge the pins to the pairs at $U$, whose component sizes at least halve. Across all restorations of expansion, including after further deletions, this costs at most $nL/c$ pins.
+
+Two conclusions follow. Forward and backward balls in the graph contracted by $M$ grow by a factor of at least $1+1/c$ until they contain more than half the pairs. Thus directed diameter is at most $2cL$. Also any near-perfect matching has an augmentation within length $D$. Grow from the free row and backwards from the free column. Unless we can already augment, the partners of each reached neighbor and the free vertex give the next ball. Once both balls exceed half, some edge of a perfect matching joins them. If this edge is matched the searches meet on that pair. Otherwise use the edge to join the searches. Orient unmatched edges to the columns and matched edges back. Removing repetitions gives the claimed path.
+
+Therefore any two perfect matchings in the remaining components are joined by a sequence with successive costs differing by at most $p$. Process each cycle of their difference in succession. Open increasing proper nonempty prefixes and repair each as in Section 12. Before repairs, successive proper prefixes differ in cost by at most one. Each repair changes cost by at most $D$ in absolute value. The first jump costs at most $D+2\le p$, the last at most $D+1$. A loop needs just a single exchange.
+
+\claim{Early reserve}
+Use Lemma 1's greedy order up to $h$ gains of the same sign on cycles of length at most $p$, with $h$ from Lemma 4. Pin their rows and the other selected rows, at cost at most $(2h-1)p$. Use the same prefix convention and settle the prefix as in Section 2, restoring expansion before each choice. If the choices of cycles were exhausted before reaching $h$, the prefix is everything. Otherwise apply Lemma 4 to the $h$ positive signed gains. This time we do not pin the opposite-sign cycles of Lemma 1.
+
+\newpage
+\sect{17}{Correcting the residue}
+
+Work modulo $d$ in the remaining suffix. Start with the subset sums $S=\{0\}$. Restore expansion. Whenever a directed simple cycle of length at most $p$ has signed gain $g$ with $S+g\ne S$, reserve it, pin its rows, replace $S$ by $S\cup(S+g)$ and restore expansion. There are at most $d-1$ such cycles. Each residue of $S$ is realized by some of them at absolute signed cost at most $(d-1)p$.
+
+\claim{All residual changes lie in the stabilizer}
+Write $B=\{g:S+g=S\}$. This subgroup lies inside $S$ since $0\in S$. By the stopping rule every remaining cycle of length at most $p$ has signed gain in $B$. In each allowed component choose a root and paths $P_x$ from it to $x$, and $Q_x$ back, of length at most $D$. For an arc $x\to y$, the two closed walks
+\[
+ P_x\,(x\to y)\,Q_y,\qquad P_y Q_y
+\]
+have length at most $p=2D+1$. Each decomposes into short simple cycles. Subtracting their gains modulo $B$ shows that each arc gain equals the difference of two forward path gains in the quotient. Summing around any cycle now gives the assertion, and hence it holds for the difference of any two remaining perfect matchings.
+
+\claim{Cost bound}
+If ordinary optimization can improve the signed cost of the suffix of $M$ by at least $W$, use the sequence in Section 16 and stop at the first improvement $u\ge W$. Then $u\le W+p$ and its residue lies in $B\subseteq S$. Use the suffix switches of signed gain $z\equiv u\pmod d$ with $|z|\le(d-1)p$. The positive multiple $u-z$ is within $dp$ of $W$. A nonempty selection of the early cycles supplies that amount. The total change is zero and the first changed row is on an early order-improving cycle. This contradicts the definition of $M$.
+
+The remaining gap is less than $W\le17p^2$. Section 3 thus bounds the total pins by
+\[
+ (2h-1)p+nL/c+(p-1)p+17p^2=O(n^{2/3}L^{5/3}).
+\]
+The same enumeration takes $2^{O(n^{2/3}L^{8/3})}\poly(n+|E|)$ time. This completes the stronger bipartite assertion. The argument with ordinary directed closed walks does not immediately carry over to general graphs. \finish
+
+\newpage
+\sect{18}{Checks and references}
 
 \claim{Enumeration}
 For each of the six unordered pairs on four vertices allow absence, a blue edge, a red edge or one of each. For the complete graph on six vertices color every edge either red or blue. Comparing the algorithm to direct enumeration on these two groups gives the following totals, counting a weight once per input.
@@ -532,7 +623,8 @@ Use Python 3.10 or newer with NetworkX 3.x in the \href{\repo/tree/main/research
 {\fontsize{10.8}{14.5}\selectfont\ttfamily
 python3 -B \href{\repo/blob/main/research/verify_short_cycles.py}{verify\_short\_cycles.py} -{}-full\\
 python3 -B \href{\repo/blob/main/research/verify_augment.py}{verify\_augment.py} -{}-full\\
-python3 -B \href{\repo/blob/main/research/verify_general.py}{verify\_general.py} -{}-full\par}
+python3 -B \href{\repo/blob/main/research/verify_general.py}{verify\_general.py} -{}-full\\
+python3 -B \href{\repo/blob/main/research/verify_window.py}{verify\_window.py} -{}-full\par}
 
 \sect{}{References}
 {\fontsize{10.5}{13.5}\selectfont

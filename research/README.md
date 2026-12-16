@@ -28,7 +28,9 @@ The general argument bounds the number of matching edges that have to be guessed
 
 [General search](general_search.py) · [Checks](verify_general.py) · [Path comparisons](verify_augment.py) · [Bipartite search](short_cycles.py) · [Bipartite checks](verify_short_cycles.py)
 
-[After the paper](residue-window.md) · [Pin count and arithmetic](residue_window.py) · [Checks](verify_window.py). Two sets of disjoint alternating cycles give a stronger bipartite bound of $2^{O(n^{2/3}\log^{8/3}(2n))}$ on $n$ rows. One set supplies an interval of multiples and the other corrects the residue. The paper records the earlier bound.
+[Sharper bipartite bound](residue-window.md) · [Pin count and arithmetic](residue_window.py) · [Checks](verify_window.py). Two sets of disjoint alternating cycles give a stronger bipartite bound of $2^{O(n^{2/3}\log^{8/3}(2n))}$ on $n$ rows. One set supplies an interval of multiples and the other corrects the residue. See Sections 15–17 of the paper.
+
+[Lean proof of the clique inequality](CliqueCompletion.lean) · [Checker](verify_clique.py) · [Scope](augment-separator.md#7-exactly-what-lean-checks). Section 5.3 gives a second proof using alternating paths. The Lean statement uses matching costs directly.
 
 ### Algorithms and special cases
 
@@ -242,7 +244,9 @@ tectonic --outdir output/pdf unbounded.tex
 
 [一般图程序](general_search.py) · [复核](verify_general.py) · [路径对照](verify_augment.py) · [二分图程序](short_cycles.py) · [二分图核验](verify_short_cycles.py)
 
-[论文之后的改进](residue-window.md) · [边数上界和算术构造](residue_window.py) · [核验](verify_window.py)。二分图里，一组不交的交替环提供一段连续倍数，另一组负责调整余数。对 $n$ 行的图，候选时间界改进到 $2^{O(n^{2/3}\log^{8/3}(2n))}$。论文记录的是较早的时间界。
+[二分图改进](residue-window.md) · [边数上界和算术构造](residue_window.py) · [核验](verify_window.py)。二分图里，一组不交的交替环提供一段连续倍数，另一组负责调整余数。对 $n$ 行的图，候选时间界改进到 $2^{O(n^{2/3}\log^{8/3}(2n))}$。见论文第 15 至 17 节。
+
+[补边不等式的 Lean 证明](CliqueCompletion.lean) · [核验程序](verify_clique.py) · [核验范围](augment-separator.md#7-exactly-what-lean-checks)。论文第 5.3 节给出交替路证明。Lean 直接使用匹配代价表述这一结论。
 
 ### 算法与特殊情形
 

@@ -4,7 +4,7 @@
 >
 > This lemma is part of our approach to [Chao Xu's Problem 1](https://chaoxu.prof/pages/open-problems.html). Its use in [the general-graph argument](general-search.md) gives a proposed subexponential bound. The polynomial-time problem remains open.
 
-[Paper](output/pdf/general-search.pdf) · [Enumeration checks](verify_augment.py)
+[Paper](output/pdf/general-search.pdf) · [Lean proof of clique completion](CliqueCompletion.lean) · [Proof checker](verify_clique.py) · [Enumeration checks](verify_augment.py)
 
 ## 1. Statement
 
@@ -39,7 +39,39 @@ Write $\lambda$ for the current shortest augmenting length. It is finite since t
 
 **Claim.** If $\lambda>2t+1$ and $C$ is connected in the graph induced by $S_t$, we may add all missing edges inside $C$, keeping $N$ fixed. The new shortest augmenting length is at least $\lambda-2t$.
 
-**Proof.** Adjoin leaves $\alpha,\beta$ adjacent just to $r,s$, respectively. Give the resulting perfect matching $\widehat N=N\cup\{\alpha r,\beta s\}$ weight zero on each of its edges, and all other edges weight one. Make a skew-symmetric Tutte matrix $A$ by putting $x_e z^{w_e}$ in one orientation and its negative in the reverse, summing over parallel edges. Use independent edge variables and the field of rational functions in them over the rationals. Write $\nu$ for the least power of $z$ in a Laurent series, with $\nu(0)=+\infty$.
+### A proof by exchanging paths
+
+For any even set $U$ let $c(U)$ be the minimum number of edges outside $N$ in a perfect matching of $H-U$, with infinity for infeasibility. Abbreviate $c(\{x,y\})$ by $c_{xy}$. We have $c(\varnothing)=\lambda$ and
+
+$$ d(x)=\min_{\rho\in\{r,s\}\setminus\{x\}} c_{\rho x}. $$
+
+Indeed compare an optimal matching with $N$ by symmetric difference. The first case calls for one augmentation and the second for an even alternating path from the other root. Extra cycles may be discarded. At a root the second formula uses $c_{rs}=0$.
+
+For distinct $x,y\in S_t$ define
+
+$$ b(x,y)=c_{xy}-d(x)-d(y). $$
+
+We claim that for any three distinct vertices of $S_t$,
+
+$$
+ b(x,z)\ \ge\ \min\{b(x,y),b(y,z),\lambda-2t\}. \tag{*}
+$$
+
+Suppose $c_{xz}$ is finite and take a root $\rho$ with $c_{y\rho}=d(y)$. If $\rho=x$, then $b(x,y)=0$ and $b(x,z)\ge0$, and similarly when $\rho=z$. Otherwise superpose minimum matchings on $H-\{x,z\}$ and $H-\{y,\rho\}$. Their symmetric difference has two alternating paths with these four endpoints. Exchanging the two matchings along one path preserves total cost and gives one of three possibilities for the two deletion sets.
+
+| Deletions after exchange | Lower bound on $c_{xz}+d(y)$ |
+| --- | --- |
+| $\{x,y\},\{z,\rho\}$ | $c_{xy}+d(z)$ |
+| $\{z,y\},\{x,\rho\}$ | $c_{zy}+d(x)$ |
+| $\varnothing,\{x,y,z,\rho\}$ | $\lambda+\min(d(x),d(y),d(z))$ |
+
+For the third row, compare the matching with four deletions to $N$. If the other root is among $x,y,z$, the minimum is zero. Otherwise the other root starts a path that must end at one of those three vertices. This is an even alternating path because the root is exposed by $N$ and the far endpoint is exposed by the matching with four deletions. It costs at least the indicated minimum. Subtracting $d(x)+d(y)+d(z)$ from the table proves (*) since the two largest distances sum to at most $2t$.
+
+For an existing edge $xy$, reinstating it shows $c_{xy}\ge\lambda-1$, so $b(x,y)\ge\lambda-1-2t$. Apply (*) repeatedly on a simple path inside $C$. This lower bound propagates without loss, and $c_{xy}\ge b(x,y)$ gives the same bound for every proposed new edge. The shortcut argument below finishes the proof.
+
+### A second proof by Pfaffian minors
+
+Adjoin leaves $\alpha,\beta$ adjacent just to $r,s$, respectively. Give the resulting perfect matching $\widehat N=N\cup\{\alpha r,\beta s\}$ weight zero on each of its edges, and all other edges weight one. Make a skew-symmetric Tutte matrix $A$ by putting $x_e z^{w_e}$ in one orientation and its negative in the reverse, summing over parallel edges. Use independent edge variables and the field of rational functions in them over the rationals. Write $\nu$ for the least power of $z$ in a Laurent series, with $\nu(0)=+\infty$.
 
 For a principal submatrix the Pfaffian valuation is the minimum matching weight on its vertices. Distinct matchings have distinct monomials. In particular $\nu(\operatorname{pf} A)=0$, so $K=A^{-1}$ exists and its entries have nonnegative valuations. For any even index set $I$ of size two or four,
 
@@ -74,6 +106,8 @@ v\det(u,w)=u\det(v,w)+w\det(u,v).
 $$
 
 One coordinate of the middle column is a unit. It follows that all pairs of columns in $C$ have the same divisibility, and so do the unnormalized columns. By (2) again, for any $x,y$ in $C$ the minimum cost on the old graph with $x,y$ deleted is at least $\lambda-1-2t$.
+
+### Completing the argument in both proofs
 
 In the graph with the clique added, a shortest augmenting path uses at most one new edge. Otherwise join the outer endpoint just before its first new edge directly to the inner endpoint just after its last new edge. The endpoints are distinct and this edge is outside $N$, since the first endpoint is a root or is matched to the preceding vertex. This gives a shorter augmenting path. If one new edge $xy$ is used, flipping the path gives a perfect matching with that edge. Removing it costs one unit of the matching weight and leaves a matching on the old graph with $x,y$ deleted. This proves the claim.
 
@@ -170,3 +204,25 @@ On the 21,742 eligible inputs, the two length calculations agreed. For each test
 One small example starts with the path $0,1,\ldots,13$, edges $06$, $02$ and $25$, and matching $12,34,56,78,(9,10),(11,12)$. Completing the component $\{0,1,2,5\}$ in $S_1$ adds a shortcut $05$ and lowers the shortest length from six to five. See Figure 1 in the [paper](output/pdf/general-search.pdf).
 
 These computations test intermediate statements. Their graph sizes are well below what would be needed to instantiate the large threshold in the full lemma.
+## 7. Exactly what Lean checks
+
+[`CliqueCompletion.clique`](CliqueCompletion.lean) proves the matching-cost form of the claim in Section 2 for all finite simple undirected graphs. It needs only Lean's `Init`. In a multigraph one may merge parallel edges, keeping the edge of $N$ when present, since all other copies cost one.
+
+- A graph contains a list of vertices without duplicates, a proof that every vertex is on that list and a symmetric edge relation. A matching is an involution that sends each vertex to a neighbor or fixes it. A fixed vertex is an exposed vertex.
+- The reference `b` is a legal matching with exactly two exposed roots `r,s`. Each matched vertex whose partner differs from its reference partner contributes one unit. Thus the formal cost is **twice** the number of nonreference matched edges.
+- The premise `lower` states that every old perfect matching has cost at least $2L$. The premise `connect` requires walks inside $C$ between every pair of its vertices. The premise `reach` requires a matching costing at most $2t$ that leaves exactly $x$ and a distinct root exposed, for each $x$ in $C$. The case of a root uses the reference matching.
+- The conclusion is $2L\le\operatorname{cost}(P)+4t$ for every perfect matching $P$ in the graph after all missing edges of $C$ are added.
+
+The formal proof constructs the alternating exchange in `trace` and `move`, obtains the four-deletion bound in `four` and propagates the inequality in `trans`. At the end it removes all added edges of a new perfect matching. The resulting matching has holes only in $C$. By `compress`, exchanging with the reference on at most two alternating paths gives either a perfect matching or one exposing two vertices in $C$, with no greater cost. If any edge was removed, at least two incidence units were saved. This replaces the shortcut step in the written proof.
+
+The identities between path lengths and the deletion costs are the symmetric-difference observations at the start of Section 2. The Lean statement uses the costs directly. It does not formalize those identities, the harmonic estimate, Tutte–Berge or the complete search algorithm.
+
+Run from this directory with Lean 4.37.0 on the path.
+
+~~~sh
+lean -j1 -DwarningAsError=true CliqueCompletion.lean
+python3 -B verify_clique.py
+python3 -B verify_clique.py --full
+~~~
+
+The last command additionally requires the checker executables named in the script. We compiled the proof and replayed its export with `leanchecker`, `leanchecker-paranoid`, Lean4Lean and Nanoda. The six checked declarations use only `propext`, `Classical.choice` and `Quot.sound`. This is an internal machine check of the statement just described.
