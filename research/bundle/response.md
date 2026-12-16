@@ -141,6 +141,8 @@ on the entire target layer by the [six-permutation argument](trade-barrier.md#5-
 
 ## 5. A failure at degree zero in the code
 
+A [later family](order-trap.md) rules out extending the test without a structural hypothesis even with edge-index moments through order three. The smaller example below illustrates the issue without tie breakers.
+
 Skipping the secondary code is unsafe outside the dense-minor criterion. Use one-based row labels $(30,10,5,15)$ and column labels $(1,2,3,4)$. Give each row the column in the same position and the next column cyclically. Pair all unused vertices consecutively, and colour every edge blue. The two perfect matchings have opposite signs. On the eight-cycle both use exactly the multiset of products $15,20,30,60$. Thus the two terms cancel for every choice of the two scalar parameters in the unrefined test. The polynomial itself is nonzero. In this case the first degree is linear and the secondary code breaks the equality. This example concerns one fixed ordering.
 
 ## 6. Reproduction and scope

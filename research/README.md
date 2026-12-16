@@ -12,6 +12,8 @@
 
 ### Recent drafts on the integer and modular questions
 
+* [Full rank can hide any exact target](bundle/fullrank.md). The [fixed-order counterexample](bundle/order-trap.md) defeats a specific family of assignments. An [algorithm for minimum matrix edits](bundle/minrepair.md) recovers every target in one example, with no such guarantee in general.
+
 * [Testing an exact layer after cancellation](bundle/response.md) permits factorially many primitive trades under a factorization hypothesis. A [192-vertex witness](bundle/response-192.json) and a [reverse reduction](bundle/response-lift.md) illustrate the scope. The general problem remains open.
 
 * [An alphabet threshold for universal Pfaffian tests](bundle/palette.md) gives matching orders for the number of distinct edge weights per assignment. The general upper bound is nonuniform. An [explicit construction](bundle/explicit.md) needs a bound on primitive trades. [Code](bundle/palette.py) · [Local Lean proof](Palette.lean)
@@ -199,7 +201,7 @@ The fallback algorithms can be exponential. In particular, `cycle_step.exact` ma
 
 ### Replay the Lean modules
 
-Run `python3 -B verify_all_lean.py` in this directory with Lean 4.37.0 on PATH. The [audit](lean-audit.md) describes 82 source files and 127 axiom reports, including the local exchange, four-port and alphabet proofs. Compilation covers the formal statements and their explicit hypotheses.
+Run `python3 -B verify_all_lean.py` in this directory with Lean 4.37.0 on PATH. The [audit](lean-audit.md) describes 84 source files and 139 axiom reports, including the local exchange, four-port and alphabet proofs. Compilation covers the formal statements and their explicit hypotheses.
 
 ### Check the finite certificate in Lean
 
@@ -266,6 +268,8 @@ tectonic --outdir output/pdf unbounded.tex
 [题目与小图验证器](../README.md#中文) · [贡献者与来源](../reviews/README.md#中文) · [@NickGuAI 关于三种改变量的提案](https://github.com/fermionoid/deterministic-exact-matching/pull/1)
 
 ### 精确整数目标与模素数问题的新稿
+
+* [满秩矩阵仍可藏住任意精确目标](bundle/fullrank.md)。[固定顺序的反例](bundle/order-trap.md)排除了一类赋权。[最少改动算法](bundle/minrepair.md)在一个例子中找回了所有可达值，但一般情形仍然开放。
 
 * [相消后的确定性测试](bundle/response.md)在特定分解条件下允许阶乘数量的换边方式。[192 顶点匹配](bundle/response-192.json)展示可行性，[反向归约](bundle/response-lift.md)说明一般问题仍然开放。
 
@@ -454,7 +458,7 @@ python3 verify_holes.py
 
 ### 复核 Lean 文件
 
-使用 Lean 4.37.0，在本目录运行 `python3 -B verify_all_lean.py`。[核验记录](lean-audit.md)涵盖 82 份源码、127 份公理依赖报告，包含局部换边、四接口和赋权的证明。结论以各个形式化命题的前提为准。
+使用 Lean 4.37.0，在本目录运行 `python3 -B verify_all_lean.py`。[核验记录](lean-audit.md)涵盖 84 份源码、139 份公理依赖报告，包含局部换边、四接口和赋权的证明。结论以各个形式化命题的前提为准。
 
 ### 用 Lean 检查有限判据
 

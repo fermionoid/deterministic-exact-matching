@@ -4,6 +4,12 @@
 
 ## English
 
+### What does full rank tell us about a specific red count?
+
+[Reduction](fullrank.md) · [Fixed-order counterexample](order-trap.md) · [Matrix edits](minrepair.md) · [Graph generator](fullrank.py) · [Check the reduction](test_fullrank.py)
+
+The 286-vertex example has ten attainable counts. Three prescribed tables miss all ten. Minimum edit sets of 9, 4 and 1 entries restore all ten in the respective tests. But a reduction hides an arbitrary target even when the starting matrix is invertible and every edge in a yes instance belongs to a solution at the target.
+
 ### What can be recovered after cancellation?
 
 [Main proof](response.md) · [Small alphabets](response-alphabet.md) · [Reverse reduction](response-lift.md) · [Solver](response.py) · [Physical witness](response-192.json)
@@ -70,6 +76,12 @@ python3 -B checks.py hex 1631 180
 Counts include repeated targets and ties. The third test uses the original integer edge costs before expansion to red/blue paths and allows reversing their signs. The distinction between one and two prices concerns **support without offsets**. It is not a failure of the scalar algorithm with offsets. The scalar isolation checks use direct enumeration of covered sets and independent score comparisons. The vector test directly solves the price inequalities. It does not implement the entire vector-table construction. The run used the checked-in source with one extra trailing newline. Its SHA-256 was `630a87df7658d3545169adcfc3514d60d991afd7704136b65adb2a1fc6111ed1`.
 
 ## 中文
+
+### 矩阵已经满秩，为什么还看不到指定红边数？
+
+[反向归约](fullrank.md) · [固定顺序的反例](order-trap.md) · [最少改动算法](minrepair.md) · [构图](fullrank.py) · [复核程序](test_fullrank.py)
+
+在一个 286 顶点的例子中，三组赋权都漏掉了所有 10 个可达目标，分别改动 9、4、1 个位置就能全部找回。但另一份归约表明，即使初始矩阵可逆，而且有解时每条边都属于某个目标匹配，判定指定红边数仍然能包含任意原题。
 
 ### 所有项相消后，还能找回解吗？
 
