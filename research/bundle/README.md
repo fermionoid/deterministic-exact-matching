@@ -1,0 +1,44 @@
+# Combining choices of exceptional edges · 合并额外边的选择
+
+[English](#english) · [中文](#中文) · [Proof](proof.md) · [Checks](checks.py)
+
+## English
+
+**Research draft for independent review.** The red count is enforced exactly. Given a two-colour background graph $H$ of treewidth $t$, allow any set $F$ of extra edges of either colour. The question is whether a perfect matching can use exactly $r$ red edges and **at most $k$ edges from $F$**. The number of candidates in $F$ can be large.
+
+[The proposed algorithm](proof.md) replaces the choice of the $k$ edge IDs by a sum over descriptions of the affected parts of a tree decomposition. Inside a part, a shared price and a short list of offsets replace a list of up to $n$ possible red counts. For a fixed bound $s$ on the number of magnitudes of nonzero conformal cycle gains in $H$, the proposed running time is
+$$
+ 2^{O_s((k+1)(t+1+\log(k+2)))}(P+2)^{O_s(1)} .
+$$
+Here $P$ includes a supplied decomposition. At three gains of the form $a,b,a+b$ with $0<a<b$ and $b\ne2a$, two prices suffice without offsets and each region needs at most seven coordinate choices. The supporting-price statement in `7 also applies to arbitrary graphs under that gain promise. Efficiently evaluating a non-affine price on an arbitrary graph remains open.
+
+**Scope.** The exceptional class is given. In a proof using pins one may only know that some small set of edges of an unknown matching would be sufficient. This gives no assurance that few edges of a known class are used by that matching. The unrestricted question remains open.
+
+**Sources.** This proposal was developed with Codex for @fermionoid. It extends [@syoummer's tree description and signed filter](https://github.com/syoummer/deterministic-exact-matching/blob/467bfb7dbcfee0308ecaa422be21a201e1560d1a/research/matching-notes/blue-width.md) to coloured background edges via a common price argument. It uses the [hexagon](../hexagon.md) and [short-relation](../finite-types.md) drafts. [@NickGuAI's investigation of EM-04](https://github.com/fermionoid/deterministic-exact-matching/pull/1) gives a limitation of simple recombination and a different approach using block and endpoint counts.
+
+### Reproduce the finite checks
+
+Run from this directory with Python 3.13.17, standard library only, assertions enabled. The oracles deliberately enumerate tiny comparison sets. The full signed-filter algorithm and its complexity are not tested by these programs.
+
+~~~sh
+python3 -B checks.py isolation 0 729
+python3 -B checks.py trees 1622 90
+python3 -B checks.py scalar 1632 140
+python3 -B checks.py hex 1631 180
+~~~
+
+| Check | Observed scope | Result |
+| --- | --- | --- |
+| Scalar tie breaking | 729 four-vertex inputs, one absent/blue/red choice per pair, plus 90 seeded six-vertex inputs including repeated edges | 14,060 local tie tests passed |
+| Scalar price rounding | 140 products of six lists of parallel choices | 4,969 optima checked, including 3,147 whose choices differ from a best response at the selected price |
+| Two-coordinate prices | 180 products of six weighted two-hub regions | 6,272 optimal configurations supported, of which 4,324 had no supporting scalar price |
+
+Counts include repeated targets and ties. The third test uses the original integer edge costs before expansion to red/blue paths and allows reversing their signs. The distinction between one and two prices concerns **support without offsets**. It is not a failure of the scalar algorithm with offsets. The scalar isolation checks use direct enumeration of covered sets and independent score comparisons. The vector test directly solves the price inequalities. It does not implement the entire vector-table construction. The run used the checked-in source with one extra trailing newline. Its SHA-256 was `630a87df7658d3545169adcfc3514d60d991afd7704136b65adb2a1fc6111ed1`.
+
+## 中文
+
+**待独立复核的研究草稿。** 把图分成红蓝两色的底图和一批任意额外边。底图有给定的树分解，如果一份解至多使用 $k$ 条额外边，就可以尝试同时处理它们的选择，直接检验精确红边数。这里限制的是一份解用了多少条额外边，候选边本身可以很多。
+
+方法沿用 [@syoummer 在 PR #2 中的分解和带符号筛法](https://github.com/fermionoid/deterministic-exact-matching/pull/2)，用共同价格压缩各区域可能的红边数。它也接续了 [@NickGuAI 研究的三种变化量问题](https://github.com/fermionoid/deterministic-exact-matching/pull/1)。对 $a,b,a+b$ 这三种变化量，在 $0<a<b$ 且 $b\ne2a$ 时，每个区域至多保留七个坐标选择。小规模测试只检查了定价、偏差和局部并列处理，没有验证完整算法。
+
+仍需要给出合适的底图，并保证目标解只用少量额外边。只知道某份解中有少量边值得固定，还不足以推出这个条件。一般图上的原题仍未解决。

@@ -10,6 +10,11 @@
 
 [Problem and small-instance oracle](../README.md) · [Contributors and sources](../reviews/README.md) · [@NickGuAI’s proposal on the three-gain case](https://github.com/fermionoid/deterministic-exact-matching/pull/1)
 
+### Recent drafts on the integer and modular questions
+
+* [Combining choices of exceptional edges](bundle/README.md) handles a two-colour background of bounded treewidth and a limited number of selected extra edges. The proposed algorithm retains the exact integer target. The [checks](bundle/checks.py) test local steps only.
+* [Fixed-prime proof reconstruction](prime-pinning/README.md) · [Manuscript](prime-pinning/prime-pinning.pdf) · [PR #2](https://github.com/fermionoid/deterministic-exact-matching/pull/2). The proposed polynomial bound depends on the prime. The review of Lemma 9 covers one step.
+
 ### A linear vertex kernel
 
 [Paper](output/pdf/degree-gap.pdf) · [TeX](degree-gap.tex) · [Online proof](degree-gap.md) · [Kernel](degree_kernel.py) · [Reverse map](linear_padding.py) · [Lean lemmas](Kernel.lean)
@@ -250,6 +255,11 @@ tectonic --outdir output/pdf unbounded.tex
 > 这里记录大家和各自的 AI 助手共同推进的数学研究，选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。这些材料由 AI 辅助整理，未经过同行评审，也未完成优先权核查。一般图上的原问题仍然开放。
 
 [题目与小图验证器](../README.md#中文) · [贡献者与来源](../reviews/README.md#中文) · [@NickGuAI 关于三种改变量的提案](https://github.com/fermionoid/deterministic-exact-matching/pull/1)
+
+### 精确整数目标与模素数问题的新稿
+
+* [合并额外边的选择](bundle/README.md)讨论有界树宽的红蓝底图和少量被选中的额外边，保留精确的红边数目标。[程序](bundle/checks.py)只检查了局部步骤。
+* [固定素数证明重构](prime-pinning/README.md) · [完整稿](prime-pinning/prime-pinning.pdf) · [PR #2](https://github.com/fermionoid/deterministic-exact-matching/pull/2)。多项式次数依赖素数，盲审只覆盖引理 9 及其应用。
 
 ### 顶点数的线性压缩
 
