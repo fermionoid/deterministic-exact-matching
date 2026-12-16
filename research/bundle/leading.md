@@ -91,6 +91,8 @@ There are $a\lfloor b/3\rfloor$ independent three-by-three subblocks in the cove
 
 ## 6. Why this is not yet a uniform polynomial algorithm
 
+**Follow-up.** [Propagating longer exchanges](conflicts.md#3-arbitrarily-long-paths) removes this example at width four. A [different cubic example](trade-barrier.md) survives even simultaneous exchanges on a growing number of edges.
+
 Replace every edge of the first family by a private three-edge path. Give the first segment the old red bit and the other segments zero. In an unused path the middle edge is forced. In a used path both outside edges are forced. This preserves the solutions bijectively at every integer target. There are now no four-cycles, so no two-edge repair is possible, for **any** secondary prices.
 
 On this graph the all-sign obstruction still applies at $3t/2$. With the original vertices first and each pair of new vertices consecutive, an unused path contributes a consecutive pair. For a used path write the two original endpoints in increasing order and place the two new vertices in path order. Moving the first new endpoint past the second original endpoint contributes one transposition. Moving a whole pair thereafter costs even parity. Hence the new sign differs from the old by the fixed parity of the number of original matching edges. Changing the vertex order adds at most a constant and a linear term. The lifted incidence vectors are affine in the old ones, even over $\mathbb F_2$, since the middle coordinate is one minus the original coordinate. All blockwise rank lower bounds at zero exceptions survive. Neither colour count is below two, so the elementary colour budget does not remove a disjoint pair either. Any quadratic sign identity obtained using just the algorithm's allowed relations has rank at least $2t$ here.
@@ -103,7 +105,7 @@ This bound still permits an early nonzero evaluation. It applies to a complete s
 
 ## 8. Workstation checks
 
-The original run used CPython 3.13.17 with two workers, assertions enabled, standard library only. From this directory the six work items were
+The [original run](https://github.com/fermionoid/deterministic-exact-matching/tree/3e506aa3d45b27adb5be0cd05f20002f8f0ffdde/research/bundle) used CPython 3.13.17 with two workers, assertions enabled, standard library only. The later optional cycle propagation is disabled by default. From this directory the six work items were
 
 ~~~sh
 python3 -B test_leading.py control 0 1

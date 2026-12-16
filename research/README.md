@@ -12,6 +12,7 @@
 
 ### Recent drafts on the integer and modular questions
 
+* [Six-cycle exchanges](bundle/conflicts.md) reduce the measured sign rank from 114 to zero on a 256-vertex graph. A separate [cubic construction](bundle/trade-barrier.md) limits local improvement and all-solution cover methods. [Lean replay and scope](lean-audit.md) lists the exact statements checked.
 * [Correcting the sign only at minimum price](bundle/leading.md) gives a [solver](bundle/leading.py) with no exceptional edge budget. It is polynomial for logarithmic residual rank and polynomially bounded prices. The [96-vertex example](bundle/leading.md#5-an-unbounded-separation-from-correcting-all-signs) separates the two sign tests. The [Lean proofs](Leading.lean) cover selected implications.
 * [Combining choices of exceptional edges](bundle/README.md) handles a two-colour background of bounded treewidth and a limited number of selected extra edges. The proposed algorithm retains the exact integer target. The [checks](bundle/checks.py) test local steps only. A separate [working solver](bundle/signed.py) uses a binary sign correction and returns [integer-target witnesses](bundle/runs.md).
 * [Fixed-prime proof reconstruction](prime-pinning/README.md) · [Manuscript](prime-pinning/prime-pinning.pdf) · [PR #2](https://github.com/fermionoid/deterministic-exact-matching/pull/2). The proposed polynomial bound depends on the prime. The review of Lemma 9 covers one step.
@@ -193,6 +194,10 @@ python3 verify_holes.py
 
 The fallback algorithms can be exponential. In particular, `cycle_step.exact` may use exponential search without the promise on changes, and `fallback=True` permits exponential search in the forbidden-set solver. Small-instance checks alone cannot prove general claims.
 
+### Replay the Lean modules
+
+Run `python3 -B verify_all_lean.py` in this directory with Lean 4.37.0 on PATH. The [audit](lean-audit.md) describes 80 source files and 101 axiom reports, including the local exchange and four-port proofs. Compilation covers the formal statements and their explicit hypotheses.
+
 ### Check the finite certificate in Lean
 
 [Scope and proof](even-cycle.md) · [Source](EvenCycle.lean) · [Runner](verify_lean.py)
@@ -259,6 +264,7 @@ tectonic --outdir output/pdf unbounded.tex
 
 ### 精确整数目标与模素数问题的新稿
 
+* [六边形换边](bundle/conflicts.md)在一张 256 顶点图上把算出的秩从 114 降到了 0。另一族[三正则图](bundle/trade-barrier.md)揭示了局部改进和覆盖所有解的局限。[Lean 复核范围](lean-audit.md)列出了已核验的具体命题。
 * [只校正最低代价层的符号](bundle/leading.md)给出[无需限制例外边数量的算法](bundle/leading.py)。当剩余秩至多为对数级，且价格大小有多项式上界时，算法在多项式时间内完成。[96 顶点的例子](bundle/leading.md#5-an-unbounded-separation-from-correcting-all-signs)展示了它和原方法的区别。[Lean 证明](Leading.lean)覆盖部分关键推论。
 * [合并额外边的选择](bundle/README.md)讨论有界树宽的红蓝底图和少量被选中的额外边，保留精确的红边数目标。[定价检查](bundle/checks.py)只覆盖局部步骤。另有一套[可运行的求解器](bundle/signed.py)，用符号校正恢复[精确目标下的实际匹配](bundle/runs.md)。
 * [固定素数证明重构](prime-pinning/README.md) · [完整稿](prime-pinning/prime-pinning.pdf) · [PR #2](https://github.com/fermionoid/deterministic-exact-matching/pull/2)。多项式次数依赖素数，盲审只覆盖引理 9 及其应用。
@@ -439,6 +445,10 @@ python3 verify_holes.py
 ```
 
 复现时请区分代码中的回退搜索和定理给出的复杂度。`cycle_step.exact` 在没有提供改变量承诺时允许指数级搜索。`forbidden` 中显式使用 `fallback=True` 也可能调用指数级算法。小图对照不能代替证明。
+
+### 复核 Lean 文件
+
+使用 Lean 4.37.0，在本目录运行 `python3 -B verify_all_lean.py`。[核验记录](lean-audit.md)涵盖 80 份源码、101 份公理依赖报告，包含局部换边和四接口的证明。结论以各个形式化命题的前提为准。
 
 ### 用 Lean 检查有限判据
 

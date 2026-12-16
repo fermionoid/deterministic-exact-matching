@@ -4,6 +4,12 @@
 
 ## English
 
+### Six-cycle exchanges and a limit on local tests
+
+[Proof and examples](conflicts.md) · [Pair inference](conflicts.py) · [Four-port checks](test_four_ports.py) · [Lower bounds](trade-barrier.md) · [Lean replay](../lean-audit.md)
+
+Six-cycle exchanges reduce the measured rank from 114 to zero on a 256-vertex graph. The proof extends to a family of unbounded treewidth. On a different cubic family, trades smaller than order $\sqrt n$ leave an entire product of solutions untouched. Covering that product by parity tests with affine sign corrections has exponential rate $3/2$ per independent cell. A test that only needs one witness can evade this bound.
+
 ### Exact Matching without a budget for exceptional edges
 
 [Proof and limits](leading.md) · [Solver](leading.py) · [Reproduction](test_leading.py) · [Lean lemmas](../Leading.lean)
@@ -50,6 +56,12 @@ python3 -B checks.py hex 1631 180
 Counts include repeated targets and ties. The third test uses the original integer edge costs before expansion to red/blue paths and allows reversing their signs. The distinction between one and two prices concerns **support without offsets**. It is not a failure of the scalar algorithm with offsets. The scalar isolation checks use direct enumeration of covered sets and independent score comparisons. The vector test directly solves the price inequalities. It does not implement the entire vector-table construction. The run used the checked-in source with one extra trailing newline. Its SHA-256 was `630a87df7658d3545169adcfc3514d60d991afd7704136b65adb2a1fc6111ed1`.
 
 ## 中文
+
+### 六边形换边能解决什么，局部方法又卡在哪里
+
+[证明和例子](conflicts.md) · [边对推理](conflicts.py) · [四接口验证](test_four_ports.py) · [下界](trade-barrier.md) · [Lean 复核](../lean-audit.md)
+
+在一张 256 顶点的图上，六边形换边把算出的秩从 114 降到了 0。证明可推广到树宽无界的一族图。另一族三正则图上，小于 $\sqrt n$ 量级的改动无法排除整批候选解。如果要用奇偶条件分组、逐组做线性符号校正，覆盖全部候选的分组数随独立小块数指数增长，指数底数恰为 $3/2$。只需保留一个解的算法仍可能绕开这条下界。
 
 ### 不限制例外边数量的精确匹配算法
 

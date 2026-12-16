@@ -190,13 +190,15 @@ def _isolate(vertices,edges,shifts,signs,target):
 
 
 def solve(n, edges, target, *, price=None, rank_cap=0, recover=True,
-          relations=True, trials=1):
+          relations=True, trials=1, cycle_width=None):
     """Return 'yes', 'no', or 'unknown' for the original integer question.
 
     If the residual binary rank exceeds rank_cap, at most trials character
     evaluations are used for a one-sided test. Passing rank_cap=None gives
     complete, possibly exponential decision. Custom prices must be in a
     small integer range. The runtime is polynomial in their spread.
+    For a fixed nonnegative cycle_width, learn further pair exclusions
+    using conflicts.py before sign correction. Keep the better rank.
     """
     if not isinstance(target,int) or not isinstance(trials,int) or trials<1:
         raise ValueError("integer target and positive integer trial count required")
@@ -211,13 +213,21 @@ def solve(n, edges, target, *, price=None, rank_cap=0, recover=True,
     price=_prices(n,original,price)
     ids,es,p,inc,red,bans,count,arith=_prune(n,original,price,target)
     linear,factors=_compress(es,inc,red,bans,target,relations=relations)
+    propagation={}
+    if cycle_width is not None:
+        from conflicts import strengthen
+        propagation=strengthen(es,p,inc,bans,cycle_width)
+        propagation['previous_rank']=2*len(factors)
+        candidate=_compress(es,inc,red,bans,target,relations=relations)
+        if len(candidate[1])<len(factors):
+            linear,factors=candidate
     rank=2*len(factors)
     limit=1<<rank if rank_cap is None or rank<=rank_cap else min(trials,1<<rank)
     # At most prod of degrees, or max_degree^h choices by first-free expansion.
     width=h*max(map(len,inc)).bit_length()+1
     shifts=[x*width for x in p]
     info=dict(rank=rank,cheaper_pairs=count,impossible_colour_pairs=arith,
-              removed_copies=len(original)-len(es),tests=0)
+              removed_copies=len(original)-len(es),tests=0,**propagation)
     vertices=list(range(n))
     for signs,_ in _fourier_iter(linear,factors):
         info['tests']+=1
