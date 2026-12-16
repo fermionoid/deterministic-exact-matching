@@ -4,6 +4,14 @@
 
 ## English
 
+### Executable solver for a different restriction
+
+[Exact integer solver](signed.py) · [Sign proof and rank obstruction](signed.md) · [Run instructions and checks](runs.md)
+
+The solver sums over eligible edge choices using a Pfaffian and exterior algebra. Its exponential parameters are the number of exceptional edges used and a binary rank on the requested layer. It returns a checked witness by default on success and explicitly reports unknown at insufficient caps. This implementation is separate from the common-price proof below.
+
+### Common-price approach
+
 **Research draft for independent review.** The red count is enforced exactly. Given a two-colour background graph $H$ of treewidth $t$, allow any set $F$ of extra edges of either colour. The question is whether a perfect matching can use exactly $r$ red edges and **at most $k$ edges from $F$**. The number of candidates in $F$ can be large.
 
 [The proposed algorithm](proof.md) replaces the choice of the $k$ edge IDs by a sum over descriptions of the affected parts of a tree decomposition. Inside a part, a shared price and a short list of offsets replace a list of up to $n$ possible red counts. For a fixed bound $s$ on the number of magnitudes of nonzero conformal cycle gains in $H$, the proposed running time is
@@ -36,6 +44,14 @@ python3 -B checks.py hex 1631 180
 Counts include repeated targets and ties. The third test uses the original integer edge costs before expansion to red/blue paths and allows reversing their signs. The distinction between one and two prices concerns **support without offsets**. It is not a failure of the scalar algorithm with offsets. The scalar isolation checks use direct enumeration of covered sets and independent score comparisons. The vector test directly solves the price inequalities. It does not implement the entire vector-table construction. The run used the checked-in source with one extra trailing newline. Its SHA-256 was `630a87df7658d3545169adcfc3514d60d991afd7704136b65adb2a1fc6111ed1`.
 
 ## 中文
+
+### 可运行的另一种算法
+
+[精确整数求解器](signed.py) · [符号公式与秩的限制](signed.md) · [运行示例和复核结果](runs.md)
+
+程序用 Pfaffian 和外代数同时计算一批候选边的贡献。指数部分取决于实际选用的额外边数和目标层上的二元矩阵秩。找到解时默认返回原图的边编号，搜索不完整时明确返回未知。这套程序与下方的共同定价证明相互独立。
+
+### 共同定价方法
 
 **待独立复核的研究草稿。** 把图分成红蓝两色的底图和一批任意额外边。底图有给定的树分解，如果一份解至多使用 $k$ 条额外边，就可以尝试同时处理它们的选择，直接检验精确红边数。这里限制的是一份解用了多少条额外边，候选边本身可以很多。
 
