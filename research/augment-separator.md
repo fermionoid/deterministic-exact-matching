@@ -75,10 +75,10 @@ For an existing edge $xy$, reinstating it shows $c_{xy}\ge\lambda-1$, so $b(x,y)
 
 Adjoin leaves $\alpha,\beta$ adjacent just to $r,s$, respectively. Give the resulting perfect matching $\widehat N=N\cup\{\alpha r,\beta s\}$ weight zero on each of its edges, and all other edges weight one. Make a skew-symmetric Tutte matrix $A$ by putting $x_e z^{w_e}$ in one orientation and its negative in the reverse, summing over parallel edges. Use independent edge variables and the field of rational functions in them over the rationals. Write $\nu$ for the least power of $z$ in a Laurent series, with $\nu(0)=+\infty$.
 
-For a principal submatrix the Pfaffian valuation is the minimum matching weight on its vertices. Distinct matchings have distinct monomials. In particular $\nu(\operatorname{pf} A)=0$, so $K=A^{-1}$ exists and its entries have nonnegative valuations. For any even index set $I$ of size two or four,
+For a principal submatrix the Pfaffian valuation is the minimum matching weight on its vertices. Distinct matchings have distinct monomials. In particular $\nu(\mathrm{pf}\, A)=0$, so $K=A^{-1}$ exists and its entries have nonnegative valuations. For any even index set $I$ of size two or four,
 
 $$
-\operatorname{pf}(K[I])=\pm\frac{\operatorname{pf}(A[V\setminus I])}{\operatorname{pf}(A)}.
+\mathrm{pf}(K[I])=\pm\frac{\mathrm{pf}(A[V\setminus I])}{\mathrm{pf}(A)}.
 \tag{2}
 $$
 
@@ -215,7 +215,7 @@ These computations test intermediate statements. Their graph sizes are well belo
 - A graph contains a list of vertices without duplicates, a proof that every vertex is on that list and a symmetric edge relation. A matching is an involution that sends each vertex to a neighbor or fixes it. A fixed vertex is an exposed vertex.
 - The reference `b` is a legal matching with exactly two exposed roots `r,s`. Each matched vertex whose partner differs from its reference partner contributes one unit. Thus the formal cost is **twice** the number of nonreference matched edges.
 - The premise `lower` states that every old perfect matching has cost at least $2L$. The premise `connect` requires walks inside $C$ between every pair of its vertices. The premise `reach` requires a matching costing at most $2t$ that leaves exactly $x$ and a distinct root exposed, for each $x$ in $C$. The case of a root uses the reference matching.
-- The conclusion is $2L\le\operatorname{cost}(P)+4t$ for every perfect matching $P$ in the graph after all missing edges of $C$ are added.
+- The conclusion is $2L\le\mathrm{cost}(P)+4t$ for every perfect matching $P$ in the graph after all missing edges of $C$ are added.
 
 The formal proof constructs the alternating exchange in `trace` and `move`, obtains the four-deletion bound in `four` and propagates the inequality in `trans`. At the end it removes all added edges of a new perfect matching. The resulting matching has holes only in $C$. By `compress`, exchanging with the reference on at most two alternating paths gives either a perfect matching or one exposing two vertices in $C$, with no greater cost. If any edge was removed, at least two incidence units were saved. This replaces the shortcut step in the written proof.
 

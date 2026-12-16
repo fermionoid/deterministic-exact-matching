@@ -10,7 +10,7 @@
 
 On bipartite graphs with $n$ rows and $n$ columns the same decoder as in [the earlier draft](short-cycles.md#7-algorithm-and-running-time) can list one perfect matching per attainable red count in time
 
-$$2^{O(n^{2/3}\log^{5/3}(2n)\,(1+\log\log(2n))^{2/3})}\operatorname{poly}(n+|E|).$$
+$$2^{O(n^{2/3}\log^{5/3}(2n)\,(1+\log\log(2n))^{2/3})}\mathrm{poly}(n+|E|).$$
 
 The proof uses a set of early, order-improving cycles to pay for an interval of multiples of an integer $d$. A second collection, entirely in the suffix, aligns the residues. The two collections are used to derive a contradiction. When the algorithm recovers the correct matching, none of those cycles has to be flipped.
 

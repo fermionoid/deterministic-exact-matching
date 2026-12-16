@@ -30,12 +30,12 @@ Without supplied types one can group vertices whose red neighborhoods agree outs
 
 For each perfect matching, assign the endpoints of every red edge to a compatible pair of types. Let $y_i$ count the endpoints assigned to type $i$. Include every possible assignment in the set $\mathcal Y$ of count vectors, **without imposing the target**. For the requested red count $k$ put
 
-$$P=\operatorname{aff}_{\mathbb Q}\mathcal Y,\qquad
+$$P=\mathrm{aff}_{\mathbb Q}\mathcal Y,\qquad
 P_k=P\cap\{y:\textstyle\sum_i y_i=2k\},\qquad d=\dim P_k.$$
 
 Reject if there is no perfect matching or the slice is empty. Membership in this affine space alone does not imply feasibility.
 
-**Theorem.** For an explicit type representation, we can compute $P$, form the target slice and, when it is nonempty, decide feasibility and recover a witness in deterministic time $f(d)\operatorname{poly}(N)$. Here $N$ includes the graph and the type representation. The polynomial degree is independent of $d$. Even if one component contains many varying types, we need not enumerate its sign patterns.
+**Theorem.** For an explicit type representation, we can compute $P$, form the target slice and, when it is nonempty, decide feasibility and recover a witness in deterministic time $f(d)\mathrm{poly}(N)$. Here $N$ includes the graph and the type representation. The polynomial degree is independent of $d$. Even if one component contains many varying types, we need not enumerate its sign patterns.
 
 If the types are the distinct shores of a fixed cover by complete red blocks and the edges of $J$ encode the blocks, all vectors satisfy the corresponding rational endpoint balance equations of PR #1. For that same cover, $d$ is at most the nullity after imposing those equations and the target. Different covers can give different parameters.
 
@@ -132,7 +132,7 @@ Why does vertex enumeration preserve the parameter bound? Let $B$ bound the bit 
 
 * Cramer's rule gives $O_h(B)$ bits per vertex coordinate. Every positive-volume vertex simplex has volume between $2^{-O_h(B)}$ and $2^{O_h(B)}$. The whole polytope has volume at most $2^{O_h(B)}$. Each simplex search makes at most $O_h(B)$ replacements, and a recursion node adds at most $O_h(B)$ central cuts before termination or dimension reduction.
 * Child constraints still need $O_h(B)$ bits. The simplex edge matrix and its inverse have entries of that size. The bound on $\|u\|$ gives the same bit bound for $w$ and the section value $r$. At most $h$ two-variable Euclidean transformations give substitution coefficients of $O_h(B)$ bits. New cuts come from substituting into the original count bounds or (1). For LLL, clear a common denominator and use its usual polynomial bit bound.
-* Depth is at most $d$, with branching bounded in terms of $d$. Along a branch both the bit length and the number of stored constraints are $O_d(\log^2(N+2))$. Each vertex search thus considers at most $O_d(\log^{2d}(N+2))$ candidates. For $x\ge1$ and $a>0$, $(\log x)^a\le(a/e)^a x$. The logarithmic power fits in $f(d)\operatorname{poly}(N)$. Each integer query uses polynomially many matching calls.
+* Depth is at most $d$, with branching bounded in terms of $d$. Along a branch both the bit length and the number of stored constraints are $O_d(\log^2(N+2))$. Each vertex search thus considers at most $O_d(\log^{2d}(N+2))$ candidates. For $x\ge1$ and $a>0$, $(\log x)^a\le(a/e)^a x$. The logarithmic power fits in $f(d)\mathrm{poly}(N)$. Each integer query uses polynomially many matching calls.
 
 The implementation uses exact Python integers and fractions for lattice and vertex operations, and NetworkX for matching. The cost can be high in large dimensions.
 

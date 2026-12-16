@@ -130,7 +130,7 @@ In a complete bipartite graph with a blue diagonal and all other edges red, flip
 
 ## 6. Finite checks
 
-Run `python3 verify_lift.py`. Let $m_i$ be the incidence vector of matching $M_i$. If two sums of at most two directed adjacency differences $m_j-m_i$ each agree, the corresponding sums of $f_j-f_i$ must agree. Collect these constraints in $C$. The matrix $A$ with rows $(1,m_i)$ satisfies $CA=0$. Elimination over prime fields gives lower bounds on both rational ranks. If they sum to the number of matchings, then $\ker C=\operatorname{im}A$ over the rationals. This checks all edge-weight choices at once for each tested graph.
+Run `python3 verify_lift.py`. Let $m_i$ be the incidence vector of matching $M_i$. If two sums of at most two directed adjacency differences $m_j-m_i$ each agree, the corresponding sums of $f_j-f_i$ must agree. Collect these constraints in $C$. The matrix $A$ with rows $(1,m_i)$ satisfies $CA=0$. Elimination over prime fields gives lower bounds on both rational ranks. If they sum to the number of matchings, then $\ker C=\mathrm{im}\,A$ over the rationals. This checks all edge-weight choices at once for each tested graph.
 
 The check passed for all 65,536 spanning subgraphs of $K_{4,4}$ and all 32,768 spanning subgraphs of $K_6$, with 7,444 and 3,264 distinct matching families respectively. The latter is finite evidence only.
 

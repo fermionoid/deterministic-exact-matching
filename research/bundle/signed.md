@@ -66,7 +66,7 @@ Different choices of physical edges can give the same endpoint set. Every matchi
 
 ## 4. Evaluation by walks
 
-For the matrix $A$ of one character write $J$ for the diagonal array of alternating pairs with upper entry one. The desired Pfaffian is the coefficient of $z^h$ in $\operatorname{Pf}(J+zA)$. At the next pair $a=2i,b=a+1$, let $T$ consist of the remaining higher vertices. Eliminating the tail, invertible over formal power series, yields the scalar factor
+For the matrix $A$ of one character write $J$ for the diagonal array of alternating pairs with upper entry one. The desired Pfaffian is the coefficient of $z^h$ in $\mathrm{Pf}(J+zA)$. At the next pair $a=2i,b=a+1$, let $T$ consist of the remaining higher vertices. Eliminating the tail, invertible over formal power series, yields the scalar factor
 $$
  1+z A_{ab}
  +z^2 A_{aT} (I-z J_T A_{TT})^{-1} J_T A_{Tb}.

@@ -13,7 +13,7 @@ The results cover a class that includes nonbipartite graphs. No priority claim i
 Graphs are finite, undirected and loopless. Parallel edges are allowed. Let $m_M$ be the edge incidence vector of a perfect matching $M$. Call $M,N$ adjacent when their symmetric difference is a single cycle, allowing a two-cycle of parallel edges. Define
 
 $$
-P(G)=\operatorname{conv}\{m_M\},\qquad
+P(G)=\mathrm{conv}\{m_M\},\qquad
 Q(G)=\{x\ge0:\textstyle\sum_{e\ni v}x_e=1\ \text{for every vertex }v\}.
 $$
 

@@ -14,7 +14,7 @@ The input vectors $c_0,c_e$ may be rational. Only the resulting matching values 
 
 More precisely, there is an integer $L$ depending only on $k,D$ such that, with congruences interpreted coordinatewise,
 
-$$F_b=\{W(M):W(M)\equiv b\pmod L\},\qquad P_b=\operatorname{conv}F_b,$$
+$$F_b=\{W(M):W(M)\equiv b\pmod L\},\qquad P_b=\mathrm{conv}\,F_b,$$
 
 we have
 
@@ -61,7 +61,7 @@ Every real nonnegative kernel vector is a nonnegative combination of at most $m$
 
 Define
 
-$$P=\operatorname{lcm}(1,\ldots,B),\qquad M_0=BP.$$
+$$P=\mathrm{lcm}(1,\ldots,B),\qquad M_0=BP.$$
 
 Suppose two matchings have values $x-\alpha d$ and $x+\beta d$ with $\alpha,\beta$ positive multiples of $M_0$. Then $x$ is attainable. Group the gains of their symmetric difference as above and discard zero-sum groups. We obtain integers from $1,\ldots,B$ totaling $\alpha+\beta$. Whenever the remaining sum exceeds $\sum_{j=1}^B(P-j)$, some $j$ occurs at least $P/j$ times, giving a batch of sum $P$. Since $\beta\ge BP$, repeat until the selected groups total exactly $\alpha$. Flipping their cycles realizes $x$.
 

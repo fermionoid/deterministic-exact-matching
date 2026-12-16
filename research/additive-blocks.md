@@ -46,7 +46,7 @@ If $S_i=\{a\}$, its cycles from $A$ to $B$ all contribute $a$. Exactly $0,a,\ldo
 
 ## 3. Searching one component
 
-Fix $i$, and put $L_i=\operatorname{lcm}(S_i)$ and $H_i=\sum_{d\in S_i}(L_i-d)$. By [the first bounded-change proof](bounded-change.md), a coordinate more than $H_i$ above its minimum can decrease by $L_i$. More than $H_i$ below its maximum it can increase by $L_i$. Compare to a global extremum each time and flip cycles only in this coordinate. It suffices to find all attainable values within $H_i$ of either end. Specifically, for a target $x$ more than $H_i$ below the maximum, feasibility is equivalent to having an attainable lower-end value $y\le x$ with $y\equiv x\pmod{L_i}$.
+Fix $i$, and put $L_i=\mathrm{lcm}(S_i)$ and $H_i=\sum_{d\in S_i}(L_i-d)$. By [the first bounded-change proof](bounded-change.md), a coordinate more than $H_i$ above its minimum can decrease by $L_i$. More than $H_i$ below its maximum it can increase by $L_i$. Compare to a global extremum each time and flip cycles only in this coordinate. It suffices to find all attainable values within $H_i$ of either end. Specifically, for a target $x$ more than $H_i$ below the maximum, feasibility is equivalent to having an attainable lower-end value $y\le x$ with $y\equiv x\pmod{L_i}$.
 
 Although $H_i$ can be large, $H_i/g_i$ is bounded in terms of $D$ alone. So is the search depth.
 

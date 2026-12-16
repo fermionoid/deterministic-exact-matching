@@ -13,7 +13,7 @@ A [later argument](residue-window.md) reduces the exponent on the number of rows
 **Theorem.** On a red and blue bipartite graph with $n$ vertices on each side, one can deterministically list all attainable red counts and give a perfect matching for each, in time
 
 $$
-2^{O(n^{3/4}\log^2(2n))}\operatorname{poly}(|V|+|E|).
+2^{O(n^{3/4}\log^2(2n))}\mathrm{poly}(|V|+|E|).
 $$
 
 The procedure uses only enumeration and ordinary minimum-cost bipartite matching. In particular it needs no circuit lower bound. For comparison, [Goel's preprint](https://arxiv.org/abs/2612.04427) gives a different, asymptotically faster bound for general graphs using permanent lower bounds. This note does not establish polynomial time.
@@ -125,7 +125,7 @@ pins. Indeed $nL/a+2Dn/(q-D)=5nL/a$.
 Enumerate every partial matching of at most $K$ edges, each of $n+1$ prefix lengths and both signs. With the partial matching forced, use the decoder of Section 1 if any extension exists. Equivalently number the input edges from zero, put $B=|E|+1$, and for a prefix of length $s$ minimize the following single linear objective with zero-based row indices:
 
 $$
-\sigma w(N)+(n+1)\sum_{i=0}^{s-1}\operatorname{id}(N_i) B^{s-1-i}.
+\sigma w(N)+(n+1)\sum_{i=0}^{s-1}\mathrm{id}(N_i) B^{s-1-i}.
 $$
 
 These coefficients have polynomial bit length. The first differing prefix edge determines the order before signed cost breaks ties. Record the actual count and one matching at that count. Every recorded count is genuine. For each attainable count, Sections 2–6 give a trial recovering that count. The trials number at most $2(n+1)\sum_{i=0}^K\binom{2n^2}i$, proving the stated running time with ordinary polynomial-time assignment.

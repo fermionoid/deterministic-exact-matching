@@ -10,7 +10,7 @@
 
 Consider a loopless undirected multigraph on $2n$ vertices. Distinguish **base edges**, all blue, from **special edges**, each red or blue. Let $H$ be the spanning subgraph of base edges. Put $q=n-\nu(H)$, where $\nu(H)$ is its maximum matching size. Every perfect matching needs at least $q$ special edges. We call equality the deficiency bound, since a maximum matching of $H$ leaves $2q$ vertices uncovered.
 
-**Theorem A.** In deterministic time $f(q)\operatorname{poly}(N)$, list the red counts attained by perfect matchings with exactly $q$ special edges, with one witness per count. Here $N$ is the full input length. The polynomial degree is independent of $q$. One additional ordinary weighted matching test detects when this covers every perfect matching.
+**Theorem A.** In deterministic time $f(q)\mathrm{poly}(N)$, list the red counts attained by perfect matchings with exactly $q$ special edges, with one witness per count. Here $N$ is the full input length. The polynomial degree is independent of $q$. One additional ordinary weighted matching test detects when this covers every perfect matching.
 
 For example, take a stable set $B$, a set $A$ of size $|B|+2q$, arbitrary blue edges across the partition saturating $B$ in some matching, and arbitrary red and blue edges within $A$. Declare all edges inside $A$ special. Every perfect matching uses precisely $q$ of them. This allows nonbipartite graphs, with both sides arbitrarily large for fixed $q$.
 
@@ -30,7 +30,7 @@ $$r_D(Y\cup T)=|Y|+t.$$
 
 This condition includes disjointness from $Y$ and excludes repeated tuple entries.
 
-**Theorem B.** Given an explicit family of costed $t$-tuples and an integer $r\ge t\ge1$, one can deterministically retain a subfamily of size bounded by a computable function of $r$ in $f(r)\operatorname{poly}(N)$ time. For every independent $Y$ with $|Y|\le r-t$, the minimum cost of an extending tuple is preserved, including nonexistence. All coordinates use the **same** gammoid. The source count may exceed the budget $r$. Only order comparisons of costs are needed.
+**Theorem B.** Given an explicit family of costed $t$-tuples and an integer $r\ge t\ge1$, one can deterministically retain a subfamily of size bounded by a computable function of $r$ in $f(r)\mathrm{poly}(N)$ time. For every independent $Y$ with $|Y|\le r-t$, the minimum cost of an extending tuple is preserved, including nonexistence. All coordinates use the **same** gammoid. The source count may exceed the budget $r$. Only order comparisons of costs are needed.
 
 We may take $r\le |S|$ by truncating the budget, returning no tuples if $t>|S|$. The bound here can be very large. For context, [Gurjar et al., MFCS 2025](https://drops.dagstuhl.de/storage/00lipics/lipics-vol345-mfcs2025/html/LIPIcs.MFCS.2025.54/LIPIcs.MFCS.2025.54.html) study deterministic quasipolynomial representation. [Koana and Kumabe, Theorem 1.5](https://arxiv.org/pdf/2609.29141#page=4) give small representative families for tuples with one coordinate per matroid in a direct sum, using almost multilinear representations. Here the entries of a tuple must be linked simultaneously from one source set. We do not produce an explicit numerical matrix or claim a polynomial kernel.
 
@@ -44,11 +44,11 @@ Every such boundary meets every $S$-to-$X$ path. Conversely, after deleting a se
 
 The function $b$ is submodular. In its expression as $|W|$ minus the number of nonsources whose whole closed in-neighborhood lies in $W$, each subtracted indicator is supermodular. By uncrossing, minimizers in (1) are closed under union. The largest is precisely
 
-$$\operatorname{cl}(X)=\{v:r_D(X\cup\{v\})=r_D(X)\}.$$
+$$\mathrm{cl}(X)=\{v:r_D(X\cup\{v\})=r_D(X)\}.$$
 
 Indeed adjoining a vertex that does not raise the rank gives another minimizer containing it. Conversely any vertex in a minimizer can be adjoined without increasing rank.
 
-For $H_0=\operatorname{cl}(X)$, its boundary $P=\partial H_0$ has $|P|=r_D(X)$ and is a basis of $H_0$. Take a maximum linkage to $X$. Each path uses a distinct vertex of $P$ and the paths saturate $P$. Their prefixes certify independence. Also $r_D(H_0)=|P|$ by (1), so $\operatorname{cl}(P)=H_0$.
+For $H_0=\mathrm{cl}(X)$, its boundary $P=\partial H_0$ has $|P|=r_D(X)$ and is a basis of $H_0$. Take a maximum linkage to $X$. Each path uses a distinct vertex of $P$ and the paths saturate $P$. Their prefixes certify independence. Also $r_D(H_0)=|P|$ by (1), so $\mathrm{cl}(P)=H_0$.
 
 A single maximum flow finds $P$. Split each vertex into an input and output joined by a capacity-one arc. Give all other arcs including the superterminal arcs capacity $|V(D)|+1$. After a maximum flow take the residual source-reachable side. It is contained in the source side of every minimum cut, since no residual arc leaves such a side. Its cut consists of split arcs. Deleting the corresponding vertices makes a superset of $X$ unreachable, and this set includes $H_0$ because the cut at $P$ already makes $H_0$ unreachable. By (1) and maximality it equals $H_0$, with boundary exactly the returned cut.
 
@@ -56,7 +56,7 @@ For clarity, the elementary span arguments below can use the following symbolic 
 
 ## 3. Bounded lists of deletion sets
 
-Ignore dependent tuples. For each nonempty set $J$ of coordinates of an independent tuple $T$ let $k=|J|$. Start a search with $Q=T_J$, viewed as a set. At each node compute $C=\partial\operatorname{cl}(Q)$.
+Ignore dependent tuples. For each nonempty set $J$ of coordinates of an independent tuple $T$ let $k=|J|$. Start a search with $Q=T_J$, viewed as a set. At each node compute $C=\partial\mathrm{cl}(Q)$.
 
 1. If $|C|\ge r$, stop this branch.
 2. Record all $D_0\subseteq C$ of size $|C|-k+1$.
@@ -68,7 +68,7 @@ For each recorded $D_0$, put the label $(I,D_0)$ on $T$ for **every** coordinate
 
 **Growth lemma.** Suppose $F$ is closed, contains $T_J$, has rank at most $r-1$ and has boundary $P\cup B$ with $P\cap B=\varnothing$ and $|B|=k-1$. Then some recorded deletion for $J$ is contained in $P$.
 
-**Proof.** Trace a branch with $\operatorname{cl}(Q)\subseteq F$, true at the root. If $|C\setminus P|<k$, choose $|C|-k+1$ elements of $C\cap P$ in Step 2. Otherwise at least one $x\in C\setminus P$ is outside $B$. This $x$ is inside $F$ but outside its boundary, so it is a nonsource and every predecessor is in $F$. The branch at $x$ preserves the invariant. Rank grows and cannot reach $r$ under the invariant, so the first case must occur.
+**Proof.** Trace a branch with $\mathrm{cl}(Q)\subseteq F$, true at the root. If $|C\setminus P|<k$, choose $|C|-k+1$ elements of $C\cap P$ in Step 2. Otherwise at least one $x\in C\setminus P$ is outside $B$. This $x$ is inside $F$ but outside its boundary, so it is a nonsource and every predecessor is in $F$. The branch at $x$ preserves the invariant. Rank grows and cannot reach $r$ under the invariant, so the first case must occur.
 
 For example take sources $0,1,2,3$ and all arcs from $0,1,2$ to $4,5$. For the pair $(4,5)$ the initial boundary is just $\{4,5\}$. Growing through either vertex exposes the boundary $\{0,1,2\}$. The algorithm now records $\{0,1\}$, a deletion disjoint from the pair that still prevents linking it. The first cut alone would miss this obstruction.
 
@@ -85,18 +85,18 @@ Fix an independent query $Y$ and a successful witness $X$ of length $t$ with $|Y
 
 The algorithm does not need to know $Y$, $X$ or the forbidden labels. The witness is allowed to determine the forbidden list. The same argument works on a subset $I$ of the original positions, with all labels indexed in those original positions.
 
-Set $p=|Y|$, $H_0=\operatorname{cl}(Y)$ and $P=\partial H_0$. At this node forbid $(I,D_0)$ for every nonempty $D_0\subseteq P$, at most $2^{r-|I|}-1$ labels. The witness $X_I$ extends $P$ because $P,Y$ span the same flat. In any linkage to their union, paths to $X_I$ avoid $P$, whose vertices are occupied as endpoints of the other paths. Thus none of these labels occurs on $X$.
+Set $p=|Y|$, $H_0=\mathrm{cl}(Y)$ and $P=\partial H_0$. At this node forbid $(I,D_0)$ for every nonempty $D_0\subseteq P$, at most $2^{r-|I|}-1$ labels. The witness $X_I$ extends $P$ because $P,Y$ span the same flat. In any linkage to their union, paths to $X_I$ avoid $P$, whose vertices are occupied as endpoints of the other paths. Thus none of these labels occurs on $X$.
 
 To prepare the children, for every nonsource $y\in P$ fix one predecessor $v_y\notin H_0$. Fix an index $i_y\in I$ with
 
-$$v_y\notin \operatorname{cl}(Y\cup X_{I\setminus\{i_y\}}). \tag{2}$$
+$$v_y\notin \mathrm{cl}(Y\cup X_{I\setminus\{i_y\}}). \tag{2}$$
 
 Such an index exists. Modulo the span of $Y$, the witness columns are independent. The intersection of the spans omitting one column at a time is zero, while the image of $\gamma_{v_y}$ is nonzero. For $|I|\ge2$, include the recursively obtained forbidden labels for the witness projected to $I\setminus\{i_y\}$ and query $Y\cup\{v_y\}$. The query is independent and the projected witness succeeds by (2). There are at most $p\le r-|I|$ children, proving the stated bound and avoidance by $X$.
 
 Now let $T_I$ fail. Choose an inclusion-minimal nonempty $J\subseteq I$ such that $T_J$ fails, and put $k=|J|$. Then
 
-$$F=\operatorname{cl}(Y\cup T_J)
-=\operatorname{cl}(Y\cup T_{J\setminus\{i\}})\quad(i\in J),
+$$F=\mathrm{cl}(Y\cup T_J)
+=\mathrm{cl}(Y\cup T_{J\setminus\{i\}})\quad(i\in J),
 \qquad r_D(F)=p+k-1.$$
 
 Indeed every one-element omission succeeds and the full tuple does not raise that rank further.
@@ -158,7 +158,7 @@ $$b=K[:,T]d,\qquad z=b[S]=\gamma_T d,\qquad a_v=\lambda L\gamma_v.$$
 
 Since $T$ extends $Y$, its columns are independent modulo the span of $\gamma_{H_0}$. In particular
 
-$$z\notin \operatorname{span}\gamma_{H_0}. \tag{4}$$
+$$z\notin \mathrm{span}\,\gamma_{H_0}. \tag{4}$$
 
 We show that all these $\lambda$ belong to the union of at most $3^{r+t}$ proper hyperplanes of the form $\lambda L\gamma_v=0$ for fixed $v\notin H_0$. The selected hyperplanes may depend on $L$ but are common to all failures under consideration.
 
@@ -190,7 +190,7 @@ Embed the rational function field in $\mathbb C$ by assigning algebraically inde
 
 Consider a component on which none of the linear forms $a_v$ for $v\notin H_0$ vanishes identically. On a dense open subset all these forms are nonzero at once. For each vertex $u$ with some incoming arc $e:v\to u$ from outside $H_0$, set $\widetilde b_u=G_e/a_v$. This is well-defined by the first equation. All vertices outside $H_0$ have such an arc by their distinguished loops. For vertices with no such arc set $\widetilde b_s=z_s$ at sources and zero elsewhere.
 
-The second equation gives $\widetilde b[S]=z$ in every case. For $v\notin H_0$ divide the last equation by $a_v$ to obtain $((I-A)\widetilde b)_v=0$. It follows that $\widetilde b$ is a combination of the columns of $K$ indexed by $H_0$, hence $z\in\operatorname{span}\gamma_{H_0}$. This last linear condition is closed and holds on the entire component. At points defined over the original field the same span membership holds there, since extending the field does not change matrix ranks. Such a component cannot contain a point satisfying (4).
+The second equation gives $\widetilde b[S]=z$ in every case. For $v\notin H_0$ divide the last equation by $a_v$ to obtain $((I-A)\widetilde b)_v=0$. It follows that $\widetilde b$ is a combination of the columns of $K$ indexed by $H_0$, hence $z\in\mathrm{span}\,\gamma_{H_0}$. This last linear condition is closed and holds on the entire component. At points defined over the original field the same span membership holds there, since extending the field does not change matrix ranks. Such a component cannot contain a point satisfying (4).
 
 Every remaining component lies in $a_v=0$ for some $v\notin H_0$. Choose one such vertex per component. Each corresponding hyperplane in $\lambda$ is proper and defined over the original field. There are at most $3^{r+t}$ of them. This establishes the bound and proves Theorem C.
 

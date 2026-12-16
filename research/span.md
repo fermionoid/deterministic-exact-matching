@@ -14,8 +14,8 @@ $$D=\max\mathcal A-\min\mathcal A,\qquad s=|\mathcal A|.$$
 
 **Theorem.** There are deterministic algorithms to list $\mathcal A$ and recover one perfect matching per value with the following fixed-parameter tractable (FPT) bounds. The polynomial degree is independent of the parameter.
 
-* $f(D)\operatorname{poly}(N)$.
-* $g(s)\operatorname{poly}(N)$, without knowing $s$ or $\mathcal A$ in advance. Even for two attainable totals, the difference can have arbitrarily many bits.
+* $f(D)\mathrm{poly}(N)$.
+* $g(s)\mathrm{poly}(N)$, without knowing $s$ or $\mathcal A$ in advance. Even for two attainable totals, the difference can have arbitrarily many bits.
 
 The parameter functions are computable but grow rapidly. Directly enumerating $D$ edges generally takes $N^{O(D)}$ time and would not give the first bound. Use weights 1 and 0 for red and blue. The span $D$ can be much larger than the requested count $k$ or its excess $k-\min\mathcal A$ above the minimum. We have no FPT bound here in either of these quantities alone. For background on targets near an extremum, see [the algorithm for the $\ell$-th smallest matching of El Maalouly et al.](https://arxiv.org/pdf/2506.22619#page=8).
 
@@ -40,7 +40,7 @@ $$b(x)=|\{i:h_i\ge x\}|-|\{j:g_j\ge x\}|.$$
 
 such edges. The sum of $b(x)$ over the occurring heights is at most $D$, since each integer drop is at least the number of distinct thresholds crossed. Discard edges dropping more than $D$ or crossing a zero-demand threshold. The upper endpoint height of each remaining crossing edge is a positive-demand threshold. Its lower height immediately precedes some positive-demand threshold in the ordered list of heights. Thus there are at most $D^2(D+1)$ types $(h_i,g_j,c_e)$. Sorting actual heights avoids scanning the integers between binary weights.
 
-Enumerate multisets of types consistent with every $b(x)$. Give each occurrence its own index, called a slot. There are $q\le D$ slots. Each slot initially allows all edges of its type. Choose independently even for slots of the same type, leaving the final matching test to exclude repetitions. The type multiset already determines the total weight. Fix one such list of slots. We show how to find a completable choice or prove there is none in $F(q)\operatorname{poly}(N)$ time.
+Enumerate multisets of types consistent with every $b(x)$. Give each occurrence its own index, called a slot. There are $q\le D$ slots. Each slot initially allows all edges of its type. Choose independently even for slots of the same type, leaving the final matching test to exclude repetitions. The type multiset already determines the total weight. Fix one such list of slots. We show how to find a completable choice or prove there is none in $F(q)\mathrm{poly}(N)$ time.
 
 ## 3. Completion inside a level
 
@@ -66,8 +66,8 @@ $$K=Q+R,\qquad Q=K[:,Z]\,K[Z,Z]^{-1}\,K[Z,:].\tag{1}$$
 
 Setting arc variables to zero makes $K[Z,Z]$ the identity, so the inverse exists. Write $z=|Z|$. The rank of $Q$ is at most $z$. For each crossing edge $e$ define the endpoint vectors
 
-$$x_e=K[Z,\operatorname{tail}(e)],\qquad
-y_e=K[\operatorname{head}(e),Z].$$
+$$x_e=K[Z,\mathrm{tail}(e)],\qquad
+y_e=K[\mathrm{head}(e),Z].$$
 
 using the latter as a row vector. To test membership in the span of other vectors of the same kind, compare ranks before and after adding the vector. Section 3 shows that two ordinary maximum flows suffice.
 
@@ -75,7 +75,7 @@ Expand $\det(Q+R)$ in each level over partial permutations. Select some pairs of
 
 Call each such ordered sequence of slots a chain. Its ends are the first tail and the last head, including for a singleton. Let $Q_L$ be the product of the remaining $Q$ minors after deleting the rows and columns used by $L$. A term in the expansion is
 
-$$\pm Q_L\prod_{i\to j\in L}R[\operatorname{head}(e_i),\operatorname{tail}(e_j)].\tag{2}$$
+$$\pm Q_L\prod_{i\to j\in L}R[\mathrm{head}(e_i),\mathrm{tail}(e_j)].\tag{2}$$
 
 **Dependence on the ends.** Hold the choices on all other chains fixed and assume $Q_L$ is currently nonzero. As the chosen chain varies, $Q_L$ is a constant times a product of two linear functionals. One acts only on $x_e$ of the first edge, the other only on $y_e$ of the last. All intermediate rows and columns have been removed. The two remaining ends are at strictly different heights, each entering just one row or column of a single determinant. Equation (1) gives linearity in the endpoint vectors.
 
@@ -85,7 +85,7 @@ For a chain $P=(i_1,\ldots,i_\ell)$, a realization chooses one candidate edge pe
 
 Given $m$ internally disjoint realizations, number them. For each internal link $i_j\to i_{j+1}$ form the matrix
 
-$$R_j[a,b]=R[\operatorname{head}(e_{i_j}^{a}),\operatorname{tail}(e_{i_{j+1}}^{b})].$$
+$$R_j[a,b]=R[\mathrm{head}(e_{i_j}^{a}),\mathrm{tail}(e_{i_{j+1}}^{b})].$$
 
 Every submatrix $R_j[I,I]$ is nonsingular. The realizations with those indices provide disjoint paths, a stronger property than a nonzero diagonal.
 

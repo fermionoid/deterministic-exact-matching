@@ -10,11 +10,11 @@
 
 Take a loopless undirected multigraph with integer edge weights in binary. Let $\mathcal A$ be the set of distinct perfect matching totals. Use weight one for red and zero for blue in the red-count problem. If a matching exists, put $D=\max\mathcal A-\min\mathcal A$ and $s=|\mathcal A|$. Write $N$ for input length. We seek all totals, with one matching per total.
 
-**Theorem A.** On Birkhoff–von Neumann graphs there are deterministic algorithms with running times $f(D)\operatorname{poly}(N)$ and $g(s)\operatorname{poly}(N)$, respectively. The polynomial degrees are absolute. The algorithms need neither a supplied parameter value nor a test for membership in the graph class.
+**Theorem A.** On Birkhoff–von Neumann graphs there are deterministic algorithms with running times $f(D)\mathrm{poly}(N)$ and $g(s)\mathrm{poly}(N)$, respectively. The polynomial degrees are absolute. The algorithms need neither a supplied parameter value nor a test for membership in the graph class.
 
 Here a graph is Birkhoff–von Neumann (BvN) when its perfect matching polytope equals the nonnegative solutions of the vertex degree-one equations. This includes all bipartite graphs and some nonbipartite ones. The algorithms are correct on arbitrary graphs with parameters measured on the **bipartite double cover** instead. Section 4 gives the precise bounds.
 
-**Theorem B.** A second class allows a stable set $X$ and $m$ disjoint odd factor-critical blocks. Edges lie within a block or join it to $X$. Suppose internal edges are blue and the edges from $X$ to each block have a common color, which may differ across blocks. Put $r=|X|-m$. For $r\ge0$ the red-count problem, including one witness per count, admits a deterministic $f(r)\operatorname{poly}(N)$ algorithm. The partition is supplied. A negative surplus precludes a perfect matching.
+**Theorem B.** A second class allows a stable set $X$ and $m$ disjoint odd factor-critical blocks. Edges lie within a block or join it to $X$. Suppose internal edges are blue and the edges from $X$ to each block have a common color, which may differ across blocks. Put $r=|X|-m$. For $r\ge0$ the red-count problem, including one witness per count, admits a deterministic $f(r)\mathrm{poly}(N)$ algorithm. The partition is supplied. A negative surplus precludes a perfect matching.
 
 Section 5 gives the more general integer-weight version, with time polynomial also in the output size. Already with $r=2$, this class can have unbounded double-cover span and unboundedly many distinct double-cover totals. Theorem A alone would not give the second bound.
 
@@ -27,19 +27,19 @@ Let $S$ be the fixed set of sources of a finite digraph $D_0$ with $n$ vertices.
 For $W\subseteq V(D_0)$, let $\partial W$ be the vertices of $W$ that are sources or have a predecessor outside $W$. By [the boundary formula and closure argument](gammoid.md),
 
 $$\rho(T)=\min_{W\supseteq T}|\partial W|,\qquad
-\operatorname{cl}(T)=\bigcup\{W: W\supseteq T,\ |\partial W|=\rho(T)\}.$$
+\mathrm{cl}(T)=\bigcup\{W: W\supseteq T,\ |\partial W|=\rho(T)\}.$$
 
-The union is itself a minimizer. Indeed $|\partial W|$ is the submodular function $|W|$ minus a sum of indicators that a nonsource's entire closed in-neighborhood is contained in $W$. The minimum is the vertex cut value by Menger's theorem. Equivalently $\operatorname{cl}(T)$ consists of vertices whose addition leaves the rank unchanged. It is monotone and idempotent, as also follows by viewing reachability rank as gammoid rank. The boundary $C=\partial\operatorname{cl}(T)$ is a basis of the closure. A maximum linkage to $T$ uses all vertices of $C$, so its prefixes link $C$ itself. We may replace a set by this boundary without changing its closure.
+The union is itself a minimizer. Indeed $|\partial W|$ is the submodular function $|W|$ minus a sum of indicators that a nonsource's entire closed in-neighborhood is contained in $W$. The minimum is the vertex cut value by Menger's theorem. Equivalently $\mathrm{cl}(T)$ consists of vertices whose addition leaves the rank unchanged. It is monotone and idempotent, as also follows by viewing reachability rank as gammoid rank. The boundary $C=\partial\mathrm{cl}(T)$ is a basis of the closure. A maximum linkage to $T$ uses all vertices of $C$, so its prefixes link $C$ itself. We may replace a set by this boundary without changing its closure.
 
 ### 2.1 Building the lists
 
-Fix $k\ge1$. For **each vertex** $v$ make a list $\mathcal M_v$ of vertex cuts from $S$ to $v$. Start with $C=\partial\operatorname{cl}(\{v\})$. Record this cut, including the empty cut for an unreachable vertex. At each recorded cut of size below $k-1$, branch on each nonsource $x\in C$. Compute
+Fix $k\ge1$. For **each vertex** $v$ make a list $\mathcal M_v$ of vertex cuts from $S$ to $v$. Start with $C=\partial\mathrm{cl}(\{v\})$. Record this cut, including the empty cut for an unreachable vertex. At each recorded cut of size below $k-1$, branch on each nonsource $x\in C$. Compute
 
-$$C'=\partial\operatorname{cl}\big(C\cup N^-(x)\big)$$
+$$C'=\partial\mathrm{cl}\big(C\cup N^-(x)\big)$$
 
 and continue if $|C'|<k$. We always record the initial cut, including a singleton at $k=1$. Discard repetitions. The rank strictly increases on a branch, since $x$ has a predecessor outside the current closure. Every new closure contains $v$. Every recorded cut therefore separates $v$ from $S$.
 
-The depth, branching and number of distinct vertices in the union of any one list are bounded by functions of $k$. For example $u(k)=k(k+1)^{k+1}$ bounds the last quantity. All lists can be computed in $f(k)\operatorname{poly}(N)$ time using ordinary maximum flows. Removing a recorded cut containing a smaller recorded cut on the same list does not change any minimum below.
+The depth, branching and number of distinct vertices in the union of any one list are bounded by functions of $k$. For example $u(k)=k(k+1)^{k+1}$ bounds the last quantity. All lists can be computed in $f(k)\mathrm{poly}(N)$ time using ordinary maximum flows. Removing a recorded cut containing a smaller recorded cut on the same list does not change any minimum below.
 
 **Containment property.** For every closed set $F$ of rank less than $k$ that contains $v$, some $C\in\mathcal M_v$ satisfies $C\subseteq\partial F$.
 
@@ -49,7 +49,7 @@ Start with the initial closure inside $F$. If its boundary $C$ is not contained 
 
 $$\rho(T)=\min_{C_i\in\mathcal M_{v_i}}\left|\bigcup_{i=1}^t C_i\right|. \tag{1}$$
 
-Any union on the right is a separator for $T$. Conversely if $\rho(T)<k$, use the containment property for each entry with $F=\operatorname{cl}(T)$. The union lies in $\partial F$ of size $\rho(T)$. If $\rho(T)=k$ then $t=k$, and the singleton cuts already give an upper bound of $k$.
+Any union on the right is a separator for $T$. Conversely if $\rho(T)<k$, use the containment property for each entry with $F=\mathrm{cl}(T)$. The union lies in $\partial F$ of size $\rho(T)$. If $\rho(T)=k$ then $t=k$, and the singleton cuts already give an upper bound of $k$.
 
 For example, take three sources $0,1,2$ and all arcs from $0,1$ to the three terminals $3,4,5$. Each terminal initially has its own singleton cut. A test restricted to these three cuts would predict rank three. Growing from any terminal adds the cut $\{0,1\}$. The minimum union now gives the correct rank two, while every pair is still independent.
 
@@ -81,7 +81,7 @@ First suppose each vertex $v$ of an arbitrary graph has an integer height $p_v$.
 
 $$0\le c_e\le d_e=p_u+p_v,\qquad W=\sum_v p_v.$$
 
-Every perfect matching pays exactly $W$ in the $d$ weights, so $W<0$ rules out a matching. Call edges with $d_e=0$ neutral. All other edges are **positive** in the sense $d_e>0$, even when $c_e=0$. Discard edges of $d_e>W$. We show how to find all attainable $c$ totals with witnesses in deterministic $f(W)\operatorname{poly}(N)$ time.
+Every perfect matching pays exactly $W$ in the $d$ weights, so $W<0$ rules out a matching. Call edges with $d_e=0$ neutral. All other edges are **positive** in the sense $d_e>0$, even when $c_e=0$. Discard edges of $d_e>W$. We show how to find all attainable $c$ totals with witnesses in deterministic $f(W)\mathrm{poly}(N)$ time.
 
 Process the distinct positive magnitudes $h=|p_v|$ in descending order, then the center of height zero. At magnitude $h$ make rows from vertices at $+h$ and columns from vertices at $-h$. Neutral edges there go between rows and columns. Any positive edge that has not been handled at a higher magnitude and touches this layer must use a row. Its other end is either another row of this layer or a vertex of strictly smaller absolute height. The latter vertex may have either sign.
 
@@ -153,7 +153,7 @@ Each matching sends a positive odd number $k_i$ of edges into each block, with
 $$r=|X|-m=\sum_i(k_i-1),\qquad
 2w(M)=\sum_v p_v+\sum_i \tau_i+\sum_i(k_i-1)\tau_i. \tag{3}$$
 
-If $r$ is negative or odd there is no perfect matching. The **active blocks** with $k_i\ge3$ number at most $r/2$. Their incoming edges use at most $3r/2$ ports altogether. We give a deterministic $f(r)\operatorname{poly}(N+|\mathcal A|)$ algorithm even with arbitrary binary prices. In particular this is fixed-parameter time in $r$ on red and blue inputs.
+If $r$ is negative or odd there is no perfect matching. The **active blocks** with $k_i\ge3$ number at most $r/2$. Their incoming edges use at most $3r/2$ ports altogether. We give a deterministic $f(r)\mathrm{poly}(N+|\mathcal A|)$ algorithm even with arbitrary binary prices. In particular this is fixed-parameter time in $r$ on red and blue inputs.
 
 ### 5.1 An assignment with optional ports
 

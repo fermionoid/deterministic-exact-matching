@@ -221,8 +221,8 @@ After the walk checks the combined probe can make a bounded call to [the cut-bas
 
 Index vertices in a fixed order. Make a skew-symmetric matrix $A(z)$ with upper entries $\sum_{e=uv} f_e z^{w_e}$ for $u<v$. Over an odd prime field the Pfaffian expansion gives
 
-$$[z^t]\operatorname{pf} A(z)=
-\sum_{M:\, w(M)=t}\operatorname{sgn}(M)\prod_{e\in M}f_e.$$
+$$[z^t]\mathrm{pf}\, A(z)=
+\sum_{M:\, w(M)=t}\mathrm{sgn}(M)\prod_{e\in M}f_e.$$
 
 A nonzero answer proves existence. The solver tries fixed integer factors, starting with all ones, then factors depending on edge indices and on membership in the extreme matchings. It also tries forcing a single edge at the all-ones point. Forcing an edge means testing its complementary minor at the reduced target, as in differentiating with respect to that edge's factor.
 

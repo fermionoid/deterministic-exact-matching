@@ -25,7 +25,7 @@ There is an integral curve over $k$ through the two points in $T$. One construct
 
 Take the smooth projective normalization $C/k$ of the resulting curve closure. The induced map $C_K\to A_K$ extends by properness, and sends lifts of the two points to $P_i,P_j$. Both lifts can be chosen over $k$. The [Jacobian universal property, §6](https://www.jmilne.org/math/xnotes/JVs.pdf#page=19) gives a homomorphism
 $$
-\operatorname{Jac}(C)_K\longrightarrow A_K
+\mathrm{Jac}(C)_K\longrightarrow A_K
 $$
 whose image contains their difference. By the first property it is surjective.
 

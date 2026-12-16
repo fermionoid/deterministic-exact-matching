@@ -16,11 +16,16 @@ The README files are bilingual. We use English for technical notes, proofs and r
 
 ### A smaller instance with exactly the same answer
 
-[17-page draft](research/output/pdf/degree-gap.pdf) · [Proof online](research/degree-gap.md) · [Code](research/degree_kernel.py) · [Selected Lean proofs](research/Kernel.lean)
+**268 vertices → 40 vertices.** In our [worked example](research/degree-gap.md#93-a-round-trip), both graphs admit perfect matchings with exactly 1 or 3 red edges. Neither admits one with exactly 2.
 
-Let $c$ be the largest shortfall of $\deg x+\deg y$ below $n$ on any missing edge, or zero if none falls short. Our newest proof draft reduces the problem in polynomial time to **one instance on $O(c+1)$ vertices**. The basic subset algorithm on this smaller graph gives deterministic $2^{O(c)}\operatorname{poly}(n+|E|)$ time. This covers minimum degree $n/2-O(\log n)$. Using the bound in [Goel’s preprint](https://arxiv.org/abs/2612.04427) would extend this to any fixed power of $\log n$ as the shortfall.
+The draft reduces a given target in polynomial time to **one equivalent instance on $O(c+1)$ vertices**. For a graph with $n$ vertices, $c$ measures how far the degree sum of a nonadjacent pair can fall below $n$. Take the largest such shortfall, or zero if there is none.
 
-The [reverse construction](research/degree-gap.md#9-a-linear-reduction-in-the-reverse-direction) embeds any $h$-vertex instance with an ordinary perfect matching at defect $3h$. In the [round-trip example](research/degree-gap.md#93-a-round-trip) a graph on 268 vertices reduces to 40. One and three red edges remain possible while two is impossible. The [scope of formal verification](research/degree-gap.md#102-formal-checks) is limited to selected lemmas. The full reduction awaits independent review.
+- **Running time.** Subset search on the smaller graph costs $2^{O(c)}$ times a polynomial in the input size. This gives a deterministic polynomial-time algorithm for minimum degree at least $n/2-O(\log n)$.
+- **How far this goes.** [Goel’s preprint](https://arxiv.org/abs/2612.04427) would allow any fixed power of $\log n$ in place of $\log n$. The [reverse construction](research/degree-gap.md#9-a-linear-reduction-in-the-reverse-direction) embeds any $h$-vertex instance with an ordinary perfect matching at $c=3h$.
+
+[Draft PDF](research/output/pdf/degree-gap.pdf) · [Online proof](research/degree-gap.md) · [Code](research/degree_kernel.py) · [Lean lemmas](research/Kernel.lean) · [Verification scope](research/degree-gap.md#102-formal-checks)
+
+Lean checks selected lemmas. The full reduction awaits independent review.
 
 ### A polynomial-time result at the half-degree threshold
 
@@ -102,11 +107,16 @@ $$|M\cap R|=r\,?$$
 
 ### 把原题压缩成一道答案相同的小题
 
-[17 页英文证明稿](research/output/pdf/degree-gap.pdf) · [在线证明](research/degree-gap.md) · [代码](research/degree_kernel.py) · [部分引理的 Lean 证明](research/Kernel.lean)
+**268 个顶点 → 40 个顶点。** 在这个[压缩实例](research/degree-gap.md#93-a-round-trip)里，压缩前后都能找到恰好含 1 条或 3 条红边的完美匹配，也都找不到恰好含 2 条红边的完美匹配。
 
-对所有不相邻的顶点对，取度数和低于 $n$ 的最大缺口，记作 $c$，没有缺口时取零。新稿给出一个多项式时间归约，只需再解**一个有 $O(c+1)$ 个顶点的同类问题**。在小图上用普通子集算法，总时间为 $2^{O(c)}\operatorname{poly}(n+|E|)$。因此最小度达到 $n/2-O(\log n)$ 就有确定性多项式算法。若采用 [Goel 预印本](https://arxiv.org/abs/2612.04427)中的时间界，缺口还可以放宽到 $\log n$ 的任意固定次幂。
+给定目标红边数，草稿中的算法能在多项式时间内把原题化成**一道只有 $O(c+1)$ 个顶点、答案相同的小题**。在有 $n$ 个顶点的图中，看每对不相邻顶点的度数之和比 $n$ 少多少，最大的缺口就是 $c$。没有缺口时取零。
 
-[反向构造](research/degree-gap.md#9-a-linear-reduction-in-the-reverse-direction)能把任何存在普通完美匹配的 $h$ 顶点输入嵌入度数和缺口恰为 $3h$ 的图。[往返例子](research/degree-gap.md#93-a-round-trip)把一张 268 个顶点的图压到 40 个顶点，仍然能选 1 条或 3 条红边，恰好 2 条却无解。[形式化核验](research/degree-gap.md#102-formal-checks)覆盖部分关键引理，完整归约待独立复核。
+- **运行时间。** 在小图上做子集搜索，总耗时为 $2^{O(c)}$ 乘以输入规模的多项式。因此，最小度达到 $n/2-O(\log n)$ 时，就有确定性多项式时间算法。
+- **适用范围。** 若采用 [Goel 预印本](https://arxiv.org/abs/2612.04427)中的时间界，缺口可以放宽到 $\log n$ 的任意固定次幂。[反向构造](research/degree-gap.md#9-a-linear-reduction-in-the-reverse-direction)能把任意有普通完美匹配的 $h$ 顶点实例嵌入 $c=3h$ 的图中。
+
+[英文证明稿](research/output/pdf/degree-gap.pdf) · [在线证明](research/degree-gap.md) · [代码](research/degree_kernel.py) · [Lean 引理](research/Kernel.lean) · [验证范围](research/degree-gap.md#102-formal-checks)
+
+Lean 已核验部分引理，完整归约仍待独立复核。
 
 ### 最小度接近顶点数一半时的多项式算法
 

@@ -96,7 +96,7 @@ This includes the empty minor at $k=0$. Every coefficient $\eta(-t)d_\eta$ is no
 Write $P_1$ for the trivial character matrix. There must be a nontrivial $\chi$ with
 
 $$
-r=\operatorname{rank}(P_\chi-P_1)\le q-2.
+r=\mathrm{rank}(P_\chi-P_1)\le q-2.
 $$
 
 Suppose each difference has rank at least $q-1$. Order the nontrivial characters as $\eta_1,\ldots,\eta_{q-1}$. Choose columns $v_j$ successively so that the vectors $(P_1-P_{\eta_j})v_j$ are independent. The previous span always has smaller dimension than the current difference's rank.
@@ -225,7 +225,7 @@ These $d$ routes are disjoint, so at least one is intact. If it is on an exterio
 2. In reverse order move each earlier path into the next row just vacated.
 3. Move the path on the spare row down and around to the first occupied row.
 
-No column segment so used has another occupied row in its interior, and its destination is already vacant. The paths remain vertex-disjoint. The occupied row set is restored, with only the pairing changed. Together the vertical shifts make exactly one full turn in cyclic row order and add precisely $g$, including when unselected rows intervene between the spare and first occupied rows. Repeat up to $\operatorname{ord}(g)-1\le m-1$ times along the direction of travel. The middle has enough columns to correct any discrepancy in $K$, proving Lemma 4.
+No column segment so used has another occupied row in its interior, and its destination is already vacant. The paths remain vertex-disjoint. The occupied row set is restored, with only the pairing changed. Together the vertical shifts make exactly one full turn in cyclic row order and add precisely $g$, including when unselected rows intervene between the spare and first occupied rows. Repeat up to $\mathrm{ord}(g)-1\le m-1$ times along the direction of travel. The middle has enough columns to correct any discrepancy in $K$, proving Lemma 4.
 
 ## 7. One reserved region for all characters
 

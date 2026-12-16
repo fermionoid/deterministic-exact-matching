@@ -80,9 +80,9 @@ $$
 
 Here $A$ is the mandatory block and $A(0)$ is invertible over the rational function field. Put $P_d=[z^d]P$.
 
-**Theorem 2.** In the absence of a weight-$d$ solution, $\operatorname{rank}P_d\le 2d^2$ for general graphs and $\operatorname{rank}P_d\le d^2$ for the bipartite matrix. The argument works in characteristic zero or any odd characteristic without enumerating layered paths.
+**Theorem 2.** In the absence of a weight-$d$ solution, $\mathrm{rank}\,P_d\le 2d^2$ for general graphs and $\mathrm{rank}\,P_d\le d^2$ for the bipartite matrix. The argument works in characteristic zero or any odd characteristic without enumerating layered paths.
 
-For general graphs put $c(z)=\operatorname{Pf}(A(z))/\operatorname{Pf}(A(0))$. Use the determinant ratio in the bipartite case. For each optional pair the corresponding entry of $c(z)P(z)$ is the extended Pfaffian or determinant divided by the fixed denominator. In the skew case a determinant-one congruence, eliminating rows and columns together, splits the enlarged matrix into $A$ and a two-by-two skew block. This gives the identity.
+For general graphs put $c(z)=\mathrm{Pf}(A(z))/\mathrm{Pf}(A(0))$. Use the determinant ratio in the bipartite case. For each optional pair the corresponding entry of $c(z)P(z)$ is the extended Pfaffian or determinant divided by the fixed denominator. In the skew case a determinant-one congruence, eliminating rows and columns together, splits the enlarged matrix into $A$ and a two-by-two skew block. This gives the identity.
 
 Let $F$ be the field of rational functions in the zero-weight edge variables and $R=F[x_1,\ldots,x_m]$ with just the positive-cost edges numbered here. Grade each $x_i$ by its cost. Both $P_j$ and $c_j=[z^j]c(z)$ are homogeneous of weighted degree $j$. Without a solution,
 
@@ -109,7 +109,7 @@ The [numerical check](transfer_cost.py) uses one value per edge over a fixed pri
 
 ## 5. The sharp threshold for cost one
 
-In the bipartite case $\operatorname{rank}P_1=\nu_1$. Taking constant terms of the outside factors in the difference formula of Section 4 gives
+In the bipartite case $\mathrm{rank}\,P_1=\nu_1$. Taking constant terms of the outside factors in the difference formula of Section 4 gives
 
 $$P_1=\sum_{e=uv,\ w_e=1}x_e\,l_u r_v.$$
 

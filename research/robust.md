@@ -14,7 +14,7 @@ Edges of a finite loopless undirected graph have arbitrary red or blue colors. D
 
 $$\deg(x)+\deg(y)\ \ge\ n-c,\qquad c\ge0.$$
 
-There is a deterministic algorithm with running time $n^{O(c+1)}\operatorname{poly}(n+|E|)$. In particular the problem is in deterministic polynomial time for minimum degree at least $n/2-C$, for every fixed $C$.
+There is a deterministic algorithm with running time $n^{O(c+1)}\mathrm{poly}(n+|E|)$. In particular the problem is in deterministic polynomial time for minimum degree at least $n/2-C$, for every fixed $C$.
 
 **Bipartite form.** With $m$ vertices on each shore, use $m-c$ in place of $n-c$ and test only missing pairs on opposite shores. In particular minimum degree at least $m/2-C$ suffices for every fixed $C$.
 
@@ -37,7 +37,7 @@ Fix a budget $b$ in **vertices**. Try each even set $W$ of at most $b$ vertices,
 Every reported weight comes with an actual perfect matching. Intermediate lists have at most $n/2+1$ entries. The time is bounded by
 
 $$
-\left(\sum_{i\le\min(n,b)}\binom ni 2^i\right)\operatorname{poly}(n+|E|).
+\left(\sum_{i\le\min(n,b)}\binom ni 2^i\right)\mathrm{poly}(n+|E|).
 $$
 
 The algorithm uses no witness supplied by the proof. In particular it never needs to recognize the special sets used to prove Theorem A.
@@ -186,16 +186,16 @@ If $t<n/64$ the first term on the right is at most $\delta s/32$. Thus $t\ge n^{
 One can check a stronger condition in polynomial time using integer arithmetic. Let $q=4k$ and $B=A-(b/n)J$. Require
 
 $$
-128^{2q} n^{q/k}\operatorname{tr}(B^{2q})\le\delta^{2q}. \tag{3}
+128^{2q} n^{q/k}\mathrm{tr}(B^{2q})\le\delta^{2q}. \tag{3}
 $$
 
-Clear denominators. Since $B$ is symmetric and $\lambda^{2q}\le\operatorname{tr}(B^{2q})$, (3) suffices. The certificate is allowed to fail on some graphs satisfying (2).
+Clear denominators. Since $B$ is symmetric and $\lambda^{2q}\le\mathrm{tr}(B^{2q})$, (3) suffices. The certificate is allowed to fail on some graphs satisfying (2).
 
 For $G(n,\rho)$ put $d=n\rho\ge n^\epsilon$. Take any fixed integer $k>4/\epsilon$. With probability tending to one all degrees differ from $d$ by at most $2d^{3/4}$ by a Chernoff bound and a union bound. In particular the first two conditions in (2) hold and $|b-d|\le 2d^{3/4}$.
 
 Write $X=A-\rho(J-I)$. For fixed $q$,
 
-$$\mathbb E\,\operatorname{tr}(X^{2q})\le C_q n d^q.$$
+$$\mathbb E\,\mathrm{tr}(X^{2q})\le C_q n d^q.$$
 
 Indeed only closed walks using each unordered edge at least twice contribute. With $u\le q$ distinct edges they visit at most $u+1$ vertices. There are at most $C_q n^{u+1}$ choices, and the absolute expectation of any term of this type is at most $\rho^u$ by independence and the bound on the second moment of a centered edge bit. Summing proves the estimate. Markov's inequality gives $\|X\|_2\le n^{1/q}\sqrt d$ with probability at least $1-C_q/n$.
 

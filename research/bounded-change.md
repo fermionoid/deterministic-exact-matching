@@ -24,7 +24,7 @@ For integers $u\in[a,a+h]$, any attainable $u$ is the minimum after requiring at
 
 ## Proof 1. Moving in one residue class
 
-More generally, suppose all nonzero gain magnitudes lie in a given finite set $S\subset\mathbb Z_{>0}$. For nonempty $S$ take $L=\operatorname{lcm}(S)$ and
+More generally, suppose all nonzero gain magnitudes lie in a given finite set $S\subset\mathbb Z_{>0}$. For nonempty $S$ take $L=\mathrm{lcm}(S)$ and
 
 $$H=\sum_{d\in S}(L-d).$$
 

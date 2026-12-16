@@ -29,7 +29,7 @@ Every representation on the right can be lifted in polynomial time to a matching
 
 The reduction uses a polynomial number of ordinary matching computations and polynomial discrete operations. The fixed polynomial exponents are large. Consequences include the following.
 
-- The usual subset recurrence on $H$ gives deterministic $2^{O(c)}\operatorname{poly}(n+|E|)$ time. In particular minimum degree $n/2-C\log(2n)$ suffices for polynomial time for every fixed $C$. The [preceding argument](robust.md) gave $n^{O(c+1)}\operatorname{poly}(n+|E|)$.
+- The usual subset recurrence on $H$ gives deterministic $2^{O(c)}\mathrm{poly}(n+|E|)$ time. In particular minimum degree $n/2-C\log(2n)$ suffices for polynomial time for every fixed $C$. The [preceding argument](robust.md) gave $n^{O(c+1)}\mathrm{poly}(n+|E|)$.
 - With our [direct combinatorial search](general-search.md) the exponential factor becomes $2^{O((c+1)^{3/4}\log^{5/2}(c+2))}$. For example this gives polynomial time for $c=O(\log^{4/3-\epsilon}(2n))$ for any fixed $\epsilon>0$.
 - Using the deterministic $2^{m^{o(1)}}$ algorithm on $m$ vertices stated in [Goel's preprint](https://arxiv.org/abs/2612.04427) gives a factor $2^{(c+1)^{o(1)}}$. This implication would give polynomial time at minimum degree $n/2-(\log(2n))^C$ for **every fixed $C$**. It uses that external result. The kernel below is independent of it.
 

@@ -81,7 +81,7 @@ $$\rho=\sum_v\min(Q(v),Q(v+s))\ge\delta^2/8=2^{-45}.$$
 
 **Step 2.** Fix $s$ and let $Q_k$ be the $k=2^{65}$ fold convolution of $Q$. With probability $\rho$ choose $v$ proportionally to $\min(Q(v),Q(v+s))$, then choose $v$ or $v+s$ with a fair coin. At each point this uses at most its mass under $Q$. Fill the residual mass directly. In $k$ independent draws the number $J$ of coin uses has the binomial distribution with parameters $(k,\rho)$.
 
-Conditional on this number, the base points and the other outcomes, the sum equals a fixed element plus $\operatorname{Bin}(J,1/2)$ times $s$. Translation by $s$ has total variation cost at most the peak fair-binomial probability. A unimodal sequence of probabilities on the integers has this distance from its unit translate, and mapping to the group can only decrease it. The peak is at most $1/\sqrt{J+1}$. For $J=2a$ use induction from zero with successive peak ratio $(2a+1)/(2a+2)$. For odd $J$ the peak equals that of the next even index. Thus
+Conditional on this number, the base points and the other outcomes, the sum equals a fixed element plus $\mathrm{Bin}(J,1/2)$ times $s$. Translation by $s$ has total variation cost at most the peak fair-binomial probability. A unimodal sequence of probabilities on the integers has this distance from its unit translate, and mapping to the group can only decrease it. The peak is at most $1/\sqrt{J+1}$. For $J=2a$ use induction from zero with successive peak ratio $(2a+1)/(2a+2)$. For odd $J$ the peak equals that of the next even index. Thus
 
 $$d_{\rm TV}(Q_k,Q_k(\cdot+s))\le \mathbb E(J+1)^{-1/2}
 \le\sqrt{\frac{1-(1-\rho)^{k+1}}{(k+1)\rho}}\le 2^{-10}.$$
@@ -116,7 +116,7 @@ $$\Pr_\xi\{\|Z(\xi)\|_{\rm op}\ge n/32\}\le \exp(-2^{-226}n).\tag{7}$$
 
 Call the event $\mathcal A$, of probability $\alpha$, assumed positive. On the event,
 
-$$n^{-4}\operatorname{tr}((ZZ^*)^2)
+$$n^{-4}\mathrm{tr}((ZZ^*)^2)
 =\mathbb E_{i,i',j,j'}\Re\xi(a_{ij}-a_{i'j}+a_{i'j'}-a_{ij'})
 \ge 32^{-4}=2\delta.$$
 
@@ -147,14 +147,14 @@ Here $\pi,\sigma$ are independent uniform permutations without conditioning. Eac
 Use the ordered fixed-point branching rule with $n-b$ common positions. It gives
 
 $$\sum_{\lambda}f^{\lambda/(b)}Y^\xi_\lambda
-=\mathbb E_{I,J}\left|\frac{\operatorname{per} Z(\xi)_{I,J}}{b!}\right|^2.$$
+=\mathbb E_{I,J}\left|\frac{\mathrm{per}\, Z(\xi)_{I,J}}{b!}\right|^2.$$
 
 Here $I,J$ are independent uniform $b$-element sets of rows and columns. The phases on the fixed positions cancel. As in (3) of the basic note, the order of the fixed positions and their common image bijection contribute $((n-b)!)^2$. For $\lambda=(b,\mu)$ the multiplicity is $f^\mu$ and $f^\lambda\le\binom nb f^\mu$, so
 
 $$\Pi^\xi\{\lambda_1=b\}\le\binom nb\max_{I,J}
-\left|\frac{\operatorname{per} Z(\xi)_{I,J}}{b!}\right|^2.\tag{8}$$
+\left|\frac{\mathrm{per}\, Z(\xi)_{I,J}}{b!}\right|^2.\tag{8}$$
 
-For a $b$-by-$b$ matrix $T$, we have $|\operatorname{per} T|\le\|T\|_{\rm op}^b$. The vector $(b!)^{-1/2}\sum_{\pi\in S_b} e_{\pi(1)}\otimes\cdots\otimes e_{\pi(b)}$ has norm one and its matrix element under $T^{\otimes b}$ is the permanent.
+For a $b$-by-$b$ matrix $T$, we have $|\mathrm{per}\, T|\le\|T\|_{\rm op}^b$. The vector $(b!)^{-1/2}\sum_{\pi\in S_b} e_{\pi(1)}\otimes\cdots\otimes e_{\pi(b)}$ has norm one and its matrix element under $T^{\otimes b}$ is the permanent.
 
 When $\|Z\|_{\rm op}<n/32$ and $b\ge n/3$, (8) gives the bound $2^n(3e/32)^{2n/3}<0.82^n$. On the exceptional event use total mass one for $\Pi^\xi$. Average over $\xi$ and use (7) to get
 

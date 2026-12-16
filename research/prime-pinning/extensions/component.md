@@ -4,7 +4,7 @@
 
 ## 1. A source detects a varying allowed component
 
-Let $J$ be a connected component of the union of edges occurring in perfect matchings. Keep only allowed edges in it. Use one variable per physical edge, an odd prime field, a signed skew Tutte matrix $K_J$ and $F=\operatorname{Pf}K_J$. For an additive weight $w$ in $\mathbb F_p$ write $\delta=\sum_e w_e z_e\partial_e$. Normalize the edges of a reference matching $M$ to zero.
+Let $J$ be a connected component of the union of edges occurring in perfect matchings. Keep only allowed edges in it. Use one variable per physical edge, an odd prime field, a signed skew Tutte matrix $K_J$ and $F=\mathrm{Pf}\,K_J$. For an additive weight $w$ in $\mathbb F_p$ write $\delta=\sum_e w_e z_e\partial_e$. Normalize the edges of a reference matching $M$ to zero.
 
 **Lemma.** For every reference edge $o$ of $J$, the following are equivalent.
 
@@ -43,7 +43,7 @@ This version needs no final pinning of $T\setminus F_{\rm sample}$. It works eve
 
 Assume the [every-reference pin bound][pins] holds for a fixed prime $p$ with a known sufficient bound $b$. Suppose at least one residue of a labelling $w$ is absent. Give the edges an independent binary integer cost $c$, of either sign.
 
-**Claim.** For each residue, the minimum and maximum of $c(M)$ among perfect matchings of that residue, with witnesses, are deterministically computable in $|E|^{O(b+1)}\operatorname{poly}(\text{input bits})$. More strongly, the entire family is covered by this many ordinary matching problems, each with one residue.
+**Claim.** For each residue, the minimum and maximum of $c(M)$ among perfect matchings of that residue, with witnesses, are deterministically computable in $|E|^{O(b+1)}\mathrm{poly}(\text{input bits})$. More strongly, the entire family is covered by this many ordinary matching problems, each with one residue.
 
 Enumerate every partial matching $T$ of size at most $b$. Test that its residual graph has a perfect matching and is constant modulo $p$, using [the constancy interface][holes]. Record the constant plus $w(T)$, and minimize or maximize $c$ by ordinary weighted matching after fixing $T$. Each reported solution is feasible at its recorded residue. For any desired optimizer $M^\star$, the supplied-reference quantifier gives some $T\subseteq M^\star$ in the enumeration. The optimum on that face is at least as good as $M^\star$ and has the right residue. This proves exactness.
 
@@ -55,7 +55,7 @@ For this promise result there is no need to reopen deleted vertices. If the spec
 
 Fix a prime $p$ and a constant $D$. Suppose some red-count residue modulo $p$ is absent and every single conformal alternating-cycle gain **divisible by $p$** has absolute value at most $D$. There is no bound on the other gains. Conditional on the same pin theorem, the **exact integer target** is decidable with witnesses in deterministic polynomial time on this class.
 
-Use the face cover above. In a retained constant-residue face, every cycle flip between completions has gain divisible by $p$. It is a conformal flip of the original graph by restoring the pins. Thus its magnitude is at most $D$. The [bounded-gain argument](https://github.com/fermionoid/deterministic-exact-matching/blob/e0a1eef97b61ae8631543a5aa2d63502ed7f6248/research/bounded-change.md) now applies on each face. Here is a direct check. When $D<p$ all faces are constant in the integers. Otherwise let $S$ be the positive multiples of $p$ at most $D$, $L=\operatorname{lcm}(S)$ and $H=\sum_{s\in S}(L-s)$. A multiset of these gains of total above $H$ contains a submultiset summing to $L$, since some $s$ must occur at least $L/s$ times.
+Use the face cover above. In a retained constant-residue face, every cycle flip between completions has gain divisible by $p$. It is a conformal flip of the original graph by restoring the pins. Thus its magnitude is at most $D$. The [bounded-gain argument](https://github.com/fermionoid/deterministic-exact-matching/blob/e0a1eef97b61ae8631543a5aa2d63502ed7f6248/research/bounded-change.md) now applies on each face. Here is a direct check. When $D<p$ all faces are constant in the integers. Otherwise let $S$ be the positive multiples of $p$ at most $D$, $L=\mathrm{lcm}(S)$ and $H=\sum_{s\in S}(L-s)$. A multiset of these gains of total above $H$ contains a submultiset summing to $L$, since some $s$ must occur at least $L/s$ times.
 
 For one face write $a,b$ for its extrema including pinned costs. From any matching, the individual gains towards a minimum are nonpositive, or flipping the relevant cycle back from the minimum would improve it. The reverse signs hold towards a maximum. A reachable count more than $H$ from an end can therefore step by $L$ towards that end. For an in-range target $r$ within $H$ of the top use the distinct-weight algorithm there. Otherwise find an attainable $y\in[a,\min(a+H,r)]$ congruent to $r$ modulo $L$, using the same algorithm from the bottom. If $r$ exists, downward steps give such a $y$. Conversely, from $y$ use the maximum to step up to $r$, since the distance to the top is always more than $H$ before the last step. Each step flips an explicitly selected family of cycles. Only constantly many distinct levels per end must be inspected. The number of upward steps is at most the number of vertices for red counts.
 

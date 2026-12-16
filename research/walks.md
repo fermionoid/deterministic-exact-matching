@@ -101,7 +101,7 @@ Let $W'$ be spanned by $W_0$ and all these predecessor columns already in $W$, o
 
 $$\partial_{x_e}R_h=L a(u,h-b)\, K[v,T_h].$$
 
-The column factor on the right lies outside the column space of $R_h$. Differentiating $R_h y=0$ for a right null vector $y$ shows $(\partial R_h)y\in\operatorname{col}R_h$. Hence $K[v,T_h]y=0$. The row of every such $v$ belongs to the row space of $R_h$.
+The column factor on the right lies outside the column space of $R_h$. Differentiating $R_h y=0$ for a right null vector $y$ shows $(\partial R_h)y\in\mathrm{col}\,R_h$. Hence $K[v,T_h]y=0$. The row of every such $v$ belongs to the row space of $R_h$.
 
 There cannot be more than $d'-d''$ vertex-disjoint paths from these bad entry vertices to $T_h$. Otherwise specialize just the arcs on the disjoint simple paths to one and the other arcs to zero, obtaining a larger permutation submatrix in $K$. The specialization is valid since the retained paths are disjoint and acyclic. Menger's theorem supplies a cut of size at most $d'-d''$ for this label.
 

@@ -28,7 +28,7 @@ Here \(N_0=D=P^tQ_y\), all \(N_j\) for \(j<e\) vanish wherever \(D=0\) on the gi
 For \(w\in Q\) generic over \(K\) such that \(w'=Tw\) is generic over \(k'\), take \(L_0,R_0\) to be the spans of \(U,V\) on \(P^tw=0,[Q_y]=w\) respectively. Use all geometric branches, with ordinary vector-space spans of field-valued points. Then
 \[
  L_0\subseteq L'(w'),\qquad R_0\subseteq R'(w'),\qquad
- \operatorname{rank}(L_0\times R_0\to\Omega)=\rho,
+ \mathrm{rank}(L_0\times R_0\to\Omega)=\rho,
 \]
 where \(\Omega\) is the common field and \(\rho\) is the generic rank of the dot pairing in 01, lines 212–225. In particular neither parameter is assumed generic over \(E\).
 
@@ -78,7 +78,7 @@ For columns use the closure of \(([Q'_y],[B'_y])\) and the projection to \(Q'\).
 
 **03, line 5.** The generic point of a moving prime divisor of \(Q_E\) is generic over \(K\). Otherwise it would lie in a proper closed set over \(K\) and be generic on one of its divisorial components, all defined over \(K\). For the other field, \(w'=Tw\) is generic over \(E\) on a hyperplane component of dimension \(q-1\). Since the hyperplane equation is already defined over \(k'(x'_i)\), its transcendence degree over that field is at most \(q-1\), and is at least \(q-1\) by the computation over \(E\). Thus
 \[
- \operatorname{trdeg}_{k'} k'(x'_i,w')=d+q-1.
+ \mathrm{trdeg}_{k'} k'(x'_i,w')=d+q-1.
 \]
 The pair is generic on a primed incidence component, and two-sided dominance gives genericity of \(w'\) over \(k'\). This verifies both parameter hypotheses of Lemma 9, also when \(q=1\).
 
@@ -90,7 +90,7 @@ on the old column record space. Both sides are regular on the specified old open
 
 For the linear algebra, let \(h:R'(w')\to L'(w')^*\) be the dot pairing map. Lemma 9 gives
 \[
- \rho=\operatorname{rank}\big(R_0\longrightarrow L_0^*\big)
+ \rho=\mathrm{rank}\big(R_0\longrightarrow L_0^*\big)
  \le \dim h(R_0)\le \dim h(R'(w'))=\rho.
 \]
 Thus \(h(R_0)=h(R'(w'))\). Since \(A'_x(x'_i)\) lies in \(L'(w')\), annihilation of \(R_0\) implies annihilation of \(R'(w')\). This is exactly the quotient-by-the-radical statement in the manuscript.
