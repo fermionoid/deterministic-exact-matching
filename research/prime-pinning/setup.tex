@@ -1,0 +1,75 @@
+\section{Positions, gains and concentration}\label{sec:setup}
+
+Normalize by subtracting vertex potentials from the labels, choosing their sum on each reference edge to equal its label. This shifts all matching sums by the same amount. Thus \(w_e=0\) for \(e\in M\). A \emph{position} is an edge of \(M\) with its two endpoints. Pinning a position keeps that particular edge and removes both endpoints from the residual problem. Each perfect matching on a set of whole positions extends by reference edges, so a missing residue stays missing.
+
+An alternating cycle is simple and alternates with \(M\). A parallel replacement counts as a cycle of length two. Its gain is the change on flipping. Let \(\nu\) be the maximum size of a vertex-disjoint family of nonzero-gain cycles, and \(\tau\) the minimum number of positions meeting every such cycle. By decomposing symmetric differences, \(\tau\) is exactly the least number of pins from \(M\) forcing its residue. A missed cycle can be flipped on its own.
+
+A nonzero element generates the additive group of \(\F_p\). Thus for a nonempty proper subset \(S\), the union \(S\cup(S+a)\) is strictly larger whenever \(a\ne0\). Disjoint cycles flip independently. Starting with \(\{0\}\) gives
+\[
+ \A(G)\ne\F_p \quad\Longrightarrow\quad \nu<p-1 .
+\]
+For \(p=2\), zero pins suffice. Henceforth \(p\) is odd unless expressly stated. At least \(p-2\) pins can be necessary, as seen from \(p-2\) disjoint squares each offering sums zero and one. This lower bound already precludes a constant independent of the prime in this enumeration method.
+
+\begin{lemma}[Concentration]\label{lem:conc}
+Assume \(\nu<k\) with \(k\ge2\). Suppose that a transversal of size \(t\) or less exists on every induced subgraph of whole positions of packing number less than \(k-1\). Let \(T\) be minimum in the original graph. If \(\tau>u+(k-1)t\), then after at most \(u\) arbitrary pins from \(M\), all surviving nonzero cycles lie in a single allowed component containing at least \(|T|-u\) positions of \(T\).
+\end{lemma}
+An edge is allowed if some perfect matching of the current graph uses it. Allowed components are the components of the graph of those edges. A cycle lies in one component because it can be flipped. A packing is additive across components, each of which consists of whole positions. If all have packing less than \(k-1\), at most \(k-1\) of them need pins. The earlier bound would give a transversal of size at most \(u+(k-1)t\). Otherwise one attains \(k-1\), leaving no nonzero cycle elsewhere. The pins together with the part of \(T\) inside this component already hit all nonzero cycles. Minimality gives the count. \done
+
+\section{A finite array theorem}\label{sec:arrays}
+
+We specify exactly what is required of the independent variables. Let \(\kappa=\overline{\F_p}\), let \(z\) be a finite list of independent variables of arbitrary length, write \(K_0=\kappa(z)\), and for a field \(K\) of characteristic \(p\) put
+\[
+ \Talg_K=K[t]/(t^p).
+\]
+For \(a\in\F_p\), let \(\Lambda\) extract the coefficient of \((1+t)^a\) in the basis \((1+t)^j\), \(0\le j<p\), using the least nonnegative representative. This is a \(K\)-linear functional. The basis is triangular and
+\[
+ (1+t)^p=1\quad\text{in }\Talg_K,\qquad
+ t^{p-1}=\sum_{j=0}^{p-1}(1+t)^j,\qquad \Lambda(t^{p-1})=1 .
+\]
+The middle identity follows in the polynomial ring before taking the quotient.
+
+An array on \(n\) ordered positions consists of a matrix \(X(t)\) and a scalar \(P(t)\) over \(\Talg_{K_0}\), with \(P(0)\ne0\). In the \emph{scalar} case there is one index per position, and \(\Phi=\det\). In the \emph{paired} case there are two consecutive indices per position, \(X(t)\) is alternating, and \(\Phi=\pf\). Use \(a_*=1,2\), respectively. Write \(X=X(0)\), \(X_1=[t]X(t)\). Superscript \(\top\) denotes transpose. Brackets on a matrix select entire positions, with one set indicating a principal submatrix.
+
+Fix positive integers \(u,\gamma,b,d,L,m\), a finite subfield \(\kappa_1\subset\kappa\), and \(p,a\). Let \(r=64p\). Require \(m\ge2(b+1)^2\), \(L\ge3\), and
+\begin{equation}\label{eq:L}
+ \binom{2L^2+w_0}{w_0}(4/5)^{L^2-2L}<1,\qquad w_0=(3d+4)L .
+\end{equation}
+For fixed \(d\) the binomial has logarithm \(O_d(L\log L)\), so one can search for \(L\).
+
+\stage{Input conditions}
+\begin{enumerate}
+\item All coefficients of \(X(t),P(t)\) have rational presentations with numerator and denominator degrees at most \(u\) in each \(z_e\). In addition \(X\) has one common multiaffine denominator and multiaffine numerators. Shifting one \(z_e\) by an independent variable changes \(X\) by rank at most two.
+\item The space of polynomial relations over \(\kappa\) of total degree at most \(n\) on the entire coefficient tuple has a basis over \(\kappa_1\).
+\item For every set \(I\) of positions including the empty set,
+\begin{equation}\label{eq:pfid}
+ \Lambda\big(P(t)\,\Phi(X(t)[I])\big)=0 .
+\end{equation}
+\item For separated disjoint sets of \(j\) positions each, in either orientation, the cross rank of \(X\) is at least \(a_*j-\gamma\). Separated means one set entirely precedes the other.
+\end{enumerate}
+
+\begin{theorem}[Array extraction]\label{th:array}
+There is a computable threshold such that for \(n\) at least that large a common sample of \(m\) positions has the following properties. Restrict all displayed arrays to that sample, denoted by \(F\).
+\begin{enumerate}
+\item For \(|I|\le b\), \(X[I,F\setminus I]\) has full row rank and \(X[F\setminus I,I]\) has full column rank. In the paired case the cross rank on any two disjoint \(j\)-sets is at least \(2j-2\), even for interleaved sets.
+\item For disjoint \(L\)-sets \(U,V\), nonzero columns \(l_i\) of length \(a_*\) and scalars \(\alpha_i,\beta_j\) with \(\alpha_i\ne\beta_j\) for every cross pair, one has
+\begin{equation}\label{eq:dq}
+ \rk[(\alpha_i-\beta_j)l_i^\top X[i,j]]_{i\in U,j\in V}>d
+\end{equation}
+over an algebraic closure.
+\item In the scalar case there is a diagonal \(H\) over \(K_0\) satisfying
+\begin{equation}\label{eq:dir}
+ \rk(X_1+HX-XH)\le r .
+\end{equation}
+In the paired case there is either a choice of nonzero columns \(h_i\) in one common extension of \(K_0\) of degree at most two with
+\begin{equation}\label{eq:compression}
+ \rk[h_i^\top X[i,j]h_j]_{i,j\in F}\le3r ,
+\end{equation}
+or a block diagonal \(H\) over \(K_0\) with traceless two-by-two blocks and
+\begin{equation}\label{eq:sk}
+ \rk(X_1+HX+XH^\top)\le r .
+\end{equation}
+\end{enumerate}
+\end{theorem}
+The output matrices may depend on unobserved data. The general-graph application uses \(\gamma=2\), \(u=p\), \(\kappa_1=\F_p\). The scalar assertion is an alternative to comparing cyclotomic phases. In both cases the algebraic conclusion concerns the actual first coefficient, and the differential interpretation comes later.
+
+\input{cauchy}

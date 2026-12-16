@@ -1,0 +1,260 @@
+\section{One quotient for all edge derivatives}\label{sec:frame}
+
+All subsequent parameters concern the paired case. Fix
+\[
+ c=2^{p+2}(r+1),\quad d=6c+4,\quad
+ \ell=s_0+L,\quad h=\ell+8,\quad d_*=pr+4\ell,\quad d_1=(1+4h)d_* .
+\]
+The parameters \(L,a_0,d_0,D,s_0\) are chosen as above using this \(c\).
+Use \(b=10^7 d_1,\ m=2(b+1)^2\). For the \(m\) observations, put \(G=\R[*,F]\), \(R=\R[F,F]\). Write \(G_v\) for an individual physical row, \(R_i\) for the two rows of \(R\) at \(i\), and \(e_i\) for the corresponding two coordinate rows.
+
+\begin{lemma}[Small support]\label{lem:support}
+For a block-diagonal matrix \(T\) with traceless two-by-two blocks in \(\kappa(z)\), if \(\rk(TR+RT^\top)\le c\), then fewer than \(\ell\) blocks are nonzero.
+\end{lemma}
+The commutator
+\[
+ T^2 R-R(T^\top)^2=T(TR+RT^\top)-(TR+RT^\top)T^\top
+\]
+has rank at most \(2c\), and \(T_i^2=-\det(T_i)I_2\). The difference test \eqref{eq:dq} and the grouping argument in Section~\ref{sec:bip} force a common determinant except at fewer than \(L\) positions. If this determinant is nonzero choose one common eigenvalue and a left eigenvector at each such position, over one common extension of degree at most two. Restricting the original low-rank form to those vectors gives the compression times twice that nonzero eigenvalue. If the common determinant is zero, for nonzero nilpotent blocks choose \(u_i^\top T_i=h_i^\top\ne0\), so \(h_i^\top T_i=0\). Use \(u_i^\top\) on the left and \(h_j\) on the right. The resulting compression has rank at most \(c\). Section~\ref{sec:odd} forbids either construction on \(s_0\) positions. \done
+
+\subsection{The differential operators}
+
+On rows and two-tensors define
+\[
+ \nabla x=\delta x+xH^\top,\qquad
+ \D Y=\delta Y+HY+YH^\top .
+\]
+These operators obey the product rule with scalar derivation \(\delta\), and the second is induced by the first on tensors \(x^\top y\). In characteristic \(p\), \(\delta^p=\delta\), since the \(p\)-th iterate is a derivation and agrees on each generator. Thus \(\nabla^p-\nabla\) is linear over the function field, of the form \(x\mapsto xP^\top\) with \(P\) block diagonal. In the tensor product rule the intermediate binomial coefficients vanish, so
+\[
+ (\D^p-\D)Y=PY+YP^\top,\qquad PR+RP^\top=\D^{p-1}B-B .
+\]
+The induced action of \(\D\) on the exterior square of a single block is scalar differentiation because \(H_i\) is traceless. Hence \(P_i\) is also traceless. Applying \(\D\) at most doubles rank by the product rule on a rank factorization. The last right side has rank at most \((2^{p-1}+1)r\le c\), so the support of \(P\) has fewer than \(\ell\) positions.
+
+For the derivative in any one physical variable \(z_e\), \(e=uv\), one has
+\begin{equation}\label{eq:dB}
+ \dot B=(\D+w_e)\dot R+\dot H R+R\dot H^\top,\qquad
+ \dot R=\pm G_u\wedge G_v .
+\end{equation}
+Indeed \(\partial_e\delta=\delta\partial_e+w_e\partial_e\) and \(\partial_e\R=\R(\partial_eK)\R\). Since \(\rk\dot B\le2r\) and \(\rk((\D+w_e)\dot R)\le4\), the support of \(\dot H\) has fewer than \(\ell\) positions by Lemma~\ref{lem:support}. These supports need not coincide.
+
+\subsection{Removing the dependent groups}
+
+Let \(Q_i\) be the span of the four rows in \(e_i,R_i\). Retire the positions in the support of \(P\). Take as initial quotient kernel \(C_0\) the sum of their \(Q_i\) and the spans of the first \(p\) iterates, starting at order zero, of a row basis of \(B\) under \(\nabla\). This has dimension at most \(d_*\). It is invariant under \(\nabla\). Indeed,
+\begin{equation}\label{eq:nabla}
+ \nabla e_i=H_i^\top e_i,\qquad \nabla R_i=B_i-H_i R_i,
+ \qquad \nabla^p x=\nabla x+xP^\top .
+\end{equation}
+The last discrepancy is supported in the retired coordinates. The product rule extends the verification on generators to their span.
+
+Whenever at most \(h\) unretired positions have a dependence among their four rows per position in the current quotient, retire this group and add the corresponding \(Q_i\) to the kernel. Invariance follows from \eqref{eq:nabla}. Before projection the \(4j\) rows for any \(j\le b\) positions are independent, by restricting columns to the complement and using the full-row-rank assertion. Thus there can be at most \(d_*\) rounds. Otherwise among the first \(d_*+1\) rounds the original rows would be independent since \((d_*+1)h\le b\), but the initial quotient would have lost at least \(d_*+1\) dimensions on their span. In the final quotient
+\[
+ V=\kappa(z)^{2m}/C,\quad \dim C\le d_1,\quad
+ \#\text{retired}\le\ell+h d_* ,
+\]
+we have \(\nabla^p=\nabla\). Any at most \(h\) live \(Q_i\)'s consist of independent four-row bases in direct sum.
+
+\subsection{The possible error on one edge}
+
+Denote the image of \(G_v\) by \(g_v\), and use the same letters for projected observation rows and spaces. For a live position let
+\[
+ U_i=e_i,\quad V_i=JR_i,\quad
+ S_i(a)=\spanof{a^\top U_i,a^\top V_i}\quad (0\ne a\in\kappa(z)^2),
+ \qquad
+ \LL_i=\spanof{(a^\top U_i)\wedge(a^\top V_i): a\ne0}.
+\]
+Both row pairs \(U_i,V_i\) have connection matrix \(H_i^\top\), using \(-JH_i=H_i^\top J\). The space \(\LL_i\) consists of the mixed wedges between the two pairs with symmetric two-by-two coefficient matrix. A tensor in it has rank twice the coefficient rank. A rank-two element has support plane \(S_i(a)\) for some direction \(a\), by the form of a rank-one symmetric matrix. A nonzero vector in \(Q_i\) belongs to at most one such plane, because its nonzero coefficient column in either pair specifies the direction.
+
+Project \eqref{eq:dB} on both sides. The rank factorization kills \(\dot B\) since the kernel contains the row and column factors of the alternating \(B\). The terms involving \(\dot H_i\) lie in \(\LL_i\), as \(\dot H_i J\) is symmetric. Invariance of \(C\) allows the derivative with connection to act on the quotient. We obtain on every edge, including reference edges,
+\begin{equation}\label{eq:Delta}
+ \Delta_{uv}=(\nabla g_u)\wedge g_v+g_u\wedge(\nabla g_v)+w_e g_u\wedge g_v
+       \ \in\ \sum_{i\in I_e}\LL_i .
+\end{equation}
+Initially \(I_e\) lies within the fewer than \(\ell\) live blocks of \(\dot H\). The summands are on independent spaces and each nonzero one has rank at least two. The left side has rank at most four. After omitting zero terms at most two positions remain.
+
+\stage{Regularity needed at the end}
+If \(g_v\ne0\) and \(\nabla g_v=a_vg_v\), then \(a_v\) has no pole when any subset of original variables is multiplied by \(\eta\) and \(\eta\) tends to zero, keeping the original variables independent. To see this put \(f_0=1,\ f_{j+1}=\delta f_j+a_v f_j\). We have \(f_p=a_v\) since \(\nabla^p g_v=\nabla g_v\). Scaling commutes with \(\delta\) for \(\delta\eta=0\), and \(\delta\) cannot decrease the order in \(\eta\). If \(a_v\) had negative order, induction would force \(f_j\) to have \(j\) times that order, a contradiction.
+
+\section{How the local planes fit together}\label{sec:local}
+
+Write \(\Pi_u=\spanof{g_u,\nabla g_u}\). Call \(u\) a zero vertex if \(g_u=0\), and otherwise a vertex of dimension one or two according to \(\dim \Pi_u\). Take a component of the subgraph induced by the two-dimensional vertices. Its neighborhood below consists of the component and all its nonzero neighbors. An incident edge means one with at least one endpoint in the component.
+
+\begin{lemma}[Four forms of a neighborhood]\label{lem:four}
+For each such component one may choose one of the following descriptions. The indicated space contains \(g_v,\nabla g_v\) throughout the neighborhood. The indicated errors cover all incident edges.
+\begin{enumerate}
+\item A plane with all errors zero.
+\item One \(Q_i\), with all errors in \(\LL_i\). Use this case whenever a two-dimensional vertex is an endpoint of a live observation.
+\item \(S_i(a)+\spanof{x}\) with \(x\notin Q_i\), with errors in \(\bigwedge^2 S_i(a)\).
+\item \(S_i(a)+S_j(b')\) for \(i\ne j\), with errors in \(\bigwedge^2 S_i(a)+\bigwedge^2 S_j(b')\).
+\end{enumerate}
+In cases 3 and 4 the component's two-dimensional vertices have no row in any single live \(Q_i\).
+\end{lemma}
+
+\stage{Starting from an edge}
+Write \(x=g_u,\ y=g_v\) for an edge with \(u\) two-dimensional and \(v\) nonzero. If \(x,y\) are dependent, their wedge and its derivative vanish and \(\Pi_u=\Pi_v\). If independent and \(\Delta_{uv}=0\), the plane \(\spanof{x,y}\) is invariant under \(\nabla\). Project the derivative of the wedge onto the mixed part between the plane and its quotient. Independence forces both outside components to vanish. Thus the plane equals \(\Pi_u\) and, if \(v\) is two-dimensional, also \(\Pi_v\).
+
+If \(x\) belongs to the sum \(W\) of at most two \(Q_i\)'s, so does \(\nabla x\). Project \eqref{eq:Delta} modulo \(W\) on both sides. Terms at locations outside \(W\) vanish individually by directness on at most four locations. In the mixed part the equation is
+\[
+ \nabla x\otimes\bar y+x\otimes(\overline{\nabla y}+w_e\bar y)=0 .
+\]
+Since \(x,\nabla x\) are independent, \(y,\nabla y\in W\). Starting in a single \(Q_i\) therefore gives case 2 throughout the neighborhood. A live observed endpoint has row in its own \(Q_i\). Exclude this case hereafter. If all errors vanish the first paragraph gives case 1, also for an isolated two-dimensional vertex.
+
+\stage{One position in the error}
+Suppose the only nonzero error term is at \(i\). Rank four would put \(x\) in \(Q_i\) because the support would equal \(\spanof{x,y,\nabla x,\nabla y}\). Thus the rank is two. The support plane meets \(\spanof{x,y}\) nontrivially because the error projects to zero modulo that space. As \(x\notin Q_i\), take \(z=y-\lambda x\ne0\) in \(Q_i\). Since \(x\wedge y=x\wedge z\) and \(Q_i\) is invariant, comparison of the mixed part yields
+\[
+ \nabla z=\beta z,\qquad \nabla x=\alpha x+r_i,\qquad
+ r_i\in Q_i,\quad\alpha+\beta+w_e=0 .
+\]
+Indeed in \((V/Q_i)\otimes Q_i\) the two terms are \(\overline{\nabla x}\otimes z\) and \(\bar x\otimes(\nabla z+w_e z)\). Thus \(\Delta_{uv}=r_i\wedge z\) and the two rows span a plane \(S_i(a)\). This plane is invariant. Write \(z\) in its two generating directions. From \(\nabla z=\beta z\) and the identical connection matrices on \(U_i,V_i\), any nonzero coefficient gives \(\delta a+H_i a\in\spanof{a}\). Consequently \(S_i(a)+\spanof{x}\) is invariant and contains both endpoint spaces. The line \(\Pi_u\cap Q_i\) is spanned by \(r_i\) and determines \(S_i(a)\) uniquely.
+
+\stage{Two positions in the error}
+The rank is four, and the support \(S_i(a)+S_j(b')\) is exactly the span of \(x,y,\nabla x,\nabla y\). The projections of \(x,y\) to each corresponding \(Q\) must be independent. Otherwise their projected wedge there is identically zero, as is its connection derivative because the two summands are invariant. That contradicts a nonzero error there. Their projections span the indicated planes. The projected derivatives are also in these planes, proving invariance.
+
+\stage{Continuing through the component}
+Under a two-position description a two-dimensional row already reached has nonzero projections in both planes. The mixed-part argument with \(W=Q_i+Q_j\) restricts further errors to those positions. Zero error stays in the current \(\Pi_u\). A single error at \(i\) has \(r_i\) in the known plane at \(i\), which uniquely determines that plane. The same holds at \(j\). A double error is determined by the two nonzero projections. This propagates case 4.
+
+Starting instead in the three-space \(D'=S_i(a)+\spanof{x}\), every reached two-dimensional \(\Pi_u\) meets \(Q_i\) in a line in \(S_i(a)\). Zero errors and single errors at \(i\) keep the description. If the next single error is at \(j\ne i\), then \(\Pi_u\) also meets \(Q_j\) in a line of its new plane. Since \(D'=S_i(a)+\Pi_u\), the entire old space lies in the new two-plane sum. For a new double error one position must be \(i\) by the nonzero intersection and directness on three positions. The intersection line fixes its plane, giving the same inclusion. Thus earlier rows and errors are retained whenever we pass to case 4. Traversing the finite connected component proves the lemma. \done
+
+\section{Transport to one physical deletion, input L}\label{sec:lift}
+
+The quotient depends on the original graph. We construct one graph on which all needed edge equations hold, and separately ensure that exceptional edges cannot affect the final argument. In particular the inverse matrix is never recomputed on the union of the four batches to justify a linear relation.
+
+\subsection{Moving terminal rows}
+
+Let \(I_F\) embed the observed coordinates into all vertices. Give each live position a new independent parameter \(\lambda_i\) and set the other parameters to zero. Define
+\[
+ T_\lambda=\Diag_i(\lambda_i J),\quad
+ K^\lambda=K+I_F T_\lambda I_F^\top,\quad
+ S_\lambda=(I-T_\lambda R)^{-1}.
+\]
+Then
+\[
+ -(K^\lambda)^{-1}I_F=G S_\lambda ,
+\]
+by multiplying both sides by \(K^\lambda\). This merely translates independent reference variables over the enlarged constant field. Adjoin one artificial leaf terminal at each observed endpoint. With physical vertices as the internally matched set, the response of Section~\ref{sec:separate} has physical rows \(G S_\lambda\) and terminal rows equal to unit rows. To justify these normalized rows using independent artificial variables, take a diagonal matrix \(D_y\) of the new leaf variables. The original physical response is \(G S_\lambda D_y\). Multiply all columns by \(D_y^{-1}\) and scale each terminal row by its leaf variable. Apply the same operations to recomputed responses padded by zeros. Invertible column operations preserve ranks. Identical nonzero rescalings of source and target rows preserve the question whether an assignment is linear. Transport the projection kernel by the same column changes.
+
+In the domain of a lifting test undo \(S_\lambda\) by right multiplication, then quotient by \(C\) as before. The physical rows project to \(g_v\) and the artificial row pair at a live position becomes
+\[
+ E_i(\lambda)=U_i-\lambda_i V_i .
+\]
+The target of each test is the recomputed normalized response, with artificial terminal columns as coordinates, \emph{without} undoing \(S_\lambda\). For the response lemmas the independent variables can be taken to be the translated physical variables and the new leaf variables. The quotient may depend on them. A deletion in these lemmas is one physical reference pair or one leaf terminal.
+
+\stage{First batch}
+Apply Lemma~\ref{lem:response} to this quotient. It fixes at most \(d_1\) deletions, sending all zero projections to zero rows. Denote the graph after only the physical part by \(G^\circ\) and let \(F'\) consist of the positions whose two physical and two artificial endpoints all remain. At most \(d_1\) positions are lost. A row family \emph{lifts} if the assignment from its projected rows to the corresponding recomputed responses is linear on its span.
+
+For a component of Lemma~\ref{lem:four}, take all its neighborhood physical rows and augment it according to the chosen description.
+\begin{enumerate}
+\item no extra rows,
+\item both physical and both artificial rows at \(i\),
+\item only the two artificial rows at \(i\),
+\item both pairs of rows at each of \(i,j\).
+\end{enumerate}
+Their spans have dimensions at most \(2,4,5,8\), respectively. Call the component bad if a named location is outside \(F'\) or the family fails to lift. All other components are good. Call an edge exceptional if it touches a bad component. Also declare an edge between two one-dimensional vertices exceptional if its error is nonzero or its projected rows are dependent. The exceptional set is common to all sources.
+
+\subsection{Recovering physical equations without a moving parameter}
+
+Consider a live \(o\in F'\), and write
+\[
+ Z=(-K[G^\circ]^{-1})[*,o],
+\]
+where the brackets on \(K\) mean restriction to the vertices of \(G^\circ\), and those on the inverse retain both columns of \(o\). Write \(z_v^\circ\) for its individual rows, zero on deleted vertices. The variables \(z_e\) are the original physical variables. We will assign row vectors \(y_v\) such that on every nonexceptional physical edge of \(G^\circ\),
+\begin{equation}\label{eq:physical}
+ D_e=w_e\det(z_u^\circ,z_v^\circ)
+            +\det(y_u,z_v^\circ)+\det(z_u^\circ,y_v)=0 .
+\end{equation}
+Here each determinant has the displayed rows in that order. At every exceptional endpoint \(y_v\) will be zero or a regular scalar multiple \(a_v z_v^\circ\) as in Section~\ref{sec:frame}. If the endpoints of \(o\) do not belong to bad components then
+\begin{equation}\label{eq:source}
+ y[o]=-H_o Z[o] .
+\end{equation}
+
+Restrict the first recomputed response to columns of \(F'\) and set \(\lambda_j=0\) outside \(F'\). The physical part becomes
+\[
+ G^\circ_{F'}(I-T_{\lambda,F'}R^\circ)^{-1},
+\]
+where \(G^\circ_{F'}\) and \(R^\circ\) are the unshifted negative inverse on \(G^\circ\) restricted to the indicated columns and to both sets of observed coordinates, respectively. Undo the right factor. The physical rows are now independent of every \(\lambda\), and for \(i\in F'\) the terminal pair becomes
+\begin{equation}\label{eq:lambda}
+ e_i^\circ-\lambda_i J R_i^\circ,
+\end{equation}
+where \(e_i^\circ\) is the unit row pair in the \(F'\)-coordinates. These substitutions concern identities of explicit rows after applying a relation. They do not specialize an unknown linear map. Denominators of the response expressions remain nonzero since the reference survives. In particular any relation with coefficients in the original field among physical rows of a lifting family holds among the corresponding rows of \(Z\). All original zero projections map to zero.
+
+For each good component let \(\psi\) send its neighborhood rows to \(z_v^\circ\). Extend the map on the needed subspaces as follows.
+\begin{enumerate}
+\item Extend arbitrarily to the containing plane.
+\item For \(Q_i\), use the images \(U_i\mapsto e_i^\circ[*,o]\), \(V_i\mapsto JZ[i]\). This is valid because \(V_i\) is present through the physical rows, so one can use \(U_i=E_i(\lambda)+\lambda_i V_i\) in the lifted identities before setting the parameters to zero. All wedges in \(\LL_i\) map to zero. For \(i\ne o\) the first pair maps to zero. At \(i=o\) the second pair maps to a scalar matrix since \(Z[o]\) is alternating.
+\item Write \(N\) for the span of the neighborhood's physical rows. If \(N\) does not contain \(S_i(a)\), their intersection has dimension at most one and we can extend the map so the image of \(S_i(a)\) has dimension at most one. Extend further to the indicated three-space. Otherwise express \(a^\top U_i\) and \(a^\top V_i\) in the physical rows of \(N\), using coefficients in the original field. This is possible before adjoining the \(\lambda\)'s because the entire description was chosen there. Subtract \(\lambda_i\) times the second expression from the first, giving the combination \(a^\top E_i(\lambda)\) of the two artificial rows. Lift this relation and undo the column factor as above. Comparing the constant and linear coefficients of \(\lambda_i\) in \eqref{eq:lambda} sends the two expressions to \(a^\top e_i^\circ[*,o]\) and \(a^\top J Z[i]\). These are dependent. Thus the error plane again has image of dimension at most one.
+\item Use the construction in case 2 on the two indicated \(Q\)'s simultaneously, using the common lifting family.
+\end{enumerate}
+For a two-dimensional vertex in a good component take \(y_v=\psi(\nabla g_v)\). At one-dimensional vertices put \(y_v=a_vz_v^\circ\) using \(\nabla g_v=a_vg_v\). This agrees with any neighboring component's assignment. At zero vertices and at two-dimensional vertices in bad components put \(y_v=0\). Any exceptional endpoint has the required regularity since adjacent two-dimensional vertices lie in the same component.
+
+For a nonexceptional edge incident to a good component apply \(\psi\) to \eqref{eq:Delta} on both exterior factors. The error goes to zero by construction, giving \eqref{eq:physical}. A zero endpoint contributes zero. If both endpoints are one-dimensional and the edge is not exceptional, the nonzero wedge and zero error give \(w_e+a_u+a_v=0\), again sufficient. At a good live observed endpoint, \(\nabla R_o=-H_o R_o\) in the quotient gives \eqref{eq:source} by case 2. For a one-dimensional endpoint the corresponding row of \(-H_o\) is supported on its own coordinate by independence of the two projected rows of \(R_o\). A live endpoint cannot be zero. This proves both identities as stated.
+
+\subsection{Separating exceptional edges}
+
+Put \(d_2=981d_1\), \(d_3=57d_2\). We claim there are additional batches costing at most \(d_2+15d_3=856d_2\) such that, after the union of all batches, any allowed component with at least two surviving live observations has no exceptional allowed edge. In the union, pin each position that loses an artificial endpoint as well. At intermediate stages a surviving observation means all four of its endpoints remain in that batch. All batches start with the original artificial construction. Only the first batch is used in the identities just proved.
+
+Take a maximal subcollection of failed first-batch test families whose projected spans in \(V\) are in direct sum. Their sum has dimension at most \(8\cdot13d_1=104d_1\) by Lemma~\ref{lem:response}. Adjoin every live \(Q_i\) outside \(F'\), giving \(B_0\subset V\) of dimension at most \(108d_1\). Every failed test span intersects \(B_0\) nontrivially, including those in the chosen subcollection. A zero span cannot fail by the zero-row step.
+
+Enlarge the quotient kernel by \(B_0\). Whenever a surviving \(Q_i\) has dimension strictly between zero and four, or two four-dimensional images intersect nontrivially, add the involved one or two spaces to the kernel. Ignore spaces already zero. There are at most \(109d_1\) rounds. In the original \(2m\)-space, the initial kernel here has dimension at most \(109d_1\). In the first \(109d_1+1\) rounds at most \(2(109d_1+1)\le b\) spaces would be used, originally independent, with each step losing at least one unit of dimension to the initial kernel. Thus the resulting kernel \(C_2\) has dimension at most \(109d_1+8\cdot109d_1=d_2\). A bar denotes this projection.
+
+Each exceptional edge satisfies at least one of the two conditions below.
+\begin{enumerate}
+\item \(\bar g_u,\bar g_v\) are dependent.
+\item For some remaining four-dimensional \(Q_i\) and nonzero \(a\) both projections lie in
+\begin{equation}\label{eq:smallsub}
+ \overline{S_i(a)}+\spanof{\overline{E_i(\lambda)}} .
+\end{equation}
+\end{enumerate}
+For two one-dimensional endpoints with nonzero error, the error is a nonzero multiple of their wedge and so is supported on a single \(S_i(a)\). For a bad component of type 1 its plane loses a dimension to \(B_0\). In type 2 the whole \(Q_i\) disappears. In type 3, if \(Q_i\) disappears only one direction is left. Otherwise the test failed and its intersection with \(B_0\) has a vector outside \(Q_i\). Since the test span is in \(S_i(a)+\spanof{x}+\spanof{E_i(\lambda)}\), that vector expresses the projected \(x\) in \eqref{eq:smallsub}. In type 4, if both blocks remained, their sum would be eight-dimensional after projection and disjoint from \(B_0\) before projection. Neither could have been named outside \(F'\). Thus the component could not have been bad. When one block disappears the physical rows use at most the other plane. Edges incident to zero vertices are covered by dependence.
+
+\stage{Second batch}
+Use the response lemma for \(C_2\), losing at most \(d_2\) positions or terminals. At each surviving four-space test all original response rows whose images belong to that space, including both pairs of rows of the position itself. At most \(14d_2\) tests fail. Otherwise start with \(14d_2+1\le b\) failed spaces and greedily keep those contributing four independent directions modulo the span of earlier kept ones. At most \(d_2\) can be skipped since the total loss from full joint rank is at most \(d_2\). The remaining direct sum contradicts Lemma~\ref{lem:response}.
+
+For an edge satisfying \eqref{eq:smallsub} with a successful test, select the two recomputed columns of any surviving observation \(j\ne i\). Both artificial rows at \(i\) are zero there, even if a leaf was deleted. The image of the plane \(S_i(a)\) has dimension at most one because it contains \(a^\top E_i(\lambda)\). The two physical rows are therefore dependent on those columns. This test uses the shifted matrix directly, without undoing the target's column factor. By Lemma~\ref{lem:minor} this edge cannot be allowed in the same component as \(j\) after the physical part of this batch. Translation of the physical variables is an automorphism over the added constants. If the edge and two live observations are in one allowed component after the union, they already were together at this batch, which is impossible.
+
+Add all failed four-spaces to the kernel \(C_2\), giving \(C_3\) of dimension at most \(d_2+4\cdot14d_2=d_3\). Every exceptional edge not just handled has dependent projections modulo \(C_3\).
+
+\stage{Third and fourth batches}
+Use the response lemma for \(C_3\) at cost at most \(d_3\). Consider any remaining unhandled edge that is allowed in a component containing a surviving observation after this third physical deletion. Its two recomputed rows are independent by Lemma~\ref{lem:minor} on the two surviving columns. Both projections must be nonzero by zero-row deletion. They thus lie on one line and their dependence fails after recomputation. Pick a maximal direct sum of such lines, of size at most \(13d_3\). All these endpoint rows taken together have original rank at most \(14d_3\). In a separate fourth batch apply Lemma~\ref{lem:zero} to them, making them zero.
+
+If any such edge were allowed together with a surviving observation after the union, the two would be in a common allowed component after each batch separately, by restoring the reference matching. Its rows would have been among those selected in the third test and would be zero after the fourth, contradicting Lemma~\ref{lem:minor} there. This proves the claim.
+
+\stage{Why one observation suffices}
+Cutting the observed reference edge out of an alternating cycle and attaching artificial leaves need not give an alternating path. Even in a square, the leaf edge and the adjacent surviving cycle edge can both be outside the reference matching. The source's \arch{ultra_review_301}{review 301} identified this error. Here the inverse minor is taken in each separate physical graph. There is no path replacement and no transfer of a linear relation between different deletion batches.
+
+\section{Closing the pinning induction}\label{sec:close}
+
+For clarity we collect the constants in dependency order. For fixed odd prime \(p\) obtain \(B_p\) from Proposition~\ref{prop:bip}. Successively choose
+\begin{align*}
+ r&=64p,\quad c=2^{p+2}(r+1),\quad d=6c+4,\quad L\text{ by \eqref{eq:L}},\\
+ a_0&=4c+4,\quad d_0=3c+2,\quad D=d_0+4La_0,\\
+ s_0&=\max\{4L(a_0+1), D+B_p+2La_0+2\},\\
+ \ell&=s_0+L,\quad h=\ell+8,\quad d_*=pr+4\ell,\quad d_1=(1+4h)d_*,\\
+ d_2&=981d_1,\quad b=10^7d_1,\qquad m=2(b+1)^2 .
+\end{align*}
+Take the maximum paired array threshold \(n\) over the missing residues with \(u=p,\gamma=2,\kappa_1=\F_p\) and the above \(b,d,L,m\). Take the finite Ramsey bound \(N\) in Section~\ref{sec:sample} for \(2(30n+1)\) positions. With \(t_1=0\) put
+\[
+ t_k=\max\{N,\ 30n+(k-1)t_{k-1},\ D+B_p+(k-1)t_{k-1},\
+ d_2+(k-1)t_{k-1}\}.
+\]
+If \(\nu<k\) and \(\tau>t_k\), with the bound proved at \(k-1\), all sampling and compression-exclusion arguments apply. Now pin the retired positions and the four batches, as well as \(T\setminus F\). In total this costs at most
+\[
+ \tau-m+\ell+hd_*+d_1+856d_2<\tau .
+\]
+A nonzero cycle \(C'\) survives. It meets \(F\) since \(T\) was a transversal. For the strengthened component conclusion of Section~\ref{sec:lift}, first consider the graph after only retirements and the four batches. These cost at most \(P_*=\ell+hd_*+d_1+856d_2\). Since \(P_*<m-1\le n-1\), the concentration bound at \(30n\) applies with the actual budget \(P_*\). The component containing \(C'\) has at least \(m-P_*>1\) live observations. Every edge on \(C'\) is allowed there and hence nonexceptional. This use of concentration precedes pinning \(T\setminus F\) for the component count. The cycle itself survives all of the pins.
+
+Choose any observed position \(o\) on the cycle. It is live and in \(F'\). Its endpoints are not in a bad component since the incident reference edge is nonexceptional. Use only \(G^\circ\), the graph after the first physical deletion, in \eqref{eq:physical} and \eqref{eq:source}. Let \(K^\circ\) be its matrix and \(R^\circ=-(K^\circ)^{-1}\). For each oriented physical edge put \(x_{uv}=\pm z_e\) for its individual contribution in row \(u\), column \(v\). Reversing the orientation changes both signs in \(x_{uv}D_e\). Summing gives
+\begin{align}
+ \sum_e x_{uv}D_e
+ &= (Z^\top(\delta K^\circ)Z)_{12}
+      +\sum_u\det(y_u,(K^\circ Z)_u)\notag\\
+ &= -(\delta R^\circ[o,o])_{12} . \label{eq:sum}
+\end{align}
+The first term collects the weight contributions once per edge. In the second, \(K^\circ Z\) is minus the source embedding, so it gives \(y[o]_{12}-y[o]_{21}=0\) because \(-H_o Z[o]\) is symmetric. The remaining sign comes from \(\delta R^\circ=R^\circ(\delta K^\circ)R^\circ\) and skew symmetry.
+
+Cancel all nonexceptional terms identically. Multiply every variable outside \(C'\cup M\) by \(\eta\), keeping original variables independent and \(\delta\eta=0\). At zero the two distinct signed matching monomials on \(C'\) give a nonzero sum. All inverse rows are regular there and the source columns vanish off the cycle. At every remaining exceptional endpoint the assigned \(y_v\) is zero or a regular scalar multiple of that row. Every remaining term either carries \(\eta\) or is a reference edge outside \(C'\). The left side of \eqref{eq:sum} thus vanishes at zero. We have made no regularity assumption at the other endpoints.
+
+On the right, specialization commutes with \(\delta\) on the regular expressions. Write \(U,V\) for the signed reference and alternate monomials on the cycle. The source entry and its derivative at zero are, up to a common sign,
+\[
+ \frac{U}{z_{M_o}(U+V)},\qquad
+ -\frac{U\,w(C')V}{z_{M_o}(U+V)^2}.
+\]
+The derivative is nonzero since \(w(C')\ne0\). This includes a parallel two-cycle. The contradiction proves \(\tau\le t_k\). Taking \(f(p)=t_{p-1}\) proves Theorem~\ref{th:main}, with \(f(2)=0\). \done

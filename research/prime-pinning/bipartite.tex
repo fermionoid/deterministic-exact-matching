@@ -1,0 +1,62 @@
+\section{The bipartite input in the prime characteristic}\label{sec:bip}
+
+\begin{prop}[Bipartite pinning, input B]\label{prop:bip}
+Theorem~\ref{th:main} holds on bipartite multigraphs with a computable bound \(B_p\).
+\end{prop}
+
+Contract the positions of the given matching. Each nonreference edge from the left endpoint at \(i\) to the right endpoint at \(j\) is an arc \(i\to j\), with loops and parallel arcs allowed. Retain the reference copies as zero-labelled diagonal entries when forming matrices. Matching differences are exactly collections of vertex-disjoint directed cycles. The allowed components after contraction are the strongly connected components, since an arc is usable exactly when it lies on a cycle.
+
+Induct for \(\nu<k\), from \(k=1\) with bound zero to \(k=p-1\). At a step \(k\ge2\) let \(t_0\) be the preceding bound, \(T\) a minimum transversal and \(U\) the remaining positions. Put \(h=\max(1,(k-1)t_0)\). Give each physical edge a variable \(z_e\), including the reference edges in \(U\). Omit just the designated reference copies at \(T\). In the resulting bipartite matrix \(K(t)\) use \(z_e(1+t)^{w_e}\) for each edge and add parallel entries. Write \(K=K(0)\) and form
+\[
+ W(t)=K(t)[T,T]-K(t)[T,U]K(t)[U,U]^{-1}K(t)[U,T],\qquad W=W(0).
+\]
+For this directed matrix brackets select individual positions. The internal determinant is a nonzero scalar in \(\kappa(z)\) independent of \(t\), since every internal matching has sum zero. For \(I\subseteq T\), multiplying \(\det W(t)[I]\) by that determinant gives the principal determinant on \(I\cup U\). Every term extends by the other reference edges. Thus \eqref{eq:pfid} holds with \(P(t)=1\) and \(a\) the missing residue. Bordered determinants give multiaffine numerators and a common multiaffine denominator for the coefficients. All are formed over the prime field.
+
+\stage{Cross ranks}
+For disjoint \(j\)-sets \(A,B\subseteq T\) with \(j\ge h\), pin \(T\setminus(A\cup B)\). The residual transversal number is exactly \(2j\) by minimality. A directed vertex separator of size at most \(j-1\) from \(A\) to \(B\), allowing endpoints, contradicts Lemma~\ref{lem:conc} on this graph. Indeed \(2j>j-1+(k-1)t_0\), so one strong component would contain at least \(j+1\) of \(A\cup B\). By Menger there are \(j\) vertex-disjoint directed paths. Trim each from its last visit to \(A\) before its first arrival in \(B\). The interiors avoid \(T\). The paths and the remaining reference edges in \(U\) give a distinct noncancelling monomial of the determinant on rows \(A\cup U\), columns \(B\cup U\). Dividing by the internal determinant gives \(\rk W[A,B]=j\). For smaller \(j\) the bound \(j-h\) is automatic.
+
+\stage{Derivatives}
+Put
+\[
+ F=(I,-K[T,U]K[U,U]^{-1}),\qquad
+ G=\binom{I}{-K[U,U]^{-1}K[U,T]},\qquad
+ \delta=\sum_e w_e z_e\partial_e .
+\]
+Here \(\partial_e=\partial/\partial z_e\). For a retained arc \(e=u v\) the product rule gives
+\begin{equation}\label{eq:dirder}
+ \partial_e W=F_u G_v,\qquad [t]W(t)=\delta W ,
+\end{equation}
+where \(F_u\) is a column and \(G_v\) a row. In particular changing one variable changes the matrix by rank at most one, since for a common fractional-linear presentation the difference is a scalar multiple of the derivative.
+
+\stage{Sampling}
+Choose \(r=64p,\ d=2r+2\), take \(L\) as in \eqref{eq:L}, \(b=(2r+1)L\), and choose \(m\) at least \(2(b+1)^2,3L\) and strictly above \(2r+10rL\). Use the scalar array threshold with \(u=p\), \(\gamma=h\), \(\kappa_1=\F_p\), maximizing over the missing residue. If \(|T|\) reaches that threshold, obtain \(m\) positions \(I\) and a diagonal \(H\) for which
+\[
+ Y=\delta W+HW-WH,\qquad \rk Y\le r
+\]
+on the sample. Pin \(T\setminus I\). The internal positions are still precisely \(U\), so the remaining transfer matrix is the principal restriction already selected. For the rest of the proof use \(W,F,G\) for these restricted data. The transversal number is \(m\). The deleted variables may occur in \(H\). Work over the full original field, treating them as constants when differentiating surviving entries. The rank exclusions remain valid and \(\delta W\) is unchanged by dropping absent variables.
+
+\stage{A common quotient}
+Use a dot for differentiation in \(z_e\). Then
+\begin{equation}\label{eq:dircomm}
+ \dot Y=(\delta+w_e)\dot W+H\dot W-\dot W H+[\dot H,W].
+\end{equation}
+The first three terms together have rank at most two by \eqref{eq:dirder}. Differentiating a rank factorization gives \(\rk\dot Y\le2r\). Thus \(\rk[\dot H,W]\le2r+2\). By \eqref{eq:dq}, no two \(L\)-lists of diagonal entries of \(\dot H\) can have all cross values distinct. Consequently all but fewer than \(L\) entries are equal. If some value occurs at least \(L\) times this is immediate. Otherwise grouping whole value classes until first reaching \(L\) uses fewer than \(2L\) places, leaving at least \(L\) more, a contradiction. Subtract the common scalar for this derivative. The remaining diagonal support can vary with \(e\).
+
+Quotient the column and row spaces by the column and row spaces of \(Y\), respectively. Enlarge these two kernels as follows. At position \(i\) take the column pair \((e_i,W_{*,i})\) and the row pair \((e_i^\top,W_{i,*})\), with \(e_i\) the coordinate column. In either space all vectors from any at most \(b\) places are independent before taking a quotient, by full rank on the complementary positions. Whenever a group of at most \(L\) unretired positions is dependent on either side in the current quotient, retire the group and add its pairs on both sides to the kernels. There are at most \(2r\) steps. In a prefix of \(2r+1\) steps the original pairs remain jointly independent on each side since at most \(b\) positions have been used. Each dependence would then consume a new dimension of intersection with one of the two original kernels, of combined dimension at most \(2r\). Thus at most \(2rL\) positions retire and the final kernel dimensions are each at most \(r+4rL\).
+
+Project \eqref{eq:dircomm} on both sides. The derivative of \(Y\) vanishes because each term of its differentiated rank factorization has one original factor. The commutator has even projected rank. Indeed the live terms are
+\[
+ \sum_i \dot H_{ii}\big(e_i W_{i,*}-W_{*,i}e_i^\top\big)
+\]
+after the scalar adjustment, with independent column and row pairs on the live support. Thus whenever the projected sum of the first three terms has rank at most one it is zero.
+
+\stage{Keeping the path factors nonzero}
+Pin the retired positions. The set of internal \(u\) for which \(F_u\) projects to zero has original column rank at most \(r+4rL\). This many additional positions cut all paths from terminals to that set with internal vertices in \(U\). To see this, add a private sink at each such \(u\) with an arc from \(u\). The transfer to the sinks has the indicated columns times private variables. Disjoint paths give a nonvanishing minor as above, so apply Menger and replace a deleted sink by its internal neighbor. The reverse argument cuts the internal \(v\) for which \(G_v\) projects to zero from the terminals. In these two tests terminals are respectively pure sources and pure sinks. Costs, including retirements, total at most \(2r+10rL<m\). The rows and columns used below are always those computed before these additional pins.
+
+For a surviving terminal-to-terminal path with all interiors in \(U\), write \(f_u,g_v\) for the projections of \(F_u,G_v\), and \(\widetilde f_u,\widetilde g_v\) for the projections of \(\delta F_u+HF_u,\delta G_v-G_vH\). All required \(f_u,g_v\) are nonzero. The three terms before the commutator project to
+\[
+ \widetilde f_u g_v+ f_u\widetilde g_v+w_e f_u g_v .
+\]
+At the starting terminal \(i\), \(\widetilde f_i=H_{ii} f_i\). If \(\widetilde f_u=c f_u\), the displayed matrix has rank at most one and hence vanishes. This forces \(\widetilde g_v=-(c+w_e)g_v\). If \(v\) is internal apply the same argument to the zero-weight reference loop at \(v\) to get \(\widetilde f_v=(c+w_e) f_v\). The outgoing factor is nonzero since the path continues. At the end \(j\), \(\widetilde g_j=-H_{jj}g_j\), so the path gain is \(H_{jj}-H_{ii}\). This also works for a path returning to its start and for a parallel replacement loop. On every surviving directed cycle the differences telescope, or the entire cycle is internal and already has zero gain. This contradicts the residual transversal number \(m\).
+
+The threshold at this induction step thus bounds \(\tau\). Iterate to \(k=p-1\) to obtain the computable \(B_p\). \done

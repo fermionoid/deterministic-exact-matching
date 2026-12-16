@@ -1,0 +1,150 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=25mm,top=25mm,bottom=25mm,headsep=7mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amsfonts,graphicx,xcolor,fancyhdr}
+\usepackage{libertine}
+\DeclareFontFamily{OT1}{LinLibertine(0)}{}
+\DeclareFontShape{OT1}{LinLibertine(0)}{m}{n}{<->ssub*cmr/m/n}{}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{142F42}
+\definecolor{teal}{HTML}{006F68}
+\definecolor{muted}{HTML}{506976}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,
+pdfauthor={Proof reconstruction for @fermionoid, after @syoummer},
+pdftitle={Bounded pinning and perfect matching sums modulo a fixed prime}]{hyperref}
+\setlength{\parskip}{3.2pt plus .7pt minus .5pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{1}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\raggedbottom
+\widowpenalty=6000 \clubpenalty=6000
+\pagestyle{fancy}\fancyhf{}
+\lhead{\sffamily\footnotesize\color{muted}EXACT MATCHING\enspace / \enspace PROOF RECONSTRUCTION}
+\rhead{\sffamily\footnotesize\color{teal}DRAFT FOR REVIEW}
+\lfoot{\color{muted}\footnotesize\itshape Bounded pinning modulo a prime}
+\rfoot{\color{teal}\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-12pt plus -3pt minus -2pt}
+{4.5pt plus 1pt}{\normalfont\Large\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-9pt plus -2pt minus -1pt}
+{3pt plus .6pt}{\normalfont\large\bfseries\color{teal}}}
+\makeatother
+\makeatletter
+\def\@begintheorem#1#2{\trivlist\item[\hskip\labelsep\color{teal}\bfseries #1\ #2.]\normalfont}
+\def\@opargbegintheorem#1#2#3{\trivlist\item[\hskip\labelsep\color{teal}\bfseries #1\ #2\ (#3).]\normalfont}
+\makeatother
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\stage}[1]{\par\smallskip{\bfseries\color{ink}#1.}\enspace}
+\newcommand{\done}{\hfill{\color{teal}\(\square\)}\par}
+\newcommand{\F}{\mathbb F}
+\newcommand{\K}{\mathcal K}
+\newcommand{\A}{\mathcal A}
+\newcommand{\R}{\mathcal R}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\D}{\mathcal D}
+\newcommand{\B}{\mathcal B}
+\newcommand{\E}{\mathcal E}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\ul}{\underline}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\spanof}[1]{\langle #1\rangle}
+\newcommand{\oo}{\mathcal O}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\pf}{\operatorname{Pf}}
+\newcommand{\Diag}{\operatorname{diag}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\td}{\operatorname{trdeg}}
+\newcommand{\invT}{^{-\top}}
+\newcommand{\eps}{\epsilon}
+\newcommand{\Talg}{\mathcal T}
+\newcommand{\bX}{\widetilde X}
+\newcommand{\bY}{\widetilde Y}
+\newcommand{\prurl}{https://github.com/syoummer/deterministic-exact-matching/blob/467bfb7dbcfee0308ecaa422be21a201e1560d1a/research/matching-notes/}
+\newcommand{\prref}[2]{\href{\prurl#1}{#2}}
+\newcommand{\arch}[2]{\prref{archive/#1.md}{#2}}
+\newcommand{\publicurl}{https://github.com/fermionoid/deterministic-exact-matching/blob/e0a1eef97b61ae8631543a5aa2d63502ed7f6248/}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{10}{10}{7.3}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\fontsize{11}{14.2}\selectfont
+{\color{teal}\sffamily\small\bfseries RESEARCH NOTE \quad 16 DECEMBER 2026\par}
+\vspace{3mm}
+{\color{ink}\bfseries\fontsize{26}{29}\selectfont
+Bounded pinning and perfect matching\\sums modulo a fixed prime\par}
+\vspace{2.5mm}
+{\color{muted}\large A reconstruction of the argument in
+\href{https://github.com/fermionoid/deterministic-exact-matching/pull/2}{PR 2}
+by \href{https://github.com/syoummer}{@syoummer}\par}
+\vspace{3mm}
+\textbf{Abstract.}
+Fix a prime \(p\) and a perfect matching \(M\) in a loopless undirected multigraph with edge labels in \(\F_p\).
+We present a proof that if any residue is missing, fixing a bounded number of edges of \(M\) forces its sum in every completion. The central step concerns rational matrices over a truncated polynomial ring. We spell out its geometric hypotheses, give a bounded-degree argument for the common parameters and prove two first-order rank tests. The scalar test supplies a bipartite argument in the same characteristic. The paired test supplies the alternative needed for general graphs. We include the deletion argument giving an algorithm for every fixed prime.
+
+\smallskip
+\includegraphics[width=\linewidth]{proof-map.pdf}
+\medskip
+
+\begin{theorem}[Prime pinning]\label{th:main}
+There is a computable function \(f\) of the prime alone with the following property. Let \(G\) be a finite loopless undirected multigraph with labels \(w:E(G)\to\F_p\). Write
+\[
+ \A(G)=\{w(N):N\text{ a perfect matching of }G\},\qquad
+ w(N)=\sum_{e\in N}w_e .
+\]
+If \(\A(G)\ne\F_p\), then for every supplied perfect matching \(M\) there is \(T\subseteq M\) with \(|T|\le f(p)\) such that \(T\subseteq N\) implies \(w(N)=w(M)\) for every perfect matching \(N\).
+\end{theorem}
+\begin{theorem}[Fixed-prime algorithms]\label{th:alg}
+All attainable residues and one witness per residue can be recovered deterministically in \(g(p)(P+2)^{O(1+f(p))}\) bit operations for a computable \(g\), where \(P\) is input length. Arbitrary signed binary integer labels may first be reduced modulo \(p\).
+\end{theorem}
+\stage{Meaning of the bound}
+The result separates the existence of a parameter bound from the size of that bound. The proof supplies a terminating search for \(f(p)\). The algorithm can avoid running that search by verifying witnesses at increasing budgets.
+\vfill
+{\small\color{muted}
+\textbf{Status and credit.} This local proof-aware reconstruction was prepared for @fermionoid with Codex after reading the submission of @syoummer. The original question appears as \href{https://chaoxu.prof/pages/open-problems.html}{Problem 1 on Chao Xu's page}. The article identifies the borrowed arguments and the additional proofs. It has not undergone external peer review or formal verification. The polynomial degree can depend on \(p\). The unrestricted integer target and the proposed bound of two pins modulo three remain open.}
+\clearpage
+\begingroup
+\setlength{\parskip}{0pt}
+\makeatletter
+\renewcommand{\l@section}{\@dottedtocline{1}{0em}{2.0em}}
+\makeatother
+\tableofcontents
+\endgroup
+\bigskip
+\subsection*{How the proof is organized}
+The array theorem in Section~\ref{sec:arrays} makes no matching assumption. Its proof occupies Sections~\ref{sec:hom}--\ref{sec:effective}. The graph argument begins in Section~\ref{sec:bip}. A reader interested in the bottleneck of the submitted proof can start with Sections~\ref{sec:abelian} and~\ref{sec:move}. The key calculation is the equality of \emph{pairing ranks} in Lemma~\ref{lem:fibres}. Specializing the individual ranks of two families independently would be unsafe.
+
+The scalar branch uses a symmetric perturbation of an ordinary matrix. The paired branch uses the same perturbation tensored with an alternating two-form. Both work in the prime characteristic. The proof of the first theorem finishes in Section~\ref{sec:close}. The final algorithm section can be read independently under the pinning conclusion.
+
+\stage{A first example}
+When \(p=3\), suppose only two sums occur. Relative to any reference matching, two disjoint alternating cycles of nonzero gain would already yield all three sums by flipping subsets of the cycles. Thus every two such cycles intersect. For arbitrary set systems this does not bound the size of a hitting set. The proof uses the structure of perfect matchings to rule out an arbitrarily large minimum hitting set.
+
+\stage{What is being checked}
+The principal source is \prref{prime-pins.md}{the conditional formulation} in revision \texttt{467bfb7}. Its inputs B, S, A, O and L correspond respectively to Sections~\ref{sec:bip}, \ref{sec:separate}, \ref{sec:arrays}--\ref{sec:effective}, \ref{sec:odd} and \ref{sec:frame}--\ref{sec:lift}. The changes in this version concern the proof interfaces. In particular the old path assertion is never assumed. The final argument uses the two inverse columns of \emph{one} observed position. Sources and attributions are collected at the end.
+
+\clearpage
+\input{setup}
+\input{geometry}
+\input{array}
+\input{bipartite}
+\input{separation}
+\input{odd}
+\input{lifting}
+\input{algorithm}
+\input{references}
+\end{document}

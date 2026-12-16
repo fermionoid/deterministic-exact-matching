@@ -1,0 +1,12 @@
+
+\subsection{Two checks on the hypotheses}\label{sec:cauchy}
+
+The distinction between individual denominators and one common denominator matters. Fix \(d\ge1\), take \(a=1\), \(P(t)=1\), and use a paired array constant in \(t\). For independent \(x_i,y_i\) over \(\kappa\) put
+\[
+ C_{ij}=\frac{1}{x_i-y_j},\qquad
+ X[i,j]=
+ \begin{pmatrix}0&C_{ij}\\-C_{ji}&0\end{pmatrix}.
+\]
+Each entry separately has multiaffine numerator and denominator. A change of a single \(x_i\) or \(y_i\) affects one row and the corresponding column of the alternating matrix, hence has rank at most two. All relations are defined over \(\F_p\) and \eqref{eq:pfid} holds since the Pfaffians are constant in \(t\). Every square cross block has full rank by the Cauchy determinant formula applied to its two parts. Yet for \(l_i=(1,0)^\top,\ \alpha_i=x_i,\ \beta_j=y_j\), each block in \eqref{eq:dq} is the same row \((0,1)\). The rank is one on every nonempty rectangle. Any common denominator must contain every factor \(x_i-y_j\), so it cannot be multiaffine for \(n>1\). This disproves the variant with only separate bounds on the denominators. In Section~\ref{sec:move} the common denominator is what ensures a shifted difference has factors over the old field up to a single scalar.
+
+There is a second useful test. Choose all \(2n\) values \(x_i,y_j\) distinct in \(\kappa\) as constants. The same rank obstruction now has common denominator one and zero response to every variable change. The finite field in condition 2 cannot be fixed for arbitrarily large \(n\). Indeed its degree-one relation subspace would force every constant entry to belong to that field, whereas one Cauchy row already has \(n\) distinct values. In the graph application, the common Pfaffian denominator and prime-field definition hold simultaneously.

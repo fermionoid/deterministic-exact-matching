@@ -1,0 +1,83 @@
+\section{Response rows and separation in general graphs}\label{sec:separate}
+
+For the rest of the structural proof each physical edge has its own independent variable. The signed Tutte matrix \(K\) is alternating, each edge contributing its variable with opposite signs at the two ordered entries. Independent nonzero constant factors are harmless. On a matchable graph write \(\R=-K^{-1}\). The coefficients may include additional independent parameters. All differentiation uses the physical variables with these parameters fixed.
+
+\begin{lemma}[An allowed component detects an edge]\label{lem:minor}
+If an allowed edge \(e=uv\) and an observed reference edge \(o=xy\) are in one allowed component, the two rows \(\R[u,\{x,y\}],\R[v,\{x,y\}]\) are independent. This includes \(e=o\).
+\end{lemma}
+The component Pfaffian \(F\) is irreducible. In the grading by incident variables at a vertex it has degree one. Factors are homogeneous in that grading by comparison of the lowest and highest terms. Each vertex is assigned to one factor. Every allowed edge occurs in a monomial and places its two ends in the same factor. Connectivity leaves only one nonconstant factor. One can ignore unused edges, since no perfect matching uses them. The global Pfaffian is up to sign the product of the component Pfaffians.
+
+The source entry \(\R_{xy}\) is, up to a nonzero constant, \((\partial_o F)/F\) by the complementary Pfaffian formula. Its derivative in \(e\) cannot vanish, since otherwise \(F\mid(\partial_o F)(\partial_e F)\) while both derivatives are nonzero of smaller degree. The derivative is up to a unit the specified minor by \(\partial_e\R=\R(\partial_e K)\R\). \done
+
+\subsection{Making a set of rows zero}
+
+Partition vertices into internal \(U\) paired by a fixed matching and terminals \(X\). Define the response matrix
+\[
+ G_X=I_X,\qquad G_U=-K[U,U]^{-1}K[U,X].
+\]
+A deletion removes a terminal or an internal matched pair. Recompute \(G\) and pad all removed rows and terminal columns with zero. In particular \(KG'\) vanishes on retained internal rows for the new response \(G'\).
+
+\begin{lemma}[Zero rows]\label{lem:zero}
+If the original response rows indexed by \(Z\) span dimension \(a\), at most \(a\) deletions make them all zero.
+\end{lemma}
+Add private left terminals \(L\), one with a single fresh edge to each \(v\in Z\), and use the original \(X\) as right terminals. On rows \(L\cup U\) and columns \(U\cup X\) take the rectangular submatrix \(D\) of the augmented Tutte matrix. Eliminating \(U\) gives precisely the rows in question up to nonzero factors, so \(\rk D=|U|+a\).
+
+Let \(P\) be the union of supports of its left kernel and \(B\) the column vertices outside \(P\) adjacent to \(P\). The rank on rows \(P\) is \(|P|-|L|+a\). Each column of \(B\) is independent of all the others. For left and right null vectors of \(D[P,*]\), differentiating their pairing in a variable for \(i z\), \(i\in P,\ z\in B\), gives \(u_i v_z=0\) since row \(z\) is absent. Choose \(u_i\ne0\).
+
+It remains to compute the rank on columns \(P\cap U\). Choose a left kernel vector nonzero at every vertex of \(P\) using infinitude of the field. For any right kernel vector of this smaller block, extend by zero on \(P\cap L\). The same differentiation on an edge inside \(P\) gives \(u_i v_j=u_j v_i\). Hence \(v_i/u_i\) is constant on each connected component, and zero in a component meeting \(L\). A component avoiding \(L\) is a square alternating block whose chosen left kernel vector also gives a nonzero right kernel vector. Its nullity is one and it has odd order. If there are \(h\) such components, the rank calculation gives
+\[
+ a=|L\setminus P|+|B|-h .
+\]
+Choose for each such odd block one exiting internal reference edge. Its other endpoint is in \(B\), and the chosen endpoints are different. Remove the terminals or internal matched pairs touching \(L\setminus P\) or \(B\) except for these \(h\) saved endpoints. No saved edge is removed. Each odd block loses an even number of vertices, since all but one of its odd number of matching exits were removed. Any matching covering the remaining internal vertices plus one surviving left and one surviving right terminal must use all the saved endpoints at those odd blocks. No edge from the rest of \(P\) can then leave \(P\). That rest consists of whole internal pairs and the used left terminal, an odd set. Such a matching is impossible.
+
+Equivalently no simple alternating path joins surviving left and right terminals through the internal pairs. Replace each deleted private terminal by deletion of its unique neighbor, taking the whole pair for an internal neighbor. Any surviving path would avoid the former deletions too. On restoring the private terminals with their remaining edges, all cross Schur entries vanish, since their complementary problems on the internal vertices and two terminals have no perfect matching. The entries are precisely the desired recomputed responses up to the private factors. \done
+
+\subsection{Simultaneous preservation of local relations}
+
+\begin{lemma}[Response lift]\label{lem:response}
+Project the response rows modulo an arbitrary \(e\)-dimensional subspace \(C\), writing \(g_v\) for their images. Use Lemma~\ref{lem:zero} once, on all rows with \(g_v=0\), to fix at most \(e\) deletions and obtain \(G^*\). Among families of rows whose projected spans form a direct sum, at most \(13e\) families fail to admit a linear map \(g_v\mapsto G^*_v\) on their own span. The first deletion is independent of the families.
+\end{lemma}
+
+For each failing family choose one row of coefficients \(a_i\) with \(a_i G\in C\) but \(a_iG^*\ne0\). Let \(L_i=\spanof{g_v:a_{iv}\ne0}\). They form a direct sum and are nonzero. Take a basis of all linear relations among the \(a_iG\) and stack it as a matrix with columns \(e_i\). Then \(\sum_i e_i a_i G=0\) and the number of columns minus rank is at most \(e\). When at most seven columns are dependent, remove that group and quotient the other columns by its span. The relation persists and deficiency drops by at least one. After discarding at most \(7e\) indices any seven or fewer remaining columns are independent. Work in fixed coordinates of the quotient.
+
+Put \(B=\sum_i e_i a_i\). Since \(BG=0\), write \(B=PK\) with \(P_X=0,\ P_U=B_U K[U,U]^{-1}\). Differentiate this identity before projecting. Multiply on the right by the original \(G\), then take the quotient by \(C\). The derivative of \(P\) contributes zero since \(P_X=0\). The terms differentiating the \(e_i\) also vanish since \(a_iG\in C\). Terms differentiating \(a_i\) have support only on its original support. Thus for each edge \(uv\), with \(P_v\) the column at \(v\),
+\begin{equation}\label{eq:localrel}
+ P_u\otimes g_v-P_v\otimes g_u\in\sum_i e_i\otimes L_i .
+\end{equation}
+This reasoning allows all coefficients to depend on all variables. The quotient map was never differentiated.
+
+Call a column sparse if it uses at most three \(e_i\), in which case its representation is unique. If \(g_u,g_v\) are independent, each \(P_u,P_v\) uses at most two \(e_i\). Indeed three nonzero contributions on the right have rank at least three by independence of their first factors in triples and directness of the second-factor spaces. If \(g_v=0,\ g_u\ne0\), the same calculation bounds \(P_v\) by one term. At a zero vertex without nonzero neighbors set the column to zero.
+
+On nonzero rows, retain adjacencies with proportional projected rows. In one component write \(g_v=c_v g_*\) with all \(c_v\ne0\). By \eqref{eq:localrel}, differences of neighboring \(P_v/c_v\) are multiples of at most one common \(e_i\), since any nonzero difference requires \(g_*\in L_i\). If one column uses at most two terms then all are sparse. Otherwise no vertex here is a terminal or has a nonzero neighbor outside the component. Subtract \(c_vP_{v_0}/c_{v_0}\) at every vertex in the component for any fixed \(v_0\) in it. All columns there now use at most one term. The subtraction preserves \eqref{eq:localrel} and the column equations of \(PK=B\) at each nonzero row. Inside the component this uses \(\sum_v c_v K_{vw}=0\), the projected internal equation at \(w\) and skew symmetry. Continue to write \(P\) for the sparse version.
+
+At a vertex \(w\) with \(g_w\ne0\) take a functional equal to one there and nonzero on at most one \(L_i\). If the vector is outside their sum, kill the sum, and otherwise use one nonzero component. Contract \eqref{eq:localrel}. The column at \(w\) and all its neighbors then lie in the same span of at most four \(e_i\). Every sparse representation uses only those four since any seven are independent. The right side \(B_w\) uses at most one \(e_i\) by directness, and if nonzero uses one of the four by independence. Therefore replacing each \(e_i\) by a formal distinct unit column preserves the equations at all nonzero rows. With \(\widetilde P\) so obtained,
+\[
+ \widetilde P_X=0,\qquad
+ (\widetilde P K)_w=(a_{iw})_i\qquad(g_w\ne0).
+\]
+At most \(6e\) row indices can be supported on deleted internal vertices, since each of at most \(2e\) such vertices has a sparse column. For any other index,
+\(a_iG^*=(\widetilde P K G^*)_i=0\).
+The first equality uses zero response at the zero projections and the second uses the retained internal equations. This contradicts failure. Adding the discarded indices gives \(13e\). \done
+
+\begin{cor}[Separation, input S]\label{cor:sep}
+Let \(A,B\) be disjoint sets of positions of a perfect matching. Suppose that, modulo a subspace of dimension \(e\), the two rows at each position of \(A\) in \(\R[*,B]\) span at most one dimension. At most \(15e\) pins separate the remaining positions of \(A\) and \(B\) into different allowed components.
+\end{cor}
+Use the endpoints of \(B\) as terminals \(X\) and all other vertices as \(U\). Then \(\R[*,B]=G\R[B,B]\), with invertible right factor since \(U\) consists of whole positions. Transfer the quotient through that factor. Use the first deletion of Lemma~\ref{lem:response}. For each position of \(A\) whose two recomputed rows are independent the projections must now be nonzero on a common line, and a relation fails. A maximal independent collection of such lines contains at most \(13e\) by the lemma. Thus the original \(G\)-rows of all these exceptional positions have total rank at most \(14e\). Use Lemma~\ref{lem:zero} separately on this family at cost at most \(14e\).
+
+In either batch, completing a single terminal deletion to its full position only removes more terminal columns of the response. Dependent rows remain dependent on this completion, so Lemma~\ref{lem:minor} separates nonexceptional positions after the first batch and exceptional ones after the other. Taking the union preserves separation, since each allowed edge after further pinning was allowed earlier by restoring reference edges. This is monotonicity of allowed connectivity, with no monotonicity assumption on linear relations across the two batches. \done
+
+\subsection{Obtaining the sample in a general graph}\label{sec:sample}
+
+Return to the induction of Lemma~\ref{lem:conc}. In this and the remaining structural sections fix \(k\ge2\), write \(t_0\) for the preceding bound, assume \(\nu<k\), and take \(T\) a minimum transversal. All thresholds will be specified in Section~\ref{sec:close}. For now we may require \(\tau\) to exceed any fixed bound depending on \(p,k,t_0\) and fixed array parameters.
+
+Given a desired array length \(n\), let \(a=30n+1\). From \(T\) take \(2a\) ordered positions on which the cross ranks of \(\R\) on any two separated lists of lengths \(i,j\le a\) depend only on \(i,j\). A computable finite Ramsey bound suffices, coloring subsets of sizes \(2,\ldots,2a\) by the vector of ranks for every initial split. Between the first and last \(a\) positions greedily select row positions each raising rank by two. Stopping before \(n\) would give a quotient of dimension less than \(2n\) on which every row pair spans at most one dimension. By Corollary~\ref{cor:sep} fewer than \(30n\) positions separate those two groups, contradicting concentration once \(\tau>30n+(k-1)t_0\). The same holds in reverse. Hence the homogeneous ranks \(\rho(i,a),\rho(a,i)\) equal \(2i\) for \(i\le n\).
+
+If \(\rho(i,i)<2i\), adding just a row pair must increase rank. Otherwise homogeneity and diminishing marginal rank at fixed columns would prevent reaching \(\rho(a,i)=2i\). The column case is identical. Taking both additions increases rank by at least two, by restricting new columns to old rows. After a full square the next deficiency is at most two. Starting at \(i=1\) gives \(\rho(i,i)\ge2i-2\) through \(n\). Keep \(n\) positions.
+
+Twist each physical variable of \(K\) to \(z_e(1+t)^{w_e}\), giving \(K(t)\), and put \(P(t)=\pf K(t)\). Use \(X(t)\) equal to the observed submatrix of \(-K(t)^{-1}\). Every complementary principal block after removing whole positions is invertible at zero. In consecutive-pair order, complementary Pfaffians give
+\[
+ P(t)\pf X(t)[I]=\pf K(t)[\overline I]
+\]
+for every observed set \(I\). Block elimination proves the formula over the local ring, since all necessary constant terms are units. A permutation of whole pairs is even. Restoring reference edges proves \eqref{eq:pfid}. The entries of the inverse are signed two-vertex complementary Pfaffians divided by \(P(t)\). The identity \(P(t)^{-1}=P(t)^{p-1}/P(0)^p\) gives the individual degree bound \(p\). The constant matrix has a common multiaffine denominator with multiaffine numerators, and changing one physical variable changes the inverse by rank at most two. Relations are defined over the prime field by clearing denominators and comparing coefficients over \(\F_p\). The first coefficient is \(\delta X\), where \(\delta=\sum_e w_e z_e\partial_e\) as before.
+
+Theorem~\ref{th:array} now yields one \(m\)-set of positions \(F\subseteq T\) with all its assertions. From here on write \(R=\R[F,F]\) and use \(F\) for this set only.

@@ -1,0 +1,187 @@
+\section{Rank exclusions on one common sample}\label{sec:ranks}
+
+Fix any \(m\) observed positions in the homogeneous limit. We prove the first two conclusions of Theorem~\ref{th:array} there.
+
+\stage{Full row rank}
+For \(h\) fixed row positions and any open interval avoiding them, the rows on all columns of the interval have rank \(a_* h\). If they did not, choose finitely many columns attaining maximum rank and a nonzero dependence with coefficients given by those entries. Choose a row position \(i\) with a nonzero coefficient row and two further column positions \(j,j'\) in the interval. In the dependence at \(j\) the coefficients and all other blocks belong to \(F_{ij}\). Applying the pair choices forces this coefficient row to annihilate \(V_{ij}\). Likewise it annihilates \(V_{ij'}\), contrary to Lemma~\ref{lem:local}. The argument with directions reversed treats columns. Full rank is reached on at most \(a_* h\) column positions. Homogeneity allows any such number in the interval. For \(h\le b\), the \(h+1\) gaps of the row set contain at least one with \(2h\) other sample positions, since \(m\ge2(b+1)^2\).
+
+In the paired case take any disjoint row and column lists of size \(j\). Delete one position from each list. If that submatrix has full rank, the desired \(2j-2\) bound follows. Otherwise returning the row pair alone increases the rank by at least one. If not, every row pair in its order gap would lie in the old row span, contrary to full rank against that infinite gap for the fixed columns. The same holds for the column pair alone. The gains add as a lower bound by restricting the new columns to the old rows. Induction from \(j=1\) gives the claim.
+
+\stage{The weighted rectangles}
+For disjoint \(L\)-sets \(U,V\), take in each cell a basis including \(1\) among \(1\) and the \(a_*^2\) entries of \(X[i,j]\), over \(F_{ij}\). Write \(2\le h_{ij}\le5\) for its length. The basis representations have coefficients in the common outside field, and the \(P_*=\prod h_{ij}\) products choosing one basis element per cell are independent over it by Section~\ref{sec:hom}.
+
+If \eqref{eq:dq} fails, factor the weighted block matrix through dimension \(d\). The factor entries, the vectors \(l_i\), and the scalars \(\alpha_i,\beta_j\) use at most \(w_0\) parameters. They may depend arbitrarily on the entries, even algebraically. Each cell gives equations linear in its basis with coefficients of degree at most two in the parameters over the outside field. At least one nonconstant basis element has nonzero coefficient whenever \(l_i^\top V_{ij}\ne0\). Indeed a functional on the smaller span killing \(1\) extends to the full list used for the pair, and the fixed choices span all such images. Local freedom shows at most one exceptional cell on each side of each row position. Thus at least \(L^2-2L\) cells allow elimination of a nonconstant basis element. These assertions remain valid over extensions.
+
+Multiply all \(P_*\) products by the product of the selected nonzero coefficients and eliminate one basis element in each such cell. The resulting independent family is contained in a span of dimension at most
+\[
+ P_*(4/5)^{L^2-2L}\binom{2L^2+w_0}{w_0}<P_* .
+\]
+Only one degree-two multiplier per eliminated cell is needed. This contradiction proves the weighted rank condition on the same sample.
+
+\section{First-order transport by paths}\label{sec:paths}
+
+All spans in this section are over \(F\) on \emph{entire} elements of the truncated algebra, viewed as finite coefficient vectors. In particular scalars in a linear combination cannot depend on \(t\).
+
+In the paired case set
+\[
+ J=\begin{pmatrix}0&1\\-1&0\end{pmatrix},\qquad
+ U_{ij}=Y_{ij}(t)J,\quad U_{ji}=\adj(U_{ij}).
+\]
+In the scalar case use \(U_{ij}=\Diag(Y_{ij}(t),Y_{ji}(t))\), so the same adjugate rule holds. The adjugate of order two is linear. For each simple cycle of at least three positions with a choice on each pair, let \(v_C(t)\) be the trace of the cyclic product of the \(U\)'s.
+
+\begin{lemma}[Centred traces]\label{lem:trace}
+Each \(v_C(t)\) has zero coefficient of \(t\).
+\end{lemma}
+For any disjoint family of such cycles and any subfamily \(\mathcal J\),
+\begin{equation}\label{eq:traces}
+ \Lambda\left(P(t)\prod_{C\in\mathcal J}v_C(t)\right)=0 .
+\end{equation}
+Use \eqref{eq:pfid} on the union of positions and apply the choices on the prescribed pairs. The number of required pairs is the degree of the determinant or Pfaffian, so each is used exactly once. For a determinant the two orientations have the same sign. For a Pfaffian use a column \(e_i\) of two exterior generators at each position. An arc gives \(e_i^\top Y_{ij} e_j\). Collecting the coefficient of the ordered pair of generators at an interior position inserts \(J\), since its two possible orders have opposite signs. Closing the last position yields minus the trace of the product. Swapping whole positions or whole quadratic factors preserves signs. This is coefficient collection in the matching expansion, with no division by factorials. The overall signs in \eqref{eq:traces} are units. For the empty family use the empty input identity.
+
+If some trace had nonzero linear coefficient, obtain \(p-1\) disjoint order translates with that property. Expand the product of their individually centred traces \(v_C(t)-v_C(0)\) and apply \eqref{eq:traces}. Only the term of degree \(p-1\) survives after multiplication, with coefficient \(P(0)\prod_C[t]v_C(t)\ne0\), contrary to \(\Lambda(t^{p-1})=1\). \done
+
+\subsection{Invertible frames}
+
+For different \(i,j\) let \(\mathcal P_{ij}\) be the \(F\)-span of products along simple paths from \(i\) to \(j\) with at least one internal position. The spans are unchanged when interiors must avoid a given finite set. Move a finite basis of paths by an order automorphism fixing the endpoints, using the density of the rational order. Their independence is preserved and the new span is contained in the old one. It follows by choosing disjoint interiors in two representations that
+\[
+ \adj\mathcal P_{ij}=\mathcal P_{ji},\quad
+ \mathcal P_{ij}\mathcal P_{jh}\subseteq\mathcal P_{ih}
+ \quad(i,j,h\text{ distinct}),\qquad
+ [t]\tr(P\adj Q)=0\quad(P,Q\in\mathcal P_{ij}).
+\]
+For the last assertion close the two paths, applying Lemma~\ref{lem:trace}. Thus \([t]\det P=0\) since \(2\) is invertible.
+
+Each span has an element invertible at zero. In the scalar case the two directed entry functionals are nonzero by local freedom and can be simultaneously nonzero on a single choice over the infinite \(\kappa\). Use two steps. In the paired case, if the cell space contains an invertible matrix, the same open-condition argument and homogeneity again give two steps. Otherwise all nonzero constant images have rank one. Use two paths from \(i\) to \(j\), each first visiting a distinct position to the right of both endpoints, then a distinct position to the left of both. Require at every turn that the two incident matrices, viewed with that position as row end, have distinct column lines. Make the same requirement on the two paths at each common endpoint. Every condition is nonempty by Lemma~\ref{lem:local}, since the two neighbors are on the same side. Each is open in the common product of the choice spaces, so all hold simultaneously at values in \(\kappa\). Two successive rank-one factors contract by the alternating product of the incident directions. Thus each path product is nonzero of rank one and their column lines at the start and row lines at the end are independent. Their sum is invertible at zero.
+
+Choose a reference \(o\) outside the sample, and such a \(D_i(t)\in\mathcal P_{io}\) at each sample position. In the scalar case write \(D_i=\Diag(d_i,e_i)\). In the paired case the transfer \(-D_i\adj D_j\) lies in \(\mathcal P_{ij}\). In the scalar case \(D_i\adj D_j\) gives the two entries \(d_i e_j,e_i d_j\). The occurrences of \(o\) in these constructions are no constraint on later interiors. Re-express the product in its span after excluding any designated positions.
+
+\subsection{Arbitrary symmetric perturbations}
+
+Let \(Z\) be a symmetric scalar matrix over \(F\) on the sample. In the paired case use \(D(t)=\Diag_i D_i(t)\) and in the scalar case use \(D(t)=\Diag_i d_i(t)\), \(E(t)=\Diag_i e_i(t)\). In \eqref{eq:pfid} for the sample, the following replacements of \(X(t)\) are valid:
+\begin{align}
+ X(t)&+D(t)(Z\otimes J)D(t)^\top+
+ \Diag_i\!\left[Z_{ii}\big(\det D_i(0)-\det D_i(t)\big)J\right],\label{eq:pertsk}\\
+ X(t)&+D(t)ZE(t)+\Diag_i\!\left[Z_{ii}\big(d_i(0)e_i(0)-d_i(t)e_i(t)\big)\right].\label{eq:pertdir}
+\end{align}
+
+To see this compare coefficients of a monomial in the independent upper-triangle entries of \(Z\). Each diagonal occurrence deletes a position with the indicated \emph{constant} multiplier. Each off-diagonal occurrence is separately numbered, at most twice per unordered pair. Realize each occurrence by a path combination with interiors disjoint between different occurrences and avoiding the sample. For a tuple of actual paths add their interiors to the principal set. Apply the pair choices along their edges. Each internal position must use its two slots on distinct required adjacencies, so each path edge occurs exactly once. Extra uses of a required pair are impossible, including for a path of two edges. Unused endpoint slots see the original matrix.
+
+In the determinant an oriented path of length \(h\) contracts to one arc with the sign correction \((-1)^{h-1}\), which we insert before summing. In the Pfaffian the effective block is the transfer product times \(J^{-1}\) on the right, by the same interior contraction as for a trace. In particular \((-D_i\adj D_j)J^{-1}=D_i J D_j^\top\). Linearly combine the resulting scalar identities after applying all choices. Repeated off-diagonal occurrences give a factor \(2!\) from exchanging the two numbers, invertible in odd characteristic. This proves both replacements, including the correction terms on the diagonal. No identity of unextracted polynomials was presumed.
+
+Undo the frames by inverse congruence in \eqref{eq:pertsk} or inverse left and right multiplication in \eqref{eq:pertdir}. The outside factor \(P(t)\) acquires a unit determinant factor independent of \(Z\), giving \(\widehat P(t)\). Each correction is of order at least two. The respective arguments of \(\Phi\) have the forms
+\begin{equation}\label{eq:generic}
+ B+Z\otimes J+tC+O(t^2)
+ \qquad\text{or}\qquad
+ B+Z+tC+O(t^2),
+\end{equation}
+where \(O(t^2)\) denotes membership in \((t^2)\) and may depend on \(Z\). In the paired case \(D_0=D(0)\), \(A=([t]D)D_0^{-1}\), and
+\[
+ B=D_0^{-1}XD_0\invT,\qquad C=D_0^{-1}(X_1-AX-XA^\top)D_0\invT .
+\]
+Each block of \(A\) is traceless. In the scalar case \(A=([t]D)D_0^{-1}=-([t]E)E_0^{-1}\) by the zero first coefficient of each product \(d_ie_i\). Then
+\[
+ B=D_0^{-1}XE_0^{-1},\qquad C=D_0^{-1}(X_1-AX+XA)E_0^{-1} .
+\]
+In both cases \(\Lambda(\widehat P(t)\Phi(\cdot))=0\) for every \(Z\).
+
+\section{Two kernel tests}\label{sec:probes}
+
+Let \(s=p-1\), so \(s\) is positive and even. For the determinant in \eqref{eq:generic}, a constant matrix with left and right kernel dimensions \(s\) and a nonsingular pairing by \(C\) between them is impossible. Choose left and right kernel bases and eliminate an invertible complementary block. The remaining Schur block is \(t\) times that pairing modulo \(t^2\). Its determinant starts exactly at order \(s\), contradicting the extraction. For the alternating case the same argument by congruence excludes a kernel of dimension \(2s\) on which \(C\) is nondegenerate. Its Pfaffian starts exactly at order \(s\). Complementary factors and the outside multiplier have nonzero constant terms.
+
+\subsection{Ordinary matrices}
+
+\begin{lemma}[Scalar test]\label{lem:scalar}
+For \(m\)-square matrices \(B,C\) over an infinite field of odd characteristic, if \(\rk C>64(s+1)\) with \(s\) even, some symmetric \(Z\) makes \(B+Z\) have left and right nullity \(s\) with nonsingular pairing by \(C\).
+\end{lemma}
+Write \(G=B-B^\top\). We first construct spaces \(U,V\) of dimension \(s\), each totally isotropic for \(G\), such that \(U^\top C V\) is nonsingular in bases of the spaces. We will prescribe
+\begin{equation}\label{eq:prescribe}
+ Zu=-B^\top u\quad(u\in U),\qquad Zv=-Bv\quad(v\in V).
+\end{equation}
+The mixed symmetry conditions hold automatically. The two separate ones are precisely isotropy. These compatible values extend to a symmetric matrix by using a basis adapted to \(U+V\) and prescribing the corresponding columns and rows. In the overlapping case below the two prescriptions agree.
+
+\stage{Case 1. Rank of \(G\) at least \(4s\)}
+Choose \(U\) greedily isotropic, making \(G\) and \(C^\top\) both injective on \(U\). At the \(i\)-th step the restrictions have codimension at most \(i-1\). Each map has image dimension greater than \(i-1\) there, so both spans of prior images can be avoided simultaneously. Now choose \(V\) isotropic, disjoint from \(U\), with \(G\) injective on \(V\), \(GV\cap C^\top U=0\), and the required pairing. At step \(i\), for prior span \(V_0\), the choice space is \((GV_0)^\perp\). The \(s\) functionals from \(C^\top U\) remain independent there by the intersection condition. A new pairing column can therefore be taken independently of the old ones. Also the image under \(G\) has dimension at least \(4s-i+1>s+i-1\), so avoid \(GV_0+C^\top U\), and avoid \(U+V_0\) in the domain. A finite union of proper subspaces cannot cover the choice space. On \(U+V\) the right kernel is now exactly \(V\) and the left kernel exactly \(U\), since \((B+Z)u=Gu\) and \((B+Z)^\top v=-Gv\).
+
+\stage{Case 2. Rank of \(G\) below \(4s\)}
+Take \(U=V\subseteq\ker G\). Restricting \(C\) to \(\ker G\) on both sides loses less than \(8s\) in rank. Any bilinear form \(C'\) of rank greater than four has a nonsingular restriction to a plane. Indeed, if no such plane exists and \(C'(x,x)\ne0\), then
+\[
+ C'(x,x)C'(y,y)=C'(x,y)C'(y,x)\quad\text{for every }y.
+\]
+Its symmetric part has rank at most two by polarization. On the radical of that symmetric part the form is alternating and still nonzero, since at most four rank units are lost. A nonzero alternating form has a nonsingular plane. The case of an identically zero diagonal follows directly. Thus choose \(s/2\) planes successively, restricting to the left and right orthogonal spaces of each, at a cost of at most eight rank units per step. Their sum supplies \(U=V\) and \eqref{eq:prescribe} is consistent.
+
+\stage{Completion}
+Use the chosen head space \(U+V\) with a common complementary tail. The head columns in the domain and rows in the codomain are prescribed by symmetry. Drop \(V\) from the right domain and \(U\) from the left, using respective complements in the head. The remaining square matrix has a freely variable symmetric tail, and no left or right kernel vector supported entirely in the remaining head. If it were singular over the rational function field of that tail, choose nonzero left and right kernel vectors. Differentiating their pairing with the matrix along each free variable gives \(x^\top S y=0\) for every symmetric \(S\), where \(x,y\) are their nonzero tails. Diagonal and mixed units make this impossible. Thus an invertible completion exists over the infinite field. \done
+
+It follows that the scalar \(C\) in \eqref{eq:generic} has rank at most \(r\), giving \eqref{eq:dir} with \(H=-A\). In particular the argument has used a single characteristic and no roots of unity.
+
+\subsection{Paired alternating matrices}
+
+We next prove the alternating test, giving details of the restrictions on the field of the witness.
+
+\begin{lemma}[Paired test]\label{lem:paired}
+Let \(B,C\) be alternating of order \(2m\) over an infinite field \(F\) of odd characteristic. Suppose no symmetric \(Z\) makes \(B+Z\otimes J\) have nullity exactly \(2s\) with nondegenerate restriction of \(C\) to its kernel. Put \(r=64(s+1)\). At least one of the following holds.
+\begin{enumerate}
+\item For some nonzero two-column \(l\) over an extension of degree at most two,
+\(\rk((I\otimes l^\top)B(I\otimes l))\le3r\).
+\item For a traceless two-by-two \(L\) over \(F\), with \(L_*=I_m\otimes L\),
+\(\rk(C+L_*^\top B+B L_*)\le r\).
+\end{enumerate}
+\end{lemma}
+
+\stage{A small extension suffices}
+If any direction over the algebraic closure gives compression rank at most \(r\), take slope \((1,\theta)^\top\) unless it is already the rational vertical direction. For \([F(\theta):F]=a\ge3\), let \(h\) be the generic pencil rank with slope indeterminate. If \(h>r\), a nonzero minor of order \(h\) has degree at most \(2h\) and is divisible by the minimal polynomial to order at least \(h-r\). Over the local ring at that irreducible polynomial, pivot on units until the remaining rows are in the maximal ideal. Thus \(3(h-r)\le2h\), forcing \(h\le3r\). In that event, and if \(h\le r\), use a rational slope. This argument does not assume distinct conjugates.
+
+\stage{The compatibility forms}
+Assume both conclusions fail. All nonzero geometric directions then have compression rank above \(r\), so \(m>r\). Put \(J_*=I_m\otimes J\), \(T=J_*^{-1}B\). For traceless \(L\) define
+\[
+ M_L=B L_*+L_*^\top B=J_*[T,L_*].
+\]
+For nonzero \(L\) over the algebraic closure, \(\rk M_L>r\). For a nonzero eigenvalue restrict on both sides to its eigenline to get twice that eigenvalue times a compression. In the nilpotent case take \(Lu=l\ne0,\ Ll=0\). Restriction on the left to \(l\) and the right to \(u\) gives the compression. Denote the forms for an \(F\)-basis of traceless matrices by \(M_1,M_2,M_3\).
+
+For \(v\in F^{2m}\), arrange its entries as two \(m\)-columns \(x,y\) and those of \(-Tv\) as \(a,b\). To put \(v\) in the kernel requires \(Zx=a,\ Zy=b\). Internal consistency \(x^\top b=y^\top a\) follows from alternation. For vectors \(v,w\), the four cross conditions are
+\[
+ v^\top\!\left(S_* T-T^\top S_*\right)w=0\qquad(S\text{ any two-by-two matrix}).
+\]
+For \(S=J\) the equation is automatic, since \(T^\top J_*=J_*T\). The other three are \(v^\top M_i w=0\), by taking the symmetric \(S=JL\).
+
+\stage{Choosing the prescribed kernel}
+We need \(2s\) vectors, pairwise orthogonal for \(M_1,M_2,M_3\), giving \(s\) mutually orthogonal nonsingular pairs for \(C\). We also need their \(4s\) individual \(m\)-columns independent and their \(6s\) images under the three commutators \([T,L_*]\) jointly independent.
+
+For four linear maps over an infinite field, if their evaluations are dependent at every vector, a nontrivial linear combination has rank at most three. Take a point of maximum evaluation rank \(h\le3\), change the list by an invertible linear combination so only the first \(h\) evaluations are nonzero and independent, and evaluate at that point plus an indeterminate times an arbitrary vector. The coefficient of degree one in the \((h+1)\)-minors using the next column puts the image of that next map in the span of the first \(h\) evaluations.
+
+For each new pair restrict to the space orthogonal to all previous vectors in all four forms, of codimension at most \(8s\). Every nonzero \(F\)-linear combination of the four forms has rank greater than \(r-16s\) after restriction. For the combinations involving \(C\) use failure of conclusion 2, and for the others the geometric bound on \(M_L\). By the elementary observation a generic first vector gives four independent functionals on the restricted space. A second vector can therefore be taken orthogonal to it under the three \(M_i\), with nonzero \(C\)-pairing.
+
+Both choices allow the required independence. The current space has codimension at most \(8s+3\). For fixed projective \(L\) the locus in it where the new commutator image lies in the old span has codimension at least
+\[
+ r+1-(8s+3)-6s>2 .
+\]
+The parameter space of projective traceless \(L\) has dimension two. An incidence dimension bound over the algebraic closure therefore excludes the union generically. For a fixed combination of the two new columns the analogous codimension is at least \(m-(8s+3)-4s>1\), against a projective line of choices. These nonempty open conditions hold simultaneously at points over the infinite \(F\). For the second choice include the first vector in the old spans. This proves the selection.
+
+\stage{Exact nullity}
+Put \(a=4s\). Make the independent individual columns the first \(a\) vectors of a basis in the position factor and transform by congruence. Symmetry now prescribes the first \(a\) rows and columns of \(Z\). The compatibility equations just proved guarantee consistency. In original coordinates the head domain is spanned by all \(L_*v\), for the selected \(v\) and \(L\) the identity or one of the traceless basis matrices. These are \(2a\) independent vectors because the individual columns are independent. As \((Z\otimes I_2)v=-Tv\), the image of \(L_*v\) under \(B+Z\otimes J\) is \(J_*[T,L_*]v\). The head kernel is exactly the selected \(2s\)-space.
+
+Quotient by that kernel, keeping a complement inside the head and leaving the tail unchanged. The remaining matrix is alternating of even order with head dimension \(2a-2s\), independent head columns and a free symmetric tail parameter \(W\) of order \(b'=m-a\), appearing as \(W\otimes J\). If the matrix were generically singular, choose two independent kernel vectors over \(F(W)\). Their tails \(u,v\) are independent. Differentiating the kernel pairing gives \(u^\top(S\otimes J)v=0\) for every symmetric \(S\). Thus \(u=z\otimes l\) for some \(z,l\ne0\). Indeed if two of its two-entry blocks were independent, diagonal tests force the corresponding blocks of \(v\) to be proportional to those of \(u\), and a mixed test equates the two ratios. Subtract that multiple of \(u\) from \(v\). Cross tests against the two blocks now kill every remaining block, a contradiction.
+
+Normalize one coordinate of \(l\) to one and call the head \(h\). Multiplying the tail equations by \(I_{b'}\otimes l^\top\) kills the free part. The coefficient of \(z\) has rank at least \(r+1-2a\) because the position congruence preserves compression ranks and removing \(a\) rows and columns loses at most \(2a\). The bound over the algebraic closure holds over all extensions, by the existence criterion for polynomial equations over an algebraically closed field. Therefore
+\[
+ \td_F F(l,h,z)\le1+(2a-2s)+b'-(r+1-2a)< b'.
+\]
+Yet the uncompressed equations prescribe \(Wz\) over this field, imposing \(b'\) independent constraints on the symmetric entries since \(z\ne0\). This contradicts the algebraic independence of the \(b'(b'+1)/2\) entries on and above the diagonal. A nonsingular completion thus exists over \(F\), proving the paired test. \done
+
+In \eqref{eq:generic}, conclusion 1 of Lemma~\ref{lem:paired} gives \(h_i=D_i(0)\invT l\) in \eqref{eq:compression}. Conclusion 2 gives \eqref{eq:sk} with \(H=-A+D_0 L_*^\top D_0^{-1}\). The blocks are traceless. This is the same sample on which Section~\ref{sec:ranks} gave both rank conditions.
+
+\section{Returning to finite arrays and computability}\label{sec:effective}
+
+Every \(F\)-element in the chosen witnesses is a rational expression of fixed finite degree in a finite number of data coordinates. In the quadratic option express the witness in the basis of a common extension of degree at most two and include the quadratic equation. All data used, including auxiliaries, occur in almost all of the original instances. Rational identities and nonzero conditions transfer. A quadratic root used in the limit has representatives satisfying the same finite list of equations and nonvanishings almost everywhere in the algebraic closures. Each such root gives degree at most two over the original rational field. The rank properties in the sample are first-order field statements over the algebraic closures, including their universal quantifiers. By the ultraproduct principle they hold in almost all those instances. The expression degrees are eventually smaller than \(n\). This contradicts the strengthened counterexample assumption. It proves eventual existence.
+
+\subsection{A terminating search for a threshold}
+
+Here the number of original indeterminates is not given a priori. We detail the finite search to distinguish a computable bound from mere finiteness.
+
+Fix \(n\ge m\) and let \(v\) be the number of data coordinates. For each possible sample use quantifier elimination for algebraically closed fields in characteristic \(p\) on the rank conditions. For the rational witness use all numerator and denominator templates of degree at most \(n\), with formal constant coefficients. Check denominators for nonvanishing as elements of the function field. For the quadratic alternative eliminate the \emph{single common} root, including the tests that each vector be nonzero. This produces a finite Boolean combination of polynomial tests in the data and the formal coefficients. At this stage the template coefficients are free, not existential variables over the function-field closure. Compute a degree \(D\) in the data covering all resulting polynomials, all input tests involving the data, and at least \(n\). This degree is uniform for every substitution of the template coefficients in \(\kappa\).
+
+Choose a transcendence basis among the raw variables relative to the whole tuple and move it into the constants, leaving at most \(v\) raw variables. The linear relations on monomials of data degree at most \(D\) do not change except by extension of scalars. Clear denominators and expand in the remaining variables. Specialize the moved variables to \(\kappa\) preserving a nonzero maximal minor of this coefficient matrix and one nonzero coefficient of every needed denominator. This is possible over the infinite field. The old relations persist and the rank is preserved, so no new relations of degree at most \(D\) appear. In particular no new witness with coefficients in \(\kappa\) has appeared. The individual degree bounds, common multiaffine presentation and bounded one-variable update rank survive by specialization, the last by clearing the shifted minors. Thus any counterexample has one in at most \(v\) variables.
+
+For that many variables, all input presentations are polynomial templates of bounded degrees in each variable. Their coefficients can now be quantified over \(\kappa\). Polynomial equalities of rational functions become finite coefficient comparisons after clearing denominators. Condition 2 can be checked by enumerating the finitely many possible bases over \(\kappa_1\) and testing equality of their span with the kernel of a coefficient matrix. The tests just eliminated can now use quantified template constants over \(\kappa\). The resulting sentence is decidable by effective elimination over algebraically closed fields \cite{qe}. One explicit elimination step suffices to see effectivity. Put a quantifier-free formula into disjunctive normal form. For one existentially quantified variable, branch on coefficient vanishing to interpret each conjunction as univariate equations together with nonvanishing of one product \(g\). If there is no nonzero equation, \(g\) must be a nonzero polynomial. Otherwise compute the monic greatest common divisor \(h\) of the nonzero equations by Euclidean division with branching on leading coefficients. For a root avoiding \(g\) to exist it is necessary and sufficient that \(\deg h>0\) and \(h\nmid g^{\deg h}\). This includes inseparable roots. All these tests give Boolean combinations of polynomial conditions on the remaining variables after clearing the known nonzero denominators. Universal quantifiers follow by negation.
+
+Search \(n=m,m+1,\ldots\) until there is no strengthened counterexample. Existence shows termination. All input conditions pass to an ordered subarray of that size, with the required relation degree lowered. Its witnesses also serve on the larger array. This completes the proof of Theorem~\ref{th:array}. \done

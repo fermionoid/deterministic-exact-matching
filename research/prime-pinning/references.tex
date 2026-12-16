@@ -1,0 +1,70 @@
+\clearpage
+\section{Provenance and review boundaries}\label{sec:provenance}
+
+The fixed-prime claim, paired transport, differential lifting and component analysis originate in \href{https://github.com/fermionoid/deterministic-exact-matching/pull/2}{PR 2}, submitted by \href{https://github.com/syoummer}{@syoummer}. The contributor credits Codex agents for the development of arguments, checks and drafts. This reconstruction was made after reading those materials and the repository drafts maintained by \href{https://github.com/fermionoid}{@fermionoid}. It is a proof review with additional arguments. Neither an external endorsement nor a priority claim is intended.
+
+\stage{Frozen sources}
+All contribution links use commit \texttt{467bfb7dbcfe}. The full revision appears in the linked URLs.
+
+\begin{itemize}\raggedright
+\item \prref{prime-guide.md}{Proof guide}, \arch{prime_pin}{prime induction}, \arch{general_prime}{general algorithm}, \arch{bip_prime}{bipartite proposal} and \arch{directed_rank}{directed transfer}.
+\item \arch{paired_rational}{Pair variation}, \arch{paired_bound}{homogeneous limits}, \arch{positive_abelian}{positive-characteristic common parameters}, \arch{moving_poles}{moving poles}, \arch{skew_compact}{paired extraction}, \arch{skew_transport}{path contractions}, \arch{infinitesimal_transport}{truncated transport} and \arch{infinitesimal_probe}{paired kernel test}.
+\item \arch{terminal_rank}{Terminal rank}, \arch{partial_links}{separation}, \arch{response_lift}{response lift}, \arch{isotropic_cut}{odd sets}, \arch{additive_frames}{differential quotient}, \arch{additive_components}{local forms}, \arch{additive_lift}{common physical deletion}, \arch{ultra_review_301}{path objection} and \arch{ultra_review_303}{corrected argument}.
+\item \href{\publicurl research/holes.md}{Constant-weight deletion} and \href{\publicurl research/fixed-group.md}{bipartite finite groups} are compared at repository commit \texttt{e0a1eef}. The latter is not required here. Section~\ref{sec:alg} uses the former's state and its free-marker argument. The original algorithm proposal also records an alternative normalization in \arch{sections/038}{archive Section 38}.
+\end{itemize}
+
+\stage{Changes in this proof}
+Section~\ref{sec:cauchy} gives two obstructions to weakening the array hypotheses. Lemma~\ref{lem:ab} uses the individual degree bounds of the point records to replace a rank estimate via Lang--N\'eron. Lemma~\ref{lem:fibres} expands the exceptional-section argument, which already underlies the source. Lemma~\ref{lem:scalar} and Section~\ref{sec:bip} give a scalar first-variation argument without shifting between cyclotomic phases. Section~\ref{sec:odd} permits all internal completions and excludes a large component by fixing only physical exits. Section~\ref{sec:lift} tests all allowed edges in a component at the third deletion. These changes are specific to the proof presented here.
+
+\stage{Priority checks for a referee}
+The most informative checks concern the passage from bounded records to a mixed denominator, membership and pairing rank at the two different generic fields, the scalar tail completion, and the simultaneous lift at a type 3 neighborhood. Counts from finite graph searches do not certify these universal assertions. No new search, code reproduction or proof-assistant certification is used in this note.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{conrad}
+B. Conrad.
+\href{https://math.stanford.edu/~conrad/BSDseminar/refs/Kktrace.pdf}{Chow's \(K/k\)-image and \(K/k\)-trace, and the Lang--N\'eron theorem}.
+Theorem 3.19 and Corollary 3.21 on descent of homomorphisms and abelian subvarieties.
+
+\bibitem{stacks}
+The Stacks Project.
+\href{https://stacks.math.columbia.edu/tag/0G4C}{Bertini theorems}, Section 37.32, Lemma 37.32.3. We use geometric irreducibility of a general member of a linear system.
+
+\bibitem{milne}
+J. S. Milne.
+\href{https://www.jmilne.org/math/xnotes/JVs.pdf}{Jacobian varieties}, Proposition 6.1, and
+\href{https://jmilne.org/math/CourseNotes/AVc.pdf}{Abelian varieties}, sections on rational maps and isogenies. The genus-zero case uses the trivial Jacobian of the projective line.
+
+\bibitem{dejong}
+A. J. de Jong.
+\href{https://www.numdam.org/item/PMIHES_1996__83__51_0/}{Smoothness, semi-stability and alterations}.
+Publications Math\'ematiques de l'IH\'ES 83 (1996), Theorem 4.1.
+
+\bibitem{poonen}
+B. Poonen.
+\href{https://math.mit.edu/~poonen/papers/Qpoints.pdf}{Rational points on varieties}.
+Section 5.7, in particular Theorem 5.7.17 on the reduced identity component.
+
+\bibitem{qe}
+G. Pastuszak.
+\href{https://arxiv.org/abs/1607.05505}{A constructive proof of Tarski's theorem on quantifier elimination in the theory of ACF}.
+The only use is decidability of finite field-theoretic conditions over algebraically closed fields.
+
+\bibitem{ge}
+M. X. Goemans, notes by A. M\k{a}dry.
+\href{https://math.mit.edu/~goemans/18438F09/lec3.pdf}{Advanced Combinatorial Optimization, Lecture 3}, Theorem 2 on the Edmonds--Gallai decomposition, 2009.
+
+\bibitem{edmonds}
+J. Edmonds. Maximum matching and a polyhedron with \(0,1\)-vertices (1965).
+See also the \href{https://arxiv.org/pdf/2508.15602}{polytope description in the introduction of Abdi and Silina}.
+
+\bibitem{elp}
+M. H. de Carvalho, C. L. Lucchesi and U. S. R. Murty.
+\href{https://www.numdam.org/item/ITA_2005__39_1_93_0.pdf}{On the number of dissimilar Pfaffian orientations of graphs}.
+Theorem 3.7, the Edmonds--Lov\'asz--Pulleyblank characterization.
+
+\bibitem{lat}
+A. Abdi and O. Silina.
+\href{https://arxiv.org/abs/2508.15602}{Integral bases, perfect matchings, and the Petersen graph}.
+Theorem 1.1, including the matching lattice theorem of Lov\'asz.
+\end{thebibliography}

@@ -1,0 +1,11 @@
+# Independent note on Lemma 9 before seeing the proof
+
+My preliminary verdict is affirmative, with the record functions evaluated on common opens defined over the old fields. The issue is that a given section may be exceptional for an open defined over the large field E. Dominance of the common cover alone does not justify lifting points of that section.
+
+Here is a proof avoiding that lift. Pass to an algebraically closed common overfield. Let T' be the closure of the image of the pair ([P'_x],[A'_x]) on the primed row open. The identities on the cover and dominance show that each old record point where the expressions are defined and nonzero maps by ([H P_x],[J_0^{-1} A]) into T'. This follows by closedness from a dense open. The analogous pair on columns is ([H^{-T} Q_y],[J_0^t B]). Zero vectors need no projectivization.
+
+The primed parametrized row image contains a dense open of T' over F'_b. Every component of the intersection of T' with the hyperplane of first coordinates orthogonal to w' meets that open densely. Indeed, the section is a proper hypersurface if nonempty, and a generic w' in the nondegenerate Q' cannot annihilate all first coordinates of any fixed boundary component. This proves the left inclusion by closedness of the projective linear span. For the columns the image open is dense in the generic fibre over Q' and remains dense after any field extension. This gives the right inclusion. Both arguments concern supports and allow inseparability.
+
+On the old sections D vanishes, so the separated tensor identity restricts to the old N_e = A_x^t B_y. The maps to the original row and column varieties are dominant over K. Images of common K-opens contain dense K-opens whose restrictions span the original fibres, by the same hyperplane and generic-fibre arguments using genericity of w over K. Thus the matrix of all restricted pairings has rank at least rho, and the inclusions bound it by rho. A rational tensor identity must here be used after clearing denominators on the chosen opens, without evaluating f itself.
+
+The two genericity hypotheses serve different purposes. Shrinking the old opens arbitrarily over E or assuming that an E-generic point lies over the specified w would spoil this argument.

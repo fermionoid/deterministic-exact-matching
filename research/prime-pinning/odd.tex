@@ -1,0 +1,101 @@
+\section{A low-rank compression gives odd sets}\label{sec:odd}
+
+\begin{lemma}[Odd sets, input O]\label{lem:odd}
+Let \(c>0,\ d=6c+4,\ a_0=4c+4,\ d_0=3c+2,\ D=d_0+4La_0\).
+Suppose \(s_0\ge4L(a_0+1)\) of the observed positions admit nonzero two-columns \(h_i\) in a common finite separable extension giving compression rank at most \(c\). Assume the paired interleaved cross ranks and \eqref{eq:dq}. Then at least \(s_0-2La_0\) of these positions can be marked, and there are disjoint odd vertex sets, with no edges between them, such that each marked position touches one of the sets and each set touches at most one marked position. The total number of their distinct outside neighbors is at most the number of sets plus \(D\).
+\end{lemma}
+
+Use only the \(s_0\) positions of the hypothesis. Extend each \(h_i\) by zero to the full vertex set and put the resulting columns into \(H\). Define
+\[
+ Y=H^\top\R H,\qquad G=\R H,\qquad KG=-H .
+\]
+Choose \(b_i\) with \(\det[h_i,b_i]=1\). Put \(\rho_i=b_i^\top G[i,*]\), denote by \(\eps_i\) the unit row in the \(s_0\) coordinates, and use \(Y_i\) for row \(i\). Then
+\[
+ G[i,*]=(-Jh_i)\rho_i+(Jb_i)Y_i .
+\]
+For rows \(x,y\) write \(x\wedge y=x^\top y-y^\top x\). On a quotient, take the induced projection on both factors of a tensor.
+
+\subsection{Common control of derivatives}
+
+A derivation extends to a finite separable extension, as follows by differentiating minimal polynomials at simple roots. For an edge derivative, write \(\dot h_i=\alpha_i h_i+\beta_i b_i\). Differentiating gives
+\begin{align}
+ \dot Y&=\Diag(\alpha)Y+Y\Diag(\alpha)+E(\beta)-G^\top\dot K G,\label{eq:Y}\\
+ E(\beta)&=\sum_i\beta_i\eps_i\wedge\rho_i .\notag
+\end{align}
+The minus sign comes from skew symmetry of \(\R\). On quotienting by the row space of \(Y\), the derivative of \(Y\) disappears by a rank factorization, as each differentiated term retains one original factor. Thus \(\rk E(\beta)\le r'=2c+2\) before projection.
+
+If \(\beta\) has at least \(L\) zeros and \(L\) nonzeros, take those two sets as row and column positions. There \(E(\beta)_{ij}=-\beta_j\rho_{ji}\). The matrix with blocks \(h_i^\top\R[i,j]\), after changing column bases by \([h_j,b_j]\), has columns \(Y_{ij},-\rho_{ji}\) in each block. Its rank is at most \(c+r'\), contradicting \eqref{eq:dq} with all cross differences one. Hence every derivative has support smaller than \(L\) or fewer than \(L\) zeros.
+
+If there is a dense choice, fix it as \(\beta\) and add the row space of \(E(\beta)\) to the quotient kernel. For any other derivative vector \(\gamma\) put \(s_i=\gamma_i/\beta_i\) on the support of \(\beta\). Then
+\[
+ E(\gamma)_{ij}-s_i E(\beta)_{ij}=(s_i-s_j)\rho_{ji}\beta_j .
+\]
+Two \(L\)-sets on that support with unequal values at every cross pair would give weighted row-block rank at most \(2r'+2c=d\), since the other columns \((s_i-s_j)Y_{ij}\) have rank at most \(2c\). As the support has size at least \(3L\), all but fewer than \(L\) of its ratios are equal by the grouping argument in Section~\ref{sec:bip}. Subtract a multiple of the fixed vector. It changes no projected equation and leaves fewer than \(2L\) coefficients. In either case the common initial quotient has lost at most \(d_0\) dimensions.
+
+\subsection{Retirement and dimension two}
+
+For \(j\le s_0/2\) and a set \(A\) of \(j\) positions,
+\[
+ \dim\spanof{\eps_i,\rho_i:i\in A}\ge 2j-2-c .
+\]
+Indeed take a disjoint column set of size \(j\). Restricting the cross block to one direction at each column loses at most \(j\) ranks. Changing row bases to \(h_i^\top,b_i^\top\), the rows coming from \(Y\) contribute at most \(c\). The \(\rho_i\) thus have rank at least \(j-2-c\) on columns where the unit rows vanish.
+
+As long as some at most \(2L\) still live positions have dependent row pairs in the current quotient, retire them and add their vectors to the kernel. There are at most \(a_0\) rounds. Otherwise in the first \(a_0+1\) groups, containing at most \(s_0/2\) positions, the rank deficit relative to twice their number in the initial quotient would be at least \(a_0+1\). It is at most \(2+c+d_0=a_0\). Thus the final kernel, denoted \(C\), has dimension at most \(D\). At most \(2La_0\) positions have retired. Mark the live ones.
+
+Write \(g_v\) for the projection of \(G_v\). At every edge \(uv\), \eqref{eq:Y} now gives
+\begin{equation}\label{eq:wedge1}
+ \pm g_u\wedge g_v=\sum_{i\ {\rm live}}\gamma_i\eps_i\wedge\rho_i
+\end{equation}
+with fewer than \(2L\) nonzero coefficients. Here and below rows on the right denote their images. Their independence makes the rank twice the number of nonzero terms. Thus the two endpoints are dependent or span exactly one plane \(P_i=\spanof{\eps_i,\rho_i}\). These planes are pairwise disjoint except at zero.
+
+\subsection{Finding the odd sets}
+
+Take the components \(J'\) induced by the vertices with \(g_v\ne0\). In any component with an independent adjacency, all rows belong to a single \(P_i\), by propagation along its edges using \eqref{eq:wedge1}. Otherwise all lie in one line. At a live position the two rows in the quotient equal \((-Jh_i)\rho_i\), at least one nonzero. When both are nonzero the reference edge joins them. Retired positions project to zero. Thus each component touches at most one live position.
+
+Put \(K_{J'}=K[J',J']\) on individual vertices. We show its kernel has full support. If the component touches no live position or just one endpoint of \(i\), then \(K_{J'}g[J']=0\). In the one-end case the coordinate of \(h_i\) at the nonzero row vanishes because the other row is zero. If both endpoints of \(i\) occur, write \(g[J']=x\rho_i+y\eps_i\), since the component lies in \(P_i\) or in the line of \(\rho_i\). Then \(x[i]=-Jh_i,\ y[i]=0\) and
+\[
+ K_{J'}x=0,\qquad K_{J'}y=-h_i
+\]
+with the second right side padded by zeros. Differentiate the first equation in the physical reference variable at \(i\), with \(\dot K_{J'}[i,i]=\sigma J\), \(\sigma=\pm1\). This yields \(K_{J'}\dot x=-\sigma h_i\), so \(y-\sigma\dot x\) is in the kernel. Wherever \(x_v=0\), also \(\dot x_v=0\) and \(y_v\ne0\). This proves full support. This derivative is taken on a coordinate equation over the separable field, without differentiating a quotient.
+
+Choose a kernel column with no zero coordinate. Differentiating its pairing with any other kernel column at each internal edge forces the ratio of the columns to be constant over the component. Hence the nullity is one, and alternation makes the order odd. Choose a kernel generator \(r_{J'}\) with entries rational in the internal variables alone.
+
+\subsection{Counting outside neighbors}
+
+Let the distinct external neighbors of all the components form \(Z\), and their number of components be \(a\). By the reference matching, \(|Z|\ge a\). Let the \(|Z|\)-by-\(a\) matrix \(A\) have column \(K[Z,J']r_{J'}\) for \(J'\).
+
+For a component containing both endpoints of \(i\), write \(x=c_i r_{J'}\), so \(h_i=c_i J r_{J'}[i]\) with \(c_i\ne0\). Put \(t_{J'}=\sigma\partial_{M_i}r_{J'}\), where \(M_i\) denotes the reference variable. Then \(K_{J'}t_{J'}=-Jr_{J'}[i]\) padded at \(i\). Consequently
+\[
+ g[J']=r_{J'}B_{J'}+c_i t_{J'}\eps_i,\qquad f_i=K[Z,J']t_{J'} .
+\]
+Here \(B_{J'}\) is a row in the quotient. Every other component has \(g[J']=r_{J'}B_{J'}\). If one endpoint of \(i\) lies there, the other \(v\) belongs to \(Z\). Take \(c_i\ne0\) to be the coordinate of \(h_i\) at \(v\), and \(f_i\) the \(v\)-th unit column in \(Z\).
+
+Lift the \(B_{J'}\) arbitrarily to rows of a matrix \(\widetilde B\) over the same field and write \(C_*\) for a row basis matrix of \(C\). The projected equation \(KG=-H\) on \(Z\) gives, in actual coordinates,
+\begin{equation}\label{eq:exit}
+ A\widetilde B+\sum_{i\ {\rm live}} c_i f_i\eps_i =W C_*
+\end{equation}
+for some \(W\), with \(\eps_i\) now the original unit row. Taking column \(i\) shows every \(f_i\) is in the column span of \([A,W]\).
+
+Differentiate \eqref{eq:exit} in the edge variable at \(uv\) with \(u\in J'\), \(v\in Z\). Only after differentiation quotient on the left by the column span of \([A,W]\) and on the right by \(C\). Terms with \(A\dot{\widetilde B}\), \(W\dot C_*\), \(\dot W C_*\) and \(\dot c_i f_i\eps_i\) vanish. The vectors \(r_{J'},t_{J'}\) use internal variables only. The remaining terms from \(\dot A\) and, where applicable, \(\dot f_i\), sum to \(\pm[\eps_v^\top]\otimes g_u=0\), where \(\eps_v^\top\) is the unit column of \(Z\). Since \(g_u\ne0\), this unit column belongs to the span of \([A,W]\). This works for every \(v\), so \(|Z|\le a+\dim C\le a+D\). This proves Lemma~\ref{lem:odd}. \done
+
+\subsection{Excluding compression without fixing internal completions}
+
+Take
+\[
+ s_0=\max\{4L(a_0+1),\ D+B_p+2La_0+2\}.
+\]
+Suppose \(\tau>D+B_p+(k-1)t_0\). We show that compression of rank at most \(c\) on any \(s_0\) or more sample positions over a finite separable extension is impossible. Restrict it to exactly \(s_0\) positions and apply Lemma~\ref{lem:odd}. Choose one reference exit per odd set and pin the reference edges incident to the at most \(D\) unused vertices of \(Z\). Each odd set loses an even number of vertices, since its original number of exits in \(M\) was odd. Its retained exit remains. In every residual matching each set now uses exactly one exit, exhausting the remaining \(Z\). The exterior remainder matches internally.
+
+Form a bipartite multigraph of the odd sets against the remaining vertices of \(Z\). Make one option for each physical exit together with \emph{every} internal completion of its set after removing the exit endpoint. Give it their total label. This includes all completions of the reference exit. The options consisting of the reference exits with the reference completions form the supplied matching. Any option matching extends by the exterior reference matching and the pins, so it misses the same residue. Proposition~\ref{prop:bip} gives at most \(B_p\) pins forcing its reference sum. In the physical graph pin just the corresponding exit edges.
+
+This last operation need not force a particular internal completion. Instead observe that the interior left behind a pinned exit is now separate in the allowed graph. Another exit cannot be used. Each such interior contains at most one marked position, while the exterior remainder has none. By Lemma~\ref{lem:conc} the component carrying all nonzero cycles contains at least
+\[
+ s_0-2La_0-D-B_p\ge2
+\]
+marked positions. It lies outside all these interiors and outside the exterior remainder. Any matching of this component can be extended by reference edges at all other positions. This extension uses the actual pinned \emph{options}, including their reference completions. All other choices appear in the option graph because every completion was included. Its total is forced to zero. The component therefore has no nonzero cycle, a contradiction. This argument needs only existence of the option graph, whose size need not be polynomial.
+
+Thus for \(c\ge3r\) the quadratic output of Theorem~\ref{th:array} is excluded, since a degree-two extension in odd characteristic is separable. We obtain block-traceless \(H\) over \(\kappa(z)\) with
+\begin{equation}\label{eq:low}
+ B=\delta R+HR+RH^\top,\qquad \rk B\le r.
+\end{equation}
+The stronger exclusion on every sufficiently large subcollection will also be used below.
