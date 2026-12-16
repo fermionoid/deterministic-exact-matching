@@ -6,6 +6,8 @@
 
 ## 1. What the reduction preserves
 
+The [neighboring variant](adjacent.md) makes precisely the two degrees next to the target visible. The [serial variant](serial.md) gives opposite answers with identical observations from all sufficiently small edits.
+
 For ordered vertices use the skew matrix with upper entries $x_e y^{w_e}$ on physical edges, where $w_e$ is the red bit. At $x_e=1$ for every edge call this the **unit evaluation**. Editing a position means replacing its multiplier by any rational number. The lower triangular entry changes by skew symmetry. The target is a coefficient of the Pfaffian in $y$.
 
 **Theorem.** From an instance $G,r$ on $2h$ vertices, $h\ge2$ and $0\le r\le h$, construct in polynomial time a simple connected red-blue graph $H$ and a target $T$ with the following properties.

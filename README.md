@@ -49,6 +49,8 @@ The key step is to leave two vertices exposed. A short augmenting path repairs t
 
 ### Testing the original question
 
+**Same graph, different colours.** Three [6,772-vertex examples](research/bundle/serial.md) share the same edge positions and target 933. Two have solutions and one has none. Changing at most eight edge multipliers in the same way on each instance gives identical signed polynomials. This limits local tests starting from all ones. The [construction](research/bundle/template.md) leaves open what a solver can do by reading the colours directly.
+
 **What can be fixed before seeing the graph?** A [new draft](research/bundle/palette.md) bounds how many distinct edge weights a universal list of Pfaffian tests needs. The upper bound proves such lists exist. Our [deterministic construction](research/bundle/explicit.md) still needs a bound on the number of elementary exchanges. [Lean](research/lean-audit.md) checks the local arithmetic.
 
 The [general-graph solver](research/decision.py) takes a graph and one target. Its deterministic polynomial-time checks can return a matching, rule the target out, or stop with `unknown`. The default mode resolves any remaining uncertainty by branching. **We have no polynomial bound for that last step.**
@@ -139,6 +141,8 @@ Lean 已核验部分引理，完整归约仍待独立复核。
 **枚举卡在哪里。** 即使在连通二分图上，[两个目标红边数也可能需要不同的选择](research/order-boundary.md)。固定一套顺序时，至少有一个目标可能要指定 $\Omega(\sqrt n)$ 条边。这个下界只针对这套解码规则。
 
 ### 直接检验原题
+
+**同一张图，三种配色。** [三组 6,772 顶点的例子](research/bundle/serial.md)具有相同的边位置，目标都是 933。两组有解，一组无解。从全 1 赋权出发，对三组做同样的改权，每次最多改 8 条边，得到的带符号多项式却完全相同。[这项限制](research/bundle/template.md)只针对这种局部测试，直接利用边颜色的算法仍有更多信息可用。
 
 **看图之前能先定好哪些测试？** [新稿](research/bundle/palette.md)给出了通用 Pfaffian 测试所需的边权种数。一般图上已证明这组测试存在，[确定性构造](research/bundle/explicit.md)仍要求不可再拆的换边方式只有多项式种。[Lean](research/lean-audit.md)核验了局部算术引理。
 

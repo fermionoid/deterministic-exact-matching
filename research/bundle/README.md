@@ -4,6 +4,12 @@
 
 ## English
 
+### Identical local tests, opposite answers
+
+[Side-by-side examples](serial.md) · [Two neighboring coefficients](adjacent.md) · [Uniform encoding](template.md) · [Constructor](serial.py) · [Finite checks](test_serial.py)
+
+Three graphs on the same 6,772 labelled vertices have the same 6,998 edge positions and target 933. Their answers are no, yes and yes. Every common change to at most eight multipliers gives identical signed generating polynomials. The lower bound is about this observation rule. An algorithm that can read the colours has more information.
+
 ### What does full rank tell us about a specific red count?
 
 [Reduction](fullrank.md) · [Fixed-order counterexample](order-trap.md) · [Matrix edits](minrepair.md) · [Graph generator](fullrank.py) · [Check the reduction](test_fullrank.py)
@@ -76,6 +82,12 @@ python3 -B checks.py hex 1631 180
 Counts include repeated targets and ties. The third test uses the original integer edge costs before expansion to red/blue paths and allows reversing their signs. The distinction between one and two prices concerns **support without offsets**. It is not a failure of the scalar algorithm with offsets. The scalar isolation checks use direct enumeration of covered sets and independent score comparisons. The vector test directly solves the price inequalities. It does not implement the entire vector-table construction. The run used the checked-in source with one extra trailing newline. Its SHA-256 was `630a87df7658d3545169adcfc3514d60d991afd7704136b65adb2a1fc6111ed1`.
 
 ## 中文
+
+### 局部测试完全相同，答案却相反
+
+[三图对照](serial.md) · [相邻两项](adjacent.md) · [统一编码](template.md) · [构图程序](serial.py) · [复核程序](test_serial.py)
+
+三张图的 6,772 个顶点、6,998 个边位置和目标 933 都相同，答案分别是无解、有解、有解。对三张图做同样的改权，只要每次改动不超过 8 条边，整条带符号多项式就完全相同。这个下界只约束这类观测，直接读取边颜色的算法仍有更多信息可用。
 
 ### 矩阵已经满秩，为什么还看不到指定红边数？
 

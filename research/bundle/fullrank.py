@@ -1,7 +1,9 @@
 """Full-rank masking reduction for an exact red target. See fullrank.md.
 
-Use instance(n, edges, r) for n even, n>=4. With bipartite=True place
+Use Instance(n, edges, r) for n even, n>=4. With bipartite=True place
 the two equal shores first and second. All edge IDs are physical.
+With adjacent=True, make the only two visible counts T-1 and T+1.
+The public witness maps always take and return original input edge IDs.
 """
 from itertools import combinations,product
 from palette import _input
@@ -23,22 +25,40 @@ def wanted(h,r,copy,j,c):
 
 
 class Instance:
-    def __init__(self,n,edges,r,bipartite=False):
+    def __init__(self,n,edges,r,bipartite=False,*,adjacent=False):
         if n<4 or n%2 or not 0<=r<=n//2:
             raise ValueError('n must be even >= 4, with target in range')
+        self.original_n=n
+        self.original_es=_input(n,edges)
+        self.adjacent=adjacent
+        if bipartite and any(not u<n//2<=v for u,v,_ in self.original_es):
+            raise ValueError('incorrect shores')
+        if adjacent:
+            # A mandatory blue edge is the last edge in the augmented input.
+            # Only the active copy can use it at the requested count.
+            anchor=n//2 if bipartite else n
+            edges=[(u,v+int(bipartite),c) for u,v,c in self.original_es]
+            edges.append((anchor,n+1,0))
+            n+=2
+        else:
+            edges=self.original_es
         h=n//2
         B=6*h
         self.n,self.h,self.r,self.target = n,h,r,B*B
         self.es=_input(n,edges)
         self.bipartite=bipartite
-        if bipartite and any(not u<h<=v for u,v,_ in self.es):
-            raise ValueError('incorrect shores')
+        scale=3 if adjacent else 1
+        if adjacent:
+            qA=3*(2*h*B+2*r)-1
+            qB=3*(3*h*B-3*r)-1
+            self.dormant=9*h*B+qA
+            self.target=self.dormant+6*B+10
         self.edges=[]
         self.paths={}
         self.next_vertex=6*n+2
         self.shore=[(v>=h)^(i==2) for c in range(2) for v in range(n) for i in range(3)]
         self.shore.extend([False,True])
-        self.idle=[(0,0)]+[(1,w) for w in sorted({e[2] for e in self.es})]
+        self.idle=[(0,0)]+[(1,w) for w in sorted({e[2] for e in self.original_es})]
         self.dummy=list(product(range(h),range(h,n)) if bipartite else combinations(range(n),2))
         if bipartite:
             self.dummy.extend((i,i+h) for i in range(h))
@@ -48,18 +68,25 @@ class Instance:
             for u in range(n):
                 b=a+3*u
                 # R, D, G in this order. The Boolean records use of R.
-                self._path(('gate',j,u,True),b+1,b+2,B if j==0 else 0)
-                self._path(('gate',j,u,False),b,b+2,0 if j==0 else 3*B//2)
+                use=scale*B if j==0 else 0
+                skip=0 if j==0 else scale*3*B//2
+                if adjacent and u==anchor:
+                    if j==0: skip+=qA
+                    else: use+=qB
+                self._path(('gate',j,u,True),b+1,b+2,use)
+                self._path(('gate',j,u,False),b,b+2,skip)
             for i,(u,v,w) in enumerate(self.es):
                 for tag in [0,1]:
-                    self._path(('real',j,i,tag),a+3*u,a+3*v,(2+j)*w,flip=bool(tag))
+                    self._path(('real',j,i,tag),a+3*u,a+3*v,scale*(2+j)*w,flip=bool(tag))
             for i,(u,v) in enumerate(self.dummy):
                 self._path(('dummy',j,i),a+3*u+1,a+3*v+1,0)
             self.sites.append(self.paths['dummy',j,0][1])
 
         for j in range(2):
             for k,c in self.idle:
-                val=self.target-charge(h,*wanted(h,r,j,k,c))
+                val=self.target-scale*charge(h,*wanted(h,r,j,k,c))
+                if adjacent and j==1: val-=qA+qB
+                assert val>=3
                 for alt in range(self.variants(j,k)):
                     self._path(('select',j,k,c,alt),6*n,6*n+1,val,flip=bool(alt))
 
@@ -78,10 +105,16 @@ class Instance:
             self._path(('splice',j),v,y,0)
             self.bridges.append((e,f,a,b))
         self.order=self.next_vertex
+        if adjacent and bipartite:
+            # Put the actual shores first and second so every initial
+            # multiplier in the bipartite determinant is positive.
+            order=sorted(range(self.order),key=self.shore.__getitem__)
+            pos={u:i for i,u in enumerate(order)}
+            self.edges=[(min(pos[u],pos[v]),max(pos[u],pos[v]),c) for u,v,c in self.edges]
+            self.shore=[self.shore[i] for i in order]
 
-    @staticmethod
-    def variants(j,k):
-        return 1 if j==0 and k==0 else 2
+    def variants(self,j,k):
+        return 1 if (j==0 or self.adjacent) and k==0 else 2
 
     def _edge(self,u,v,c):
         if self.bipartite and self.shore[u]==self.shore[v]:
@@ -95,10 +128,11 @@ class Instance:
         # private vertex labels to reverse the relative sign at the centre.
         if u>v:
             u,v=v,u
-        d=max(1,cost-1)
+        by_length=self.bipartite and self.adjacent and flip
+        d=max(1,cost-1)+int(by_length)
         interior=list(range(self.next_vertex,self.next_vertex+2*d))
         self.next_vertex+=2*d
-        if flip:
+        if flip and not by_length:
             interior[0],interior[1]=interior[1],interior[0]
         self.shore.extend([False]*(2*d))
         for i,x in enumerate(interior):
@@ -117,12 +151,19 @@ class Instance:
         j=mode[0][1]
         old=sorted(k[2] for k,s in self.paths.items() if k[:2]==('real',j) and s[0] in ids)
         _verify(self.n,self.es,self.r,old)
+        if self.adjacent:
+            if old.pop()!=len(self.original_es):
+                raise ArithmeticError('missing anchor')
+            _verify(self.original_n,self.original_es,self.r,old)
         return old
 
     def witness(self,old,copy=0,free=None,forced_dummy=None,tag=0,alt=0,splice=None):
         """free is either None or the ID of the single idle real edge."""
-        old=list(old)
-        _verify(self.n,self.es,self.r,old)
+        orig=list(old)
+        _verify(self.original_n,self.original_es,self.r,orig)
+        old=orig+[len(self.original_es)] if self.adjacent else orig
+        if free is not None and not 0<=free<len(self.original_es):
+            raise ValueError('invalid idle edge ID')
         idle=[] if free is None else [free]
         k,c=len(idle),sum(self.es[i][2] for i in idle)
         if not 0<=alt<self.variants(copy,k):
@@ -162,14 +203,14 @@ class Instance:
             else:
                 chosen.add(b)
         result=sorted(chosen)
-        if self.project(result)!=sorted(old):
+        if self.project(result)!=sorted(orig):
             raise ArithmeticError('round trip')
         return result
 
     def cover(self,old):
         """A polynomial family of actual witnesses using all target edges."""
         for j in (0,1):
-            for e in [None]+list(range(len(self.es))):
+            for e in [None]+list(range(len(self.original_es))):
                 for tag,alt in product(range(2),range(self.variants(j,int(e is not None)))):
                     yield self.witness(old,j,e,tag=tag,alt=alt)
             for i in range(len(self.dummy)):

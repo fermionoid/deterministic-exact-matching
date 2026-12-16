@@ -50,7 +50,7 @@ def reduce_paths(n,es):
         if len(route)%2==0:
             t=internal[0]
             keep.add(t)
-            odd.append((a,t,route[:1],[]))
+            odd.append((min(a,t),max(a,t),route[:1],[]))
             a,route,internal=t,route[1:],internal[1:]
         if a>b:
             a,b,route,internal=b,a,route[::-1],internal[::-1]
@@ -94,21 +94,30 @@ def check_polynomial(n,es,reduced,edits=(),*,signed=True):
         cost=sum(es[i][2] for i in on)-base
         val=prod(1+int(i in edits) for i in on)
         graph[a][b,cost]+=val*(sgn if signed else 1)
-    @lru_cache(None)
+        graph[b][a,cost]+=val*(sgn if signed else 1)
+    neighbors=[sum(1<<b for b in {j for (j,k),value in graph[a].items() if value})
+               for a in range(order)]
+    @lru_cache(maxsize=32768)
     def visit(mask):
         if not mask:return {0:1}
-        view=mask&-mask
-        a=view.bit_length()-1
+        # Branch on the fewest surviving choices, even when both shores
+        # were sorted into separate groups in the labelled input.
+        a=min((i for i in range(order) if mask>>i&1),
+              key=lambda i: (neighbors[i]&mask).bit_count())
+        view=1<<a
         out=Counter()
         for (b,inc),val in graph[a].items():
             if val and (mask>>b)&1:
                 factor=val
-                if signed and (mask&((1<<b)-1)).bit_count()%2==0:
+                between=(view-1)^((1<<b)-1)
+                if signed and (mask&between).bit_count()%2==0:
                     factor=-factor
                 for k,v in visit((mask^view)^(1<<b)).items():
                     out[k+inc]+=factor*v
         return {k:v for k,v in out.items() if v}
-    return {k+shift:v*(sign if signed else 1) for k,v in visit((1<<order)-1).items()}
+    ans={k+shift:v*(sign if signed else 1) for k,v in visit((1<<order)-1).items()}
+    visit.cache_clear()
+    return ans
 
 
 def example(k):
