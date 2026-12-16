@@ -24,7 +24,7 @@ The program returns an explicit unknown if relevant layers remain. Taking both c
 
 ## 2. Reducing the crossing sign on the actual layer
 
-Let $x_e$ indicate selection. Let $C$ consist of the crossing pairs of background edges, listed once with $e<f$. Write
+Let $x_e$ indicate selection. Let $C$ consist of the crossing pairs of background edges, listed once with $e < f$. Write
 
 $$
  Q(x)=\sum_{(e,f)\in C}x_ex_f\pmod 2.
@@ -36,7 +36,7 @@ For a family $A$ with known cardinality $d$ in every matching of the layer, the 
 
 $$
  x_i\left(\sum_{e\in A}x_e-d\right),\qquad
- \sum_{e<f\in A}x_e x_f-\binom d2.
+ \sum_{e,f\in A,\ e < f}x_e x_f-\binom{d}{2}.
 $$
 
 Use each vertex star with count one, the red edges with count $r$, and $F$ with count $j$. The second equation of a star is redundant. Use Gaussian elimination on the quadratic parts of those equations, retaining the accompanying linear term and constant. Reduce $Q$ by these rows. This only claims equality on the prescribed layer. In particular the second equation can use a bit of the count that its parity alone would lose.
@@ -65,7 +65,7 @@ $$
 v_u=(1,(u+1),\ldots,(u+1)^{2j-1})^\top.
 $$
 
-An ordinary edge contributes its character sign times $y^{w_e}$ above the diagonal of an alternating matrix. For $e=uv\in F$, $u<v$, additionally multiply by
+An ordinary edge contributes its character sign times $y^{w_e}$ above the diagonal of an alternating matrix. For $e=uv\in F$, $u < v$, additionally multiply by
 
 $$
 (-1)^{u+v+1}v_u\wedge v_v .
@@ -82,8 +82,8 @@ $$
 where $S$ is the set of exceptional endpoints. The edge factors cancel the shuffle, the character combination cancels the background, and the top exterior coefficient is $s$ times the positive Vandermonde on sorted endpoints. Hence the computed integer is exactly
 
 $$
- \sum_{M:\,w(M)=r,\ |M\cap F|=j}
-       \prod_{u<v,\ u,v\in S(M)}(v-u) .
+ \sum_{M:\ w(M)=r,\ |M\cap F|=j}
+       \prod_{u,v\in S(M),\ u < v}(v-u) .
 $$
 
 Different choices of physical edges can give the same endpoint set. Every matching contributes positively. The value is generally not a count. This calculation performs no loop over exceptional tuples. Its exponential work is in exterior coordinates and character choices.
