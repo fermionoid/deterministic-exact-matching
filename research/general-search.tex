@@ -61,7 +61,7 @@ An optimum at each end cannot detect all gaps. A square with opposite edges red 
 \panel{\claim{Theorem A}
 For a loopless undirected graph on $n\ge2$ vertices the procedure in this draft lists every attainable count with one witness per count in deterministic time
 \[
-2^{O(n^{3/4}\log^{13/4}(2n))}\poly(n+|E|).
+2^{O(n^{3/4}\log^3(2n))}\poly(n+|E|).
 \]
 For a bipartite graph with $n$ vertices on each side the bound is
 \[
@@ -383,7 +383,7 @@ Thus $u\le2\mu$, giving Lemma 2 in the cost formulation. Parallel edges can be m
 The formal proof uses dyadic sums of integers instead of real harmonic sums. It works with minimal vertex sets admitting an augmentation. It produces the odd components after all added edges are removed. To obtain them it deletes vertices which no maximum matching can expose, and then proves that every maximum matching has one exposed vertex per remaining component.
 
 \claim{Scope}
-The equivalence of the cost minimum and shortest augmenting length follows by symmetric difference. The formal statement takes the cost premise directly. The subsequent use of the partition, the enumeration algorithm and the running-time analysis remain outside the formal proof.
+The equivalence of the cost minimum and shortest augmenting length follows by symmetric difference. The formal statement takes the cost premise directly. Section 14.1 uses the cost premise throughout the formal search proof. Its running time is analyzed separately.
 
 \cpt{Rebuild from a clean directory with \href{\repo/blob/main/research/verify_separator.py}{\texttt{python3 -B verify\_separator.py}} in the research folder. The \texttt{-{}-full} option replays the exported proof with four checkers. See \href{\repo/blob/main/research/augment-separator.md}{the verification notes} for the requirements.}
 
@@ -446,8 +446,8 @@ The remaining good odd parts consume all remaining vertices of $X$. They form a 
 
 Take $n$ to be the original order. Use the parameters of Section 4 with
 \[
- a=\max\{4,\lceil(n/L^5)^{1/4}\rceil\},\qquad
- p=R+1,\qquad q=R+a(R+1).
+ a=\max\{4,\lceil n^{1/4}/L\rceil\},\qquad
+ p=R+1,\qquad q=R+4a(T+1).
 \]
 Keep the global parameters throughout the proof. Take the first perfect matching $M$ of the desired weight. Apply Lemma 1, fixing at most $(2q-1)p+(p-1)q$ edges of $M$, a prefix and a sign $\sigma$. All remaining matchings used as references below are restrictions of $M$.
 
@@ -467,11 +467,11 @@ If any remaining component has a matching with two vacancies and no augmentation
 \newpage
 \sect{12}{Opening a segment of an alternating cycle}
 
-On a surviving suffix component compare the reference with any perfect matching. Their difference consists of alternating cycles. Each of length at most $q$ has nonnegative signed gain by Lemma 1. On a longer cycle of length $b$ write its matched edges $m_j=a_j b_j$ and its other edges $e_j=b_j a_{j+1}$ cyclically. Put $g_j=\sigma(w(e_j)-w(m_j))$.
+For sign $+1$ put $c=w$, and for sign $-1$ put $c=1-w$. Changes between perfect matchings are the signed gains. Compare $M$ with any perfect matching of a surviving suffix component. Each alternating cycle of length at most $q$ has nonnegative gain. On a longer cycle of length $b$ write $m_j=a_j b_j$ for old edges, $e_j=b_j a_{j+1}$ for new edges, and $g_j=c(e_j)-c(m_j)$.
 
-Open a segment of $\ell$ successive indices starting at $i$, with $1\le\ell\le q-R$. Remove $m_i,\ldots,m_{i+\ell}$ and insert $e_i,\ldots,e_{i+\ell-1}$. Since $\ell<b$, we have a matching with exactly two vacancies. Its signed change is
+For every starting position $i$ use $\ell=q-R$. Remove $m_i,\ldots,m_{i+\ell}$ and insert $e_i,\ldots,e_{i+\ell-1}$. Since $\ell<b$ there are two vacancies. The change is
 \[
- \sum_{j=i}^{i+\ell-1}g_j-\sigma w(m_{i+\ell}).
+ \sum_{j=i}^{i+\ell-1}g_j-c(m_{i+\ell}).
 \]
 
 \begin{center}
@@ -498,15 +498,14 @@ Open a segment of $\ell$ successive indices starting at $i$, with $1\le\ell\le q
 \end{center}
 \cpt{Figure 4. With $\ell=3$ we remove four matched edges (top) and insert three others (bottom). Only the indicated endpoints are exposed. Color distinguishes the two matchings here, independently of the input colors.}
 
-Augment this \emph{new matching} in length at most $R$. This increases signed cost by at most $R$ for either sign, since at most $R$ edges enter and at most $R-1$ leave. At most $\ell+R\le q$ edges of the final matching lie outside $M$. The augmentation may undo part of the segment. Each cycle in the final difference still has length at most $q$, so their combined signed change is nonnegative. Thus
+A repair of length at most $R$ increases cost by at most $R$. It may undo part of the segment. The result has at most $\ell+R\le q$ edges outside $M$ and hence has nonnegative gain. Each window therefore has sum at least $-R$. In all $b$ windows each index appears $\ell$ times, giving $\ell\sum_j g_j\ge-bR$. The long cycles together contain at most $n/2$ old edges. The gap above the minimum is at most
 \[
- \sum_{j=i}^{i+\ell-1}g_j\ge -(R+1).
+ \frac{nR}{2(q-R)}=\frac{(L+1)n}{2a}.
 \]
-Use at most $2b/(q-R)$ segments per long cycle. Summing over disjoint cycles, the signed cost on the whole remaining suffix exceeds the minimum by at most
-\[
- \frac{2n(R+1)}{q-R}=\frac{2n}a.
-\]
-By Section 3, at most $4n/a$ further pins make this weight optimal. These last pins need not preserve any augmentation or diameter guarantee.
+Section 3 bounds the additional pins by $(L+1)n/a$.
+
+\claim{Sharpness for the local hypotheses}
+In $K_{2b}$ color an alternating Hamiltonian cycle blue except for one old edge. Color every off-cycle edge red. The blue path has only the new matching as a perfect matching. For $b\ge3$, $q=b-1$ and $R=1$, no shorter exchange improves the cost and any two holes can be joined. The gap is one and the bound is $b/(b-2)$, tending to one.
 
 \newpage
 \sect{13}{The algorithm and why it decodes}
@@ -514,7 +513,7 @@ By Section 3, at most $4n/a$ further pins make this weight optimal. These last p
 Enumerate partial matchings of at most
 \[
  K=\min\left(\lfloor n/2\rfloor,\ (2q-1)p+(p-1)q+
- \left\lfloor\frac{32nL+4n}a\right\rfloor\right)
+ \left\lfloor\frac{(33L+1)n}a\right\rfloor\right)
 \]
 edges, all prefix lengths and both signs. Impose the pins together and discard trials with no perfect completion.
 
@@ -539,14 +538,14 @@ On any extra component retired from the final optimized graph, fixing its part o
 
 The decoder needs neither the matching used in the proof nor any of the partitions constructed by the separator lemma. The question whether \emph{every} near-perfect matching has a short augmentation is used solely in proving that a successful description exists.
 
-Since $R=O(aL^3)$ and $pq=O(a^3L^6)$, the number of pins is
+Here $p=O(aL^3)$ and $q=O(aL^3+a^2L^2)$. For sufficiently large $n$, $a=\Theta(n^{1/4}/L)$ and $a\ge L$. The suffix gap and the cost of the separators are both $O(nL/a)$. The pin count satisfies
 \[
- K=O(a^3L^6+nL/a)=O(n^{3/4}L^{9/4}).
+ K=O(a^3L^5+nL/a)=O(n^{3/4}L^2).
 \]
 After duplicate removal at most $n^2$ edges remain. The number of descriptions is at most
 \[
  2(n+1)\sum_{j=0}^{K}\binom{n^2}{j}
- =2^{O(n^{3/4}L^{13/4})}.
+ =2^{O(n^{3/4}L^3)}.
 \]
 A trial makes polynomially many ordinary matching calls. It also solves at most $n$ bipartite instances of linear size, each in time $2^{O(n^{3/4}L^2)}\poly(n)$. The small subset recurrences and convolution of the resulting lists fit in this bound. Multiplication by the number of trials proves the general assertion of Theorem A. \finish
 
@@ -558,6 +557,26 @@ First, the proof of clique completion needs a uniform precision along the entire
 
 \claim{Data and credit}
 The proof, code and tests are part of the \href{\repo}{Deterministic Exact Matching project}. We credit Chao Xu for the problem page that motivated the project. This is an AI-assisted research draft. The finite checks in Section 18 are internal and the arguments remain subject to independent review.
+
+\newpage
+\sect{14.1}{The abstract search in Lean}
+
+\panel{\claim{Machine-checked statement}
+On any finite simple graph, fix strict priorities and use any decoder obeying the rules below. For every target $t$, the search with the edge budget of Section 13 returns $t$ if and only if there is a perfect matching with exactly $t$ red edges. One decoder serves all targets. The formal score is $2t$ because both endpoints contribute.}
+
+\claim{The decoder}
+The inputs to \href{\repo/blob/main/research/Recovery/Decoder.lean}{\texttt{Report}} omit the target and the reference matching. The decoder can list an independent piece exactly and add its scores to those of the remainder. All small and slot pieces must be eligible for this operation. When there is no such component left, it chooses the earliest prefix vertex and its first feasible edge, or takes a signed optimum if the prefix is empty.
+
+\claim{Why later pins cause no problem}
+A set is stable if it consists of whole pairs of $M$. The proof constructs pins giving the following condition on \emph{every} stable subset of the unpinned vertices. If its local perfect matchings form one allowed component and it is outside the easy cases, the earliest surviving prefix choice agrees with $M$, or $M$ is optimal there when no prefix remains. This condition is hereditary. Combining it over independent components proves recovery even when pieces are retired in a different order.
+
+\claim{Completing the argument}
+The proof includes the separator theorem, the integer exchange argument, the pin budget and the gap estimate. It also proves the weighted rounding bound for the odd-cut constraints. This supplies the two-pins step of [3] without importing a theorem on matching polytopes.
+
+\claim{Limits}
+The formal decoder assumes exact lists on the pieces it retires. Other arguments cover their recognition, the assignment reduction, parallel edges and time bounds. The code has separate tests. The polynomial-time question remains open.
+
+\cpt{See \href{\repo/blob/main/research/Recovery/Theorem.lean}{\texttt{Recovery.exactSearch}} and \href{\repo/blob/main/research/recovery.md}{the verification guide}.\\Run \href{\repo/blob/main/research/verify_recovery.py}{\texttt{python3 -B verify\_recovery.py}} with Lean 4.37.0, adding \texttt{-{}-full} for four proof replays.}
 
 \newpage
 \sect{15}{A sharper bound on bipartite graphs}

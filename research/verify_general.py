@@ -196,8 +196,10 @@ def certify(V0, E, M0, family, a, R, q, stats):
             if len(path) <= q:
                 assert sum(sign*(E[j][2]-E[i][2]) for i,j in path) >= 0
                 continue
-            for j in range(0, len(path), q-R):
-                P = path[j:j+q-R]
+            window = q-R
+            for j in range(len(path)):
+                P = (path+path)[j:j+window]
+                assert len(P) == window
                 late = path[(j+len(P))%len(path)][0]
                 tmp = (reference - {i for i, _ in P} - {late}) | {e for _,e in P}
                 assert len(touched(E, tmp)) == len(W)-2 == 2*len(tmp)
@@ -208,7 +210,7 @@ def certify(V0, E, M0, family, a, R, q, stats):
                     break
                 assert len(set(near)-reference) <= q
                 assert sign*(cost(E, near)-cost(E, reference)) >= 0
-                assert sum(sign*(E[b][2]-E[c][2]) for c,b in P) >= -R-1
+                assert sum(sign*(E[b][2]-E[c][2]) for c,b in P) >= -R
             if fault:
                 break
         if fault:
@@ -217,7 +219,7 @@ def certify(V0, E, M0, family, a, R, q, stats):
             V -= touched(E, extra)
             pins.update(extra)
             continue
-        assert 0 <= delta and delta*(q-R) <= 2*len(W)*(R+1)
+        assert 0 <= delta and 2*delta*(q-R) <= len(W)*R
         current = all_PM
         used = 0
         while True:
@@ -298,6 +300,61 @@ def run(family, start, stop):
     return dict(cnt), ex
 
 
+def check_parameters():
+    """Reconcile the edge cap with the endpoint budget in Recovery/Theorem."""
+    sizes = {0, 1, 2, 100, 1000}
+    for i in range(10, 2049, 7):
+        sizes.update(((1 << i) - 1, 1 << i, (1 << i) + 1))
+        # Include both sides of a fourth-root rounding threshold.
+        u = i * (i + 5)
+        sizes.update((u**4-1, u**4, u**4+1))
+    for n in sizes:
+        lim = gs.parameters(n)
+        a,L,R,p,q,K = (lim.scale, lim.levels, lim.radius, lim.short, lim.long, lim.pins)
+        assert n <= 2**L and L >= 1
+        assert a >= 4 and (a*L)**4 >= n and (a == 4 or ((a-1)*L)**4 < n)
+        assert p == R+1 and (q-R)*(L+1) == a*R
+        endpoints = (2*q-1)*(2*p)+(p-1)*(2*q)+(64*L+2*(L+1))*n//a
+        assert K == min(n//2, endpoints//2)
+    return len(sizes)
+
+
+def moving_windows():
+    """The leading constant in the local gap bound is attained in the limit."""
+    counts = Counter()
+    for b in (3, 4, 5, 6, 32, 127):
+        base = {(2*j,2*j+1) for j in range(b)}
+        red = (0,1)
+        ring = {tuple(sorted((2*j+1,(2*j+2)%(2*b)))) for j in range(b)}
+        blue = (base - {red}) | ring
+        assert len(blue)==2*b-1 and not blue.intersection({red})
+        # Blue support is a path, which also certifies uniqueness for large b.
+        graph = nx.Graph(list(blue))
+        assert nx.is_connected(graph) and max(dict(graph.degree()).values())==2
+        V = set(range(2*b))
+        q, R, width = b-1, 1, b-2
+        if b <= 6:
+            E = [(i,j,int((i,j) not in blue)) for i,j in combinations(sorted(V),2)]
+            full = enumerated(V,E)
+            for matching in full:
+                counts["perfect"] += 1
+                used = {E[i][:2] for i in matching}
+                assert (cost(E,matching)==0) == (used==ring)
+                assert len(used-base)>q or cost(E,matching)>=1
+        for j in range(b):
+            before = {(2*(i%b),2*(i%b)+1) for i in range(j,j+width+1)}
+            after = {tuple(sorted((2*(i%b)+1,2*((i+1)%b)))) for i in range(j,j+width)}
+            opened = (base-before) | after
+            exposed = V - {x for e in opened for x in e}
+            assert len(exposed)==2 and len(opened)==b-1
+            repaired = opened | {tuple(sorted(exposed))}
+            assert len(repaired-base) <= q and len(repaired-blue) >= 1
+            assert len(before-blue) - len(after-blue) <= R
+            counts["windows"] += 1
+        assert (q-R)*1 <= b*R
+    return counts
+
+
 def segment_example():
     """A four-pair exchange in an allowed K8, in both choices of sign."""
     E = []
@@ -356,7 +413,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--full", action="store_true")
     args = parser.parse_args()
+    print("budget checks:", check_parameters())
     print("two triangles:", example())
     print("signed suffix:", dict(segment_example()))
+    print("cyclic windows:", dict(moving_windows()))
     for family, size in CHECKS:
         print(family, run(family, 0 if args.full else 5, size if args.full else 9))

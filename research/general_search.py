@@ -9,6 +9,7 @@ from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
 from itertools import combinations
+from math import isqrt
 
 import networkx as nx
 
@@ -27,13 +28,11 @@ class Limits:
 
 def parameters(n):
     L = max(1, (2*n-1).bit_length())
-    a = 4
-    while a**4 * L**5 < n:
-        a += 1
+    a = max(4, 1 + isqrt(isqrt(max(0, n - 1))) // L)
     T = 256*a*L*L
     R = 4*(L+1)*(T+1)
-    p, q = R+1, R+a*(R+1)
-    bound = (2*q-1)*p + (p-1)*q + (32*n*L+4*n)//a
+    p, q = R+1, R+4*a*(T+1)
+    bound = (2*q-1)*p + (p-1)*q + ((33*L+1)*n)//a
     return Limits(a, L, R, p, q, min(n//2, bound))
 
 

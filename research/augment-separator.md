@@ -273,4 +273,4 @@ python3 -B verify_separator.py --full
 
 The [driver](verify_separator.py) compiles from source with warnings treated as errors and audits the axiom reports. The proof export was accepted by `leanchecker`, `leanchecker-paranoid`, Lean4Lean and Nanoda. Only `propext`, `Classical.choice` and `Quot.sound` occur in the axiom reports.
 
-**Limit.** This checks the structural implication in matching costs. The statements about alternating-path lengths, the choice and enumeration of pins, the separate solver for the resulting components, and the running time of the complete algorithm are outside the formal claim. The proof scripts and checks are internal to this project.
+**Scope.** This theorem uses matching costs directly. A [further formal proof](recovery.md) applies it to the choice of pins and the correctness of the abstract search on simple graphs. The concrete solver for the resulting pieces and the running time remain outside the formal claims. The checks are internal to this project.

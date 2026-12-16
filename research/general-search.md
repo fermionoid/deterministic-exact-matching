@@ -4,13 +4,13 @@
 >
 > This work addresses [Chao Xu's Problem 1, Deterministic Exact Matching](https://chaoxu.prof/pages/open-problems.html). The requested polynomial running time remains open. This proof has not received independent review. We make no priority claim.
 
-[Illustrated paper](output/pdf/general-search.pdf) · [TeX](general-search.tex) · [Long augmenting paths](augment-separator.md) · [Lean verification and limits](augment-separator.md#7-exactly-what-lean-checks) · [Bipartite argument](short-cycles.md) · [Algorithm](general_search.py) · [Checks](verify_general.py)
+[Illustrated paper](output/pdf/general-search.pdf) · [TeX](general-search.tex) · [Long augmenting paths](augment-separator.md) · [Lean search proof and limits](recovery.md) · [Bipartite argument](short-cycles.md) · [Algorithm](general_search.py) · [Checks](verify_general.py)
 
 ## 1. Result and strategy
 
 **Theorem.** Given an $n$-vertex loopless undirected graph with red and blue edges, one can deterministically list all attainable red counts of perfect matchings, with a witness for each, in time
 
-$$2^{O(n^{3/4}\log^{13/4}(2n))}\operatorname{poly}(n+|E|).$$
+$$2^{O(n^{3/4}\log^3(2n))}\operatorname{poly}(n+|E|).$$
 
 The argument uses ordinary matching algorithms. The key step has two proofs, one by exchanging alternating paths and another by Pfaffian minors. Neither uses an arithmetic circuit lower bound. [Goel's preprint](https://arxiv.org/abs/2612.04427) gets a faster asymptotic bound using permanent lower bounds. The aim here is a direct combinatorial argument for a weaker time bound.
 
@@ -20,12 +20,12 @@ For $n=0$ the empty matching suffices. Reject if no perfect matching exists. Dro
 
 $$
 L=\lceil\log_2(2n)\rceil,\quad
-a=\max(4,\lceil(n/L^5)^{1/4}\rceil),\quad
+a=\max(4,\lceil n^{1/4}/L\rceil),\quad
 T=256aL^2,\quad R=4(L+1)(T+1),
 $$
 
 $$
-p=R+1,\qquad q=R+a(R+1).
+p=R+1,\qquad q=R+4a(T+1).
 $$
 
 Use these global parameters also on smaller residual graphs.
@@ -83,21 +83,23 @@ An augmentation of length at most $R$ would give, with $uv$, an order-improving 
 
 ## 5. Comparing the suffix with an ordinary optimum
 
-Consider another perfect matching in a surviving suffix component. Its difference with $M$ consists of vertex-disjoint alternating cycles. Each of length at most $q$ has nonnegative signed gain. For a longer cycle of length $b$, number its matched edges $m_i=a_i b_i$ cyclically, with the other edges $e_i=b_i a_{i+1}$. Assign the signed gains $g_i=\sigma(w(e_i)-w(m_i))$.
+Use the cost $c=w$ for the positive sign and $c=1-w$ for the negative sign. Signed gains on perfect matchings are unchanged by this convention. Both costs are nonnegative even when the intermediate matching is incomplete.
 
-Take any segment of $\ell$ successive indices beginning at $i$, with $1\le\ell\le q-R$. Remove the $\ell+1$ matched edges $m_i,\ldots,m_{i+\ell}$ and add the $\ell$ edges $e_i,\ldots,e_{i+\ell-1}$. Because $\ell<b$, this leaves a matching with exactly two exposed vertices. Its signed cost change is
+Compare $M$ with any perfect matching on a surviving suffix component. Each alternating cycle of length at most $q$ has nonnegative gain by Property 2. On a longer cycle of length $b$, number the old edges $m_i=a_i b_i$ cyclically, with new edges $e_i=b_i a_{i+1}$. Write $g_i=c(e_i)-c(m_i)$ and $\ell=q-R$.
 
-$$ \sum_{j=i}^{i+\ell-1}g_j-\sigma w(m_{i+\ell}). $$
+For **every** starting index $i$, remove $m_i,\ldots,m_{i+\ell}$ and insert $e_i,\ldots,e_{i+\ell-1}$. Since $\ell<b$, the result is a matching with two vacancies. Its change in cost is
 
-Augment this **new matching** within length $R$. The augmentation itself increases the signed cost by at most $R$ for either sign, since it adds at most $R$ edges and removes at most $R-1$. The final matching has at most $\ell+R\le q$ edges outside $M$. It may have undone part of the segment. Each cycle of its difference from $M$ still has length at most $q$. By Property 2 the combined signed change cannot be negative. Therefore the segment has signed gain at least $-(R+1)$.
+$$ \sum_{j=i}^{i+\ell-1}g_j-c(m_{i+\ell}). $$
 
-Use at most $2b/(q-R)$ such segments per long cycle. Summing over the disjoint cycles shows that the signed weight of the surviving suffix of $M$ exceeds the minimum by at most
+Augment this new matching within length $R$. The repair increases the cost by at most $R$ and may undo part of the segment. The result has at most $\ell+R\le q$ edges outside $M$, so its cost change from $M$ is nonnegative. Thus every window has gain at least $-R$. In the sum over all $b$ windows each index occurs exactly $\ell$ times. Consequently $\ell\sum_i g_i\ge-bR$. All the long cycles together use at most $n/2$ matched edges. The gap above the signed minimum is at most
 
 $$
-\frac{2n(R+1)}{q-R}=\frac{2n}{a}.
+\frac{nR}{2(q-R)}=\frac{(L+1)n}{2a}.
 $$
 
-By [El Maalouly, Haslebacher, Taubner and Wulf, Theorem 9](https://arxiv.org/pdf/2506.22619#page=8), at most twice this many further pins from $M$ make its signed weight optimal. The direct argument uses the optimal face of the perfect matching polytope. If $M$ is not optimal, it violates an equality tight throughout the optimal face. Either it uses a forbidden edge or it crosses an optimal tight odd cut at least three times. Force that edge, or two such crossing edges. The integer optimal value including all forced costs rises by at least one. Repeat. These final pins do not need to preserve any diameter or augmentation guarantee.
+**Sharpness of the local estimate.** Take the complete graph on $2b$ vertices with a designated alternating Hamiltonian cycle. The old matching has exactly one red edge. All edges of the new matching are blue and all off-cycle edges are red. The blue graph is a path with a unique perfect matching, so changing at most $q=b-1$ old edges cannot improve the cost. Any two holes can be joined directly, giving $R=1$. For $b\ge3$ the gap is one and the estimate is $b/(b-2)$. Its leading constant cannot be decreased uniformly using only the two local hypotheses. This example concerns the local inequality with free $q,R$.
+
+By [El Maalouly, Haslebacher, Taubner and Wulf, Theorem 9](https://arxiv.org/pdf/2506.22619#page=8), at most $(L+1)n/a$ further pins from $M$ make its signed weight optimal. The direct argument uses the optimal face of the perfect matching polytope. If $M$ is not optimal, it violates an equality tight throughout the optimal face. Either it uses a forbidden edge or it crosses an optimal tight odd cut at least three times. Force that edge, or two such crossing edges. The integer optimal value including all forced costs rises by at least one. Repeat. These final pins do not need to preserve any diameter or augmentation guarantee.
 
 ## 6. Decoding without the unknown matching
 
@@ -105,7 +107,7 @@ Enumerate all partial matchings of at most
 
 $$
 K=\min\left(\lfloor n/2\rfloor,\ (2q-1)p+(p-1)q+
-\left\lfloor (32nL+4n)/a\right\rfloor\right)
+\left\lfloor (33L+1)n/a\right\rfloor\right)
 $$
 
 edges, all prefix lengths and both signs. For each trial impose the chosen pins at once, recording their total and removing their endpoints. Discard trials with no perfect completion.
@@ -120,11 +122,20 @@ All the pins of the proof are consistent with $M$. Moving any later pin earlier 
 
 For precision, follow the proof in order with all its pins already imposed. An extra solvable component discovered early by the decoder can be set aside immediately. Conditioning on the restriction of $M$ there does not affect any choice outside it, and later operations inside it can be ignored. Conversely, whenever the proof puts aside a solvable region, any portion still present consists of solvable components by the preceding paragraph. Step 1 removes them before the next choice. Between consecutive settled edges the other proof operations only impose pins, split components and put regions aside. Thus the next prefix choice still needed by the decoder agrees with the proof. If an edge that the proof would settle is already in a retired component, omit that step. This gives induction through the prefix. Finally any extra component separated from the last optimized graph can be fixed to its part of $M$, since $M$ is optimal there in signed cost and costs add over components. The remaining optimization hence has the right total regardless of ties. Every count returned by any trial is witnessed.
 
+### What Lean checks
+
+[The formal proof](recovery.md) verifies the abstract decoder on simple graphs, including the number of pins, soundness and recovery for every target and every allowed choice of optimizer. Its [main theorem](Recovery/Theorem.lean) goes through the separator proof and a self-contained weighted rounding argument for the two-pins step. Listing the exact values of a piece is specified by its mathematical result. Recognition and implementation of that subroutine, parallel-edge handling and time bounds are separate.
+
 ## 7. Cost
 
-We have $R=O(aL^3)$ and $p q=O(a^3 L^6)$. Thus $K=O(n^{3/4}\log^{9/4}(2n))$. There are at most $n^2$ edges after duplicate removal. Guessing the pins costs $2^{O(n^{3/4}\log^{13/4}(2n))}$ time including the prefix and sign choices. Each trial makes polynomially many ordinary matching calls and at most $n$ calls to the separate method of Section 2. Its time is dominated by the same exponential bound. Multiplying the bounds preserves their order in the exponent.
+The suffix gap and the total price of the separators are both $O(nL/a)$. We have $p=O(aL^3)$ and $q=O(aL^3+a^2L^2)$. For sufficiently large $n$, $a=\Theta(n^{1/4}/L)$ and $a\ge L$, so $pq=O(a^3L^5)$. Hence
 
-The procedure needs neither the auxiliary two-exposed matchings nor the intermediate partitions as input. In particular, the proof's test for the existence of a two-exposed matching with large augmenting distance is not an algorithmic subroutine. The bound is asymptotic. For modest graph sizes the stated number of pins can be as large as a whole perfect matching.
+$$ K=O(a^3L^5+nL/a)=O(n^{3/4}L^2). $$
+
+There are at most $n^2$ edges after duplicate removal. Guessing the pins costs $2^{O(n^{3/4}\log^3(2n))}$ time including the prefix and sign choices. Each trial makes polynomially many ordinary matching calls and at most $n$ calls to the separate method of Section 2. Its time is dominated by the same exponential bound. Multiplying the bounds preserves their order in the exponent.
+
+The procedure needs neither the auxiliary two-exposed matchings nor the intermediate partitions as input. In particular, the proof's test for the existence of a two-exposed matching with large augmenting distance is not an algorithmic subroutine. The bound is asymptotic. For modest graph sizes the stated number of pins can be as large as a whole perfect matching. The [fixed-order obstruction](order-boundary.md) gives a lower bound on pins for the bipartite version of this decoder.
+
 ## 8. Checking the implementation
 
 From this directory, with Python 3.10 or newer and NetworkX 3.x, run with assertions enabled.
@@ -151,5 +162,7 @@ The input uses the [repository format](../oracle.py) with zero-based edge indice
 In the first two groups we compared the full algorithm's count sets and checked every witness against the original edge list. In the last two groups a separate enumerator found the lexicographically first matching of each count. Using small experimental thresholds, the checker constructed a trial and imposed all its pins in advance. All 15,305 such trials recovered the requested count. The checker tries small vertex sets directly to exercise the conversion of a partition into pins. This does not test the asymptotic hypothesis of the separator lemma. In 468 separations the checker verified that the remaining pieces could be retired or met the size bound for the chosen partition.
 
 Two more checks are independent of the table. One tests the conversion to binary slots with two triangles, using both the small subset table and the bipartite search. The other leaves a complete graph on eight vertices as the suffix after an initial choice of cycles. A four-pair exchange is needed to reach the ordinary optimum. Opening one edge at a time and repairing the segments works in both sign conventions. The number of final pins is one in each case.
+
+The cyclic-window example tests 177 starting positions, including wraparound, for $b=3,4,5,6,32,127$. On the first four sizes we also checked all 11,460 perfect matchings. A separate check reconciles the edge budget with the incidence budget in Lean at 1,757 sizes, including large inputs near rounding boundaries. That check uses the formula alone.
 
 See [the separator checks](augment-separator.md#6-finite-checks) for the separate path calculations. These are internal experiments. An independent proof review remains necessary.

@@ -30,6 +30,10 @@ The general argument bounds the number of matching edges that have to be guessed
 
 [Sharper bipartite bound](residue-window.md) · [Pin count and arithmetic](residue_window.py) · [Checks](verify_window.py). Two sets of disjoint alternating cycles give a stronger bipartite bound of $2^{O(n^{2/3}\log^{8/3}(2n))}$ on $n$ rows. One set supplies an interval of multiples and the other corrects the residue. See Sections 15–17 of the paper.
 
+[Abstract search in Lean](Recovery/Theorem.lean) · [What it proves](recovery.md) · [Rebuild](verify_recovery.py). The formal proof covers the number of pins, all choices allowed by the decoder, and both directions of the decision theorem for simple graphs. Exact local lists are specified as mathematical sets. The running time is analyzed separately.
+
+[Fixed-order limitation](order-boundary.md) · [Construction](order_boundary.py) · [Checks](verify_boundary.py). A single priority order in the bipartite search can require $\Omega(\sqrt n)$ pins for one of two specified targets.
+
 [Lean proof of the separator](Separator/Theorem.lean) · [Checker](verify_separator.py) · [Scope](augment-separator.md#7-exactly-what-lean-checks). The [clique inequality](CliqueCompletion.lean) is one step in the verified statement from Section 8.1, which uses matching costs directly.
 
 ### Algorithms and special cases
@@ -245,6 +249,10 @@ tectonic --outdir output/pdf unbounded.tex
 [一般图程序](general_search.py) · [复核](verify_general.py) · [路径对照](verify_augment.py) · [二分图程序](short_cycles.py) · [二分图核验](verify_short_cycles.py)
 
 [二分图改进](residue-window.md) · [边数上界和算术构造](residue_window.py) · [核验](verify_window.py)。二分图里，一组不交的交替环提供一段连续倍数，另一组负责调整余数。对 $n$ 行的图，候选时间界改进到 $2^{O(n^{2/3}\log^{8/3}(2n))}$。见论文第 15 至 17 节。
+
+[抽象搜索的 Lean 证明](Recovery/Theorem.lean) · [核验范围](recovery.md) · [复算](verify_recovery.py)。在简单图上，形式化证明覆盖固定边数的上界、解码器允许的所有选择，以及判定定理的两个方向。局部计数表按精确集合定义，运行时间另行分析。
+
+[固定顺序的局限](order-boundary.md) · [构造](order_boundary.py) · [核验](verify_boundary.py)。二分图算法只用一套优先顺序时，两个指定目标中至少一个可能需要固定 $\Omega(\sqrt n)$ 条边。
 
 [分解引理的 Lean 证明](Separator/Theorem.lean) · [核验程序](verify_separator.py) · [核验范围](augment-separator.md#7-exactly-what-lean-checks)。论文第 8.1 节中经核验的命题直接使用匹配代价表述，[补边不等式](CliqueCompletion.lean)是其中一步。
 
