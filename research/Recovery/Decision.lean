@@ -50,9 +50,9 @@ theorem fillBound (G : Graph V) (b f : V → V)
     exact .inr ⟨Classical.byContradiction (fun nd=>h (outside i nd)),hi⟩
 
 theorem prefixChoice (hb : PM G b) (sd : Stable D b) (no : ¬CanSplit G D a b)
-    (abig : 4 ≤ a) (lpos : 1 ≤ L) (level : G.vs.length ≤ 2^L)
+    (abig : 4*(L+1) ≤ a) (level : G.vs.length ≤ 2^L)
     (unused : ∀ i, S i → ¬D i)
-    (safe : PrefixSafe G o b (threshold a L+1) j S)
+    (safe : PrefixSafe G o b (radius a L+1) j S)
     {x : V} (dx : D x) (earlyRow : o.row x < j) (least : ∀ i, D i → o.row x ≤ o.row i)
     (hf : PM G f) (outside : Outside b f D) :
     o.priority x (b x) ≤ o.priority x (f x) := by
@@ -94,13 +94,13 @@ theorem prefixChoice (hb : PM G b) (sd : Stable D b) (no : ¬CanSplit G D a b)
       have := hb.2 i
       unfold R at ri
       grind
-  have quick := (splitOrRepair hb sd abig lpos level sub loss ⟨_,downPM hf sr⟩).resolve_left no
+  have quick := (splitOrRepair hb sd abig level sub loss ⟨_,downPM hf sr⟩).resolve_left no
   obtain ⟨z,hz,pz,lim⟩ := quick ref (downLegal (partLegal hb.1 R) (partStable b R)) _ _ pair
   rw [costIsDiff _ ref pz] at lim
   have fin := liftPM hf sr (p:=z) ⟨hz,pz⟩
   have count := fillBound G b f outside z pz
   change size G (diff b (lift f z)) ≤ size (induce G R) (diff ref z) + _ at count
-  have short : Short G b (lift f z) (threshold a L+1) := by unfold Short; omega
+  have short : Short G b (lift f z) (radius a L+1) := by unfold Short; omega
   have same (i : V) (nd : ¬D i) : lift f z i = b i :=
     (offDomain f z (fun dr => nd dr.1)).trans (outside i nd)
   apply safe _ fin short (fun i h=>same i (unused i h))
@@ -111,19 +111,19 @@ theorem prefixChoice (hb : PM G b) (sd : Stable D b) (no : ¬CanSplit G D a b)
     exact same i (fun di => Nat.not_lt_of_ge (least i di) le)
 
 
-def gainLimit (a L : Nat) := threshold a L + 4*a*(timeCap a L+1)
+def gainLimit (a L : Nat) := radius a L + 512*a*a*(L+1)
 
 def NearOpt (G : Graph V) (D : V → Prop) (a L : Nat) (s : Color V) (b : V → V) :=
   ∀ f, PM G f → Outside b f D → a*score G s b ≤ a*score G s f + (L+1)*size G D
 
 theorem suffixChoice (hb : PM G b) (sd : Stable D b) (no : ¬CanSplit G D a b)
-    (abig : 4 ≤ a) (lpos : 1 ≤ L) (level : G.vs.length ≤ 2^L)
+    (abig : 4*(L+1) ≤ a) (level : G.vs.length ≤ 2^L)
     (unused : ∀ i, S i → ¬D i)
     (goals : Objectives G o c b p (gainLimit a L) j s S)
     (late : ∀ i, D i → j ≤ o.row i) :
     NearOpt G D a L s b := by
   have keep : size G (rest D D) ≤ 2 := by simp [rest,size,mass]
-  have fast := (splitOrRepair hb sd abig lpos level (fun _ h=>h)
+  have fast := (splitOrRepair hb sd abig level (fun _ h=>h)
       keep ⟨_,downPM hb sd⟩).resolve_left no
   have mini : LocalMin (induce G D) (restrictColor s D) (down b sd) (gainLimit a L) := by
     intro p legal full close
@@ -139,9 +139,9 @@ theorem suffixChoice (hb : PM G b) (sd : Stable D b) (no : ¬CanSplit G D a b)
     omega
   intro f hf outside
   have df := preserves hf sd outside
-  let v := 4*(timeCap a L+1)
+  let v := 512*a*(L+1)
   have cmp := suffixGap (downPM hb sd).1 (downPM hb sd).2
-    (downPM hf df).1 (downPM hf df).2 mini fast (k:=4*a*(timeCap a L+1))
+    (downPM hf df).1 (downPM hf df).2 mini fast (k:=512*a*a*(L+1))
     (by unfold gainLimit; omega)
   have eq : lift b (down f df) = f := by
     funext i
@@ -151,9 +151,9 @@ theorem suffixChoice (hb : PM G b) (sd : Stable D b) (no : ¬CanSplit G D a b)
   have localEq := localScore G s b sd (down f df)
   rw [eq] at localEq
   rw [sizeInduced] at cmp
-  apply Nat.le_of_mul_le_mul_left (c:=v) _ (by unfold v; omega)
-  have big := Nat.mul_le_mul_left (4*a*(timeCap a L+1)) (Nat.le_of_eq localEq.symm)
-  unfold v threshold at *
+  apply Nat.le_of_mul_le_mul_left (c:=v) _ (by unfold v; exact Nat.mul_pos (by omega) (by omega))
+  have big := Nat.mul_le_mul_left (512*a*a*(L+1)) (Nat.le_of_eq localEq.symm)
+  unfold v radius at *
   grind
 
 end

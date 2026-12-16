@@ -61,7 +61,7 @@ An optimum at each end cannot detect all gaps. A square with opposite edges red 
 \panel{\claim{Theorem A}
 For a loopless undirected graph on $n\ge2$ vertices the procedure in this draft lists every attainable count with one witness per count in deterministic time
 \[
-2^{O(n^{3/4}\log^3(2n))}\poly(n+|E|).
+2^{O(n^{3/4}\log^{5/2}(2n))}\poly(n+|E|).
 \]
 For a bipartite graph with $n$ vertices on each side the bound is
 \[
@@ -388,6 +388,56 @@ The equivalence of the cost minimum and shortest augmenting length follows by sy
 \cpt{Rebuild from a clean directory with \href{\repo/blob/main/research/verify_separator.py}{\texttt{python3 -B verify\_separator.py}} in the research folder. The \texttt{-{}-full} option replays the exported proof with four checkers. See \href{\repo/blob/main/research/augment-separator.md}{the verification notes} for the requirements.}
 
 \newpage
+\sect{8.2}{A shorter radius from counting by scale}
+
+\panel{\claim{Adaptive version of Lemma 2}
+Assume $a\ge4(L+1)$. Here and below take $R=512a(L+1)^2$. If the shortest length exceeds $R$, there is a partition of the same form with integers $0\le g\le L$, $0<u\le2\mu$, $2^g u\le m$ and
+\[
+ \alpha=\lfloor a/(g+1)\rfloor,\qquad \alpha\le3u,\qquad
+ 0\le |X|-b\le 6u/\alpha-2.
+\]}
+
+At stage $j$ starting with zero we have $W\le m/2^j$. Set
+\[
+ Q_g=\left\lfloor\frac{80a(L+1)}{g+1}\right\rfloor,\quad
+ A_j=\sum_{g=j}^L Q_g,\qquad T_j=2A_j+20.
+\]
+Each $Q_g$ occurs $g+1$ times, so $\sum_j A_j\le80a(L+1)^2$ and $1+\sum_j2(T_j+1)\le R$. A clique addition costs at most $2T_j$ in length. Thus $\lambda>2T_j+1$ throughout this stage.
+
+Use $T_j$ in Sections 6--8. Exclude only windows containing the two exceptional levels. At least $A_j+1$ indices survive. Classify $u'=m_{t+5}$ by $2^g u'\le m<2^{g+1}u'$, so $j\le g\le L$. Fix $g$ and put $b_0=\lfloor m/2^g\rfloor$. We have $b_0/2<u'\le b_0$. Through the last such window at most $b_0$ vertices outside the clique have arrived. At most $5b_0$ distinct vertices occur in these windows, using the $2W+3$ exceptions if $W\le b_0$, and the whole last ball otherwise. Each arrival is counted at most five times. The deficit estimate of Section 8 gives
+\[
+ \sum_{t\text{ in class }g}(2|Y_t|+2k_t)\le(50+4H_{T_j+1})b_0\le80(L+1)b_0.
+\]
+At most $Q_g$ indices fail $a(2|Y_t|+2k_t)\le3(g+1)u'$. Hence some index succeeds. Here $\alpha\ge4$ gives $2|Y_t|\le u'$ and $u=m_t\ge u'/2$. Section 8 now gives $|X|-b\le6u/\alpha-2$. Finish if every part has size at most $m-u/2$. Otherwise complete a larger part. The complement shrinks below $u/2\le W/2$, so there is no stage beyond $L$. \finish
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(400,116)
+{\color{muted}\small
+\ptext{43}{104}{stage $j$}
+\ptext{43}{85}{$0$}\ptext{43}{66}{$1$}\ptext{43}{47}{$2$}
+\ptext{43}{28}{$3$}\ptext{43}{9}{$4$}
+\ptext{99}{104}{$g=0$}\ptext{150}{104}{$g=1$}
+\ptext{201}{104}{$g=2$}\ptext{252}{104}{$g=3$}\ptext{303}{104}{$g=4$}
+\ptext{366}{104}{total}}
+{\color{faint}\linethickness{17pt}
+\put(75,85){\line(1,0){252}}\put(126,66){\line(1,0){201}}
+\put(177,47){\line(1,0){150}}\put(228,28){\line(1,0){99}}
+\put(279,9){\line(1,0){48}}}
+{\color{accent}\small
+\ptext{99}{85}{$Q_0$}
+\multiput(150,85)(0,-19){2}{\makebox(0,0){$Q_1$}}
+\multiput(201,85)(0,-19){3}{\makebox(0,0){$Q_2$}}
+\multiput(252,85)(0,-19){4}{\makebox(0,0){$Q_3$}}
+\multiput(303,85)(0,-19){5}{\makebox(0,0){$Q_4$}}}
+{\small\ptext{366}{85}{$A_0$}\ptext{366}{66}{$A_1$}\ptext{366}{47}{$A_2$}
+\ptext{366}{28}{$A_3$}\ptext{366}{9}{$A_4$}}
+\end{picture}
+\end{center}
+\cpt{Counting the allowances for $L=4$. In column $g$ the $g+1$ entries cancel the denominator of the allowance. This is where a logarithmic factor is saved.}
+\cpt{See \href{\repo/blob/main/research/Separator/Adaptive.lean}{\texttt{Separator.adaptiveSeparator}} and the \href{\repo/blob/main/research/augment-separator.md}{verification notes}.}
+
+\newpage
 \sect{9}{Solving components made of small odd parts}
 
 An \emph{allowed} edge lies in a perfect matching. Test this by deleting its endpoints. On discarding all other edges, perfect matchings combine independently across connected components. Call a component \emph{small} when its order is at most $a$.
@@ -433,28 +483,71 @@ The largest charge in a slot $C$ is $W_C=(|C|+1)/2$. Give that slot columns $0,\
 \cpt{Figure 3. One slot with $W_C=3$. Row $u$ chooses position 2. Private rows 1 and 2 take their left edges. Private row 3 takes its right edge.}
 
 \claim{Lemma 3}
-Let the current component $J$ have order $m$ and designated perfect matching $M$. Suppose either $H=J$ or $H=J-\{u,v\}$ satisfies Lemma 2 for some near-perfect matching $N$. Then at most $32\mu/a$ pins from $M$ suffice to obtain separately solvable regions and other components of order at most $m-\mu$.
+Let $J$ have order $m$ and reference matching $M$. Apply Section 8.2 to $J$ or $J-\{x,y\}$ with some two-exposed matching. Put the deleted vertices back in $X$ if necessary. Write
+\[
+ v=\min\{m,\ m-|F|,\ 2(m-\max_i|C_i|)\}.
+\]
+Then $u\le v$, $2^g u\le m$ and $0\le\delta=|X|-b\le6u/\alpha$. A good part is odd and takes one edge to $X$ in $M$. At most $\delta$ odd parts are not good.
 
-Apply Lemma 2 and put $u,v$ back in $X$ if needed. Recompute $\mu$ on $J$ with its order $m$. It cannot decrease. Now $0\le\delta=|X|-b\le12\mu/a$. An odd part is good when it takes a single edge to $X$ in $M$. Each other odd part takes at least three, so at most $\delta/2$ odd parts are not good.
+Pin the edges of $M$ incident with $X$ except those to good parts, at cost at most $2\delta$. Also pin the single such edge to each good part larger than $a$. There are at most $1+v/a$ large parts, by counting outside $F$ or omitting one largest part. As $a\le2(g+1)\alpha\le6(g+1)u$, the pin count is at most
+\[
+ (30(g+1)u+v)/a. \tag{3}
+\]
+The remaining small good parts consume all remaining members of $X$. They give a region of Section 9. Other parts and the remainder must match internally. Every unsolved component has order at most $m-v/2$. \finish
 
-Pin all edges of $M$ incident with $X$ except the single edges to good parts. This costs at most $3\delta/2$ pins. Pin also the single edge to each good part larger than $a$. There are at most $1+2\mu/a$ such large parts. Count their total size, using the size outside $F$ or omitting the largest part when that term defines $\mu$. The stated bound follows since $\mu\ge a/6$.
+\newpage
+\sect{10.1}{Paying for the smaller separators}
 
-The remaining good odd parts consume all remaining vertices of $X$. They form a region of Section 9. Every other remaining part and the remainder must match internally. On discarding disallowed edges the latter components have order at most $m-\mu$. \finish
+\claim{A bound at any scale}
+In Lemma 3, take integers $z>0$ and $k\ge0$ with $v\le2z$ and $m\le 2^k z$. Then
+\[
+ (g+1)u\le 3(k+1)z .
+\]
+For $g\le k$ use $u\le v\le2z$. Otherwise $2^g u\le m\le 2^kz$ gives $(g-k)u\le 2^{g-k}u\le z$. Hence (3) costs at most $96(k+1)z/a$ pins.
+
+\panel{\claim{All separations}
+Starting with a component of size $m\le 2^h$, the total number of pins used by Lemma 3, even with deletions of other matched pairs in between, is at most $288hm/a$.}
+
+We argue by induction on $m$ for all $h$. At any separation we have $h\ge1$. Further deletions or independent splits without charge cannot increase a component size. If the unsolved components all have size at most $m/2$, use $z=m,k=0$. Each resulting component uses at most $h-1$ levels. The one level saved pays for the separation.
+
+Otherwise let $m-z$ be the size of the unique larger component. Here $0<v\le 2z$ and $z<m/2$. Put $l=\lceil\log_2 z\rceil\le h-1$. The larger component keeps $h$ levels but has decreased in size. All other vertices are retired or enter components of size at most $z$. They need at most $l$ levels.
+
+Since $2^l\le 2z$, take $k=h+1-l$. This gives $m\le2^k z$. The price of the split satisfies
+\[
+ \frac{96(h+2-l)z}{a}\le\frac{288(h-l)z}{a}.
+\]
+The saving on these $z$ vertices therefore covers this split too. This proves the bound, including when no further work is required. \finish
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(400,109)
+{\color{muted}\small\ptext{200}{101}{An example with $m=64$ and $z=12$}}
+{\color{light}\linethickness{19pt}\put(8,76){\line(1,0){384}}}
+\ptext{200}{76}{parent $\quad m=64,\ h=6$}
+{\color{muted}\put(162,64){\vector(0,-1){17}}\put(357,64){\vector(0,-1){17}}}
+{\color{accent}\linethickness{20pt}\put(8,34){\line(1,0){308}}}
+{\color{rust}\linethickness{20pt}\put(321,34){\line(1,0){71}}}
+{\color{white}\ptext{162}{34}{$m-z=52$}\ptext{357}{34}{$z=12$}}
+{\small\ptext{162}{12}{six levels available}\ptext{354}{12}{four levels}}
+\end{picture}
+\end{center}
+\cpt{Here the 12 vertices outside the large component save two levels each. This also covers vertices already retired or pinned.}
+\cpt{The \href{\repo/blob/main/research/Recovery/Budget.lean}{formal budget} counts endpoints. Its coefficient 576 is twice the coefficient 288 above.}
 
 \newpage
 \sect{11}{A short description in a general graph}
 
-Take $n$ to be the original order. Use the parameters of Section 4 with
+Take $n$ to be the original order. Use the radius from Section 8.2 with
 \[
- a=\max\{4,\lceil n^{1/4}/L\rceil\},\qquad
- p=R+1,\qquad q=R+4a(T+1).
+ a=\max\{4(L+1),\lceil(n/(L+1)^2)^{1/4}\rceil\},\quad
+ p=R+1,\quad q=R+512a^2(L+1).
 \]
 Keep the global parameters throughout the proof. Take the first perfect matching $M$ of the desired weight. Apply Lemma 1, fixing at most $(2q-1)p+(p-1)q$ edges of $M$, a prefix and a sign $\sigma$. All remaining matchings used as references below are restrictions of $M$.
 
 \claim{Retiring components}
 At any stage take allowed components. A small component or one of Section 9 can be retired with its whole weight list. For the existence proof, follow the weight of the restriction of $M$ there. We can also use Lemma 3 repeatedly, interleaved with ordinary deletions of matched pairs.
 
-Each time Lemma 3 applies to a component of order $m$, at least $\mu$ vertices are retired, pinned or enter components of size at most $m/2$. Indeed at most one remaining component is larger, and it has order at most $m-\mu$. Charge the pins to the retired, pinned or halved vertices at rate at most $32/a$. Each vertex can be charged at most $L$ times. Thus all applications together cost at most $32nL/a$ pins. Every application makes progress, even if it uses no pins.
+By Section 10.1 the total number of pins used by all these separations is at most $288nL/a$. Every separation makes progress, even if it uses no pins.
 
 \claim{Prefix}
 Take the least remaining prefix vertex $u$. If $M_u$ is the first feasible choice, settle it, deleting its endpoints without specifying an extra pin. Otherwise take a preferred feasible edge $uv$. A parallel choice is impossible by Lemma 1. In the current component $J$, the graph $H=J-\{u,v\}$ has a perfect matching. Remove the two matching edges at $u,v$ from $M$ to obtain two vacancies in $H$.
@@ -513,7 +606,7 @@ In $K_{2b}$ color an alternating Hamiltonian cycle blue except for one old edge.
 Enumerate partial matchings of at most
 \[
  K=\min\left(\lfloor n/2\rfloor,\ (2q-1)p+(p-1)q+
- \left\lfloor\frac{(33L+1)n}a\right\rfloor\right)
+ \left\lfloor\frac{(289L+1)n}a\right\rfloor\right)
 \]
 edges, all prefix lengths and both signs. Impose the pins together and discard trials with no perfect completion.
 
@@ -538,14 +631,14 @@ On any extra component retired from the final optimized graph, fixing its part o
 
 The decoder needs neither the matching used in the proof nor any of the partitions constructed by the separator lemma. The question whether \emph{every} near-perfect matching has a short augmentation is used solely in proving that a successful description exists.
 
-Here $p=O(aL^3)$ and $q=O(aL^3+a^2L^2)$. For sufficiently large $n$, $a=\Theta(n^{1/4}/L)$ and $a\ge L$. The suffix gap and the cost of the separators are both $O(nL/a)$. The pin count satisfies
+Here $p=O(aL^2)$ and $q=O(a^2L)$ since $a\ge L$. For sufficiently large $n$, $a=\Theta(n^{1/4}/\sqrt L)$. The suffix gap and the cost of the separators are both $O(nL/a)$. The pin count satisfies
 \[
- K=O(a^3L^5+nL/a)=O(n^{3/4}L^2).
+ K=O(a^3L^3+nL/a)=O(n^{3/4}L^{3/2}).
 \]
 After duplicate removal at most $n^2$ edges remain. The number of descriptions is at most
 \[
  2(n+1)\sum_{j=0}^{K}\binom{n^2}{j}
- =2^{O(n^{3/4}L^3)}.
+ =2^{O(n^{3/4}L^{5/2})}.
 \]
 A trial makes polynomially many ordinary matching calls. It also solves at most $n$ bipartite instances of linear size, each in time $2^{O(n^{3/4}L^2)}\poly(n)$. The small subset recurrences and convolution of the resulting lists fit in this bound. Multiplication by the number of trials proves the general assertion of Theorem A. \finish
 

@@ -4,7 +4,9 @@
 >
 > This lemma is part of our approach to [Chao Xu's Problem 1](https://chaoxu.prof/pages/open-problems.html). Its use in [the general-graph argument](general-search.md) gives a proposed subexponential bound. The polynomial-time problem remains open.
 
-[Paper](output/pdf/general-search.pdf) · [Lean proof of the separator](Separator/Theorem.lean) · [Proof checker](verify_separator.py) · [Enumeration checks](verify_augment.py)
+[Paper](output/pdf/general-search.pdf) · [Adaptive version used by the search](#8-charging-each-size-scale-across-all-restarts) · [Lean proof](Separator/Adaptive.lean) · [Uniform version](Separator/Theorem.lean) · [Proof checker](verify_separator.py) · [Enumeration checks](verify_augment.py)
+
+Sections 1–7 give the uniform estimate. Section 8 shortens the required augmentation length from order $aL^3$ to order $aL^2$ by letting the price of a split depend on its size.
 
 ## 1. Statement
 
@@ -274,3 +276,70 @@ python3 -B verify_separator.py --full
 The [driver](verify_separator.py) compiles from source with warnings treated as errors and audits the axiom reports. The proof export was accepted by `leanchecker`, `leanchecker-paranoid`, Lean4Lean and Nanoda. Only `propext`, `Classical.choice` and `Quot.sound` occur in the axiom reports.
 
 **Scope.** This theorem uses matching costs directly. A [further formal proof](recovery.md) applies it to the choice of pins and the correctness of the abstract search on simple graphs. The concrete solver for the resulting pieces and the running time remain outside the formal claims. The checks are internal to this project.
+
+## 8. Charging each size scale across all restarts
+
+**Adaptive separator.** Keep the assumptions on $H,N$ and $m$. Write $L=\lceil\log_2(2n)\rceil$ and now assume $a\ge4(L+1)$. Suppose the shortest augmentation has length greater than
+
+$$R_* = 512a(L+1)^2.$$
+
+There is a partition as in Section 1, and there are integers $0\le g\le L$, $u>0$ with $2^g u\le m$. Write $\alpha=\lfloor a/(g+1)\rfloor$. The partition satisfies
+
+$$
+u\le 2\mu,\qquad \alpha\le3u,\qquad
+0\le |X|-b\le6u/\alpha-2. \tag{6}
+$$
+
+Smaller splits can have a greater price per separated vertex. [Section 3 of the search proof](general-search.md#3-what-a-long-augmentation-buys) shows how to pay this price by the decrease in the logarithm of component size.
+
+### The total radius
+
+Start with no clique. At stage $j$, starting with $j=0$, the complement of the previous clique has size $0<W\le m/2^j$. Use
+
+$$
+Q_g=\left\lfloor\frac{80a(L+1)}{g+1}\right\rfloor,\qquad
+A_j=\sum_{g=j}^L Q_g,\qquad T_j=2A_j+20.
+$$
+
+The point of this allocation is the following sum.
+
+$$
+\sum_{j=0}^L A_j=\sum_{g=0}^L(g+1)Q_g\le80a(L+1)^2.
+$$
+
+In particular $1+\sum_{j=0}^L 2(T_j+1)\le R_*$. Completing a clique at stage $j$ costs at most $2T_j$ in shortest length. Thus throughout that stage $\lambda>2T_j+1$, justifying Sections 2–4 with $T_j$ in place of $T$. The complement stays nonempty because the roots cannot be adjacent.
+
+### How many radii can fail at one scale?
+
+Use the same sets $S_t,Y_t,B_t$ and the deficit $k_t$ of Section 4. Exclude only the windows containing either of the two exceptional levels from Section 3. At least $A_j+1$ indices $0\le t\le T_j-5$ survive. For each, classify the *later* mass $u'=m_{t+5}$ by its unique scale
+
+$$2^g u'\le m < 2^{g+1}u'.$$
+
+Necessarily $j\le g\le L$. Fix this $g$ and put $b_0=\lfloor m/2^g\rfloor$, so $b_0/2<u'\le b_0$. Look at the last surviving index of this class, if any. By that window's end at most $b_0$ vertices outside the previous clique have been reached. Indeed, either $W\le b_0$ or the entire ball has size at most $b_0$. Similarly at most $5b_0$ distinct vertices occur in the windows of this class. When $W\le b_0$, use the at most $2W+3$ possible arrivals outside the two exceptional levels. Otherwise use the whole ball.
+
+Each such arrival belongs to at most five windows. Each reached vertex outside the clique contributes at most $2H_{T_j+1}$ to the sum of the deficits by Section 4. We obtain
+
+$$
+\sum_{t\text{ in class }g} (2|Y_t|+2k_t)
+\le (50+4H_{T_j+1}) b_0\le 80(L+1)b_0.
+$$
+
+Here $T_j+1\le n$ follows from the existence of a perfect completion and the lower bound on $\lambda$. A failed index has
+
+$$
+a(2|Y_t|+2k_t)>3(g+1)u'.
+$$
+
+Since $3u'>b_0$, there are at most $Q_g$ failures in this class. Across the whole stage there are at most $A_j$ failures. This proves that a successful index exists.
+
+### Converting the index to the partition
+
+For a successful index $\alpha(2|Y_t|+2k_t)\le3u'$. As $\alpha\ge4$, this gives $2|Y_t|\le u'$. Thus $u=m_t\ge u'-|Y_t|\ge u'/2$ and $2^g u\le m$. Now
+
+$$
+\alpha (|B_t|+2k_t)\le6u.
+$$
+
+Apply Section 5 with this inequality. If every part has size at most $m-u/2$, we have $2\mu\ge u$ and (6) follows. Otherwise complete a connected part of larger size to a clique. The next complement has fewer than $u/2\le W/2$ vertices. This gives the stage invariant and prevents a stage beyond $L$. All added edges can be removed at the end.
+
+The [Lean proof](Separator/Adaptive.lean) uses [the total radius](Separator/Scales.lean), [the contribution of one class](Separator/Buckets.lean) and [selection of a successful index](Separator/Profile.lean). It uses the integer dyadic upper bounds on reciprocal sums from Section 7. It also enforces the balance condition for every connected subset before decomposing into odd parts. The checker in Section 7 builds both versions.

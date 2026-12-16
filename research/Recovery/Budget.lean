@@ -47,10 +47,38 @@ theorem grouped (hb : PM G b) (D : V → Prop) (sd : Stable D b)
   exact describeSplit sep fr left right
 termination_by size G D
 
-def rate (L h : Nat) := 64*h+2*(L+1)
+def rate (L h : Nat) := 576*h+2*(L+1)
+
+theorem smallerLevel {z h : Nat} (pos : 0 < z) (le : z ≤ 2^h) :
+    ∃ l, l ≤ h ∧ z ≤ 2^l ∧ 2^(h+1) ≤ 2^(h+2-l)*z := by
+  obtain ⟨l,bound,minimal⟩ := leastNat (fun i=>z ≤ 2^i) le
+  have lh := minimal _ le
+  refine ⟨l,lh,bound,?_⟩
+  have near : 2^l ≤ 2*z := by
+    cases l with
+    | zero => simp; omega
+    | succ i =>
+      have no : ¬z≤2^i := fun h=>by have := minimal i h; omega
+      rw [Nat.pow_succ]; omega
+  have power : 2^(h+1) = 2^(h+1-l)*2^l := by
+    rw [←Nat.pow_add,Nat.sub_add_cancel (by omega)]
+  have more : 2^(h+2-l) = 2^(h+1-l)*2 := by
+    rw [show h+2-l=(h+1-l)+1 by omega,Nat.pow_succ]
+  rw [power,more,Nat.mul_assoc]
+  exact Nat.mul_le_mul_left _ near
+
+theorem payHeavy {z h l m w t : Nat} (L : Nat) (lh : l≤h)
+    (sum : m=w+z) (part : t≤z) :
+    192*(h+2-l+1)*z + (rate L (h+1)*w + rate L l*t) ≤ rate L (h+1)*m := by
+  have diff : 192*(h+2-l+1)+rate L l ≤ rate L (h+1) := by unfold rate; omega
+  have u := Nat.mul_le_mul_right z diff
+  rw [Nat.add_mul] at u
+  have v := Nat.mul_le_mul_left (rate L l) part
+  rw [sum,Nat.mul_add (rate L (h+1)) w z]
+  omega
 
 theorem splitBudget {C : V → V → Prop} {h : Nat}
-    (hb : PM G b) (sd : Stable D b) (abig : 4 ≤ a)
+    (hb : PM G b) (sd : Stable D b)
     (split : PinSplit G D a b u P X Z C) (room : size G D ≤ 2^(h+1))
     (smaller : ∀ A, Inside A D → Stable A b → size G A < size G D →
         ∀ l, size G A ≤ 2^l → Describe G o b s a j A (rate L l*size G A)) :
@@ -59,11 +87,10 @@ theorem splitBudget {C : V → V → Prop} {h : Nat}
   have sub : Inside Y D := fun _ t=>t.1.1
   have st0 := restStable sd split.fixed
   have st : Stable Y b := restStable st0 (split.solve.stays hb st0)
-  have scale := split.scale
-  have pos : 0<u := by omega
+  have pos := split.positive
   have ord := split.order
   have rd : size G D ≤ 2^h*2 := by rwa [Nat.pow_succ] at room
-  have add : rate L (h+1)=rate L h+64 := by unfold rate; omega
+  have add : rate L (h+1)=rate L h+576 := by unfold rate; omega
   have light (A : V → Prop) (ya : Inside A Y) (sta : Stable A b)
       (low : ∀ F, Connected G F → Inside F A → 2*size G F ≤ size G D) :
       Describe G o b s a j A (rate L h*size G A) := by
@@ -92,7 +119,8 @@ theorem splitBudget {C : V → V → Prop} {h : Nat}
           funext fun i=>propext (iff_of_false (fun t=>e ⟨i,t⟩) id)
         simp [eq,size,mass]
     have res := light Y (fun _ h=>h) st all
-    apply (describeWall hb sd split res).weaken
+    have fee := split.price 0 (size G D) (by omega) (by simp)
+    apply (describeWall hb sd split fee res).weaken
     have le := Nat.mul_le_mul_left (rate L h) (subSize (G:=G) sub)
     rw [add,Nat.add_mul]; omega
   obtain ⟨v,_,big⟩ := has
@@ -107,15 +135,13 @@ theorem splitBudget {C : V → V → Prop} {h : Nat}
   have fr := freeComponent (G:=G) st v
   have sa := freeStable fr hb
   have left := smaller A (sep.left.thenIn sub) sa (by omega) (h+1) (by omega)
-  have right := light B sep.right (restStable st sa) (by
-    intro F _ fb
-    have le := subSize (G:=G) fb
-    omega)
-  apply (describeWall hb sd split (describeSplit sep fr left right)).weaken
-  have lim := Nat.mul_le_mul_left (rate L h) cnt
-  rw [Nat.mul_add] at lim
-  rw [add,Nat.add_mul,Nat.add_mul]
-  omega
+  let z := size G D - size G A
+  have sum : size G D=size G A+z := by unfold z; omega
+  obtain ⟨l,lh,cap,rel⟩ := smallerLevel (z:=z) (h:=h) (by omega) (by omega)
+  have fee := split.price (h+2-l) z (by omega) (Nat.le_trans room rel)
+  have smallB := smaller B (sep.right.thenIn sub) (restStable st sa) (by omega) l (by omega)
+  apply (describeWall hb sd split fee (describeSplit sep fr left smallB)).weaken
+  exact payHeavy L lh sum (by omega)
 
 end
 end Recovery

@@ -90,7 +90,7 @@ theorem Slots.stays (sl : Slots G D a X Z C) (hb : PM G b) (sd : Stable D b) :
 def keep (G : Graph V) (b : V → V) (Z : V → Prop) (C : V → V → Prop)
     (a : Nat) (z : V) := Z z ∧ size G (C z) ≤ a ∧ size G (users b C z) = 1
 
-theorem singleSizes (wall : Wall G D a u X Z C)
+theorem singleSizes {α : Nat} (a : Nat) (wall : Wall G D α u X Z C)
     (hb : PM G b) (sd : Stable D b) :
     let Y := keep G b Z C a
     let U := unionOf Y (users b C)
@@ -130,7 +130,7 @@ theorem exceptionCount (wall : Wall G D a u X Z C)
   rw [selectedAdd,eq,selectedConst,Nat.mul_one,sumSizes G (usersApart b wall.disjoint)] at h
   exact Nat.le_trans h (subSize sub)
 
-theorem omittedSlots (wall : Wall G D a u X Z C)
+theorem omittedSlots {α : Nat} (a : Nat) (wall : Wall G D α u X Z C)
     (hb : PM G b) :
     size G Z ≤ size G (keep G b Z C a) +
        (size G (fun i=>Z i ∧ a < size G (C i)) +
@@ -146,11 +146,11 @@ theorem omittedSlots (wall : Wall G D a u X Z C)
 def pins (b : V → V) (X U : V → Prop) (i : V) :=
   (X i ∧ ¬U i) ∨ (X (b i) ∧ ¬U (b i))
 
-theorem pinCost (wall : Wall G D a u X Z C)
+theorem pinCost {α g v : Nat} (wall : Wall G D α u X Z C) (inflate : a ≤ 2*(g+1)*α)
     (hb : PM G b) (sd : Stable D b)
-    (big : size G (fun i => Z i ∧ a < size G (C i)) * a ≤ u+a) :
+    (big : size G (fun i => Z i ∧ a < size G (C i)) * a ≤ v+a) :
     let U := unionOf (keep G b Z C a) (users b C)
-    a * size G (pins b X U) ≤ 32*u := by
+    a * size G (pins b X U) ≤ 60*(g+1)*u + 2*v := by
   let Y := keep G b Z C a
   let U := unionOf Y (users b C)
   let E := fun i => X i ∧ ¬ U i
@@ -159,26 +159,37 @@ theorem pinCost (wall : Wall G D a u X Z C)
       (fun _ g => g)
     have := invSize G hb.1.1 E
     omega
-  obtain ⟨sub,eq⟩ := singleSizes wall hb sd
+  obtain ⟨sub,eq⟩ := singleSizes a wall hb sd
   have dec : size G X = size G E + size G U := by
     apply addSize
     · intro i; specialize sub i; unfold E U Y at *; grind
     · rintro i ⟨_,nu⟩; exact nu
   have subeq : size G U = size G Y := eq
   have surplus := Nat.mul_le_mul_left a (exceptionCount wall hb sd)
-  have loss := Nat.mul_le_mul_left a (omittedSlots wall hb)
+  have loss := Nat.mul_le_mul_left a (omittedSlots a wall hb)
   have normalize : a * size G X = a * size G E + a * size G Y :=
     by rw [←subeq,←Nat.mul_add,←dec]
-  have scale := wall.scale
-  have gap := wall.allowance
+  have scale : a ≤ 6*(g+1)*u := by
+    have := Nat.le_trans inflate (Nat.mul_le_mul_left _ wall.scale)
+    grind
+  have gap : a*size G X ≤ a*size G Z + 12*(g+1)*u := by
+    have diff : α*(size G X-size G Z) ≤ 6*u := by
+      rw [Nat.mul_sub]; have := wall.allowance; omega
+    have lim := Nat.le_trans (Nat.mul_le_mul_right (size G X-size G Z) inflate)
+      (by rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left (2*(g+1)) diff)
+    rw [Nat.mul_sub] at lim
+    have eq : 2*(g+1)*(6*u)=12*(g+1)*u := by grind
+    omega
   rw [Nat.mul_comm] at big
   simp only [Nat.mul_add] at surplus loss
-  have calc1 : a * size G E ≤ 16*u := by
+  have calc1 : a * size G E ≤ 30*(g+1)*u+v := by
     unfold Y at normalize
+    simp only [Nat.mul_assoc] at gap scale ⊢
     omega
   have bound := Nat.mul_le_mul_left a count
   rw [Nat.mul_left_comm a 2] at bound
   change a * size G (pins b X U) ≤ _
+  simp only [Nat.mul_assoc] at calc1 ⊢
   omega
 
 end

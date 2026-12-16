@@ -28,12 +28,17 @@ class Limits:
 
 def parameters(n):
     L = max(1, (2*n-1).bit_length())
-    a = max(4, 1 + isqrt(isqrt(max(0, n - 1))) // L)
-    T = 256*a*L*L
-    R = 4*(L+1)*(T+1)
-    p, q = R+1, R+4*a*(T+1)
-    bound = (2*q-1)*p + (p-1)*q + ((33*L+1)*n)//a
+    a = max(4*(L+1), 1 + isqrt(isqrt(max(0, n-1)//(L+1)**2)))
+    R = 512*a*(L+1)**2
+    p, q = R+1, R+512*a*a*(L+1)
+    bound = (2*q-1)*p + (p-1)*q + ((289*L+1)*n)//a
     return Limits(a, L, R, p, q, min(n//2, bound))
+
+
+def local_limit(n):
+    """A smaller subset table is safe when all full witnesses are enumerated."""
+    bounds = parameters(n)
+    return min(18, bounds.scale) if bounds.pins == n//2 else bounds.scale
 
 
 def union_totals(X, Y):
@@ -179,7 +184,7 @@ def slot_totals(V, E, ids, partition_data, *, small=True):
 
 def decode(n, E, pins, prefix, sign, *, scale=None, trace=None):
     """Process a single description. Every returned value has a witness."""
-    a = parameters(n).scale if scale is None else scale
+    a = local_limit(n) if scale is None else scale
     if not (0 <= prefix <= n and sign in (1, -1) and a > 0):
         raise ValueError("invalid decoder settings")
     V = set(range(n))

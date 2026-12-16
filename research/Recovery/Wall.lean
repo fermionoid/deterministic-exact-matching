@@ -1,5 +1,5 @@
 import Recovery.Objectives
-import Separator.Theorem
+import Separator.Adaptive
 
 /-! Counting the exceptions at a partition into odd parts. -/
 namespace Recovery
@@ -91,8 +91,8 @@ theorem monotoneParts (G : Graph V) (dis : apart Z C) (sub : ∀ i, R i → Z i)
   exact selectedLe G big
 
 /-- The budget can account for all cells except possibly one largest cell. -/
-theorem amplify (wall : Wall G D a u X Z C) :
-    ∃ v, Wall G D a v X Z C ∧
+theorem amplify {α : Nat} (a : Nat) (wall : Wall G D α u X Z C) :
+    ∃ v, u ≤ v ∧ Wall G D α v X Z C ∧
       size G (fun i => Z i ∧ a < size G (C i)) * a ≤ v + a := by
   let B := fun i => Z i ∧ a < size G (C i)
   let H := fun i => X i ∨ unionOf Z C i
@@ -105,7 +105,7 @@ theorem amplify (wall : Wall G D a u X Z C) :
   have sizeH : v ≤ size G D := subSize sub
   have scale (t : Nat) (le : u ≤ t) (tv : t ≤ v)
       (bal : ∀ i, Z i → t ≤ 2*size G (fun j => D j ∧ ¬C i j)) :
-      Wall G D a t X Z C :=
+      Wall G D α t X Z C :=
     ⟨wall.inside,wall.sub,wall.disjoint,wall.odd,wall.boundary,Nat.le_trans tv sizeH,
      tv,bal,Nat.le_trans wall.scale (by omega),Nat.le_trans wall.allowance (by omega)⟩
   by_cases ok : ∃ w, Z w ∧ 2*size G (fun i => D i ∧ ¬C w i) < v
@@ -132,7 +132,7 @@ theorem amplify (wall : Wall G D a u X Z C) :
         unfold t
         have := Nat.le_of_not_gt (fun l => h ⟨zi,l⟩)
         omega
-    refine ⟨t,scale _ (wall.balance w zw) (Nat.le_of_lt small) all,?_⟩
+    refine ⟨t,wall.balance w zw,scale _ (wall.balance w zw) (Nat.le_of_lt small) all,?_⟩
     let R := fun i => B i ∧ i≠w
     have low := monotoneParts G wall.disjoint (R:=R) (fun i hi => hi.1.1)
       (m:=a) (fun i hi => Nat.le_of_lt hi.1.2)
@@ -151,7 +151,7 @@ theorem amplify (wall : Wall G D a u X Z C) :
     omega
   · have bal (i : V) (zi : Z i) : v ≤ 2*size G (fun j => D j ∧ ¬C i j) :=
       Nat.le_of_not_gt (fun e => ok ⟨i,zi,e⟩)
-    refine ⟨v,scale _ vol (Nat.le_refl _) bal,?_⟩
+    refine ⟨v,vol,scale _ vol (Nat.le_refl _) bal,?_⟩
     have low := monotoneParts G wall.disjoint (R:=B) (fun i hi => hi.1) (m:=a)
       (fun i hi => Nat.le_of_lt hi.2)
     have hi : size G (unionOf B C) ≤ v := by

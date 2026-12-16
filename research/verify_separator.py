@@ -13,8 +13,10 @@ from tempfile import TemporaryDirectory
 from verify_clique import AXIOMS, check as check_clique, replay
 
 MODULES = ("Counts", "Weights", "Averaging", "Exposure", "Pieces", "Segment",
-           "Contact", "Deficiency", "Layer", "Main", "Barrier", "Odd", "Theorem")
-TARGETS = ("Separator.longAugmentation", "Separator.longSeparator")
+           "Contact", "Deficiency", "Layer", "Main", "Barrier", "Odd", "Theorem",
+           "Scales", "Buckets", "Profile", "Adaptive")
+TARGETS = ("Separator.longAugmentation", "Separator.longSeparator",
+           "Separator.adaptiveSeparator")
 
 
 def check(out, full=False):
@@ -38,7 +40,7 @@ def check(out, full=False):
         if name not in reports or reports[name] - AXIOMS:
             raise ValueError(f"Missing or unexpected axiom report for {name}: {reports}")
     if full:
-        replay(out, options, "Separator.Theorem", TARGETS)
+        replay(out, options, "Separator.Adaptive", TARGETS)
 
 
 if __name__ == "__main__":

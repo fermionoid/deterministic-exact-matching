@@ -81,10 +81,10 @@ theorem wallFromDeletion {a u : Nat} {X R Z : Subtype H → Prop}
 
 theorem splitOrRepair {a L : Nat}
     (hb : PM G b) (sd : Stable D b)
-    (abig : 4 ≤ a) (lpos : 1 ≤ L) (level : G.vs.length ≤ 2^L)
+    (abig : 4*(L+1) ≤ a) (level : G.vs.length ≤ 2^L)
     (sub : ∀ i, H i → D i) (loss : size G (rest D H) ≤ 2)
     (feas : ∃ f, PM (induce G H) f) :
-    CanSplit G D a b ∨ Quick (induce G H) (threshold a L) := by
+    CanSplit G D a b ∨ Quick (induce G H) (radius a L) := by
   by_cases cut : CanSplit G D a b
   · exact .inl cut
   right
@@ -94,10 +94,13 @@ theorem splitOrRepair {a L : Nat}
   have n : (induce G H).vs.length ≤ 2^L := by
     rw [sizeInduced]
     exact Nat.le_trans (boundSize _ _) level
-  obtain ⟨_,_,_,_,h⟩ := longSeparator hbase xy abig lpos n
+  obtain ⟨g,u,_,_,_,gl,small,h⟩ := adaptiveSeparator hbase xy abig n
      (by obtain ⟨f,hf⟩ := feas; exact ⟨f,hf⟩)
      (fun f hf full => Nat.lt_of_not_ge fun le => none ⟨f,hf,full,le⟩)
-  exact cut (pinning (wallFromDeletion h sub loss) hb sd)
+  have loc := localScale a L g abig gl
+  rw [sizeInduced] at small
+  exact cut (pinning (wallFromDeletion h sub loss) (by omega) loc.2.2
+    (Nat.le_trans small (subSize sub)) hb sd)
 
 end
 end Recovery

@@ -10,7 +10,7 @@
 
 **Theorem.** Given an $n$-vertex loopless undirected graph with red and blue edges, one can deterministically list all attainable red counts of perfect matchings, with a witness for each, in time
 
-$$2^{O(n^{3/4}\log^3(2n))}\operatorname{poly}(n+|E|).$$
+$$2^{O(n^{3/4}\log^{5/2}(2n))}\operatorname{poly}(n+|E|).$$
 
 The argument uses ordinary matching algorithms. The key step has two proofs, one by exchanging alternating paths and another by Pfaffian minors. Neither uses an arithmetic circuit lower bound. [Goel's preprint](https://arxiv.org/abs/2612.04427) gets a faster asymptotic bound using permanent lower bounds. The aim here is a direct combinatorial argument for a weaker time bound.
 
@@ -20,12 +20,12 @@ For $n=0$ the empty matching suffices. Reject if no perfect matching exists. Dro
 
 $$
 L=\lceil\log_2(2n)\rceil,\quad
-a=\max(4,\lceil n^{1/4}/L\rceil),\quad
-T=256aL^2,\quad R=4(L+1)(T+1),
+a=\max(4(L+1),\lceil(n/(L+1)^2)^{1/4}\rceil),\quad
+R=512a(L+1)^2,
 $$
 
 $$
-p=R+1,\qquad q=R+4a(T+1).
+p=R+1,\qquad q=R+512a^2(L+1).
 $$
 
 Use these global parameters also on smaller residual graphs.
@@ -46,21 +46,39 @@ The same argument works on allowed components of a region with this partition, e
 
 ## 3. What a long augmentation buys
 
-Let $J$ be a current component of order $m$ with a designated perfect matching $M$. Suppose that either $H=J$ or $H=J-\{u,v\}$ has a perfect matching and has some two-exposed-vertex matching with no augmentation of length at most $R$. The two-exposed matching can be unrelated to $M$.
+Let $J$ be a current component of order $m$ with a designated perfect matching $M$. Suppose that either $H=J$ or $H=J-\{x,y\}$ has a perfect matching and has some two-exposed-vertex matching with no augmentation of length at most $R$. The two-exposed matching can be unrelated to $M$.
 
-Apply [the separator lemma](augment-separator.md) to $H$. In the deletion case put $u,v$ back into $X$. We obtain a partition into $X,F,C_i$ with all edges leaving $C_i$ going to $X$. For $b$ odd parts and
+Apply the [adaptive separator](augment-separator.md#8-charging-each-size-scale-across-all-restarts) to $H$. In the deletion case put the two deleted vertices back into $X$. The result on $J$ is a partition into $X,F,C_i$ with all edges leaving $C_i$ going to $X$. Write $b$ for the number of odd parts and set
 
-$$\mu=\min\{m/2,\ m-|F|,\ m-\max_i |C_i|\}$$
+$$v=\min\{m,\ m-|F|,\ 2(m-\max_i |C_i|)\}.$$
 
-we have $\mu\ge a/6$ and $0\le\delta=|X|-b\le12\mu/a$. Indeed enlarging $X$ increases the deficit by at most two and does not decrease the size parameter.
+There are integers $0\le g\le L$ and $0<u\le v$ with $2^g u\le m$. Put $\alpha=\lfloor a/(g+1)\rfloor$. Then $\alpha\ge4$, $\alpha\le3u$ and
 
-**Pinning the exceptions.** Every odd part has an odd positive number of edges to $X$ in $M$. Call it good when this number is one. Each other odd part spends at least two of the $\delta$ extra slots. Pin all edges of $M$ incident with $X$ except the single edges to good odd parts. This takes at most $\delta+\delta/2$ pins, since exactly one vertex of $X$ is reserved for each good part. Now also pin the single edge to every good odd part larger than $a$.
+$$0\le\delta=|X|-b\le6u/\alpha.$$
 
-There are at most $1+2\mu/a$ parts larger than $a$. If $\mu=m/2$ use total size. If $\mu=m-|F|$ use the size outside $F$. If $\mu=m-\max_i |C_i|$ omit a largest part before counting. Thus at most $32\mu/a$ edges of $M$ are pinned in all, using $\mu\ge a/6$.
+Indeed adding the two vertices increases the deficit by at most two and does not decrease the bounds on $u$.
 
-Every remaining vertex of $X$ must match to one of the remaining good odd parts, one per part. They form a region solvable by Section 2. Each of the other parts, after removal of pinned endpoints, now has to match internally. The same holds for the remainder $F$. These facts are forced by the slot count on **every** remaining perfect matching. After removing disallowed edges, all components still requiring work have at most $m-\mu$ vertices.
+**Pinning the exceptions.** Every odd part has an odd positive number of edges to $X$ in $M$. Call a part good if it is odd with a single such edge. There are at most $\delta$ odd parts that are not good. Pin all edges of $M$ incident with $X$ except the single edges to good parts. This takes at most $2\delta$ pins. Pin also the single edge to each good part larger than $a$. There are at most $1+v/a$ large parts. To see this, count their total size outside $F$ or omit a largest part before counting.
 
-**Total over the proof.** This pinning can be repeated even with arbitrary vertex-pair deletions and separations into allowed components in between. At a step of size $m$, at least $\mu$ vertices are retired or enter components of size at most $m/2$. There is at most one larger component, and it contains at most $m-\mu$ vertices if it still requires work. Charge the pins to those retired or halved vertices at rate at most $32/a$. A vertex can be charged at most $L$ times. Thus all uses of this section together take at most $32nL/a$ pins. Each use makes progress even when no pins are needed.
+Since $a\le2(g+1)\alpha\le6(g+1)u$, the number of pins in this step is at most
+
+$$ 2\delta +1+v/a \ \le\ \frac{30(g+1)u+v}{a}. \tag{1}$$
+
+Every surviving member of $X$ must match to a remaining small good odd part, one per part. This is a region solvable by Section 2. Each other part, after removal of pinned endpoints, must match internally, as must what remains of $F$. Every component still requiring work has at most $m-v/2$ vertices.
+
+**Paying for the scale.** For any positive integer $z$ and nonnegative integer $k$ satisfying $v\le 2z$ and $m\le 2^k z$, we have
+
+$$(g+1)u\le 3(k+1)z.$$
+
+When $g\le k$ this follows from $u\le2z$. Otherwise $(g-k)u\le2^{g-k}u\le z$. Thus (1) costs at most $96(k+1)z/a$ pins.
+
+**Total over the proof.** At a component of size $m\le 2^h$ allow $288hm/a$ pins for all separations below it, including this step. A separation only needs to be considered at $h\ge1$. If all components still requiring work have size at most $m/2$, take $z=m,k=0$. They each use at most $h-1$ further levels. The saved level pays for this step.
+
+Otherwise let $m-z$ be the size of the unique larger component. We have $v\le 2z$, $z>0$. Put $l=\lceil\log_2 z\rceil\le h-1$. The large component keeps $h$ levels but has strictly decreased in size. All other vertices are retired or in components of order at most $z$. They need at most $l$ levels. Since $m\le 2^{h+1-l}z$, take $k=h+1-l$. The cost is at most
+
+$$96(h+2-l)z/a\le288(h-l)z/a,$$
+
+exactly within the saving. This is induction on component size, valid even when matched pairs are removed in between. It gives a total at most $288nL/a$. Every separation makes progress even with no pins.
 
 ## 4. A description for each attainable count
 
@@ -107,7 +125,7 @@ Enumerate all partial matchings of at most
 
 $$
 K=\min\left(\lfloor n/2\rfloor,\ (2q-1)p+(p-1)q+
-\left\lfloor (33L+1)n/a\right\rfloor\right)
+\left\lfloor (289L+1)n/a\right\rfloor\right)
 $$
 
 edges, all prefix lengths and both signs. For each trial impose the chosen pins at once, recording their total and removing their endpoints. Discard trials with no perfect completion.
@@ -128,11 +146,11 @@ For precision, follow the proof in order with all its pins already imposed. An e
 
 ## 7. Cost
 
-The suffix gap and the total price of the separators are both $O(nL/a)$. We have $p=O(aL^3)$ and $q=O(aL^3+a^2L^2)$. For sufficiently large $n$, $a=\Theta(n^{1/4}/L)$ and $a\ge L$, so $pq=O(a^3L^5)$. Hence
+The suffix gap and the total price of the separators are both $O(nL/a)$. We have $p=O(aL^2)$ and $q=O(a^2L)$ since $a\ge L$. For sufficiently large $n$, $a=\Theta(n^{1/4}/\sqrt L)$, so $pq=O(a^3 L^3)$. Hence
 
-$$ K=O(a^3L^5+nL/a)=O(n^{3/4}L^2). $$
+$$ K=O(a^3L^3+nL/a)=O(n^{3/4}L^{3/2}). $$
 
-There are at most $n^2$ edges after duplicate removal. Guessing the pins costs $2^{O(n^{3/4}\log^3(2n))}$ time including the prefix and sign choices. Each trial makes polynomially many ordinary matching calls and at most $n$ calls to the separate method of Section 2. Its time is dominated by the same exponential bound. Multiplying the bounds preserves their order in the exponent.
+There are at most $n^2$ edges after duplicate removal. Guessing the pins costs $2^{O(n^{3/4}\log^{5/2}(2n))}$ time including the prefix and sign choices. Each trial makes polynomially many ordinary matching calls and at most $n$ calls to the separate method of Section 2. Its time is dominated by the same exponential bound. Multiplying the bounds preserves their order in the exponent.
 
 The procedure needs neither the auxiliary two-exposed matchings nor the intermediate partitions as input. In particular, the proof's test for the existence of a two-exposed matching with large augmenting distance is not an algorithmic subroutine. The bound is asymptotic. For modest graph sizes the stated number of pins can be as large as a whole perfect matching. The [fixed-order obstruction](order-boundary.md) gives a lower bound on pins for the bipartite version of this decoder.
 
@@ -148,7 +166,7 @@ python3 -B verify_general.py --full
 python3 -B verify_augment.py --full
 ~~~
 
-The input uses the [repository format](../oracle.py) with zero-based edge indices. `general_search.py` returns `yes` with a matching or `no`. An optional `--cap` below the bound restricts the **outer** enumeration and can return `unknown`. The internal calls on bipartite graphs can still be expensive. For expanded slots with at most 18 columns the implementation uses a direct subset table. This fixed cutoff has no effect on the bound. It also stops when all integers between the ordinary minimum and maximum have witnesses, or the entire graph splits into separately solved components.
+The input uses the [repository format](../oracle.py) with zero-based edge indices. `general_search.py` returns `yes` with a matching or `no`. An optional `--cap` below the bound restricts the **outer** enumeration and can return `unknown`. The internal calls on bipartite graphs can still be expensive. For expanded slots with at most 18 columns the implementation uses a direct subset table. When the theoretical pin budget already covers a whole matching, the implementation also limits the small-piece parameter to 18 to avoid large local tables. Every witness can then be guessed in full. These cutoffs have no effect on the asymptotic bound. It also stops when all integers between the ordinary minimum and maximum have witnesses, or the entire graph splits into separately solved components.
 
 ### Internal comparison with enumeration
 
@@ -163,6 +181,6 @@ In the first two groups we compared the full algorithm's count sets and checked 
 
 Two more checks are independent of the table. One tests the conversion to binary slots with two triangles, using both the small subset table and the bipartite search. The other leaves a complete graph on eight vertices as the suffix after an initial choice of cycles. A four-pair exchange is needed to reach the ordinary optimum. Opening one edge at a time and repairing the segments works in both sign conventions. The number of final pins is one in each case.
 
-The cyclic-window example tests 177 starting positions, including wraparound, for $b=3,4,5,6,32,127$. On the first four sizes we also checked all 11,460 perfect matchings. A separate check reconciles the edge budget with the incidence budget in Lean at 1,757 sizes, including large inputs near rounding boundaries. That check uses the formula alone.
+The cyclic-window example tests 177 starting positions, including wraparound, for $b=3,4,5,6,32,127$. On the first four sizes we also checked all 11,460 perfect matchings. A separate check reconciles the edge budget with the incidence budget in Lean at 1,757 sizes, including large inputs near rounding boundaries. That check uses the formula alone. It also verifies the double sum of stage allowances on 300 parameter pairs and the binary level decrease on 16,384 possible sizes of a large component.
 
 See [the separator checks](augment-separator.md#6-finite-checks) for the separate path calculations. These are internal experiments. An independent proof review remains necessary.

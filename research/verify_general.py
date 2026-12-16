@@ -305,18 +305,49 @@ def check_parameters():
     sizes = {0, 1, 2, 100, 1000}
     for i in range(10, 2049, 7):
         sizes.update(((1 << i) - 1, 1 << i, (1 << i) + 1))
-        # Include both sides of a fourth-root rounding threshold.
-        u = i * (i + 5)
-        sizes.update((u**4-1, u**4, u**4+1))
+        # Keep the bit length fixed on both sides of a rounding threshold.
+        u = 2**i
+        L0 = 4*i+1
+        while True:
+            value = u**4*(L0+1)**2
+            new = (2*value-1).bit_length()
+            if new==L0:
+                break
+            L0=new
+        sizes.update((value-1, value, value+1))
     for n in sizes:
         lim = gs.parameters(n)
         a,L,R,p,q,K = (lim.scale, lim.levels, lim.radius, lim.short, lim.long, lim.pins)
         assert n <= 2**L and L >= 1
-        assert a >= 4 and (a*L)**4 >= n and (a == 4 or ((a-1)*L)**4 < n)
+        assert a >= 4*(L+1) and a**4*(L+1)**2 >= n
+        assert a == 4*(L+1) or (a-1)**4*(L+1)**2 < n
+        assert R == 512*a*(L+1)**2
+        assert gs.local_limit(n) == a or K == n//2
         assert p == R+1 and (q-R)*(L+1) == a*R
-        endpoints = (2*q-1)*(2*p)+(p-1)*(2*q)+(64*L+2*(L+1))*n//a
+        endpoints = (2*q-1)*(2*p)+(p-1)*(2*q)+(576*L+2*(L+1))*n//a
         assert K == min(n//2, endpoints//2)
     return len(sizes)
+
+
+def scales():
+    """Sum the stage allowances two ways and check the level drop."""
+    cnt = Counter()
+    for L in range(1, 101):
+        for a in (4*(L+1), 17*(L+1)+1, (1 << L)+1000):
+            costs = [80*a*(L+1)//(g+1) for g in range(L+1)]
+            tail = [sum(costs[j:]) for j in range(L+1)]
+            assert sum(tail)==sum((g+1)*price for g,price in enumerate(costs))
+            assert 1+sum(2*(2*s+21) for s in tail)<=512*a*(L+1)**2
+            cnt["levels"] += 1
+    for m in range(2, 258):
+        h = (m-1).bit_length()
+        for z in range(1, (m+1)//2):
+            # One component of size m-z keeps h levels. The rest needs l.
+            l = (z-1).bit_length()
+            assert l < h and m <= (1 << (h+1-l))*z
+            assert 192*(h+2-l) <= 576*(h-l)
+            cnt["splits"] += 1
+    return cnt
 
 
 def moving_windows():
@@ -414,6 +445,7 @@ if __name__ == "__main__":
     parser.add_argument("--full", action="store_true")
     args = parser.parse_args()
     print("budget checks:", check_parameters())
+    print("scale checks:", dict(scales()))
     print("two triangles:", example())
     print("signed suffix:", dict(segment_example()))
     print("cyclic windows:", dict(moving_windows()))

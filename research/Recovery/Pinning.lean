@@ -24,14 +24,14 @@ theorem pinInside {U : V → Prop} (wall : Wall G D a u X Z C)
   · exact wall.inside i h.1
   · exact (sd i).mp (wall.inside _ h.1)
 
-theorem surviving (wall : Wall G D a u X Z C)
+theorem surviving {α : Nat} (a : Nat) (wall : Wall G D α u X Z C)
     (hb : PM G b) (sd : Stable D b) :
     let Y := keep G b Z C a
     let U := unionOf Y (users b C)
     let P := pins b X U
     Slots G (rest D P) a U Y C := by
   intro Y U P
-  obtain ⟨sub,count⟩ := singleSizes wall hb sd
+  obtain ⟨sub,count⟩ := singleSizes a wall hb sd
   have ux : ∀ i, U i → X i := sub
   have inv := hb.1.1
   unfold CliqueCompletion.Inv at inv
@@ -100,8 +100,8 @@ structure PinSplit (G : Graph V) (D : V → Prop) (a : Nat) (b : V → V)
     (u : Nat) (P X Z : V → Prop) (C : V → V → Prop) : Prop where
   support : ∀ i, P i → D i
   fixed : Stable P b
-  price : a * size G P ≤ 32*u
-  scale : a ≤ 3*u
+  price : ∀ k z, u ≤ 2*z → size G D ≤ 2^k*z → a * size G P ≤ 192*(k+1)*z
+  positive : 0 < u
   order : u ≤ size G D
   solve : Slots G (rest D P) a X Z C
   limit : ∀ F, Connected G F → (∀ i, F i → rest (rest D P) (region X Z C) i) →
@@ -110,14 +110,36 @@ structure PinSplit (G : Graph V) (D : V → Prop) (a : Nat) (b : V → V)
 def CanSplit (G : Graph V) (D : V → Prop) (a : Nat) (b : V → V) : Prop :=
   ∃ u P X Z C, PinSplit G D a b u P X Z C
 
-theorem pinning (wall : Wall G D a u X Z C)
+theorem scaleCost {g k z u : Nat} (width : 2^g*u ≤ 2^k*z) (pay : u ≤ 2*z) :
+    (g+1)*u ≤ 3*(k+1)*z := by
+  by_cases h : g≤k
+  · have := Nat.mul_le_mul (Nat.succ_le_succ h) pay
+    grind
+  have extra : (g-k)*u ≤ z := by
+    have step : 2^k*(2^(g-k)*u) ≤ 2^k*z := by
+      rw [←Nat.mul_assoc,←Nat.pow_add,Nat.add_sub_cancel' (by omega)]
+      exact width
+    have lim := Nat.le_of_mul_le_mul_left step (Nat.two_pow_pos _)
+    exact Nat.le_trans (Nat.mul_le_mul_right _ (Nat.le_of_lt Nat.lt_two_pow_self)) lim
+  have one := Nat.mul_le_mul_left (k+1) pay
+  have eq : (g+1)*u = (k+1)*u+(g-k)*u := by rw [←Nat.add_mul]; congr 1; omega
+  grind
+
+theorem pinning {α g : Nat} (wall : Wall G D α u X Z C)
+    (pos : 0<α) (inflate : a ≤ 2*(g+1)*α) (width : 2^g*u ≤ size G D)
     (hb : PM G b) (sd : Stable D b) : CanSplit G D a b := by
-  obtain ⟨j,H,big⟩ := amplify wall
+  obtain ⟨j,le,H,big⟩ := amplify a wall
   let Y := keep G b Z C a
   let U := unionOf Y (users b C)
   let P := pins b X U
-  refine ⟨j,P,U,Y,C,(fun _ hi=>pinInside H sd hi),pinStable hb,pinCost H hb sd big,
-    H.scale,H.order,surviving H hb sd,?_⟩
+  have price : a*size G P ≤ 60*(g+1)*u + 2*j := pinCost wall inflate hb sd big
+  refine ⟨j,P,U,Y,C,(fun _ hi=>pinInside H sd hi),pinStable hb,?_,
+    by have := H.scale; omega,H.order,surviving a H hb sd,?_⟩
+  · intro k z small sizeD
+    have lim := scaleCost (Nat.le_trans width sizeD) (Nat.le_trans le small)
+    have p := Nat.le_mul_of_pos_left z (by omega : 0<k+1)
+    simp only [Nat.mul_assoc] at price lim ⊢
+    omega
   intro F con sub
   apply avoidOutside H con
   intro i fi

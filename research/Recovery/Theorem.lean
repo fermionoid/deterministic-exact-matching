@@ -61,9 +61,9 @@ theorem searchSound (dec : Decoder G o c a known) {t : Nat} (ok : Search dec L t
 
 theorem searchComplete (dec : Decoder G o c a known)
     (strict : Strict o) (bounded : ∀ i, o.row i < G.vs.length)
-    (abig : 4 ≤ a) (lpos : 1 ≤ L) (level : G.vs.length ≤ 2^L)
+    (abig : 4*(L+1) ≤ a) (level : G.vs.length ≤ 2^L)
     (hf : PM G f) : Search dec L (score G c f) := by
-  obtain ⟨b,j,s,P,hb,eq,d⟩ := shortDescription o c hf abig lpos level
+  obtain ⟨b,j,s,P,hb,eq,d⟩ := shortDescription o c hf abig level
   have pinned := onRestriction hb d.stable
   have st : Stable (remaining P) b := fun i=>not_congr (d.stable i)
   have feasible : ∃ u, OnSet G (remaining P) u := ⟨b,onRestriction hb st⟩
@@ -84,11 +84,11 @@ enumerating the budgeted trials succeeds exactly for attainable scores.
 The score is twice the number of red edges. -/
 theorem exactSearch (dec : Decoder G o c a known)
     (strict : Strict o) (bounded : ∀ i, o.row i < G.vs.length)
-    (abig : 4 ≤ a) (lpos : 1 ≤ L) (level : G.vs.length ≤ 2^L) (t : Nat) :
+    (abig : 4*(L+1) ≤ a) (level : G.vs.length ≤ 2^L) (t : Nat) :
     Search dec L t ↔ ∃ f, PM G f ∧ score G c f=t := by
   refine ⟨searchSound dec,?_⟩
   rintro ⟨f,hf,rfl⟩
-  exact searchComplete dec strict bounded abig lpos level hf
+  exact searchComplete dec strict bounded abig level hf
 
 end
 end Recovery

@@ -109,16 +109,16 @@ theorem describeSplit (sep : Divide D A B) (free : FreePart G b D A)
   · rw [sep.complement] at ub
     exact pw U (fun i d=>⟨ub i d,fun w=>(su i d).2 (.inr w)⟩) st atom hard
 
-theorem describeWall {C : V → V → Prop} (hb : PM G b) (sd : Stable D b)
-    (split : PinSplit G D a b u P X Z C)
+theorem describeWall {C : V → V → Prop} {fee : Nat} (hb : PM G b) (sd : Stable D b)
+    (split : PinSplit G D a b u P X Z C) (price : a * size G P ≤ fee)
     (ih : Describe G o b s a j (rest (rest D P) (region X Z C)) k) :
-    Describe G o b s a j D (32*u+k) := by
+    Describe G o b s a j D (fee+k) := by
   obtain ⟨Y,sub,st,cost,plan⟩ := ih
   have inside : Inside Y D := fun i h=>(sub _ h).1.1
   refine ⟨eitherPart P Y,fun i h=>h.elim (split.support i) (inside i),
     eitherStable split.fixed st,?_,?_⟩
   · have u : size G (eitherPart P Y) ≤ size G P+size G Y := unionBound (fun _ d=>d)
-    exact Nat.le_trans (Nat.mul_le_mul_left a u) (by rw [Nat.mul_add]; exact Nat.add_le_add split.price cost)
+    exact Nat.le_trans (Nat.mul_le_mul_left a u) (by rw [Nat.mul_add]; exact Nat.add_le_add price cost)
   intro U du su atom hard
   have up : Inside U (rest D P) :=
     fun i h=>⟨(du i h).1,fun e=>(du i h).2 (.inl e)⟩

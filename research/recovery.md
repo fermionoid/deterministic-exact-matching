@@ -11,15 +11,15 @@
 Fix a finite simple undirected graph, a red or blue color on each edge, a vertex order, and a strict priority order at each vertex. Extend the priorities to all possible partners and number the vertices from zero. A *pin* fixes one matching edge and removes its two vertices. Set
 
 $$
-a\ge 4,\quad L\ge 1,\quad n\le 2^L,\quad T=256aL^2,\quad
-R=4(L+1)(T+1),\quad p=R+1,\quad q=R+4a(T+1).
+a\ge 4(L+1),\quad L\ge 1,\quad n\le 2^L,\quad
+R=512a(L+1)^2,\quad p=R+1,\quad q=R+512a^2(L+1).
 $$
 
 The following number counts **edges**.
 
 $$
 K=\min\left(\lfloor n/2\rfloor,\ (2q-1)p+(p-1)q+
-\left\lfloor\frac{(33L+1)n}{a}\right\rfloor\right).
+\left\lfloor\frac{(289L+1)n}{a}\right\rfloor\right).
 $$
 
 Choose a family of pieces on which complete lists of attainable local weights are available. It must include the small graphs and the regions of small odd parts defined in [Section 2](general-search.md#2-components-that-can-be-solved-separately). Fix any decoder satisfying the local rules below. Use this same decoder for every target.
@@ -52,12 +52,12 @@ This is the hereditary condition [`Plan`](Recovery/Plan.lean). It remains true w
 | Step | Checked result | Source |
 | --- | --- | --- |
 | Separate the two objectives | Greedy selection and the integer zero-sum argument yield both short-exchange conditions. | [Balance](Recovery/Balance.lean) · [Reserve](Recovery/Reserve.lean) · [Prefix](Recovery/Prefix.lean) · [Objectives](Recovery/Objectives.lean) |
-| Long augmentations | An approximate barrier follows from a lower bound on the cost of every perfect completion. | [Separator theorem](Separator/Theorem.lean) · [Details](augment-separator.md#7-exactly-what-lean-checks) |
+| Long augmentations | An approximate barrier follows from a lower bound on the cost of every perfect completion. | [Adaptive separator](Separator/Adaptive.lean) · [Bounds](augment-separator.md#8-charging-each-size-scale-across-all-restarts) |
 | Price the split | Fix exceptional pairs. Count the independent small odd parts and bound the sizes of all remaining connected sets. | [Wall](Recovery/Wall.lean) · [Slots](Recovery/Slots.lean) · [Pinning](Recovery/Pinning.lean) |
 | Use smaller graphs | Apply the separator on the active graph or after two deletions. Transfer the costs and the partition back. | [Induced](Recovery/Induced.lean) · [Transfer](Recovery/Transfer.lean) |
 | Handle the absence of a split | Recover the earliest edge or bound the gap to a signed minimum by averaging over every starting vertex. | [Suffix](Recovery/Suffix.lean) · [Decision](Recovery/Decision.lean) |
 | Reach exact optimality | Derive weighted rounding under the odd cuts. At most two pins per unit of gap suffice. | [Rounding](Recovery/Rounding.lean) · [Pool](Recovery/Pool.lean) · [Forcing](Recovery/Forcing.lean) |
-| Bound the whole description | At most one remaining component exceeds half the parent size. Every smaller component uses one fewer level of the budget. | [Budget](Recovery/Budget.lean) · [Description](Recovery/Description.lean) |
+| Bound the whole description | At most one remaining component exceeds half the parent size. When a single component remains large, the total outside it determines how many levels the smaller components save. | [Budget](Recovery/Budget.lean) · [Description](Recovery/Description.lean) |
 | Decode without $M$ | Prove soundness, recovery, existence of a decoder, and both directions of the decision theorem. | [Domain](Recovery/Domain.lean) · [Choices](Recovery/Choices.lean) · [Decoder](Recovery/Decoder.lean) · [Theorem](Recovery/Theorem.lean) |
 
 ### Why two pins per unit suffice

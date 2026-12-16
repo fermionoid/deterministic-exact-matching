@@ -10,8 +10,8 @@ variable {V : Type} {G : Graph V} {D A B U H P X Z S : V → Prop}
   {b f : V → V} {o : Order V} {s c : Color V} {a j k r L u : Nat}
 
 theorem describeDomain
-    (hb : PM G b) (abig : 4 ≤ a) (lpos : 1 ≤ L) (level : G.vs.length ≤ 2^L)
-    (goals : Objectives G o c b (threshold a L+1) (gainLimit a L) j s S)
+    (hb : PM G b) (abig : 4*(L+1) ≤ a) (level : G.vs.length ≤ 2^L)
+    (goals : Objectives G o c b (radius a L+1) (gainLimit a L) j s S)
     (D : V → Prop) (sd : Stable D b) (unused : ∀ i, S i → ¬D i)
     (l : Nat) (room : size G D ≤ 2^l) :
     Describe G o b s a j D (rate L l*size G D) := by
@@ -20,16 +20,16 @@ theorem describeDomain
   have recourse (A : V → Prop) (inc : Inside A D) (st : Stable A b)
       (lt : size G A < size G D) (h : Nat) (cap : size G A ≤ 2^h) :
       Describe G o b s a j A (rate L h*size G A) :=
-    describeDomain hb abig lpos level goals A st
+    describeDomain hb abig level goals A st
       (fun i e v=>unused i e (inc i v)) h cap
   by_cases cut : CanSplit G D a b
   · obtain ⟨_,_,_,_,_,split⟩ := cut
     cases l with
     | zero => simp at room; omega
-    | succ h => exact splitBudget hb sd abig split room recourse
+    | succ h => exact splitBudget hb sd split room recourse
   rcases eitherLead D o j with ⟨v,lead⟩|late
   · have first : Favored G o b D v := fun f hf fo=>
-      prefixChoice hb sd cut abig lpos level unused goals.order lead.1 lead.2.1 lead.2.2 hf fo
+      prefixChoice hb sd cut abig level unused goals.order lead.1 lead.2.1 lead.2.2 hf fo
     let A := rest D (pairOf b v)
     have sub : Inside A D := fun _ e=>e.1
     have lt : size G A < size G D :=
@@ -37,7 +37,7 @@ theorem describeDomain
     have tailPlan := recourse A sub (restStable sd (pairStable hb v)) lt l (by omega)
     exact (describeFirst lead first tailPlan).weaken
       (Nat.mul_le_mul_left _ (Nat.le_of_lt lt))
-  · have near := suffixChoice hb sd cut abig lpos level unused goals late
+  · have near := suffixChoice hb sd cut abig level unused goals late
     exact (describeMin late hb sd near).weaken
       (Nat.mul_le_mul_right _ (by unfold rate; omega))
 termination_by size G D
@@ -80,7 +80,7 @@ theorem firstExists (o : Order V) (c : Color V) (hf : PM G f) :
   exact ⟨b,hb,e,fun g hg eq x=>lo g ⟨hg,eq.trans e⟩ x trivial⟩
 
 def pinLimit (n a L : Nat) :=
-  chargeLimit (threshold a L+1) (gainLimit a L) + rate L L*n/a
+  chargeLimit (radius a L+1) (gainLimit a L) + rate L L*n/a
 
 def remaining (F : V → Prop) := fun i=>¬F i
 
@@ -95,14 +95,14 @@ structure Description (G : Graph V) (o : Order V) (c : Color V) (b : V → V)
 one sign. It works on every stable subset left after the pins. -/
 theorem shortDescription
     (o : Order V) (c : Color V) (hf : PM G f)
-    (abig : 4 ≤ a) (lpos : 1 ≤ L) (level : G.vs.length ≤ 2^L) :
+    (abig : 4*(L+1) ≤ a) (level : G.vs.length ≤ 2^L) :
     ∃ b j s F, PM G b ∧ score G c b=score G c f ∧ Description G o c b a L j s F := by
   obtain ⟨b,hb,same,first⟩ := firstExists o c hf
-  obtain ⟨j,s,S,goals⟩ := splitGoals (p:=threshold a L+1)
+  obtain ⟨j,s,S,goals⟩ := splitGoals (p:=radius a L+1)
     (q:=gainLimit a L) hb first (by omega)
   have st : Stable (remaining S) b := fun i=>not_congr (goals.stable i)
   have le := boundSize G (remaining S)
-  obtain ⟨Y,_,sy,price,plan⟩ := describeDomain hb abig lpos level goals
+  obtain ⟨Y,_,sy,price,plan⟩ := describeDomain hb abig level goals
     (remaining S) st (fun _ h n=>n h) L (Nat.le_trans le level)
   refine ⟨b,j,s,eitherPart S Y,hb,same,goals.sign,eitherStable goals.stable sy,?_,?_⟩
   · have v : size G Y ≤ rate L L * G.vs.length / a := by

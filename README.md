@@ -16,13 +16,13 @@ The README files are bilingual. We use English for technical notes, proofs and r
 
 ### A proposed subexponential bound for general graphs
 
-[Read the 24-page proof draft](research/output/pdf/general-search.pdf) · [Proof online](research/general-search.md) · [Algorithm](research/general_search.py)
+[Read the 26-page proof draft](research/output/pdf/general-search.pdf) · [Proof online](research/general-search.md) · [Algorithm](research/general_search.py)
 
-The draft gives a deterministic way to list all attainable red counts with one witness per count. The proposed bound is $2^{O(n^{3/4}\log^3(2n))}$ on general graphs of order $n$ after duplicate removal. A [later bipartite argument](research/residue-window.md) gives $2^{O(n^{2/3}\log^{5/3}(2n)(1+\log\log(2n))^{2/3})}$ for $n$ rows. It reserves short cycles to correct the red count modulo a suitable integer. Both bounds are superpolynomial and await independent review.
+The draft gives a deterministic way to list all attainable red counts with one witness per count. The proposed bound is $2^{O(n^{3/4}\log^{5/2}(2n))}$ on general graphs of order $n$ after duplicate removal. A [later bipartite argument](research/residue-window.md) gives $2^{O(n^{2/3}\log^{5/3}(2n)(1+\log\log(2n))^{2/3})}$ for $n$ rows. It reserves short cycles to correct the red count modulo a suitable integer. Both bounds are superpolynomial and await independent review.
 
 The key step is to leave two vertices exposed. A short augmenting path repairs the matching. If every such path is long, [a separator lemma](research/augment-separator.md) lets us split the graph after fixing a few edges. Finding the right edges still requires enumeration in this algorithm. The [checks](research/verify_general.py) cover finite instances.
 
-**What Lean checks.** The [search theorem](research/Recovery/Theorem.lean) proves that on simple graphs every attainable count can be recovered within the stated pin budget and every reported count has a matching. It uses the [separator lemma](research/Separator/Theorem.lean) and assumes exact local lists for the pieces solved separately. The [replay guide](research/recovery.md) explains the scope. The implementation and running time are outside the formal claim.
+**What Lean checks.** The [search theorem](research/Recovery/Theorem.lean) proves that on simple graphs every attainable count can be recovered within the stated pin budget and every reported count has a matching. It uses the [adaptive separator lemma](research/Separator/Adaptive.lean) and assumes exact local lists for the pieces solved separately. The [replay guide](research/recovery.md) explains the scope. The implementation and running time are outside the formal claim.
 
 **Where the search gets stuck.** Even on a connected bipartite graph, [two target counts can require different choices](research/order-boundary.md). With one fixed order, at least one of the targets can require $\Omega(\sqrt n)$ pins. This lower bound concerns this specific decoder.
 
@@ -84,13 +84,13 @@ $$|M\cap R|=r\,?$$
 
 ### 一般图上的候选次指数时间界
 
-[24 页英文证明稿](research/output/pdf/general-search.pdf) · [在线阅读](research/general-search.md) · [算法](research/general_search.py)
+[26 页英文证明稿](research/output/pdf/general-search.pdf) · [在线阅读](research/general-search.md) · [算法](research/general_search.py)
 
-草稿给出一种确定性方法，列出所有可达红边数，并为每个数构造一个完美匹配。在 $n$ 个顶点的一般图上，去掉重复边后的候选时间界为 $2^{O(n^{3/4}\log^3(2n))}$。[后续二分图证明](research/residue-window.md)利用一批短环调整红边数的余数，把 $n$ 行情形的时间界改进到 $2^{O(n^{2/3}\log^{5/3}(2n)(1+\log\log(2n))^{2/3})}$。两个界都高于多项式，证明待独立复核。
+草稿给出一种确定性方法，列出所有可达红边数，并为每个数构造一个完美匹配。在 $n$ 个顶点的一般图上，去掉重复边后的候选时间界为 $2^{O(n^{3/4}\log^{5/2}(2n))}$。[后续二分图证明](research/residue-window.md)利用一批短环调整红边数的余数，把 $n$ 行情形的时间界改进到 $2^{O(n^{2/3}\log^{5/3}(2n)(1+\log\log(2n))^{2/3})}$。两个界都高于多项式，证明待独立复核。
 
 关键步骤是暂时留下两个顶点不配对。如果有短增广路，就沿它恢复完美匹配。如果所有增广路都很长，[分解引理](research/augment-separator.md)说明只要固定少量边，就能把图拆开。算法仍需枚举该固定哪些边。[核验程序](research/verify_general.py)只检验了有限实例。
 
-**Lean 核验了什么。** [搜索定理](research/Recovery/Theorem.lean)证明，在简单图上，每个可达红边数都能在给定的固定边预算内找回，返回的每个数也都有匹配。证明使用了[分解引理](research/Separator/Theorem.lean)，前提是单独求解的部分能给出完整的局部计数表。[核验说明](research/recovery.md)列出适用范围和复算方式。程序实现和运行时间还在形式化证明之外。
+**Lean 核验了什么。** [搜索定理](research/Recovery/Theorem.lean)证明，在简单图上，每个可达红边数都能在给定的固定边预算内找回，返回的每个数也都有匹配。证明使用了[按规模计费的分解引理](research/Separator/Adaptive.lean)，前提是单独求解的部分能给出完整的局部计数表。[核验说明](research/recovery.md)列出适用范围和复算方式。程序实现和运行时间还在形式化证明之外。
 
 **枚举卡在哪里。** 即使在连通二分图上，[两个目标红边数也可能需要不同的选择](research/order-boundary.md)。固定一套顺序时，至少有一个目标可能要指定 $\Omega(\sqrt n)$ 条边。这个下界只针对这套解码规则。
 
