@@ -24,9 +24,11 @@ Take more $P_i$ than this uniform component bound. Two, say $P_i,P_j$, are repre
 There is an integral curve over $k$ through the two points in $T$. One construction takes a projective closure and blows up the two points. In dimension at least two the exceptional fibres are positive dimensional, since they are effective Cartier divisors on the integral blow-up. A general hyperplane section of a projective embedding is irreducible by [Bertini irreducibility](https://stacks.math.columbia.edu/tag/0G4C). It meets both fibres and is not contained in the exceptional or boundary locus. Its proper image, with reduced structure, lowers dimension by one and contains both points. Iterate, then intersect with the original open set. Dimension one requires no cut.
 
 Take the smooth projective normalization $C/k$ of the resulting curve closure. The induced map $C_K\to A_K$ extends by properness, and sends lifts of the two points to $P_i,P_j$. Both lifts can be chosen over $k$. The [Jacobian universal property, §6](https://www.jmilne.org/math/xnotes/JVs.pdf#page=19) gives a homomorphism
+
 $$
 \mathrm{Jac}(C)_K\longrightarrow A_K
 $$
+
 whose image contains their difference. By the first property it is surjective.
 
 **Removing one variable.** The reduced identity component of its geometric kernel is an abelian subvariety of the constant Jacobian and descends to $k$ by the same Chow theorem. Quotient by it. Vanishing on this constant subvariety can be checked after field extension. The quotient thus gives an isogeny $B_K\to A_K$ from a constant abelian variety and hence an isogeny $A_K\to B_K$ in the other direction. This argument allows a finite inseparable kernel. Every $P_\ell$, including indices unrelated to the selected pair, maps to a point of $B(k)$, since a rational map from the projective line to an abelian variety is constant. This last assertion also follows from the trivial Jacobian of the line.
@@ -51,11 +53,17 @@ Use the notation of [moving_poles.md][mp]. Work over algebraically closed fields
 Suppose $f'=f+C$ on the covering product, where $C$ is a finite sum of old row functions times old column functions with coefficients in $E$. Choose minimal decompositions $D=p^\top q$ and $N_e=Df^e=a^\top b$ on the original factors and the transported decompositions in the new realization. On normal projective models of the covers, a divisor dominating both factors maps to a locus of codimension at most one in either original product. This follows by restricting both maps to their individual generic fibre dimension loci and applying the dimension bound to their product. Hence the mixed zeros of $D'$ and $D$ agree with multiplicity. Their ratio factors as a row function times a column function. Restriction to general row and column fibres removes all one-sided divisors, leaving a rational function of zero divisor on the normal projective product, thus a constant. Write these factors as $\lambda,\mu$.
 
 Minimal rank decompositions of a tensor differ by an invertible change of coordinates. Thus
-$$p'=\lambda H p,\qquad q'=\mu H^{-\top}q.$$
+
+$$
+p'=\lambda H p,\qquad q'=\mu H^{-\top}q.
+$$
+
 The factors and this identity live on the covers. They do not have to be evaluated at an exceptional row. The expression
+
 $$
 N'_e/(\lambda\mu)=\sum_{j=0}^e\binom ej N_j C^{e-j}=A^\top B
 $$
+
 has a minimal decomposition in old single-side functions with coefficients in $E$, since the right side is such a tensor and its rank is unchanged by dominant pullback. There is an invertible $J$ with $A=Ja'/\lambda$, $B=J^{-\top}b'/\mu$ on the covers.
 
 Let $\mathcal Q$ be the projective image closure of $q$. For generic $w\in\mathcal Q$ consider the pairing of the span of $a(x)$ on $p(x)^\top w=0$ with the span of $b(y)$ on $[q(y)]=w$. Write $\rho$ for its rank, using the generic points of all geometric branches. It is unchanged under the isomorphism of data from $F$ to $F'$. Work on single-side opens where the vectors are defined and nonzero and the mixed zero identities hold. Such opens suffice because the relevant generic points avoid single-side exceptions.
@@ -67,9 +75,11 @@ Take $w$ generic over $K$ and $w'=H^{-\top}w$ generic over $F'$. Neither conditi
 **Why the pairing rank survives.** On the two old fibres $D=0$. In the displayed expansion only $N_e$ survives. The pairing between transformed old vectors is therefore exactly the old pairing at all required generic record values. Since $w$ is generic over $K$, the maps from the old record varieties to the old sides see generic points of all branches of these old fibres. For the row side this uses that each component of the incidence dominates the first factor as well as $\mathcal Q$. For the column side it uses the graph of the image map. Thus the restricted pairing has rank at least $\rho$ and the inclusions give equality. For a pairing $L'\times R'$ and subspaces $L_0,R_0$, equality of restricted and full ranks implies that $R_0$ surjects onto $R'$ modulo the right radical. A vector in $L'$ annihilating $R_0$ must annihilate all of $R'$. Equality of the individual span dimensions is unnecessary.
 
 **A special row.** For its new point $x'_i$, write $\xi=H^{-1}p'(x'_i)$. The special-row identity supplied by a bounded variable update is $f'(x'_i,y')=g_i(v)$ with $g_i$ a finite linear combination of old column-record functions over $E$. On the old column variety,
+
 $$
 a'(x'_i)^\top J^\top B=\xi^\top q\,g_i(v)^e .
 $$
+
 If $[\xi]$ were not defined over $K$, some component of the hyperplane section $\xi^\top w=0$ of $\mathcal Q_E$ would move over $K$. To check this, pull the hyperplane back to the normalization. If every component is defined over $K$, its divisor is invariant under automorphisms over $K$. Two sections with the same divisor there differ by a scalar. Since the coordinate sections are independent and $K$ is algebraically closed, this would define $[\xi]$ over $K$. The normalization has only finitely many fixed divisorial components in the locus where it is not an isomorphism, so a moving component projects to a moving divisor.
 
 Let $w$ be generic on the moving divisor over $E$, working in an overfield. It is generic over $K$ because a proper $K$-closed subset containing it would have that divisor as a component. Its transform $w'$ is generic over $F'$ by the two-sided dominance of the new incidence and genericity of $x'_i$ over $F'$. The displayed special-row identity makes $a'(x'_i)$ annihilate the transformed old right span. By the rank argument it annihilates the whole new right span. But taking $y'$ on a generic branch over $w'$ gives a generic point of a mixed zero of $D'$ together with $x'_i$. There $N'_e$ is nonzero, a contradiction.

@@ -14,15 +14,19 @@ Let $J$ be a connected component of the union of edges occurring in perfect matc
 Indeed $F$ is irreducible. Its degree in the grading by each vertex is one. In a product decomposition every factor is homogeneous in every such grading, as follows by comparing lowest and highest degrees in the domain. Thus the vertices split between factors. An allowed edge must have its ends in the same factor, so connectivity leaves only one nonconstant factor. Distinct choices of parallel edges give distinct monomials.
 
 Now $\partial_o F$ is nonzero and relatively prime to $F$, by irreducibility and its smaller degree. Condition 2 implies
+
 $$
 F\,\delta(\partial_o F)=(\partial_o F)\,\delta F.
 $$
+
 Consequently $F\mid\delta F$. The degrees give $\delta F=cF$ for a scalar $c$, allowing zero. Comparing matching monomials proves constancy. Conversely if all weights are equal, the reference monomial gives $c=0$. Since $w_o=0$, $\delta$ commutes with $\partial_o$. This proves 2.
 
 **Companion fact.** For every allowed edge $e$ of that same component,
+
 $$
 \partial_e\big((\partial_o F)/F\big)\ne0 .
 $$
+
 Otherwise $F$ divides $(\partial_o F)(\partial_e F)$, impossible by the same argument. Since a source inverse entry is the displayed ratio up to sign, this also says the two inverse rows of $e$ on the two columns of $o$ are independent. There is no requirement for a single alternating cycle to contain both edges.
 
 ## 2. Strengthening the last step of the lift
@@ -64,13 +68,17 @@ For example, take arbitrarily many disjoint alternately coloured cycles of lengt
 ## 4. A middle gap invisible to every bounded family of modular tests
 
 Fix a modulus cutoff $m\ge2$ and a local restriction budget $b\ge0$. Take an odd $h\ge m+b$ and $a=4(h+1)$. Make $h$ disjoint cycles of length $2a$ and $h+1$ of length $2(a+1)$. Colour edges alternately red and blue. Each cycle contributes either zero or half its length. The attainable set is
+
 $$
 \mathcal A=\{ai+(a+1)j:0\le i\le h,\ 0\le j\le h+1\}.
 $$
+
 Its differences have gcd one. The exact midpoint of the smallest and largest counts is the integer
+
 $$
 r=ha+\frac{a+h+1}{2}.
 $$
+
 For $i+j\le h$ the total is at most $ha+h$, and for $i+j\ge h+1$ it is at least $(h+1)a$. The midpoint lies strictly between these bounds.
 
 After requiring or forbidding at most $b$ individual edges in any feasible way, at least $m$ cycles of each kind are untouched. Fix arbitrary feasible choices in the touched cycles. For every $2\le d\le m$ the free part still realizes **every residue** modulo $d$. Indeed both $i$ and $j$ can run over complete residue systems and consecutive integers $a,a+1$ generate the group. Taking $h$ still larger accommodates any fixed collection of *simultaneous* congruences by including their least common multiple in $m$.
@@ -84,9 +92,11 @@ There is an unconditional consequence of the contributor's [§27][s27] that avoi
 **Claim.** Integer Exact Matching on arbitrary graphs reduces, bijectively at the target, to simple connected graphs in which the blue graph is a perfect matching and the red graph is a spanning disjoint union of paths on **exactly three vertices**. All edges occur in some perfect matching. With a bipartite source the output may be bipartite. With red components of order at most two instead, the problem is polynomial by paths and cycles.
 
 Here are details of the starting reduction so the statement can be checked without a program. Handle trivial cases with a single blue edge and source target zero or one as appropriate. Write $2N$ for the positive source order, $\Delta$ for the maximum degree, $e$ for the number of edges after removing loops and $r$ for a valid target. Put
+
 $$
 q=\max(N+1,2\Delta+2),\quad T=(q+2)N+r,\quad U=(q+3)N .
 $$
+
 Assign distinct ports locally at each vertex, two ports of each edge summing to $q$ plus its red bit. Choosing the first port from $1,\ldots,q$ excludes at most $2(\Delta-1)$ values.
 
 Each source vertex has a path of $q+1$ pairs $L_i,R_i$ joined within pairs by blue edges and forward from $R_i$ to $L_{i+1}$ by red edges. Place each input edge as a red chord between its two $L_{q-\text{port}}$ vertices. Pair off source vertices and join corresponding last $R_q$ vertices by red chords. For now omit all other edges. The number of used exterior $L$ and $R$ endpoints must be equal in each path, so each active block uses one of each. The path completion is unique and uses exactly the port number of internal red edges. For $j$ chosen source edges the red count is $(q+2)j$ plus their weight. If $j<N$ it is less than $(q+2)N$. At $T$ the chosen source edges therefore form precisely the desired matching.

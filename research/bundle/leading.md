@@ -7,9 +7,11 @@
 Let $G$ have $n=2h$ ordered vertices and $m$ separately indexed red or blue edges. Ignore loops. For a matching $M$ write $w(M)$ for its number of red edges. Let $\mathcal T=\{M:M\text{ is perfect},\ w(M)=r\}$. Give each physical edge a small nonnegative integer price $c_e$. A solution of **minimum price within $\mathcal T$** will be called a minimum. We never compute that minimum by a constrained optimization oracle.
 
 For a matching, the Pfaffian sign in increasing vertex order is $(-1)^{Q(x)}$ with
+
 $$
  Q(x)=\sum_{\{e,f\}:\ e,f\text{ strictly interlace}}x_e x_f \pmod 2 .
 $$
+
 Here $x$ is its incidence vector. The difficulty with trying to correct the sign simultaneously on every target matching is the rank obstruction in [the previous note, §6](signed.md#6-a-limitation-even-with-the-best-possible-quadratic-reduction).
 
 **Observation.** For the decision problem, it suffices to correct the sign on every minimum. The signs on all strictly more expensive solutions may be arbitrary. We need a price variable in the Pfaffian to justify this restriction. Merely ignoring some terms of $Q$ and then evaluating all edges at unit magnitude would be unsound.
@@ -19,43 +21,55 @@ Here $x$ is its incidence vector. The difficulty with trying to correct the sign
 First remove strictly more expensive parallel copies with the same endpoints and colour, keeping original IDs. For disjoint edges $e,f$ let $U$ be their four endpoints. Ban their **product** if either the colour budget precludes using both or some other two-edge matching of $U$ has the same red count and strictly smaller total price. A minimum cannot contain both, because the other two edges give a valid replacement with all outside choices unchanged. The two individual edges may each be needed elsewhere. No edge in such a product is deleted on this basis.
 
 The default price on $uv$ is
+
 $$
  c_{uv}=d(n-d),\qquad d=|u-v|.
 $$
+
 Take four endpoints in cyclic order with consecutive positive gaps $x,y,z,t$ summing to $n$. The crossing pairing has lengths $x+y,y+z$. The two other pairings have lengths $x,z$ and $x+y+z,y$. The respective savings from removing the crossing are exactly
+
 $$
  2yt,\quad 2xz .
 $$
+
 Thus either noncrossing repair suffices whenever it exists and preserves colour count. Subtracting one constant per colour and dividing by a common positive factor changes no comparisons on a prescribed layer. The implementation uses this normalization. Custom prices are allowed, with polynomial complexity measured in their numerical spread.
 
 Drop the banned monomials also from the identities used in binary elimination. At a minimum, $x_e^2=x_e$ and incident products of distinct edges vanish. The vertex equations $\sum_{e\ni v}x_e=1$ and the red equation $\sum_{e\in R}x_e=r$ can each be multiplied by one variable. Also $\sum_{e<f\in R}x_ex_f=\binom r2$. Reduce the crossing form by the quadratic parts of those identities over $\mathbb F_2$, retaining the accompanying linear part and constant. These identities are only asserted on minima. Factor the remaining alternating polar form as in [signed.md, §2](signed.md#2-reducing-the-crossing-sign-on-the-actual-layer). We obtain a bit $b$, a linear form $\ell$, and pairs of linear forms $a_i,b_i$ satisfying
+
 $$
- Q(x)=b+\ell(x)+\sum_{i=1}^{\rho_*/2}a_i(x)b_i(x)
+ Q(x)=b+\ell(x)+\sum_{i=1}^{\rho_{\ast}/2}a_i(x)b_i(x)
  \quad\text{on every minimum}. \tag{1}
 $$
-The parameter $\rho_*$ is the rank actually found. It need not be the smallest possible rank. In particular, if every crossing pair can be repaired at the same red count, $\rho_*=0$ without any elimination. That special case also admits ordinary noncrossing interval dynamic programming. The algebraic test allows surviving crossings.
+
+The parameter $\rho_{\ast}$ is the rank actually found. It need not be the smallest possible rank. In particular, if every crossing pair can be repaired at the same red count, $\rho_{\ast}=0$ without any elimination. That special case also admits ordinary noncrossing interval dynamic programming. The algebraic test allows surviving crossings.
 
 ## 3. One-sided evaluations and a two-sided decision
 
 Choose $B$ strictly larger than the number of perfect matchings. The code takes $B=2^{1+h\cdot\mathrm{bitlength}(\Delta)}$, with $\Delta$ the largest degree including multiplicities. Expanding at the first uncovered vertex gives the upper bound $\Delta^h$. For a binary linear character $\chi$ form an alternating matrix with upper entries
+
 $$
  A_{uv}(y)=\sum_{e=uv}(-1)^{\chi_e}B^{c_e} y^{w_e}\qquad(u<v).
 $$
+
 An individual test is the exact integer $[y^r]\mathrm{Pf}(A(y))$. If nonzero it certifies existence regardless of (1).
 
 Enumerate the characters obtained by adding to $\ell$ one of $0,a_i,b_i,a_i+b_i$ per pair. Indeed
+
 $$
  2(-1)^{uv}=1+(-1)^u+(-1)^v-(-1)^{u+v}\quad (u,v\in\{0,1\}).
 $$
-If all $2^{\rho_*}$ tests vanish, their corresponding signed combination vanishes. After the common factor $2^{\rho_*/2}$ and the constant sign are removed, this combination is
+
+If all $2^{\rho_{\ast}}$ tests vanish, their corresponding signed combination vanishes. After the common factor $2^{\rho_{\ast}/2}$ and the constant sign are removed, this combination is
+
 $$
  \sum_{M\in\mathcal T}(-1)^{Q(x_M)+b+\ell(x_M)+\sum_i a_i(x_M)b_i(x_M)} B^{c(M)} .
 $$
+
 If a target exists, let the minimum price be $p$ and the number of minima be $u$. The sum is $B^p(u+Bz)$ for some integer $z$, since each minimum contributes positively by (1). This is nonzero because $0<u<B$. Thus testing every character is a complete decision procedure. There is no dependence on a budget for guessing the identities of exceptional edges.
 
 **Witness recovery.** Keep one nonzero individual test with its actual weights, ordering and signs. At the least vertex the expansion is linear in its incident edges. Bisect those edges and retain a half with nonzero coefficient. Once a single edge is left, both it and its endpoints can be removed after subtracting its red bit from the target. Its fixed signed integer factor is nonzero. Continue on the rest. The weights are never re-normalized during these restrictions. This works even if the witness obtained is not a minimum. Deleting arbitrary zero-contribution edges permanently and later claiming they were individually necessary could fail with signed sums, so we use the first-vertex expansion instead.
 
-**Evaluation and cost.** The division-free walk recurrence in [signed.md, §4](signed.md#4-evaluation-by-walks) is used over integers with a red-degree coordinate, without exterior variables. Each occurrence of an edge shifts by $c_e\log_2 B$ bits. The degree in the auxiliary walk variable never exceeds $h$, so intermediate bit lengths are polynomial in $n,m,\max c_e$. One may record the rarer colour instead at a fixed matching size. Total time is $2^{\rho_*}\mathrm{poly}(n+m+\max c_e)$ and working space is polynomial, since characters are streamed. With the default rank cap zero, a nonzero individual evaluation is always usable. Zero tests on only a proper subset of the characters imply **unknown**, unless an independent infeasibility check has already succeeded. Passing a rank cap of None requests complete search, potentially exponential.
+**Evaluation and cost.** The division-free walk recurrence in [signed.md, §4](signed.md#4-evaluation-by-walks) is used over integers with a red-degree coordinate, without exterior variables. Each occurrence of an edge shifts by $c_e\log_2 B$ bits. The degree in the auxiliary walk variable never exceeds $h$, so intermediate bit lengths are polynomial in $n,m,\max c_e$. One may record the rarer colour instead at a fixed matching size. Total time is $2^{\rho_{\ast}}\mathrm{poly}(n+m+\max c_e)$ and working space is polynomial, since characters are streamed. With the default rank cap zero, a nonzero individual evaluation is always usable. Zero tests on only a proper subset of the characters imply **unknown**, unless an independent infeasibility check has already succeeded. Passing a rank cap of None requests complete search, potentially exponential.
 
 ## 4. A second reduction using one price for red-changing switches
 

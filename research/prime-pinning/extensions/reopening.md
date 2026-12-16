@@ -20,9 +20,11 @@ The union over $D$ is exact by the two-way matching split in [PR 2, §3][alg]. W
 A square with two matching costs $0$ and $p$ is constant modulo $p$, yet those costs differ modulo $p^2$. Replacing a free local completion by one representative loses information even before any vertex is deleted. Conversely, retaining one prescribed local choice forever can create too many parameters on a long decomposition branch.
 
 We use the degree-demand states of [holes.md, §§2–5][holes]. At a node, each ordinary vertex has demand zero or one. A marker can have any nonnegative integral demand. Required edges form a set $F$ and all edges to be used at demands above one must be prescribed exactly. Each edge may be used at most once. Keep tables of full-group totals, with
+
 $$
 D_0=\sum_v |d_v-1|,\quad U=\sum_{uv\in F:\ d_u=d_v=1} 1,\quad P=D_0+U\le t .
 $$
+
 Reject impossible incidences or odd total demand. At the root the given deleted vertices have demand zero, all others one and $F$ is empty. At $D_0=0$, force $F$ and solve the remaining ordinary matching problem by the easy oracle. Every feasible completion extends to a complete matching of the node by the same $F$, so its quotient total is fixed.
 
 For a nonbicritical node take the barrier of [holes.md, §2][holes]. Its rows $X$ and odd factor-critical columns $C_i$ have the same cardinality at least two. Index them by a reference assignment. An entrance $e=xv$, $x\in X,v\in C_i$, is usable precisely within a strongly connected component of the assignment digraph, denoted by an SCC. Entrances between SCCs are called crossing. Markers are removable with any partner, so they cannot be barrier rows. This invariant is preserved in children as in the original draft. In detail, deleting a marker and another vertex inside its column leaves each column odd. The remaining parent matching necessarily assigns one row per column by usable entrances. Deleting that marker and the newly created one in the child is possible by factor-criticality. The other marker case follows the same way.
@@ -32,11 +34,13 @@ For a usable entrance $e=xv$, all matchings on $C_i-v$ have a common quotient va
 ## 3. One canonical child per column
 
 This is the main modification. For a column $i$ let $L$ denote its SCC. For every usable entrance $e=xv$ to $i$, prepare the list
+
 $$
 B_i(e)=w(e)+
 \{\text{total of a complete assignment on the other columns of }L
 \text{ using precisely the rows of }L-\{x\},\text{ with full internal completions}\}.
 $$
+
 Compute it as a bipartite matching table with a parallel copy for every full internal cost on each usable entrance. The row and column potentials give quotient constancy on this restricted table. Thus the easy oracle applies. A usable entrance gives a nonempty list. It has at most $|\Gamma|$ entries.
 
 Make the child on $C_i$ and a marker $z_i$. Retain all edges internal to $C_i$. Add a copy of $z_iv$ of label $\gamma$ for each usable parent edge $e=xv$ and each $\gamma\in B_i(e)$. Keep the link to $e$. Every perfect matching of this child expands into a full assignment of $L$, so quotient constancy holds. The construction depends on the node, never on a demand state. A new marker edge stores the cost of **all of the other columns of its SCC** plus the chosen physical entrance. Its purpose is to let the child choose that entrance freely in one precise case.
@@ -51,6 +55,7 @@ The first mode requires the designated edges in the *child problem*. The table i
 ## 4. Transfers and the equality case
 
 Consider the choices in one feasible parent edge set. Let $D_i$ count deviation within $C_i$ and let $a_i,b_i$ count its usable and crossing entrances, with $k_i=a_i+b_i$. For a separately treated column keep all required internal edges, decrement demands for crossing endpoints, and prescribe all usable entrances using the first mode. Charge crossing edges separately with their actual weights. Check every demand and every original required edge. For its child the deviation satisfies
+
 $$
 D'_0\le D_i+|a_i-1|+b_i\le D_0 .
 $$

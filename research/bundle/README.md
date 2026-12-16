@@ -33,9 +33,11 @@ The solver sums over eligible edge choices using a Pfaffian and exterior algebra
 **Research draft for independent review.** The red count is enforced exactly. Given a two-colour background graph $H$ of treewidth $t$, allow any set $F$ of extra edges of either colour. The question is whether a perfect matching can use exactly $r$ red edges and **at most $k$ edges from $F$**. The number of candidates in $F$ can be large.
 
 [The proposed algorithm](proof.md) replaces the choice of the $k$ edge IDs by a sum over descriptions of the affected parts of a tree decomposition. Inside a part, a shared price and a short list of offsets replace a list of up to $n$ possible red counts. For a fixed bound $s$ on the number of magnitudes of nonzero conformal cycle gains in $H$, the proposed running time is
+
 $$
  2^{O_s((k+1)(t+1+\log(k+2)))}(P+2)^{O_s(1)} .
 $$
+
 Here $P$ includes a supplied decomposition. At three gains of the form $a,b,a+b$ with $0<a<b$ and $b\ne2a$, two prices suffice without offsets and each region needs at most seven coordinate choices. The supporting-price statement in `7 also applies to arbitrary graphs under that gain promise. Efficiently evaluating a non-affine price on an arbitrary graph remains open.
 
 **Scope.** The exceptional class is given. In a proof using pins one may only know that some small set of edges of an unknown matching would be sufficient. This gives no assurance that few edges of a known class are used by that matching. The unrestricted question remains open.

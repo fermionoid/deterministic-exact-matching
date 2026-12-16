@@ -7,9 +7,11 @@
 A trade replaces one perfect matching by another with the same number of red edges. Measure its size by the **number of edges in the symmetric difference**, counting both removed and inserted edges. A trade can change multiple disjoint cycles at once.
 
 For each positive integer $d$, put
+
 $$
  L=2d+1,\qquad k=18d,\qquad n=2k(k+6),\qquad h=(k+6)/2.
 $$
+
 There is a simple cubic bipartite graph on $n$ vertices, still connected after any two vertex deletions, with no four-cycle, and a target $r=k(h+1)/2$ such that
 
 * every physical edge is in some perfect matching of red count $r$,
@@ -77,16 +79,20 @@ The preceding lower bound uses one sign formula. One might try a polynomial numb
 Let $\mathcal P$ be the $6^k$ matchings in §3 with the B choices fixed. For a branch $b$, take any conjunction of equalities of integer edge sums, including arbitrary modular equalities. An edge sum is a constant plus $\sum_{e\in M}a_e$ for predetermined edge coefficients. This includes fixing an edge to zero or one. Let $F_b$ be **all** members of $\mathcal P$ satisfying these tests. Tests and orders may differ between branches. Suppose that on $F_b$ the sign bit is represented by a quadratic of polar rank $\rho_b$ on physical edge indicators.
 
 **Cover bound.** If the sets $F_b$ cover $\mathcal P$, then
+
 $$
 \sum_b 2^{\rho_b/2} \ \ge\ (2/\sqrt{3})^k .
 $$
+
 For parity equalities alone the right side can be replaced by $(3/2)^k$. The number of equalities in a single branch need not be bounded. In particular a polynomial number of branches still requires rank linear in $k$ on at least one branch. Conversely, logarithmic ranks require exponentially many branches in $k$.
 
 **Proof.** Sample $M$ uniformly from $\mathcal P$. For any unit complex edge phases $u_e$, the signed mean satisfies
+
 $$
 \left|\mathbb E\ (-1)^{Q(M)}\prod_{e\in M}u_e\right|
 \le (\sqrt{3}/2)^k . \tag{1}
 $$
+
 By §5 reordering, the fixed choices and all affine sign shifts can be absorbed into phases and a unit constant. On each A cell divide out the phase product of all unused-path patterns. For the old edge $ij$ the ratio of the used and unused products is a unit entry $U_{ij}$. The six signed products average to $\det(U)/6$, up to a unit constant. The volume of three rows of length $\sqrt{3}$ is at most $3\sqrt{3}$, giving (1) by independence. For signs alone the determinant is an integer multiple of four, by subtracting the first row from the other two. Its magnitude is therefore at most four.
 
 The indicator of an exact integer sum is an average of unit characters. Choose a modulus larger than every possible absolute deviation from its prescribed value and use the finite geometric sum. For a congruence take its own modulus. Multiplying the averages preserves total absolute coefficient weight at most one, irrespective of the number of tests. For parity tests all edge phases are signs.
@@ -94,11 +100,13 @@ The indicator of an exact integer sum is an average of unit characters. Choose a
 A binary quadratic of polar rank $\rho_b$ has a sign expansion into linear sign characters of total absolute coefficient weight at most $2^{\rho_b/2}$. Indeed eliminate one alternating pivot pair at a time as in [the sign reduction](signed.md#2-reducing-the-crossing-sign-on-the-actual-layer). Each pair of linear forms gives four terms of absolute coefficient $1/2$. Linear and constant shifts have weight one.
 
 Write $q_b$ for the representing quadratic. Agreement throughout the branch gives
+
 $$
 \Pr(M\in F_b)=
 \mathbb E\left[\mathbf{1}_{F_b}(M)(-1)^{Q(M)+q_b(M)}\right]
 \le 2^{\rho_b/2}(\sqrt{3}/2)^k.
 $$
+
 Sum over the cover. The same proof with sign phases gives the stronger parity bound.
 
 **A few inequalities are allowed.** Over a cyclic group of order $N\ge2$ the indicator of an interval has Fourier coefficient absolute sum at most $2+\log N$, using natural logarithms. The constant coefficient is at most one. At frequency $j$ the geometric sum bound is $1/(N|\sin(\pi j/N)|)$, at most $1/(2\min(j,N-j))$. Summing over the two halves gives the claim. Choose $N$ large enough that the integer sum lies in a known interval of length less than $N$ and translate it before reducing. For each additional interval test multiply that branch's term on the left of the cover bound by $2+\log N$. Thus even a fixed number of inequalities on polynomial-bit integers per branch does not remove the exponential lower bound.
