@@ -12,6 +12,8 @@
 
 ### Recent drafts on the integer and modular questions
 
+* [Testing an exact layer after cancellation](bundle/response.md) permits factorially many primitive trades under a factorization hypothesis. A [192-vertex witness](bundle/response-192.json) and a [reverse reduction](bundle/response-lift.md) illustrate the scope. The general problem remains open.
+
 * [An alphabet threshold for universal Pfaffian tests](bundle/palette.md) gives matching orders for the number of distinct edge weights per assignment. The general upper bound is nonuniform. An [explicit construction](bundle/explicit.md) needs a bound on primitive trades. [Code](bundle/palette.py) · [Local Lean proof](Palette.lean)
 * [Six-cycle exchanges](bundle/conflicts.md) reduce the measured sign rank from 114 to zero on a 256-vertex graph. A separate [cubic construction](bundle/trade-barrier.md) limits local improvement and all-solution cover methods. [Lean replay and scope](lean-audit.md) lists the exact statements checked.
 * [Correcting the sign only at minimum price](bundle/leading.md) gives a [solver](bundle/leading.py) with no exceptional edge budget. It is polynomial for logarithmic residual rank and polynomially bounded prices. The [96-vertex example](bundle/leading.md#5-an-unbounded-separation-from-correcting-all-signs) separates the two sign tests. The [Lean proofs](Leading.lean) cover selected implications.
@@ -197,7 +199,7 @@ The fallback algorithms can be exponential. In particular, `cycle_step.exact` ma
 
 ### Replay the Lean modules
 
-Run `python3 -B verify_all_lean.py` in this directory with Lean 4.37.0 on PATH. The [audit](lean-audit.md) describes 81 source files and 115 axiom reports, including the local exchange, four-port and alphabet proofs. Compilation covers the formal statements and their explicit hypotheses.
+Run `python3 -B verify_all_lean.py` in this directory with Lean 4.37.0 on PATH. The [audit](lean-audit.md) describes 82 source files and 127 axiom reports, including the local exchange, four-port and alphabet proofs. Compilation covers the formal statements and their explicit hypotheses.
 
 ### Check the finite certificate in Lean
 
@@ -264,6 +266,8 @@ tectonic --outdir output/pdf unbounded.tex
 [题目与小图验证器](../README.md#中文) · [贡献者与来源](../reviews/README.md#中文) · [@NickGuAI 关于三种改变量的提案](https://github.com/fermionoid/deterministic-exact-matching/pull/1)
 
 ### 精确整数目标与模素数问题的新稿
+
+* [相消后的确定性测试](bundle/response.md)在特定分解条件下允许阶乘数量的换边方式。[192 顶点匹配](bundle/response-192.json)展示可行性，[反向归约](bundle/response-lift.md)说明一般问题仍然开放。
 
 * [通用 Pfaffian 测试的权值种数门槛](bundle/palette.md)给出同阶的上下界。一般图上的上界只保证存在一组有效测试。[确定性构造](bundle/explicit.md)还要求不可再拆的换边方式数量有界。[程序](bundle/palette.py) · [Lean 局部证明](Palette.lean)
 * [六边形换边](bundle/conflicts.md)在一张 256 顶点图上把算出的秩从 114 降到了 0。另一族[三正则图](bundle/trade-barrier.md)揭示了局部改进和覆盖所有解的局限。[Lean 复核范围](lean-audit.md)列出了已核验的具体命题。
@@ -450,7 +454,7 @@ python3 verify_holes.py
 
 ### 复核 Lean 文件
 
-使用 Lean 4.37.0，在本目录运行 `python3 -B verify_all_lean.py`。[核验记录](lean-audit.md)涵盖 81 份源码、115 份公理依赖报告，包含局部换边、四接口和赋权的证明。结论以各个形式化命题的前提为准。
+使用 Lean 4.37.0，在本目录运行 `python3 -B verify_all_lean.py`。[核验记录](lean-audit.md)涵盖 82 份源码、127 份公理依赖报告，包含局部换边、四接口和赋权的证明。结论以各个形式化命题的前提为准。
 
 ### 用 Lean 检查有限判据
 

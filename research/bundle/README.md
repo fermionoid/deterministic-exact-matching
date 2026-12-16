@@ -4,6 +4,12 @@
 
 ## English
 
+### What can be recovered after cancellation?
+
+[Main proof](response.md) · [Small alphabets](response-alphabet.md) · [Reverse reduction](response-lift.md) · [Solver](response.py) · [Physical witness](response-192.json)
+
+The first nonzero part of a shifted Pfaffian can have high degree and still admit a deterministic test. In the 192-vertex example the first 23 positive degrees and the constant term vanish, but degree 24 survives. The solver recovered a perfect matching with exactly 32 red edges. The argument requires structure in a homogeneous part. The reverse reduction places an arbitrary input into a single such degree.
+
 ### How many edge weights do universal tests need?
 
 [Threshold and proof](palette.md) · [Deterministic construction under a promise](explicit.md) · [Probe](palette.py) · [Tests](test_palette.py) · [Lean arithmetic](../Palette.lean)
@@ -64,6 +70,12 @@ python3 -B checks.py hex 1631 180
 Counts include repeated targets and ties. The third test uses the original integer edge costs before expansion to red/blue paths and allows reversing their signs. The distinction between one and two prices concerns **support without offsets**. It is not a failure of the scalar algorithm with offsets. The scalar isolation checks use direct enumeration of covered sets and independent score comparisons. The vector test directly solves the price inequalities. It does not implement the entire vector-table construction. The run used the checked-in source with one extra trailing newline. Its SHA-256 was `630a87df7658d3545169adcfc3514d60d991afd7704136b65adb2a1fc6111ed1`.
 
 ## 中文
+
+### 所有项相消后，还能找回解吗？
+
+[主要证明](response.md) · [边权种数](response-alphabet.md) · [反向归约](response-lift.md) · [程序](response.py) · [匹配证据](response-192.json)
+
+给边权加上扰动，考察系数从哪一阶开始非零。在 192 顶点的例子里，常数项和前 23 阶都为零，第 24 阶才出现信号。程序找到了恰含 32 条红边的完美匹配。算法仍需某一阶具有特定结构。反向归约说明，任意原题都能完整地藏在其中一阶里。
 
 ### 一组通用测试需要多少种边权？
 
