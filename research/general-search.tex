@@ -65,7 +65,7 @@ For a loopless undirected graph on $n\ge2$ vertices the procedure in this draft 
 \]
 For a bipartite graph with $n$ vertices on each side the bound is
 \[
-2^{O(n^{2/3}\log^{8/3}(2n))}\poly(n+|E|).
+2^{O(n^{2/3}\log^{5/3}(2n)(1+\log\log(2n))^{2/3})}\poly(n+|E|).
 \]}
 
 \claim{Idea}
@@ -584,37 +584,54 @@ The formal decoder assumes exact lists on the pieces it retires. Other arguments
 We improve the number of pins in Sections 2--3. The same decoder works. First reserve some cycles which improve the order. Their gains give an interval of multiples of a suitable integer $d$. Then use a second collection of disjoint switches to align the residue modulo $d$. We use the switches in a contradiction, so their edges may be pinned to the reference matching during decoding.
 
 \panel{\claim{Lemma 4}
-For $p\ge1$ let $h=64p\lceil\log_2(2p)\rceil$. Given $h$ positive integers at most $p$, there are $1\le d\le p$ and a multiple $W$ of $d$ with
-\[
-16pd\le W\le17p^2
-\]
-such that every multiple of $d$ in $[W-8pd,W+8pd]$ is a subset sum.}
+Given $h=96p$ positive integers at most $p$, there are $1\le d\le p$ and a multiple $W$ of $d$ with $16pd\le W\le32p^2$ such that every multiple of $d$ in $[W-8pd,W+8pd]$ is a subset sum.}
 
-Order the distinct values $x_i$ by decreasing multiplicity $f_i$. For some $r$ we have $rf_r\ge34p$, since otherwise the total multiplicity is less than $34pH_p\le h$. Put
-\[
- b=\lceil16p/r\rceil,\quad v=\max_{i\le r}x_i,\quad
- d=\gcd_{i\le r}x_i,\quad W=b\sum_{i=1}^r x_i.
-\]
-Each of these $r$ values occurs at least $2b$ times. Since $rd\le v\le p$ and $b\le17p/r$, the bounds on $W$ follow.
+\claim{Growth in a cyclic group}
+Let $0\in A$. Then $|S+A|-|S|\ge |A|/2$ unless $S+A$ is invariant under translation by every element of $A$.
 
-In the group of multiples of $d$ modulo $v$, take steps $\pm x_i$ with $i\le r$. These generate the group. The $r$ residues of the positive steps are distinct. Their translates by every third vertex of a shortest path are disjoint, as an intersection would shorten the path. Thus every residue in the group is reachable within $3v/(dr)$ signed steps. A shortest path never needs the zero step $v$.
+Indeed consider a coset of $H=\langle A\rangle$ that $S+A$ meets but does not fill. Translate it to $H$. Over nonempty $T\subset H$ with $T+A\ne H$, minimize $\kappa=|T+A|-|T|$, then $|T|$. For $Y=H\setminus(T+A)$, the set $(-Y)+A$ misses $-T$. Thus $-Y$ is eligible with growth at most $\kappa$, giving $|Y|\ge |T|$.
 
-For $|\Delta|\le8pd$ divisible by $d$, take such steps of total $z$ congruent to $\Delta$ modulo $v$. No multiplicity changes by more than $3p/r$. The remaining number of signed copies of $v$ is bounded by
+Suppose $T$ meets a translate $T'$. The intersection is eligible. The sum of the growths of the union and intersection is at most $2\kappa$, by inclusion--exclusion. Thus
 \[
- |(\Delta-z)/v|\le8pd/v+3v/(dr)\le11p/r.
+ |(T\cup T')+A|\le |T\cup T'|+\kappa <2|T|+\kappa\le |H|.
 \]
-Starting at $b$ copies of each value permits all these adjustments. This realizes $W+\Delta$. \finish
+The union is eligible too, so the intersection has growth $\kappa$. Minimality forces $T=T'$. After translation to contain zero, $T$ is therefore a subgroup. As $A$ generates $H$, $T+A$ contains at least two cosets of $T$. Hence $\kappa\ge |T+A|/2\ge |A|/2$. This proves the estimate on the chosen coset, and no other coset shrinks.
+
+\claim{Choose the scale}
+Partition the terms into bins $[m,2m)$ for powers of two $m$. Choose the largest $m$ with at least $32m$ terms. Take exactly $32m$ from this bin and discard the larger bins. The sum of bin scales through $p$ is less than $2p$, so the choice exists and at least $32p$ unused terms below $2m$ remain.
+
+\newpage
+\sect{15.1}{From residues to an interval}
+
+Among the selected terms write $f_x$ for the multiplicity of $x$. Take a most frequent value $v$ and put $f=f_v$. Distinct values in this bin are distinct modulo $v$ since $v\ge m$. Form the nested layers
+\[
+ A_i=\{x\bmod v:f_x\ge4i\},\qquad 1\le i\le\lfloor f/4\rfloor.
+\]
+All contain zero. Starting with $\{0\}$, successively add these layers as sumsets. Once a result is invariant under its layer nothing more changes. The sum of the sizes of the earlier layers is at most $2v$ by Section 15. This includes all layers if invariance never occurs.
+
+Let the final stabilizer be the multiples of $b$ modulo $v$, where $b\mid v$. All other layers, including the first giving invariance, lie in this subgroup. Consequently
+\[
+ 32m=\sum_x f_x\le3m+4\sum_i |A_i|\le3m+8v+fv/b,\qquad fv\ge13mb.
+\]
+The sumset contains the stabilizer. Represent each of its residues with at most $f/4$ terms, skipping every zero choice. The multiplicities suffice and the sum is at most $fv/2$ since each term is below $2m\le2v$. All copies of $v$ are available, so we have every multiple of $b$ in $[fv/2,fv]$.
+
+\claim{Extend the interval}
+For the unused terms below $2m$, start with subset sums $\{0\}$ modulo $b$. Keep a term only when adding it increases the set. Fewer than $b$ survive. Let the final stabilizer be the multiples of $d$ modulo $b$. Each skipped term is a multiple of $d$ since invariance under it persists. Every multiple of $d$ modulo $b$ has a realization costing at most $2m(b-1)$.
+
+Let $B$ be the first multiple of $d$ at least $fv/2+2m(b-1)$. The two selections give all multiples of $d$ in $[B,fv]$. Its width is at least $2m$ since $fv\ge13mb$ and $d\le b$. Each skipped term extends this interval without gaps, and there are at least $31p$ of them. Take $W=\max(B+8pd,16pd)$. The required interval lies in $[B,fv+31pd]$, and $fv\le32mp$ gives $W\le32p^2$. \finish
 
 \newpage
 \sect{16}{Expansion and reserves}
 
-Let $L=\lceil\log_2(2n)\rceil$, $c=\lceil(n/L^2)^{1/3}\rceil$, $D=2cL+1$ and $p=2D+1$. In a connected allowed component with $m$ pairs, impose the following condition whenever needed, for either shore.
+Put $L=\lceil\log_2(2n)\rceil$, $J=1+\lfloor\log_2 L\rfloor$, $c=\max\{L,\lceil(nL/J^2)^{1/3}\rceil\}$, $D=2c(J+1)+1$ and $p=2D+1$. Adapting the expansion idea of [6], require in a connected allowed component of $m$ pairs, for either shore,
 \[
- |N(U)|\ge |U|+|U|/c\qquad (0<|U|\le m/2).
+ |N(U)|\ge |U|+(|U|/c)\lfloor\log_2(m/|U|)\rfloor\quad (0<|U|\le m/2).
 \]
-On failure pin all edges of $M$ from outside $U$ into $N(U)$. These number less than $|U|/c$. Now $U$ must use all remaining neighbors. Take allowed components again. Charge the pins to the pairs at $U$, whose component sizes at least halve. Across all restorations of expansion, including after further deletions, this costs at most $nL/c$ pins.
+On failure pin the $|N(U)|-|U|$ edges of $M$ from outside $U$ to $N(U)$. Now $U$ uses all remaining neighbors. Each pair at $U$ enters an allowed component of size at most $|U|$. Charge each such pair $\log_2(m/|U|)/c$. These charges telescope over all restorations, even with further deletions, to at most $nL/c$ in total.
 
-Two conclusions follow. Forward and backward balls in the graph contracted by $M$ grow by a factor of at least $1+1/c$ until they contain more than half the pairs. Thus directed diameter is at most $2cL$. Also any near-perfect matching has an augmentation within length $D$. Grow from the free row and backwards from the free column. Unless we can already augment, the partners of each reached neighbor and the free vertex give the next ball. Once both balls exceed half, some edge of a perfect matching joins them. If this edge is matched the searches meet on that pair. Otherwise use the edge to join the searches. Orient unmatched edges to the columns and matched edges back. Removing repetitions gives the claimed path.
+While the size $s$ of a forward or backward ball has $r=\lfloor\log_2(m/s)\rfloor\ge1$ unchanged, it grows by a factor of at least $1+r/c$ per step. In $\lceil c/r\rceil$ steps it would at least double. Summing until the ball exceeds half gives at most $cJ+L\le c(J+1)$ steps, since $H_L\le J$. Thus the directed diameter after contraction is at most $D-1$.
+
+Any near-perfect matching also has an augmentation within length $D$. Grow from the free row and backwards from the free column. Unless we can augment, the partners of the neighbors and the free vertex give the next ball. Once both exceed half, an edge of a perfect matching joins them. A matched edge means the searches meet on that pair. Otherwise use the edge to join them. Remove repetitions from the directed walk.
 
 Therefore any two perfect matchings in the remaining components are joined by a sequence with successive costs differing by at most $p$. Process each cycle of their difference in succession. Open increasing proper nonempty prefixes and repair each as in Section 12. Before repairs, successive proper prefixes differ in cost by at most one. Each repair changes cost by at most $D$ in absolute value. The first jump costs at most $D+2\le p$, the last at most $D+1$. A loop needs just a single exchange.
 
@@ -636,11 +653,11 @@ have length at most $p=2D+1$. Each decomposes into short simple cycles. Subtract
 \claim{Cost bound}
 If ordinary optimization can improve the signed cost of the suffix of $M$ by at least $W$, use the sequence in Section 16 and stop at the first improvement $u\ge W$. Then $u\le W+p$ and its residue lies in $B\subseteq S$. Use the suffix switches of signed gain $z\equiv u\pmod d$ with $|z|\le(d-1)p$. The positive multiple $u-z$ is within $dp$ of $W$. A nonempty selection of the early cycles supplies that amount. The total change is zero and the first changed row is on an early order-improving cycle. This contradicts the definition of $M$.
 
-The remaining gap is less than $W\le17p^2$. Section 3 thus bounds the total pins by
+The remaining gap is less than $W\le32p^2$. Section 3 thus bounds the total pins by
 \[
- (2h-1)p+nL/c+(p-1)p+17p^2=O(n^{2/3}L^{5/3}).
+ (2h-1)p+nL/c+(p-1)p+32p^2=O(n^{2/3}L^{2/3}J^{2/3}).
 \]
-The same enumeration takes $2^{O(n^{2/3}L^{8/3})}\poly(n+|E|)$ time. This completes the stronger bipartite assertion. The argument with ordinary directed closed walks does not immediately carry over to general graphs. \finish
+The same enumeration takes $2^{O(n^{2/3}L^{5/3}J^{2/3})}\poly(n+|E|)$ time. This completes the stronger bipartite assertion. The argument with ordinary directed closed walks does not immediately carry over to general graphs. \finish
 
 \newpage
 \sect{18}{Checks and references}
@@ -679,6 +696,8 @@ python3 -B \href{\repo/blob/main/research/verify_window.py}{verify\_window.py} -
 
 [4] J.~Vondr\'ak. \href{https://theory.stanford.edu/~jvondrak/CS369P/lec5.pdf}{Polyhedral techniques in combinatorial optimization, Lecture 5}. Stanford. Description of Edmonds' perfect matching polytope.
 
-[5] M.~X.~Goemans. \href{https://math.mit.edu/~goemans/18438F09/lec3.pdf}{Advanced Combinatorial Optimization, Lecture 3}. MIT, 2009. Tutte--Berge formula and Edmonds--Gallai decomposition.\par}
+[5] M.~X.~Goemans. \href{https://math.mit.edu/~goemans/18438F09/lec3.pdf}{Advanced Combinatorial Optimization, Lecture 3}. MIT, 2009. Tutte--Berge formula and Edmonds--Gallai decomposition.
+
+[6] Karl Bringmann, Nick Fischer, Bernhard Haeupler and Rustam Latypov. \href{https://arxiv.org/abs/2502.05687}{Near-Optimal Directed Low-Diameter Decompositions}. ICALP 2025.\par}
 
 \end{document}

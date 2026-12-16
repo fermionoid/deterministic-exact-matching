@@ -16,9 +16,9 @@ The README files are bilingual. We use English for technical notes, proofs and r
 
 ### A proposed subexponential bound for general graphs
 
-[Read the 23-page proof draft](research/output/pdf/general-search.pdf) · [Proof online](research/general-search.md) · [Algorithm](research/general_search.py)
+[Read the 24-page proof draft](research/output/pdf/general-search.pdf) · [Proof online](research/general-search.md) · [Algorithm](research/general_search.py)
 
-The draft gives a deterministic way to list all attainable red counts with one witness per count. The proposed bound is $2^{O(n^{3/4}\log^3(2n))}$ on general graphs of order $n$ after duplicate removal. A [later bipartite argument](research/residue-window.md) gives $2^{O(n^{2/3}\log^{8/3}(2n))}$ for $n$ rows. It reserves short cycles to correct the red count modulo a suitable integer. Both bounds are superpolynomial and await independent review.
+The draft gives a deterministic way to list all attainable red counts with one witness per count. The proposed bound is $2^{O(n^{3/4}\log^3(2n))}$ on general graphs of order $n$ after duplicate removal. A [later bipartite argument](research/residue-window.md) gives $2^{O(n^{2/3}\log^{5/3}(2n)(1+\log\log(2n))^{2/3})}$ for $n$ rows. It reserves short cycles to correct the red count modulo a suitable integer. Both bounds are superpolynomial and await independent review.
 
 The key step is to leave two vertices exposed. A short augmenting path repairs the matching. If every such path is long, [a separator lemma](research/augment-separator.md) lets us split the graph after fixing a few edges. Finding the right edges still requires enumeration in this algorithm. The [checks](research/verify_general.py) cover finite instances.
 
@@ -84,9 +84,9 @@ $$|M\cap R|=r\,?$$
 
 ### 一般图上的候选次指数时间界
 
-[23 页英文证明稿](research/output/pdf/general-search.pdf) · [在线阅读](research/general-search.md) · [算法](research/general_search.py)
+[24 页英文证明稿](research/output/pdf/general-search.pdf) · [在线阅读](research/general-search.md) · [算法](research/general_search.py)
 
-草稿给出一种确定性方法，列出所有可达红边数，并为每个数构造一个完美匹配。在 $n$ 个顶点的一般图上，去掉重复边后的候选时间界为 $2^{O(n^{3/4}\log^3(2n))}$。[后续二分图证明](research/residue-window.md)利用一批短环调整红边数的余数，把 $n$ 行情形的时间界改进到 $2^{O(n^{2/3}\log^{8/3}(2n))}$。两个界都高于多项式，证明待独立复核。
+草稿给出一种确定性方法，列出所有可达红边数，并为每个数构造一个完美匹配。在 $n$ 个顶点的一般图上，去掉重复边后的候选时间界为 $2^{O(n^{3/4}\log^3(2n))}$。[后续二分图证明](research/residue-window.md)利用一批短环调整红边数的余数，把 $n$ 行情形的时间界改进到 $2^{O(n^{2/3}\log^{5/3}(2n)(1+\log\log(2n))^{2/3})}$。两个界都高于多项式，证明待独立复核。
 
 关键步骤是暂时留下两个顶点不配对。如果有短增广路，就沿它恢复完美匹配。如果所有增广路都很长，[分解引理](research/augment-separator.md)说明只要固定少量边，就能把图拆开。算法仍需枚举该固定哪些边。[核验程序](research/verify_general.py)只检验了有限实例。
 

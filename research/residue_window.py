@@ -22,18 +22,18 @@ def parameters(n):
     if n < 0:
         raise ValueError("negative size")
     L = max(1, (2*n-1).bit_length())
-    low, high = 0, max(n, 1)
+    low, high = 0, max(n*L, 1)
     while low + 1 < high:
         mid = (low+high)//2
-        if mid**3 * L**2 >= n:
+        if mid**3 * L.bit_length()**2 >= n*L:
             high = mid
         else:
             low = mid
-    c = high
-    D = 2*c*L+1
+    c = max(high, L)
+    D = 2*c*(L.bit_length()+1)+1
     p = 2*D+1
-    h = 64*p*(2*p-1).bit_length()
-    K = (2*h-1)*p + n*L//c + (p-1)*p + 17*p*p
+    h = 96*p
+    K = (2*h-1)*p + n*L//c + (p-1)*p + 32*p*p
     return Parameters(c, L, D, p, h, min(K, n))
 
 
@@ -83,7 +83,7 @@ class Window:
 
 
 def interval(p, positive):
-    """The multiplicity condition can hold with fewer than h given terms."""
+    """The earlier uniform-copy test may succeed on a smaller input."""
     if p < 1 or not positive or any(not 1 <= x <= p for x in positive):
         raise ValueError("expected a nonempty list with entries from 1 to p")
     freq = Counter(positive).most_common()
@@ -116,3 +116,89 @@ def reserve(modulus, gains):
     assert stabilizer <= table.keys()
     assert len(selected) < modulus
     return selected, table, stabilizer
+
+
+@dataclass(frozen=True)
+class LayerWindow:
+    p: int
+    m: int
+    pivot: int
+    copies: int
+    period: int
+    d: int
+    centre: int
+    lo: int
+    choices: dict
+    extra: dict
+    free: tuple
+
+    def subset(self, target):
+        """Return multiplicities of a subset producing the requested sum."""
+        if abs(target - self.centre) > 8*self.p*self.d or target % self.d:
+            raise ValueError("outside the guaranteed interval")
+        upper = self.pivot*self.copies
+        used = Counter()
+        y = target
+        for x in self.free:
+            if y <= upper:
+                break
+            used[x] += 1
+            y -= x
+        assert self.lo <= y <= upper and y % self.d == 0
+        additions = self.extra[y % self.period]
+        y -= sum(additions)
+        used.update(additions)
+        assert y % self.period == 0 and 2*y >= upper
+        row = self.choices[y % self.pivot]
+        y -= sum(row)
+        used.update(row)
+        assert y >= 0 and y % self.pivot == 0
+        used[self.pivot] += y//self.pivot
+        assert y//self.pivot <= self.copies
+        assert sum(x*n for x,n in used.items()) == target
+        return used
+
+
+def layered_interval(p, positive):
+    """The linear-size guarantee of residue-window.md.
+
+    The two cyclic groups need only p residues. We store explicit choices
+    to keep the arithmetic checks independent of the decoder.
+    """
+    if p < 1 or len(positive) < 96*p or any(not 1 <= x <= p for x in positive):
+        raise ValueError("need at least 96p entries between 1 and p")
+    bins = {}
+    for x in positive[:96*p]:
+        bins.setdefault(1 << (x.bit_length()-1), []).append(x)
+    m = max(g for g, items in bins.items() if len(items) >= 32*g)
+    main = bins[m][:32*m]
+    remaining = bins[m][32*m:] + [x for g in bins if g<m for x in bins[g]]
+    assert len(remaining) >= 32*p
+    freq = Counter(main)
+    v, f = freq.most_common(1)[0]
+    reach = {0: ()}
+    for j in range(1, f//4+1):
+        old = tuple(reach.items())
+        for x, n in freq.items():
+            if x != v and n >= 4*j:
+                for r, terms in old:
+                    reach.setdefault((r+x) % v, terms+(x,))
+    # A union of cosets can have a smaller stabilizer than its generated group.
+    period = next((a for a in sorted(reach) if a and
+                   all((r+a) % v in reach for r in reach)), v)
+    assert v % period == 0 and set(range(0, v, period)) <= reach.keys()
+    assert f*v >= 13*m*period
+    assert all(2*sum(seq) <= f*v and len(seq)*4 <= f for seq in reach.values())
+    selected, residues, group = reserve(period, remaining)
+    extra = {r: tuple(remaining[i] for i in ids) for r, ids in residues.items()}
+    discard = set(selected)
+    free = tuple(x for i,x in enumerate(remaining) if i not in discard)
+    d = gcd(period, *group)
+    assert set(range(0,period,d)) == group
+    assert len(free) >= 31*p and all(x % d == 0 for x in free)
+    low = (f*v+1)//2 + 2*m*(period-1)
+    lo = ((low+d-1)//d)*d
+    assert f*v-lo >= 2*m
+    W = max(lo + 8*p*d, 16*p*d)
+    assert 16*p*d <= W <= 32*p*p and W+8*p*d <= f*v+sum(free)
+    return LayerWindow(p, m, v, f, period, d, W, lo, reach, extra, free)
