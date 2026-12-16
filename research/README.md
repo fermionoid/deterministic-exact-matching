@@ -12,6 +12,7 @@
 
 ### Recent drafts on the integer and modular questions
 
+* [Correcting the sign only at minimum price](bundle/leading.md) gives a [solver](bundle/leading.py) with no exceptional edge budget. It is polynomial for logarithmic residual rank and polynomially bounded prices. The [96-vertex example](bundle/leading.md#5-an-unbounded-separation-from-correcting-all-signs) separates the two sign tests. The [Lean proofs](Leading.lean) cover selected implications.
 * [Combining choices of exceptional edges](bundle/README.md) handles a two-colour background of bounded treewidth and a limited number of selected extra edges. The proposed algorithm retains the exact integer target. The [checks](bundle/checks.py) test local steps only. A separate [working solver](bundle/signed.py) uses a binary sign correction and returns [integer-target witnesses](bundle/runs.md).
 * [Fixed-prime proof reconstruction](prime-pinning/README.md) · [Manuscript](prime-pinning/prime-pinning.pdf) · [PR #2](https://github.com/fermionoid/deterministic-exact-matching/pull/2). The proposed polynomial bound depends on the prime. The review of Lemma 9 covers one step.
 
@@ -258,6 +259,7 @@ tectonic --outdir output/pdf unbounded.tex
 
 ### 精确整数目标与模素数问题的新稿
 
+* [只校正最低代价层的符号](bundle/leading.md)给出[无需限制例外边数量的算法](bundle/leading.py)。当剩余秩至多为对数级，且价格大小有多项式上界时，算法在多项式时间内完成。[96 顶点的例子](bundle/leading.md#5-an-unbounded-separation-from-correcting-all-signs)展示了它和原方法的区别。[Lean 证明](Leading.lean)覆盖部分关键推论。
 * [合并额外边的选择](bundle/README.md)讨论有界树宽的红蓝底图和少量被选中的额外边，保留精确的红边数目标。[定价检查](bundle/checks.py)只覆盖局部步骤。另有一套[可运行的求解器](bundle/signed.py)，用符号校正恢复[精确目标下的实际匹配](bundle/runs.md)。
 * [固定素数证明重构](prime-pinning/README.md) · [完整稿](prime-pinning/prime-pinning.pdf) · [PR #2](https://github.com/fermionoid/deterministic-exact-matching/pull/2)。多项式次数依赖素数，盲审只覆盖引理 9 及其应用。
 

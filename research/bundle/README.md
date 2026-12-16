@@ -4,6 +4,12 @@
 
 ## English
 
+### Exact Matching without a budget for exceptional edges
+
+[Proof and limits](leading.md) · [Solver](leading.py) · [Reproduction](test_leading.py) · [Lean lemmas](../Leading.lean)
+
+For a prescribed red count, it suffices to correct signs on the cheapest matching layer. On a 96-vertex example, the earlier correction required rank at least 32 with no exceptions. The new rank was zero. The solver found witnesses for 16 and 24 red edges and ruled out 17. The rank can still grow on other graphs. A capped search can return `unknown`.
+
 ### Executable solver for a different restriction
 
 [Exact integer solver](signed.py) · [Sign proof and rank obstruction](signed.md) · [Run instructions and checks](runs.md)
@@ -44,6 +50,12 @@ python3 -B checks.py hex 1631 180
 Counts include repeated targets and ties. The third test uses the original integer edge costs before expansion to red/blue paths and allows reversing their signs. The distinction between one and two prices concerns **support without offsets**. It is not a failure of the scalar algorithm with offsets. The scalar isolation checks use direct enumeration of covered sets and independent score comparisons. The vector test directly solves the price inequalities. It does not implement the entire vector-table construction. The run used the checked-in source with one extra trailing newline. Its SHA-256 was `630a87df7658d3545169adcfc3514d60d991afd7704136b65adb2a1fc6111ed1`.
 
 ## 中文
+
+### 不限制例外边数量的精确匹配算法
+
+[证明与局限](leading.md) · [求解器](leading.py) · [复现程序](test_leading.py) · [Lean 引理](../Leading.lean)
+
+给定红边数后，只需校正代价最低的那一层匹配的符号。在一个 96 顶点的例子上，若不准用例外边，原方法要求秩至少为 32，新方法把秩降到了 0。程序找到了恰有 16 条和 24 条红边的匹配，也排除了 17 条。一般图上的秩仍可能增大，设上限的搜索可能返回 `unknown`。
 
 ### 可运行的另一种算法
 
