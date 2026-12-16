@@ -18,6 +18,12 @@
 
 The polynomial probe can stop with `unknown`. The full decision procedure may need exponential search. [Section 9](decision.md#9-reproduction) gives the verification ranges and distinguishes full graph decisions from checks of individual filters.
 
+[Two vacant vertices](vacancies.md) · [Search](vacancies.py) · [Checks](verify_vacancies.py). Even retaining all fixed-degree edge products as a linear basis can lose the sole witness in this search. On a 110-vertex example the degree-zero search misses only the solution with seven red edges.
+
+### A proposed subexponential algorithm for all bipartite graphs
+
+[Proof](short-cycles.md) · [Search](short_cycles.py) · [Checks](verify_short_cycles.py). Force some edges, recover a prefix in lexicographic order, and optimize the remaining red count. The proof bounds the number of edges to guess. This still leaves a superpolynomial search.
+
 ### Algorithms and special cases
 
 | Notes | Claim and scope | How to check |
@@ -219,6 +225,12 @@ tectonic --outdir output/pdf unbounded.tex
 [无解证书](learned-cuts.md) · [验证器](learned_cuts.py) · [共用资源](agreement.md) · [计数投影的局限](joint-counts.md)
 
 多项式时间的检查可能返回 `unknown`，完整判定过程最坏可能需要指数时间。[第 9 节](decision.md#9-reproduction)列出复算范围，并区分整张图的判定和单项判据的核对。
+
+[两个空位的搜索](vacancies.md) · [程序](vacancies.py) · [核验](verify_vacancies.py)。即使保留固定阶以内所有边组合的线性基，这套搜索也可能漏掉唯一解。零阶版本在一张 110 个顶点的图上唯独漏掉了恰好 7 条红边的解。
+
+### 任意二分图上的候选次指数算法
+
+[证明](short-cycles.md) · [程序](short_cycles.py) · [复核](verify_short_cycles.py)。先固定一部分边，再按字典序恢复前几行，最后优化剩余红边数。证明限制了需要猜测的边数，搜索仍然需要超多项式时间。
 
 ### 算法与特殊情形
 

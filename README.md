@@ -14,6 +14,10 @@ Even a square shows why the exact count matters. Color its two horizontal edges 
 
 The README files are bilingual. We use English for technical notes, proofs and reproducible checks.
 
+### A proposed bound for bipartite graphs
+
+[The proof draft](research/short-cycles.md) gives a deterministic search on every bipartite graph with $n$ vertices per side. It lists the attainable red counts with a witness for each in $2^{O(n^{3/4}\log^2(2n))}$ time after removing duplicate edges. The argument uses short alternating cycles to show that forcing a small set of edges suffices. The [code](research/short_cycles.py) enumerates those sets, so the bound is asymptotic and still superpolynomial. The argument needs independent review.
+
 ### Testing the original question
 
 The [general-graph solver](research/decision.py) takes a graph and one target. Its deterministic polynomial-time checks can return a matching, rule the target out, or stop with `unknown`. The default mode resolves any remaining uncertainty by branching. **We have no polynomial bound for that last step.**
@@ -69,6 +73,10 @@ $$|M\cap R|=r\,?$$
 一个正方形就能说明“恰好”的难处。两条横边涂红，两条竖边涂蓝。最少能选 0 条红边，最多能选 2 条，却无法恰好选 1 条。
 
 各级 README 提供中英文介绍。研究笔记、证明和复现材料统一用英文。
+
+### 二分图上的候选时间界
+
+[证明草稿](research/short-cycles.md)给出了适用于任意二分图的确定性搜索。两侧各有 $n$ 个顶点时，去掉重复边后，可在 $2^{O(n^{3/4}\log^2(2n))}$ 时间内列出全部可达红边数，并为每个数构造一个匹配。关键是用短交替环证明只需固定少量匹配边。[实现](research/short_cycles.py)仍需枚举这些边。这个渐近时间界仍高于多项式，证明待独立复核。
 
 ### 直接检验原题
 
