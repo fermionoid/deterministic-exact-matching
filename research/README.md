@@ -10,6 +10,19 @@
 
 [Problem and small-instance oracle](../README.md) · [Contributors and sources](../reviews/README.md) · [@NickGuAI’s proposal on the three-gain case](https://github.com/fermionoid/deterministic-exact-matching/pull/1)
 
+### A linear vertex kernel
+
+[Paper](output/pdf/degree-gap.pdf) · [TeX](degree-gap.tex) · [Online proof](degree-gap.md) · [Kernel](degree_kernel.py) · [Reverse map](linear_padding.py) · [Lean lemmas](Kernel.lean)
+
+The graph has $O(c+1)$ vertices after reduction, where $c$ is the degree-sum defect. We can lift witnesses to the input. One square example passes through a 268-vertex graph and then a 40-vertex core. See the [graph checks](verify_kernel.py), [reverse checks](verify_linear.py) and [Lean driver](verify_kernel_lean.py). Run these commands from this directory. The last needs Lean 4.37.0. See [verification scope](degree-gap.md#10-reproduction-and-scope) before using `--full`.
+
+```sh
+python3 -B degree_kernel.py ../cases/square.json --solve
+python3 -B verify_kernel.py
+python3 -B verify_linear.py
+python3 -B verify_kernel_lean.py
+```
+
 ### Short repairs and degree sums
 
 [Paper](output/pdf/robust.pdf) · [TeX](robust.tex) · [Online argument](robust.md) · [Search](robust_search.py) · [Tests](verify_robust.py)
@@ -237,6 +250,19 @@ tectonic --outdir output/pdf unbounded.tex
 > 这里记录大家和各自的 AI 助手共同推进的数学研究，选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。这些材料由 AI 辅助整理，未经过同行评审，也未完成优先权核查。一般图上的原问题仍然开放。
 
 [题目与小图验证器](../README.md#中文) · [贡献者与来源](../reviews/README.md#中文) · [@NickGuAI 关于三种改变量的提案](https://github.com/fermionoid/deterministic-exact-matching/pull/1)
+
+### 顶点数的线性压缩
+
+[英文论文](output/pdf/degree-gap.pdf) · [TeX](degree-gap.tex) · [在线证明](degree-gap.md) · [压缩程序](degree_kernel.py) · [反向构造](linear_padding.py) · [Lean 引理](Kernel.lean)
+
+压缩后的图有 $O(c+1)$ 个顶点，其中 $c$ 是度数和缺口。小图的解能还原成输入图的匹配。一个四边形例子先扩成 268 个顶点，再压到 40 个顶点。可查阅[图上的核验](verify_kernel.py)、[反向核验](verify_linear.py)和 [Lean 检查程序](verify_kernel_lean.py)。以下命令从本目录运行，最后一条需要 Lean 4.37.0。使用 `--full` 前请看[核验范围](degree-gap.md#10-reproduction-and-scope)。
+
+```sh
+python3 -B degree_kernel.py ../cases/square.json --solve
+python3 -B verify_kernel.py
+python3 -B verify_linear.py
+python3 -B verify_kernel_lean.py
+```
 
 ### 短增广路与度数和
 

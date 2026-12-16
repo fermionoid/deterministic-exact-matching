@@ -1,0 +1,467 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=28mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006C64}
+\definecolor{faint}{HTML}{E8F5F1}
+\definecolor{muted}{HTML}{516B77}
+\definecolor{rust}{HTML}{A04429}
+\definecolor{light}{HTML}{BDCDD2}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+ pdftitle={A linear vertex kernel for Exact Matching}]{hyperref}
+\setlength{\emergencystretch}{1em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{19pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 16 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape A linear vertex kernel for Exact Matching}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[2]{\par{\color{accent}\fontsize{16.5}{19}\selectfont\bfseries #1\enspace #2}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\newcommand{\panel}[1]{\par\begingroup\setlength\fboxsep{9pt}\colorbox{faint}{\parbox{\dimexpr\linewidth-18pt\relax}{#1}}\endgroup\par}
+\newcommand{\repo}{https://github.com/fermionoid/deterministic-exact-matching}
+\newcommand{\pf}{\operatorname{pf}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\cpt}[1]{\par\nobreak{\small\color{muted}#1\par}}
+\newcommand{\ptnode}[2]{\put(#1,#2){\color{white}\circle*{6}}\put(#1,#2){\color{ink}\circle{6}}}
+\newcommand{\dotnode}[2]{\put(#1,#2){\color{accent}\circle*{7}}}
+\newcommand{\ptext}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\DeclareFontFamily{OT1}{LinLibertine(0)}{}
+\DeclareFontShape{OT1}{LinLibertine(0)}{m}{n}{<->ssub*cmr/m/n}{}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13}{13}{8.6}{7.3}
+\DeclareMathSizes{10.5}{10.5}{8}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{13.0}{20.7}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+
+
+\newcommand{\filelink}[2]{\href{\repo/blob/main/research/#1}{#2}}
+\newcommand{\refpaper}[1]{\filelink{robust.md}{short repairs, #1}}
+\newcommand{\spec}{\mathcal A}
+\newcommand{\ints}[1]{[0,#1]_{2}}
+\newcommand{\smallcap}[1]{{\color{muted}\fontsize{10}{12}\selectfont\bfseries #1}}
+\newcommand{\paneltext}[1]{\panel{\parbox{\dimexpr\linewidth-28pt\relax}{#1}}}
+\newcommand{\rnode}[2]{\put(#1,#2){\color{rust}\circle*{7}}}
+\newcommand{\pnode}[2]{\put(#1,#2){\color{ink}\circle*{7}}}
+\newcommand{\jump}[2]{\newpage\sect{#1}{#2}}
+
+{\fontsize{26}{30.5}\selectfont\bfseries A linear vertex kernel for\\Exact Matching near half degree\par}
+\vspace{4pt}
+\smallcap{DETERMINISTIC EXACT MATCHING \quad / \quad RESEARCH NOTE}
+
+Given a finite undirected graph with blue and red edges, write $\spec(G)$ for the set of all red counts of perfect matchings. \href{https://chaoxu.prof/pages/open-problems.html}{Chao Xu's Problem 1} asks for a deterministic polynomial algorithm deciding membership of a specified integer in this set.
+
+For an $n$-vertex graph without loops, count distinct neighbors and define
+\[
+ c=\max\bigl(\{0\}\cup\{n-\deg x-\deg y:x\ne y,\ xy\notin E\}\bigr).
+\]
+In a balanced bipartite graph we can use $n$ for the number of vertices on one shore and test only missing pairs across the shores.
+
+\panel{\claim{Theorem.} In deterministic polynomial time either list the entire spectrum with witnesses, or construct a graph $H$ of order $O(c+1)$ and integers $\alpha,L\ge0$ with
+\[
+  \spec(G)=\alpha+\spec(H)+\{0,2,\ldots,2L\}.
+  \tag{1}
+\]
+Every representation on the right lifts to a matching of $G$ in polynomial time. The reduction preserves simplicity, and bipartiteness in the bipartite version.}
+
+For one target, $H$ and at most $|V(H)|/4$ additional squares give a single instance of the original problem. The bound is on vertices. There may be quadratically many edges.
+
+\claim{The reverse direction.} An instance on $h$ vertices with a perfect matching embeds into a simple graph of defect exactly $3h$, with arbitrarily large order. Every edge of that graph occurs in some perfect matching. Its even costs recover all the original costs. The same relation holds for bipartite shore sizes.
+
+\cpt{The general polynomial-time question remains open. No priority claim is made.\\
+\filelink{degree-gap.md}{Online argument}\enspace $\cdot$\enspace
+\filelink{degree_kernel.py}{Reduction}\enspace $\cdot$\enspace
+\filelink{Kernel.lean}{Selected lemmas in Lean}\enspace $\cdot$\enspace
+\filelink{linear_padding.py}{Reverse construction}}
+
+\jump{1}{Why the size of the kernel matters}
+
+An algorithm on $m$ vertices now runs on $O(c+1)$ vertices, at the cost of a polynomial in the input size. With the usual subset recurrence, the bound becomes
+\[
+  2^{O(c)}\poly(n+|E|).
+\]
+This gives polynomial time at minimum degree $n/2-C\log(2n)$ for any fixed $C$. The \filelink{robust.md}{previous degree-sum theorem} used $n^{O(c+1)}$ trials. The fixed exponents here are large.
+
+The \filelink{general-search.md}{combinatorial search} gives a factor of $2^{O((c+1)^{3/4}\log^{5/2}(c+2))}$. For example, $c=O(\log^{4/3-\epsilon}(2n))$ now suffices for each fixed $\epsilon>0$.
+
+Using the $2^{m^{o(1)}}$ bound in \href{https://arxiv.org/abs/2612.04427}{Goel's preprint} gives a factor of $2^{(c+1)^{o(1)}}$. This implication would give polynomial time for a gap from half the order as large as any fixed power of $\log(2n)$. The kernel itself is independent of that preprint. By the reverse construction a fixed positive power of $n$ would suffice to solve the original problem.
+
+\sect{}{Proof strategy}
+
+Failure of a short augmentation identifies at most two dense blocks together with a small set of exceptional vertices. There may also be arbitrary edges on the second shores of the blocks. The number of these edges used by a matching is bounded.
+
+\claim{Many local changes of one.} Reserve four to fill gaps in two lists of perfect matchings. The assignments outside the dense blocks can differ between the two lists. Nevertheless the two intervals meet.
+
+\claim{Few local changes of one.} After deleting a small number of vertices the colors in each block are specified by two vertex types. We can fill in missing edges, restrict the arbitrary assignments to a few representatives, and remove unneeded vertices of each type. Equation (1) records exactly what removing them costs.
+
+\jump{2}{A description of the uncolored graph}
+
+Keep one edge of each color on each pair and record its original index. First test ordinary perfect matching. We may assume one exists.
+
+An exceptional set $P$ may have arbitrary incident edges. Use either of the following descriptions on the remaining vertices, with parameter $K\ge200$ and $|P|\le K$.
+
+\claim{Clique form.} At most two blocks without edges between them. A vertex misses at most $K$ vertices of its own block, counting itself. The edges within a block are called ordinary.
+
+\claim{Bipartite form.} One or two blocks $(A_i,B_i)$, with ordinary edges across the two shores of each block. A row in $A_i$ misses at most $K$ vertices in $B_i$ and
+\[
+             \sum_i(|B_i|-|A_i|)\le K.
+\]
+With one block we allow arbitrary additional edges inside $B_1$. With two, additional edges are allowed between $B_1$ and $B_2$ only. Call them special.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(396,106)
+\put(2,62){\color{faint}\rule{68pt}{36pt}}
+\put(110,62){\color{faint}\rule{68pt}{36pt}}
+\put(218,62){\color{faint}\rule{68pt}{36pt}}
+\put(326,62){\color{faint}\rule{68pt}{36pt}}
+\ptext{36}{80}{$A_1$}\ptext{144}{80}{$B_1$}
+\ptext{252}{80}{$B_2$}\ptext{360}{80}{$A_2$}
+\put(70,79){\color{accent}\rule{40pt}{2pt}}
+\put(178,79){\color{rust}\rule{40pt}{2pt}}
+\put(286,79){\color{accent}\rule{40pt}{2pt}}
+\ptext{90}{49}{\small ordinary}\ptext{198}{49}{\small\color{rust} special}
+\ptext{306}{49}{\small ordinary}
+\put(2,3){\color{light}\rule{392pt}{26pt}}
+\ptext{198}{16}{$P$ \enspace\small arbitrary incident edges}
+\end{picture}
+\end{center}
+\cpt{Two-block form. $A_1,B_2$ lie on the same shore of the original bipartite graph.}
+
+\claim{How to find a description.} Put $D=c+1280$, $K=64D$. The next two pages give polynomially many candidates. Use any that passes the tests. If all fail, run the \filelink{robust.md}{short-repair search} with its constant budget of 588 vertices. We recall precisely which part of that result is needed.
+
+\jump{3}{Either short repairs or a large missing rectangle}
+
+An augmentation has length $R$ if it adds $R$ edges to a matching. Assume that after deleting at most 604 vertices, every matching with two holes can be augmented with at most three additions. In the bipartite version require this only after deletions preserving shore balance.
+
+\claim{Input from the previous paper.} Under this assumption \refpaper{Theorem C} gives every cost and a witness in polynomial time. It tries all even sets of at most 588 vertices, using a local subset table and interpolation between ordinary optima on the remainder. We need no test of the assumption.
+
+Suppose it fails. After deleting $S$ there is a matching $Q$ with holes $x,y$ admitting no such augmentation. Use the surviving neighbors and set
+\[
+               A=Q(N(x)), \qquad B=Q(N(y)).
+\]
+There is no edge from $A$ to $B$. An edge $ij$ with endpoints in distinct pairs would give the augmentation $x,Q(i),i,j,Q(j),y$. If $i,j$ are paired, $x,j,i,y$ already works. The holes are nonadjacent and $|A|+|B|\ge n-D$ by their original degree sum. In the general case let $I=A\cap B$ and $Z$ be outside $A\cup B$. Then $|Z|\le D+|I|$.
+
+\claim{Case $|I|\le1$.} Each vertex in $A\setminus I$ misses at most $4D$ neighbors within that set, counting itself, and likewise on the other side. Indeed, if $B$ is nonempty, any vertex of $B$ has degree at most $n-|A|$. The degree sum gives degree at least $|A|-c$ on $A\setminus I$, with outside neighbors only in $Z$. If $B$ is empty use the nonedge to $y$, whose original degree is at most $|S|$.
+
+Try the closed neighborhood of each vertex and its complement. A vertex of the first nonempty side places at most $4D$ of that side incorrectly and includes none of the other side. Together with $I\cup Z$ there are at most $6D$ errors. If neither side is nonempty, $n\le D+2$ and $P$ can contain everything.
+
+
+\jump{4}{Finding the exceptional vertices}
+
+Put the endpoints of a maximal matching of crossing edges in $P$. Each crossing edge touches an error, so at most $12D$ vertices move. No crossing edge remains. Move every remaining vertex missing more than $12D$ neighbors in its own current block. Only errors can need this. We obtain clique form.
+
+\claim{Case $|I|\ge2$.} The set $I$ is independent with neighbors only in $Z$. Two of its members give
+\[
+            n-c\le 2|Z|\le2D+2|I|.
+\]
+Hence $|I|\ge(n-3D)/2$. Each member has degree at least $|I|-c$ by comparison with another member. It misses at most $4D$ vertices outside $I$.
+
+Try $A_1=V(G)\setminus N(v)$ and $B_1=N(v)$ for each $v$. For $v\in I$ there are at most $4D$ extra vertices of $A_1$ beyond $I$. Move the endpoints of a maximal matching inside $A_1$ to $P$. Move every remaining row missing more than $4D$ vertices of $B_1$. At most $12D$ vertices move, the remaining rows are independent, and the imbalance is at most $3D+12D$. This gives one block.
+
+\claim{Bipartite input.} For the two shores $L,R$ of size $n$ take $A\subseteq L$, $B\subseteq R$ as above. If both are nonempty, try all nonadjacent $u,v$ across the shores. For $u\in A,v\in B$ the sets
+\[
+ A_1=L\setminus N(v),\quad A_2=R\setminus N(u),\quad
+ B_1=R\setminus A_2,\quad B_2=L\setminus A_1
+\]
+give $A_1\supseteq A$, $A_2\supseteq B$ with at most $2D$ extras each. Indeed each row of $A$ has degree at least $|A|-c$ by comparison with a column of $B$, and hence misses at most $2D$ columns outside $B$. The other side is symmetric.
+
+Move both endpoints of a maximal matching between $A_1,A_2$, then rows missing more than $2D$ neighbors in their own $B_i$. At most $12D$ vertices move. The original imbalance was at most $2D$. If one set was empty, the other covers all but $D$ of its shore. Use one block in either orientation and apply the same row test, using the hole with original degree at most $|S|$.
+
+\jump{5}{How much of a matching can leave the blocks?}
+
+Let $k$ be the maximum number of missing intended neighbors on a tested row of the description. Count all vertices as rows in clique form. Keep this initial $k$ fixed. Moving a vertex into $P$ leaves every edge available, changing which edges are counted as ordinary. Throughout such moves define
+\[
+s=\max\left(1,k,\begin{cases}
+2|P| &\text{in clique form},\\
+3|P|+\sum_i(|B_i|-|A_i|)&\text{in bipartite form}.
+\end{cases}\right)
+\]
+In every perfect matching at most $s$ vertices are outside ordinary edges. Indeed the bipartite form requires at least $\sum_i |A_i|-|P|$ ordinary edges. This argument remains valid when permitted pairs are filled in later.
+
+Thus $s\ge |P|$ and the shore sizes of each block differ by at most $s$. Initially $s\le4K$. One move increases $s$ by at most four, and never decreases it.
+
+\claim{Preparing the blocks.} In bipartite form move to $P$ every column of $B_i$ missing more than $|A_i|/8$ rows of $A_i$. At most $8k$ columns per block move by counting missing pairs.
+
+Define size as the order of a clique block or the smaller shore size of a bipartite block. While a block has size below $48s+40$, move it entirely to $P$ and update $s$. This costs $O(s)$ vertices by the imbalance bound, at most twice. We still have $s=O(K)$.
+
+\panel{\claim{Density margin.} In a retained block of size $N$ each vertex misses at most $N/6$ intended neighbors, since $k\le s$ and $(N+s)/8\le N/6$. After removing up to $13s+16$ vertices, each remaining vertex sees more than half its intended set.}
+
+For an even residual clique block or a balanced residual bipartite block, augment any matching with holes by at most two additions. Join adjacent holes if possible. Otherwise take two holes, on opposite shores if required, and intersect the neighbors of one with the mates of the neighbors of the other. The strict half bound makes this intersection nonempty.
+
+\jump{6}{Four changes fill an interval}
+
+An ordinary four-cycle is a \emph{unit change} if its two opposite pairs have costs differing by one. Parallel edges of opposite colors also qualify. Find a maximal vertex-disjoint collection greedily.
+
+\claim{Many changes.} Suppose the collection has size at least $5s+4$. Compute global minimum and maximum red perfect matchings $M_-,M_+$. At least $3s+4$ changes avoid all endpoints of edges outside the ordinary blocks in both matchings. Choose four of these changes on a set $W$ of at most 16 vertices and keep $3s$ more for the proof.
+
+For $M_-$ and $M_+$ separately, freeze all nonordinary edges at cost $e$. Remove their endpoints and $W$. In the remaining ordinary domain $U$ each block is even or balanced. Write $a,b$ for the ordinary minimum and maximum on $U$.
+
+\claim{Interpolation.} Follow the symmetric difference of these two optima, one cycle at a time. On a cycle, a proper prefix of the new edges replaces the old pairs it meets, leaving two holes. Complete the partial matching with maximum overlap. Each repair adds at most two edges and removes at most one. Consecutive partial costs differ by at most one, so consecutive recorded costs differ by at most five, including the ends. This is \refpaper{Section 3} at radius two.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(396,78)
+\put(28,45){\color{light}\rule{340pt}{1pt}}
+\multiput(28,41)(34,0){11}{\color{muted}\rule{0.4pt}{9pt}}
+\multiput(28,45)(34,0){5}{\dotnode{0}{0}}
+\multiput(198,45)(34,0){5}{\rnode{0}{0}}
+\ptext{28}{64}{$j$}\ptext{164}{64}{$j+4$}\ptext{198}{64}{$j+5$}\ptext{334}{64}{$j+9$}
+\ptext{96}{18}{\small\color{accent} first list entry}
+\ptext{266}{18}{\small\color{rust} next list entry}
+\end{picture}
+\end{center}
+\cpt{Each recorded cost receives five consecutive adjustments. The largest allowed gap still leaves no missing integer between the translated sets.}
+
+Let $w$ be the sum of the four lower costs on $W$. Restoring those four changes supplies every cost from $w$ to $w+4$. Hence all integers in
+\[
+                  [e+a+w,\ e+b+w+4] \tag{2}
+\]
+have witnesses, for each of the two frozen assignments.
+
+\jump{7}{The two intervals meet}
+
+\claim{Width.} In either domain $b-a\ge3s$. Remove the other $3s$ changes and match what remains using the density margin. At most $s+16+12s$ vertices are absent from any block. Restoring all the changes at their two extremes proves the bound.
+
+\claim{Distance.} Let $U,U'$ refer to the two choices. Each of $U\setminus U'$ and $U'\setminus U$ has size at most $s$. Keep the edges of a minimum on $U$ that lie in $U'$. This leaves at most $2s$ holes, filled by at most $s$ augmentations adding at most two edges each. Thus $a'\le a+2s$ and conversely. External costs differ by at most $s/2$. The left endpoints of (2) differ by at most $3s$.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(396,79)
+\put(14,40){\color{light}\rule{368pt}{1pt}}
+\put(48,51){\color{accent}\rule{208pt}{6pt}}
+\put(164,24){\color{rust}\rule{188pt}{6pt}}
+\put(14,34){\color{ink}\rule{1pt}{13pt}}
+\put(381,34){\color{ink}\rule{1pt}{13pt}}
+\ptext{85}{68}{\small\color{accent} from $M_-$}
+\ptext{309}{12}{\small\color{rust} from $M_+$}
+\ptext{14}{17}{\small min}\ptext{381}{61}{\small max}
+\end{picture}
+\end{center}
+\cpt{The overlap uses only the density and the number of nonordinary endpoints. The two frozen assignments can have disjoint edge sets.}
+
+\claim{Endpoints.} Deleting $W$ from the ordinary part of $M_-$ leaves at most $|W|$ holes. Augmenting adds at most $|W|$ edges. The cost on $W$ is at most $|W|/2$. Thus the left endpoint is within 24 of the global minimum. Swap the colors for the other end.
+
+By \href{https://arxiv.org/pdf/2506.22619\#page=8}{El Maalouly, Haslebacher, Taubner and Wulf, Theorem 9}, every attainable cost within 24 of an extremum can be obtained by fixing at most 48 edges and taking an ordinary optimum of that sign. See also the \filelink{recovery.md}{self-contained proof}. Try all such choices. This finishes the first alternative of the theorem.\finish
+
+
+\jump{8}{Few changes force two vertex types}
+
+Assume the collection has fewer than $5s+4$ changes. Write $s_0$ for the present value of $s$. Move every vertex of the collection to $P$, at most $20s_0+12$ moves. Recompute $s$. No ordinary unit change survives, by maximality.
+
+Every remaining ordinary four-cycle has equal sums modulo two on its two opposite pairs. Indeed these sums are in $\{0,1,2\}$, so unequal parities imply a unit change. Parallel choices of different colors cannot remain.
+
+\panel{\claim{Type lemma.} There are vertex bits $h_v$ and one bit $\theta$ per block satisfying
+\[
+             w_{uv}=h_u\oplus h_v\oplus\theta                 \tag{3}
+\]
+on every remaining ordinary edge. Here $\oplus$ is addition modulo two.}
+
+Each original intended neighbor set has more than $N/2$ vertices left, since $N\ge48s_0+40$ and at most $20s_0+12$ vertices moved. Each vertex misses at most $N/6$ neighbors there. Any three vertices in the same clique block or on the same shore have a common neighbor.
+
+Choose one anchor in each clique block or on each shore, and give it bit zero. For $x$ with anchor $a$ set $h_x=w_{xv}\oplus w_{av}$ using a common neighbor $v$. This is independent of $v$ by the four-cycle equation.
+
+For $x,y$ with the same anchor, a common neighbor of all three gives $h_x\oplus h_y=w_{xv}\oplus w_{yv}$ there. The same holds at any common neighbor by the four-cycle equation. Thus $w_{uv}\oplus h_u\oplus h_v$ agrees on edges sharing a vertex. Each block is connected, giving (3). In bipartite form absorb $\theta$ into the bits of the second shore.
+
+A \emph{type} records the block, the shore when present, and the bit. There are at most eight types. We next show exactly when we may treat their prescribed ordinary pairs as complete.
+
+\jump{9}{Restoring edges that were missing}
+
+For each nonempty first-shore type $D$ move to $P$ all columns of its block missing more than $|D|/4$ rows in $D$. At most $4k$ columns per type move by counting missing pairs. In clique form no preliminary move is needed.
+
+A special class records two endpoint types and one color. Repeatedly apply either of the following rules, updating $s$ after each application.
+
+\claim{Small type.} Move a nonempty clique type or first-shore type of size at most $4s$ entirely into $P$.
+
+\claim{Small special matching.} Take a maximal matching in a nonempty special class. If it has at most $s$ edges, move its endpoints to $P$. These vertices meet every edge of the class.
+
+Each application eliminates a type or class, so the number of applications is bounded by a constant and $s=O(K)$. For each surviving special class save $s+1$ disjoint edges. Every retained clique or first-shore type is intact.
+
+\claim{Completion.} Complete the ordinary pairs with colors (3), excluding loops. Also complete surviving special classes in their colors. Keep the edges at $P$ unchanged. To recover a matching, freeze its edges touching $P$. Greedily reassign every special edge from its saved class. At most $s$ vertices are forbidden by the frozen and previously supplied edges, so some saved edge is available. Redistribute ordinary assignments within types.
+
+If an ordinary edge $uv$ now used was missing, take $u$ on the first shore in bipartite form. Let $D$ be its type. Choose $u'$ in $D$ with ordinary mate $v'$ so that $u'v$ and $uv'$ are original edges. The excluded choices number at most
+\[
+     s+|D|/4+k<|D|.
+\]
+Here $s$ covers nonordinary uses, $|D|/4$ counts failed neighbors of $v$, and $k$ counts mates missing at $u$. Self-pairs are excluded. Swap the two assignments. This preserves both type pairs and removes at least one missing edge. Repetition proves equality of the two spectra.\finish
+
+\jump{10}{One partner set for every assignment}
+
+For each type $D$ build a bipartite graph. The left vertices are $(x,b)$ with $x\in P$ and $b\in\{0,1\}$. The right vertices are $y\in D$. An edge means $xy$ of color $b$ exists. Find a maximum matching $J$ and protect its set $T_D$ of at most $2|P|$ used right vertices.
+
+\panel{\claim{Simultaneous property.} Every subset of left vertices admitting a matching into $D$ admits one into $T_D$.}
+
+Take a matching of such a subset. From a used right vertex outside $T_D$ follow the alternating path in the symmetric difference with $J$. It cannot end at a left vertex missed by $J$, since that would augment $J$. It ends at a right vertex used by $J$ and missed by the subset matching. Flipping the path keeps every left assignment and uses one fewer right vertex outside $T_D$. Iterate.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(396,88)
+\put(97,68){\color{rust}\line(-1,-1){44}}
+\put(185,68){\color{rust}\line(-1,-1){44}}
+\put(273,68){\color{rust}\line(-1,-1){44}}
+\put(97,68){\color{accent}\line(1,-1){44}}
+\put(185,68){\color{accent}\line(1,-1){44}}
+\put(273,68){\color{accent}\line(1,-1){44}}
+\pnode{97}{68}\pnode{185}{68}\pnode{273}{68}
+\rnode{53}{24}\dotnode{141}{24}\dotnode{229}{24}\dotnode{317}{24}
+\ptext{43}{68}{$(x,b)$}
+\ptext{53}{9}{\small\color{rust} outside}
+\ptext{229}{9}{\small\color{accent} protected partners}
+\ptext{360}{24}{$D$}
+\end{picture}
+\end{center}
+\cpt{Switch from the rust edges to those of $J$ in green. Which left vertices are used stays fixed, so every exceptional edge keeps its prescribed color.}
+
+Restrict the edges from $P$ to these protected partners, keeping edges within $P$. Within a type, the remaining assignments can still be permuted freely.
+
+Now keep only the $s+1$ saved edges per special class. The same greedy argument restores all costs. Protect their endpoints too. These special edges are original, so a simple input gives a simple graph again. The enlarged protected sets have total size $O(s)$.
+
+\jump{11}{Trimming a clique block}
+
+Call the nonordinary edges external. Fix all the actual external edges of a matching. Every endpoint outside $P$ that they use is protected. We will delete only unprotected vertices. For each possible external choice we compare ordinary completions before and after each step. The resulting offset and interval will be independent of that choice.
+
+\claim{Balanced removal.} Let $t$ be the largest even integer no greater than the number of unprotected vertices in either of the two types. Remove $t$ unprotected vertices from each. Include an empty type when necessary.
+
+Suppose the available sizes after external use and before removal are $x,y$. Their sum must be even. The number $z$ of mixed pairs can take exactly the values
+\[
+              x\bmod2,\quad x\bmod2+2,\quad\ldots,\quad\min(x,y).
+\]
+Use $z$ mixed pairs and match the rest within each type.
+
+Reducing both populations by $t$ keeps the lower endpoint unchanged and decreases the upper one by $t$. If mixed pairs are red, the lost choices add $\ints{t}=\{0,2,\ldots,t\}$ to the smaller spectrum. If mixed pairs are blue the red count is $(x+y)/2-z$. The pair count drops by $t$ as well, giving exactly the same addition.
+
+\claim{Forced removal.} One population now has at most one unprotected vertex. Call its size $d$. Write $a$ for the other size, with $p$ protected vertices. Let $u$ be the largest even integer at most
+\[
+                       \max(0,a-p-d).
+\]
+At least $u$ vertices of this other type must pair within their type. At least $a-p$ vertices are available, and at most $d$ can use mixed pairs. Permute ordinary vertices to remove $u$ unprotected ones in $u/2$ such pairs. Restoring the same pairs gives the reverse implication. This contributes the fixed offset $\theta u/2$.
+
+Both populations now have size $O(s)$. If the initial sum was odd, it remains odd and neither side has a completion.
+
+\jump{12}{Trimming a bipartite block}
+
+\claim{Balanced removal.} Let $t$ be the smallest number of unprotected vertices in any of the four types. Remove $t$ from each. After external uses, let the available sizes before removal be $x_0,x_1$ and $y_0,y_1$. The totals on the two shores must agree, say at $m$. Crossing bits give red edges.
+
+The number $a$ of $0$ to $0$ pairs can range from $\max(0,x_0-y_1)$ to $\min(x_0,y_0)$. The table for each $a$ is determined by its margins.
+\[
+\begin{array}{c|cc|c}
+ &0&1&\\ \hline
+0&a&\color{rust}x_0-a&x_0\\
+1&\color{rust}y_0-a&x_1-y_0+a&x_1\\ \hline
+ &y_0&y_1&m
+\end{array}
+\]
+Thus the red count ranges in steps of two from $|x_0-y_0|$ to $m-|x_0-y_1|$. Subtracting $t$ from all four populations preserves the lower endpoint and decreases the upper by $2t$. The lost choices contribute $\ints{2t}$.
+
+\claim{Forced removal.} One type now consists entirely of protected vertices. Call its size $d$ and its shore the first. For each opposite type $j$ of size $a_j$ with $p_j$ protected vertices, let $f$ be the current number of unprotected vertices of the \emph{other} first-shore type. Remove
+\[
+              u_j=\min(f,\max(0,a_j-p_j-d))
+\]
+unprotected vertices of type $j$ and the same number of the other first-shore type. At most $d$ pairs from $j$ can go to the small type, so there are at least $u_j$ pairs going to the other type. Permuting within the ordinary positions realizes this deletion. The fixed offset is the cost of those pairs.
+
+If $f$ reaches zero, the first shore is small. Otherwise both opposite types have sizes at most $p_j+d$. The imbalance is preserved and is at most $s$, so in either case the whole block has size $O(s)$.
+
+
+\jump{13}{One instance and a witness map}
+
+Any failure of shore balance or clique parity persists under the deletions. Where a completion exists, each offset and interval is independent of the outside choice. Add the offsets to get $\alpha$ and the upper endpoints of the even intervals to get $2L$. The intervals add without gaps on the even integers. Taking the union over all external choices proves (1). The remaining graph $H$ has $O(c+1)$ vertices.
+
+\claim{One target.} Write $h=|V(H)|/2$ and $f=r-\alpha$. Any possible even increment lies in
+\[
+                       [\max(0,f-h),\ \min(2L,f)].
+\]
+Round the lower endpoint up and the upper endpoint down to even integers $u,v$. Reject an empty range. Otherwise add $(v-u)/2$ disjoint squares to $H$. Color two opposite edges of each red and the others blue. Ask for exactly $f-u$ red edges.
+
+Each square independently contributes zero or two. Thus the reduction preserves the answer, and $v-u\le h$. A solved instance can be replaced by a fixed two-vertex yes or no instance. In the bipartite version the two blocks have opposite orientations when needed and each population reduction removes equal numbers from the two shores. Added squares preserve bipartiteness.
+
+\claim{Lifting.} Retain the actual external edges of the supplied matching of $H$. Split the even increment among the recorded intervals. Restore the forced pairs and populations in reverse order, using the mixed-pair formula or the two-by-two table to choose ordinary pairs at the required local costs. Repair any missing ordinary edges by the swaps on page 10. All these operations take polynomial time.\finish
+
+\panel{\claim{What remains.} The exceptional vertices can have arbitrary interactions. At a linear defect, the kernel can still have linear size. The next two pages show how to store any given instance in precisely this way.}
+
+\jump{14}{Three vertices per input vertex}
+
+Let $G$ have a perfect matching. Use $h$ for its order, or the size of one shore in the bipartite case. Fix $m\ge3$. We construct a simple graph of order or shore size $3h+2m$, minimum degree $m$ and defect exactly $3h$. Every edge will be allowed, meaning that some perfect matching uses it.
+
+\claim{Doubling.} Collapse identical color copies. For each vertex $v$ create two ports $v_0,v_1$ and a center $z_v$. Give them potentials $0,1,1$. Add the red edge $z_vv_0$ and the blue edge $z_vv_1$. For each original edge $uv$ of color bit $b$ add a blue link $u_bv_b$. Call the graph $F$.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(396,123)
+\ptext{87}{111}{\small blue input edge}
+\ptext{309}{111}{\small red input edge}
+\put(39,74){\color{ink}\rule{96pt}{2pt}}
+\put(39,40){\color{light}\line(0,1){34}}
+\put(135,40){\color{light}\line(0,1){34}}
+\put(38,6){\color{ink}\rule{2pt}{34pt}}
+\put(134,6){\color{ink}\rule{2pt}{34pt}}
+\put(261,6){\color{ink}\rule{96pt}{2pt}}
+\put(260,40){\color{rust}\rule{2pt}{34pt}}
+\put(356,40){\color{rust}\rule{2pt}{34pt}}
+\put(261,6){\color{light}\line(0,1){34}}
+\put(357,6){\color{light}\line(0,1){34}}
+\multiput(39,6)(96,0){2}{\dotnode{0}{0}\dotnode{0}{34}\dotnode{0}{68}}
+\multiput(261,6)(96,0){2}{\dotnode{0}{0}\dotnode{0}{34}\dotnode{0}{68}}
+\ptext{18}{74}{$u_0$}\ptext{18}{40}{$z_u$}\ptext{18}{6}{$u_1$}
+\ptext{378}{74}{$v_0$}\ptext{378}{40}{$z_v$}\ptext{378}{6}{$v_1$}
+\ptext{87}{42}{$0$ red}
+\ptext{309}{42}{$2$ red}
+\end{picture}
+\end{center}
+\cpt{Bold lines give the selected pairs for one original edge. Each horizontal link is blue. Its two endpoint gadgets supply the entire contribution.}
+
+Every center must use one port and the other port must use a link. The selected links project to a perfect matching, and conversely. Thus $\spec(F)=2\spec(G)$. Every color is the sum of the endpoint potentials modulo two. The total potential is even. In a bipartite graph place the ports on the original shore and the center on the other shore.
+
+\claim{General padding.} Add independent sets $S,T$ of size $m$ with all blue edges between them. Join every vertex of $F$ to all of $T$ in the color of its potential. From one distinguished vertex of $S$ add edges to every vertex of $F$ in the opposite color. Call the last edges gates. All new vertices have potential zero.
+
+\jump{15}{The even costs remember the entire input}
+
+\claim{Bipartite padding.} Add sets $U,V$ on the left and $X,Y$ on the right, of size $m$ each. Use complete blue blocks $U$ to $X$, $V$ to $Y$ and $V$ to $X$. Join every left vertex of $F$ to all of $X$ and every right vertex to all of $V$, using the potential at the endpoint in $F$ as the color. Add one red gate between a distinguished row of $U$ and a distinguished column of $Y$.
+
+In both graphs at most one gate can be used. Gates are the only violations of the potential rule, so an even count excludes every gate. Then $S$ consumes $T$, or $U$ consumes $X$ and $Y$ consumes $V$. This leaves $F$ matched internally. Conversely every such matching extends using blue blocks. The even spectrum is exactly $2\spec(G)$.
+
+\claim{Allowed edges.} Opening the gate can release two vertices of $F$ to the outside, on opposite shores if needed. Fix a perfect matching of $F$. To use an edge joining $F$ to the padding, release its endpoint and that endpoint's mate. To use an edge inside $F$ outside the fixed matching, release the former mates of its endpoints and use the edge. Complete the padding arbitrarily. Blue block edges extend directly, using the gate for any edge from $V$ to $X$.
+
+\claim{Parameters.} Minimum degree and vertex connectivity equal $m$. In general graphs $T$ and its complement span a complete bipartite subgraph. In bipartite graphs fewer than $m$ deletions leave the four sets $U,X,V,Y$ connected in that order, with all remaining vertices of $F$ attached. Two nongate vertices of $S$, or nongate vertices of $U$ and $Y$, give a missing pair with degree sum $2m$. Hence the defect is $3h$.\finish
+
+\panel{\claim{Consequence.} Choosing $m=\max(3,(3h)^{\lceil1/\gamma\rceil})$ shows that polynomial time at minimum degree $n/2-n^\gamma$ would suffice for the unrestricted problem for any fixed $\gamma>0$. This implication gives no lower bound on the difficulty of that problem.}
+
+\jump{16}{A round trip and checks}
+
+Start with a square whose opposite edges are red. Its spectrum is $\{0,2\}$. Use the bipartite padding with $m=64$. This gives 268 vertices, 134 per shore, with minimum degree 64 and defect 6. The \filelink{verify_linear.py}{round-trip check} reduces it to 40 vertices with $\alpha=L=0$. The exact spectrum of the smaller graph is
+\[
+                           \{0,1,3,4,5,7\}.
+\]
+One and three both occur, and two is missing. The even counts recover the two costs on the original square.
+
+\claim{Finite checks.} We compared the implementation with a direct subset oracle on 42,354 graphs and 264,650 target decisions. Of these graphs 1,166 became strictly smaller before adding the optional squares. Many small graphs are simply retained in full by the size rules.
+
+We also tested 977,780 external-use vectors for the population identities and 427,652 possible subsets for the partner property. The full unit-interval branch ran on 12 graphs with 150 attainable counts in total. On 1,211 reverse embeddings, all 97,752 edges occurred in perfect matchings. These internal checks cover only their tested ranges.
+
+\claim{Proof replay.} \filelink{Kernel.lean}{Selected lemmas in Lean 4.37} cover the partner argument, the two-bit formulas from square equalities, arithmetic of the two population reductions, uniformity over external uses, and clipping the final interval. Four internal proof replays passed. The full graph reduction, its implementation and its running time require separate review.
+
+\claim{Reproduction.} See the \filelink{degree-gap.md}{online proof and guide} for details, including optimizations with smaller bounds on special classes. The following commands run from the research directory.
+
+{\fontsize{10.5}{14}\selectfont\ttfamily
+python3 -B verify\_kernel.py --full\\
+python3 -B verify\_linear.py --full\\
+python3 -B verify\_kernel\_lean.py --full\par}
+
+\cpt{\href{https://chaoxu.prof/pages/open-problems.html}{Problem source}\quad
+\filelink{output/pdf/robust.pdf}{Preceding paper}\quad
+\filelink{degree_kernel.py}{Reduction}\quad \filelink{linear_padding.py}{Padding}\quad
+\href{\repo}{Public project}}
+\end{document}
