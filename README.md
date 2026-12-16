@@ -49,6 +49,8 @@ The key step is to leave two vertices exposed. A short augmenting path repairs t
 
 ### Testing the original question
 
+**What can be fixed before seeing the graph?** A [new draft](research/bundle/palette.md) bounds how many distinct edge weights a universal list of Pfaffian tests needs. The upper bound proves such lists exist. Our [deterministic construction](research/bundle/explicit.md) still needs a bound on the number of elementary exchanges. [Lean](research/lean-audit.md) checks the local arithmetic.
+
 The [general-graph solver](research/decision.py) takes a graph and one target. Its deterministic polynomial-time checks can return a matching, rule the target out, or stop with `unknown`. The default mode resolves any remaining uncertainty by branching. **We have no polynomial bound for that last step.**
 
 The checks alone settled 153,431 target queries on 39,669 graph inputs in our [enumeration comparison](research/decision.md#9-reproduction). The [argument and limits](research/decision.md) explain what each check can establish. To try a case with exactly one solution among 424 perfect matchings, run the following from the repository root with Python 3.10+ and NetworkX 3.x.
@@ -137,6 +139,8 @@ Lean 已核验部分引理，完整归约仍待独立复核。
 **枚举卡在哪里。** 即使在连通二分图上，[两个目标红边数也可能需要不同的选择](research/order-boundary.md)。固定一套顺序时，至少有一个目标可能要指定 $\Omega(\sqrt n)$ 条边。这个下界只针对这套解码规则。
 
 ### 直接检验原题
+
+**看图之前能先定好哪些测试？** [新稿](research/bundle/palette.md)给出了通用 Pfaffian 测试所需的边权种数。一般图上已证明这组测试存在，[确定性构造](research/bundle/explicit.md)仍要求不可再拆的换边方式只有多项式种。[Lean](research/lean-audit.md)核验了局部算术引理。
 
 [一般图判定程序](research/decision.py)接受一张图和一个目标值。确定性多项式时间内的检查可以给出匹配、排除目标，或者返回 `unknown`。默认模式用分支搜索处理剩余情况。**我们还没有证明最后这步能在多项式时间内完成。**
 

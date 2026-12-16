@@ -4,6 +4,12 @@
 
 ## English
 
+### How many edge weights do universal tests need?
+
+[Threshold and proof](palette.md) · [Deterministic construction under a promise](explicit.md) · [Probe](palette.py) · [Tests](test_palette.py) · [Lean arithmetic](../Palette.lean)
+
+Suppose a list of numerical Pfaffian tests must work for every input of order $n$ and is chosen before seeing the graph. The threshold for a polynomial number of tests is $\Theta(\sqrt{n/\log n})$ different weights per test. The general upper bound proves existence. The constructive version reaches the same order when the number of primitive trades is linear. Generating such a list efficiently for general graphs remains open.
+
 ### Six-cycle exchanges and a limit on local tests
 
 [Proof and examples](conflicts.md) · [Pair inference](conflicts.py) · [Four-port checks](test_four_ports.py) · [Lower bounds](trade-barrier.md) · [Lean replay](../lean-audit.md)
@@ -56,6 +62,12 @@ python3 -B checks.py hex 1631 180
 Counts include repeated targets and ties. The third test uses the original integer edge costs before expansion to red/blue paths and allows reversing their signs. The distinction between one and two prices concerns **support without offsets**. It is not a failure of the scalar algorithm with offsets. The scalar isolation checks use direct enumeration of covered sets and independent score comparisons. The vector test directly solves the price inequalities. It does not implement the entire vector-table construction. The run used the checked-in source with one extra trailing newline. Its SHA-256 was `630a87df7658d3545169adcfc3514d60d991afd7704136b65adb2a1fc6111ed1`.
 
 ## 中文
+
+### 一组通用测试需要多少种边权？
+
+[门槛与证明](palette.md) · [附加条件下的确定性构造](explicit.md) · [判定程序](palette.py) · [对照测试](test_palette.py) · [Lean 算术引理](../Palette.lean)
+
+假设在看到图之前，先选好一组对所有 $n$ 顶点输入都有效的 Pfaffian 测试。若只允许多项式次测试，每次所需的不同权值种数门槛为 $\Theta(\sqrt{n/\log n})$。一般情形目前证明了这组测试存在。若不可再拆的换边方式只有线性多种，可以确定性地构造出来。如何在一般图上高效生成，仍然开放。
 
 ### 六边形换边能解决什么，局部方法又卡在哪里
 

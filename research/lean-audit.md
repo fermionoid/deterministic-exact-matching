@@ -8,14 +8,14 @@ Use Python 3.11 or newer and [Lean 4.37.0](https://github.com/leanprover/lean4/r
 
 ~~~sh
 python3 -B verify_all_lean.py
-python3 -B verify_all_lean.py FourPorts PairClosure SectionPairing
+python3 -B verify_all_lean.py FourPorts PairClosure SectionPairing Palette
 ~~~
 
-The first command compiles every checked-in Lean module in this snapshot. The second focuses on the five recent modules including imported files. You can specify an absolute executable with `--lean` and request a detailed local record with `--output` or `--log`. The runner works from a fresh temporary object directory, discovers this repository's imports and treats warnings as errors. Every explicit `#print axioms` in the source must have a matching report. It accepts only the standard axioms `propext`, `Classical.choice` and `Quot.sound`, or a subset. See [Lean's guide to validating proofs](https://lean-lang.org/doc/reference/latest/ValidatingProofs/).
+The first command compiles every checked-in Lean module in this snapshot. The second focuses on the six recent modules including imported files. You can specify an absolute executable with `--lean` and request a detailed local record with `--output` or `--log`. The runner works from a fresh temporary object directory, discovers this repository's imports and treats warnings as errors. Every explicit `#print axioms` in the source must have a matching report. It accepts only the standard axioms `propext`, `Classical.choice` and `Quot.sound`, or a subset. See [Lean's guide to validating proofs](https://lean-lang.org/doc/reference/latest/ValidatingProofs/).
 
 ## Snapshot
 
-The Windows CPU replay used CPython 3.13.17 and Lean 4.37.0, compiler commit `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`. It split the same dependency graph into six disjoint groups, at most three processes at a time, with one Lean thread per process. The five newer files were also checked on macOS. No mathlib dependency is needed.
+The initial Windows CPU replay used CPython 3.13.17 and Lean 4.37.0, compiler commit `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`. It split the first 80 files into six disjoint groups, at most three processes at a time, with one Lean thread per process. A subsequent run checked the independent Palette module with the same compiler and runner. The six newer files were also checked on macOS. No mathlib dependency is needed.
 
 | Root of a compilation group | Files including imports | Explicit axiom reports | Scope |
 | --- | ---: | ---: | --- |
@@ -25,13 +25,14 @@ The Windows CPU replay used CPython 3.13.17 and Lean 4.37.0, compiler commit `8a
 | [PairClosure](PairClosure.lean) | 2 | 24 | Soundness of forbidden-pair inference and [Leading](Leading.lean), including the lowest nonzero digit and the implication from sign correction to decision |
 | [SectionPairing](SectionPairing.lean) | 1 | 5 | The linear algebra in the [section comparison](prime-pinning/README.md), conditional on the lifting and rank hypotheses |
 | [FourPorts](FourPorts.lean) | 2 | 11 | The four-port local sign rules and [SixSwitch](SixSwitch.lean), including the six-state obstruction to an affine bit |
-| **Total** | **80** | **101** | **All groups passed** |
+| [Palette](Palette.lean) | 1 | 14 | Rigidity of the integer alphabet and local counting for the [two-endpoint test](bundle/palette.md) |
+| **Total** | **81** | **115** | **All groups passed** |
 
-These totals count files and requested dependency reports. There are many intermediate definitions and lemmas with no separate report. None of the reports used `sorryAx`. A statement with assumptions remains conditional on those assumptions. The checks do not identify the Python programs with the mathematical specifications. They do not prove a polynomial running time on general graphs, the algebraic geometry in the fixed-prime proof, the global plane drawing argument, or the [trade and cover lower bounds](bundle/trade-barrier.md).
+These totals count files and requested dependency reports. There are many intermediate definitions and lemmas with no separate report. None of the reports used `sorryAx`. A statement with assumptions remains conditional on those assumptions. The checks do not identify the Python programs with the mathematical specifications. They do not prove a polynomial running time on general graphs, the algebraic geometry in the fixed-prime proof, the global plane drawing argument, the [trade and cover lower bounds](bundle/trade-barrier.md), or the probabilistic induction and [explicit list construction](bundle/explicit.md).
 
 ## Identifying the checked sources
 
-The snapshot includes the 77 Lean files in [3e506aa](https://github.com/fermionoid/deterministic-exact-matching/tree/3e506aa3d45b27adb5be0cd05f20002f8f0ffdde/research) and the new files PairClosure, SixSwitch and FourPorts. Its source digest is `f1349dc6c0dd1f52f32e45b83f7bae8a2e4d256799df19362c37079181df1fcf`. To reproduce the digest with the original LF line endings, run the following from the research directory.
+The snapshot combines the 80 files in [364406b](https://github.com/fermionoid/deterministic-exact-matching/tree/364406b0178aa076043c6fd08521cc2729ba0fb9/research) with Palette.lean. Its source digest is `72414f33cb8432428400d17f085a475aa2cfdcda2f79dc73dbcaab0ea806657d`. To reproduce the digest with the original LF line endings, run the following from the research directory.
 
 ~~~python
 from hashlib import sha256
