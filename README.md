@@ -14,9 +14,13 @@ Even a square shows why the exact count matters. Color its two horizontal edges 
 
 The README files are bilingual. We use English for technical notes, proofs and reproducible checks.
 
-### A proposed bound for bipartite graphs
+### A proposed subexponential bound for general graphs
 
-[The proof draft](research/short-cycles.md) gives a deterministic search on every bipartite graph with $n$ vertices per side. It lists the attainable red counts with a witness for each in $2^{O(n^{3/4}\log^2(2n))}$ time after removing duplicate edges. The argument uses short alternating cycles to show that forcing a small set of edges suffices. The [code](research/short_cycles.py) enumerates those sets, so the bound is asymptotic and still superpolynomial. The argument needs independent review.
+[Read the 17-page proof draft](research/output/pdf/general-search.pdf) · [Proof online](research/general-search.md) · [Algorithm](research/general_search.py)
+
+The draft gives a deterministic way to list all attainable red counts with one witness per count. The proposed bound is $2^{O(n^{3/4}\log^{13/4}(2n))}$ on general graphs of order $n$ after duplicate removal. The [bipartite argument](research/short-cycles.md) uses a smaller logarithmic factor. Both bounds are superpolynomial and await independent review.
+
+The key step is to leave two vertices exposed. A short augmenting path repairs the matching. If every such path is long, [a separator lemma](research/augment-separator.md) lets us split the graph after fixing a few edges. Finding the right edges still requires enumeration in this algorithm. The [checks](research/verify_general.py) cover finite instances.
 
 ### Testing the original question
 
@@ -74,9 +78,13 @@ $$|M\cap R|=r\,?$$
 
 各级 README 提供中英文介绍。研究笔记、证明和复现材料统一用英文。
 
-### 二分图上的候选时间界
+### 一般图上的候选次指数时间界
 
-[证明草稿](research/short-cycles.md)给出了适用于任意二分图的确定性搜索。两侧各有 $n$ 个顶点时，去掉重复边后，可在 $2^{O(n^{3/4}\log^2(2n))}$ 时间内列出全部可达红边数，并为每个数构造一个匹配。关键是用短交替环证明只需固定少量匹配边。[实现](research/short_cycles.py)仍需枚举这些边。这个渐近时间界仍高于多项式，证明待独立复核。
+[17 页英文证明稿](research/output/pdf/general-search.pdf) · [在线阅读](research/general-search.md) · [算法](research/general_search.py)
+
+草稿给出一种确定性方法，列出所有可达红边数，并为每个数构造一个完美匹配。在 $n$ 个顶点的一般图上，去掉重复边后的候选时间界为 $2^{O(n^{3/4}\log^{13/4}(2n))}$。[二分图证明](research/short-cycles.md)中的对数因子更小。两个界都高于多项式，证明待独立复核。
+
+关键步骤是暂时留下两个顶点不配对。如果有短增广路，就沿它恢复完美匹配。如果所有增广路都很长，[分解引理](research/augment-separator.md)说明只要固定少量边，就能把图拆开。算法仍需枚举该固定哪些边。[核验程序](research/verify_general.py)只检验了有限实例。
 
 ### 直接检验原题
 

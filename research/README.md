@@ -20,9 +20,13 @@ The polynomial probe can stop with `unknown`. The full decision procedure may ne
 
 [Two vacant vertices](vacancies.md) · [Search](vacancies.py) · [Checks](verify_vacancies.py). Even retaining all fixed-degree edge products as a linear basis can lose the sole witness in this search. On a 110-vertex example the degree-zero search misses only the solution with seven red edges.
 
-### A proposed subexponential algorithm for all bipartite graphs
+### A proposed subexponential algorithm
 
-[Proof](short-cycles.md) · [Search](short_cycles.py) · [Checks](verify_short_cycles.py). Force some edges, recover a prefix in lexicographic order, and optimize the remaining red count. The proof bounds the number of edges to guess. This still leaves a superpolynomial search.
+[Paper](output/pdf/general-search.pdf) · [TeX](general-search.tex) · [General graphs](general-search.md) · [Long augmentations](augment-separator.md) · [Bipartite graphs](short-cycles.md)
+
+The general argument bounds the number of matching edges that have to be guessed to recover one witness per attainable count. A long shortest augmenting path leads to a partition whose odd parts nearly use up their neighbors. The remaining search is still superpolynomial.
+
+[General search](general_search.py) · [Checks](verify_general.py) · [Path comparisons](verify_augment.py) · [Bipartite search](short_cycles.py) · [Bipartite checks](verify_short_cycles.py)
 
 ### Algorithms and special cases
 
@@ -228,9 +232,13 @@ tectonic --outdir output/pdf unbounded.tex
 
 [两个空位的搜索](vacancies.md) · [程序](vacancies.py) · [核验](verify_vacancies.py)。即使保留固定阶以内所有边组合的线性基，这套搜索也可能漏掉唯一解。零阶版本在一张 110 个顶点的图上唯独漏掉了恰好 7 条红边的解。
 
-### 任意二分图上的候选次指数算法
+### 候选次指数算法
 
-[证明](short-cycles.md) · [程序](short_cycles.py) · [复核](verify_short_cycles.py)。先固定一部分边，再按字典序恢复前几行，最后优化剩余红边数。证明限制了需要猜测的边数，搜索仍然需要超多项式时间。
+[英文论文](output/pdf/general-search.pdf) · [TeX](general-search.tex) · [一般图证明](general-search.md) · [长增广路](augment-separator.md) · [二分图证明](short-cycles.md)
+
+在一般图上，证明给出了一个数量上界，说明猜中多少条匹配边就足以恢复每个可达红边数的一组解。最短增广路很长时，可以把图拆开，其中奇数个顶点的部分几乎用尽了可用的外部邻点。剩下的枚举仍然需要超多项式时间。
+
+[一般图程序](general_search.py) · [复核](verify_general.py) · [路径对照](verify_augment.py) · [二分图程序](short_cycles.py) · [二分图核验](verify_short_cycles.py)
 
 ### 算法与特殊情形
 

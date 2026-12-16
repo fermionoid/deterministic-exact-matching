@@ -1,0 +1,155 @@
+# A proposed deterministic subexponential algorithm for Exact Matching on general graphs
+
+> **Research draft · Awaiting independent review**
+>
+> This work addresses [Chao Xu's Problem 1, Deterministic Exact Matching](https://chaoxu.prof/pages/open-problems.html). The requested polynomial running time remains open. This proof has not received independent review. We make no priority claim.
+
+[Illustrated paper](output/pdf/general-search.pdf) · [TeX](general-search.tex) · [Long augmenting paths](augment-separator.md) · [Bipartite argument](short-cycles.md) · [Algorithm](general_search.py) · [Checks](verify_general.py)
+
+## 1. Result and strategy
+
+**Theorem.** Given an $n$-vertex loopless undirected graph with red and blue edges, one can deterministically list all attainable red counts of perfect matchings, with a witness for each, in time
+
+$$2^{O(n^{3/4}\log^{13/4}(2n))}\operatorname{poly}(n+|E|).$$
+
+The argument uses ordinary matching algorithms and an identity for Pfaffian minors. It needs no arithmetic circuit lower bound. [Goel's preprint](https://arxiv.org/abs/2612.04427) gets a faster asymptotic bound using permanent lower bounds. The aim here is a direct combinatorial argument for a weaker time bound.
+
+The [bipartite proof](short-cycles.md) uses a directed graph after contracting a reference matching. In general graphs closing a directed walk can use a matched pair twice in opposite directions. We instead use matchings with two exposed vertices. If a short augmenting path exists, it repairs a short segment of an alternating cycle. If all augmenting paths are long, [the separator lemma](augment-separator.md) supplies a partition. A few edges of the unknown solution suffice to turn the partition into independent problems. Some may remain large, but they reduce to weighted bipartite graphs.
+
+For $n=0$ the empty matching suffices. Reject if no perfect matching exists. Drop duplicate edges of identical color on each pair. Fix a total order of the vertices and at each vertex a strict order of its incident edges. Set
+
+$$
+L=\lceil\log_2(2n)\rceil,\quad
+a=\max(4,\lceil(n/L^5)^{1/4}\rceil),\quad
+T=256aL^2,\quad R=4(L+1)(T+1),
+$$
+
+$$
+p=R+1,\qquad q=R+a(R+1).
+$$
+
+Use these global parameters also on smaller residual graphs.
+
+## 2. Components that can be solved separately
+
+In any graph with a perfect matching call an edge allowed if it belongs to some perfect matching. Test this by deleting its endpoints. Discard other edges. Perfect matchings, and therefore their attainable sums, combine independently across the connected components left over. In the argument below, fixing or **pinning** an edge of a perfect matching removes both its vertices, recording its cost.
+
+Call a component **solvable here** if it has at most $a$ vertices, or has a set $Z$ and a partition of the remaining vertices into $|Z|$ odd sets of size at most $a$, with all edges leaving each such set going to $Z$. Each odd set then takes exactly one edge to $Z$, and $Z$ takes no internal edge. For a possible edge $uv$ from $u\in Z$ to a vertex $v$ in an odd set $C$, list the matching weights inside $C-v$. Add $w(uv)$ to each to obtain assignment options between $u$ and the slot $C$. Retain the witnesses. All weights are at most $a$. A subset recurrence on at most $a$ vertices computes the lists in $2^{O(a)}\operatorname{poly}(n)$ time. The reduction preserves all totals and reconstructs a matching for each.
+
+**Finding the partition.** In a connected allowed component $J$, try deleting each vertex $x$. Then $J-x$ has maximum matchings leaving one vertex exposed. Compute $D$, the vertices which can be exposed, by testing $J-x-v$ for a perfect matching. By the [Gallai–Edmonds theorem](https://math.mit.edu/~goemans/18438F09/lec3.pdf#page=2) the components of $D$ are odd, and the vertices in $A=N_{J-x}(D)\setminus D$ are matched to different such components in every maximum matching. The remaining vertices are matched among themselves. There are $|A|+1$ components of $D$.
+
+Every perfect matching of $J$ restricts to a maximum matching of $J-x$, and every neighbor of $x$ belongs to $D$ since all edges are allowed. Consequently the remaining vertices outside $D\cup A$ have no edges to the rest of $J$. By connectedness there are none. Thus $Z=A\cup\{x\}$ works if the components of $D$ are small enough. If some partition as above exists, try $x$ from its distinguished set. No second vertex of that set can be exposed after deleting $x$, by counting the odd sets. Each component of $D$ must then lie inside one original odd set. This proves recognition.
+
+The same argument works on allowed components of a region with this partition, even if only some vertices of the parts remain in a particular component. Indeed a test deleting $x,v$ in one component can be extended to the rest of the region by any perfect matchings there. A component missing the distinguished set lies in a single small part. Further deletion of edges of a fixed perfect matching also preserves the description after taking allowed components. Deleting an internal pair leaves the corresponding odd part odd. If its unique external matching edge is pinned, remove its slot and that member of $Z$. Any remaining vertices of this part must match internally, since the other odd parts still use all remaining slots. They give separate small components.
+
+**Returning to binary weights.** In a slot for $C$ the largest possible charge is $W_C=(|C|+1)/2$. Replace it by columns numbered $0,\ldots,W_C$. For each $j=1,\ldots,W_C$ add a private row with a red edge to column $j-1$ and a blue edge to column $j$. Give an original row a blue edge to position $c$ whenever that option of cost $c$ exists. In a perfect assignment exactly one column of this slot is taken by an original row. If it takes $c$, the first $c$ private rows are forced left and all others right. They contribute exactly $c$ red edges. The number of vertices on each side of the new bipartite instance is $|Z|+\sum_C W_C\le 2|J|$. Apply [the bipartite search](short-cycles.md) in $2^{O(n^{3/4}\log^2(2n))}\operatorname{poly}(n)$ time. The same bound covers the small subset recurrences and the convolution of count lists.
+
+## 3. What a long augmentation buys
+
+Let $J$ be a current component of order $m$ with a designated perfect matching $M$. Suppose that either $H=J$ or $H=J-\{u,v\}$ has a perfect matching and has some two-exposed-vertex matching with no augmentation of length at most $R$. The two-exposed matching can be unrelated to $M$.
+
+Apply [the separator lemma](augment-separator.md) to $H$. In the deletion case put $u,v$ back into $X$. We obtain a partition into $X,F,C_i$ with all edges leaving $C_i$ going to $X$. For $b$ odd parts and
+
+$$\mu=\min\{m/2,\ m-|F|,\ m-\max_i |C_i|\}$$
+
+we have $\mu\ge a/6$ and $0\le\delta=|X|-b\le12\mu/a$. Indeed enlarging $X$ increases the deficit by at most two and does not decrease the size parameter.
+
+**Pinning the exceptions.** Every odd part has an odd positive number of edges to $X$ in $M$. Call it good when this number is one. Each other odd part spends at least two of the $\delta$ extra slots. Pin all edges of $M$ incident with $X$ except the single edges to good odd parts. This takes at most $\delta+\delta/2$ pins, since exactly one vertex of $X$ is reserved for each good part. Now also pin the single edge to every good odd part larger than $a$.
+
+There are at most $1+2\mu/a$ parts larger than $a$. If $\mu=m/2$ use total size. If $\mu=m-|F|$ use the size outside $F$. If $\mu=m-\max_i |C_i|$ omit a largest part before counting. Thus at most $32\mu/a$ edges of $M$ are pinned in all, using $\mu\ge a/6$.
+
+Every remaining vertex of $X$ must match to one of the remaining good odd parts, one per part. They form a region solvable by Section 2. Each of the other parts, after removal of pinned endpoints, now has to match internally. The same holds for the remainder $F$. These facts are forced by the slot count on **every** remaining perfect matching. After removing disallowed edges, all components still requiring work have at most $m-\mu$ vertices.
+
+**Total over the proof.** This pinning can be repeated even with arbitrary vertex-pair deletions and separations into allowed components in between. At a step of size $m$, at least $\mu$ vertices are retired or enter components of size at most $m/2$. There is at most one larger component, and it contains at most $m-\mu$ vertices if it still requires work. Charge the pins to those retired or halved vertices at rate at most $32/a$. A vertex can be charged at most $L$ times. Thus all uses of this section together take at most $32nL/a$ pins. Each use makes progress even when no pins are needed.
+
+## 4. A description for each attainable count
+
+Fix an attainable count $t$. Let $M$ now be the lexicographically first perfect matching at $t$. Compare assignments by the first vertex with a different incident matching edge. We describe a process using $M$ merely to prove a short description exists. The length of an alternating cycle here counts its matched edges. Its gain is its red-count change from $M$.
+
+**The initial split.** Take disjoint order-improving cycles of length at most $p$ greedily by earliest affected vertex. Pin every matched edge on each selected cycle. Stop when $q$ cycles of one sign have been taken, or there are none left. Exactly the integer argument of [Section 3 of the bipartite proof](short-cycles.md#3-separating-the-two-objectives) applies. It only uses vertex-disjoint flips. In the stopping-by-sign case take the prefix through the least vertex of the last cycle and take $\sigma$ equal to the repeated sign. Pin a maximal disjoint collection of cycles of negative signed gain and length at most $q$ wholly in the remaining suffix. It has fewer than $p$ members. In the exhaustion case take the entire order as prefix and $\sigma=1$.
+
+We used at most $(2q-1)p+(p-1)q$ pins and have the following persistent properties on the remaining vertices.
+
+1. No order-improving alternating cycle of length at most $p$ touches the prefix.
+2. Every alternating cycle wholly in the suffix of length at most $q$ has nonnegative signed gain.
+
+Deleting matched pairs preserves the properties. All remaining graphs in this existence proof carry the restriction of $M$.
+
+**The prefix.** Use allowed components and retire the regions solvable in Section 2. Take the least remaining prefix vertex $u$. If its assigned edge is the first feasible choice, settle that edge and remove both endpoints. A settled edge need not be specified as a pin. Otherwise choose a preferred feasible edge $uv$. It cannot be parallel to $M_u$ since that gives a one-edge exchange in Property 1. In the current component $J$, the graph $H=J-\{u,v\}$ has a perfect matching. Removing the two matched edges at $u,v$ from $M$ leaves two vacancies in $H$.
+
+An augmentation of length at most $R$ would give, with $uv$, an order-improving alternating cycle of length at most $R+1=p$. Its first changed vertex is $u$. Thus Section 3 applies. Perform that separation and reconsider the remaining prefix. Continue until no prefix vertices remain.
+
+**The suffix.** If in any remaining component there is any two-exposed-vertex matching whose shortest augmentation has length greater than $R$, apply Section 3 with $H=J$. Repeat and retire solvable regions as before. At the end every two-exposed-vertex matching in each remaining component can be augmented within length $R$.
+
+## 5. Comparing the suffix with an ordinary optimum
+
+Consider another perfect matching in a surviving suffix component. Its difference with $M$ consists of vertex-disjoint alternating cycles. Each of length at most $q$ has nonnegative signed gain. For a longer cycle of length $b$, number its matched edges $m_i=a_i b_i$ cyclically, with the other edges $e_i=b_i a_{i+1}$. Assign the signed gains $g_i=\sigma(w(e_i)-w(m_i))$.
+
+Take any segment of $\ell$ successive indices beginning at $i$, with $1\le\ell\le q-R$. Remove the $\ell+1$ matched edges $m_i,\ldots,m_{i+\ell}$ and add the $\ell$ edges $e_i,\ldots,e_{i+\ell-1}$. Because $\ell<b$, this leaves a matching with exactly two exposed vertices. Its signed cost change is
+
+$$ \sum_{j=i}^{i+\ell-1}g_j-\sigma w(m_{i+\ell}). $$
+
+Augment this **new matching** within length $R$. The augmentation itself increases the signed cost by at most $R$ for either sign, since it adds at most $R$ edges and removes at most $R-1$. The final matching has at most $\ell+R\le q$ edges outside $M$. It may have undone part of the segment. Each cycle of its difference from $M$ still has length at most $q$. By Property 2 the combined signed change cannot be negative. Therefore the segment has signed gain at least $-(R+1)$.
+
+Use at most $2b/(q-R)$ such segments per long cycle. Summing over the disjoint cycles shows that the signed weight of the surviving suffix of $M$ exceeds the minimum by at most
+
+$$
+\frac{2n(R+1)}{q-R}=\frac{2n}{a}.
+$$
+
+By [El Maalouly, Haslebacher, Taubner and Wulf, Theorem 9](https://arxiv.org/pdf/2506.22619#page=8), at most twice this many further pins from $M$ make its signed weight optimal. The direct argument uses the optimal face of the perfect matching polytope. If $M$ is not optimal, it violates an equality tight throughout the optimal face. Either it uses a forbidden edge or it crosses an optimal tight odd cut at least three times. Force that edge, or two such crossing edges. The integer optimal value including all forced costs rises by at least one. Repeat. These final pins do not need to preserve any diameter or augmentation guarantee.
+
+## 6. Decoding without the unknown matching
+
+Enumerate all partial matchings of at most
+
+$$
+K=\min\left(\lfloor n/2\rfloor,\ (2q-1)p+(p-1)q+
+\left\lfloor (32nL+4n)/a\right\rfloor\right)
+$$
+
+edges, all prefix lengths and both signs. For each trial impose the chosen pins at once, recording their total and removing their endpoints. Discard trials with no perfect completion.
+
+1. Compute allowed components. For any component solvable in Section 2, store its complete count list with witnesses and retire it.
+2. If a prefix vertex remains, take the least one and choose its first incident edge permitting a perfect completion, regardless of red count. Record the edge and delete its endpoints. Return to Step 1.
+3. On all remaining vertices take an ordinary minimum signed cost perfect matching. Combine its red count with the pinned and settled counts and the independent lists of Step 1 by ordinary sumset convolution. Retain a witness for each resulting count.
+
+**Why imposing all pins at once works.** Consider the trial using the description from Sections 3–5. View the existence proof as a sequence of operations on families of perfect matchings. A pin or a settled edge conditions a family on an edge of $M$. Removing an allowed component factors a Cartesian product. To follow the desired count we can imagine choosing $M$ on every retired component. The actual lists need only contain its count.
+
+All the pins of the proof are consistent with $M$. Moving any later pin earlier can only shrink the family in which an earlier first feasible choice was made. That choice is still available and still first. A component separation already valid at a given stage persists under further pins. The family was a product, and fixing edges in a product conditions each factor separately. As verified in Section 2, the regions put aside for separate solution still consist only of solvable components after further pins.
+
+For precision, follow the proof in order with all its pins already imposed. An extra solvable component discovered early by the decoder can be set aside immediately. Conditioning on the restriction of $M$ there does not affect any choice outside it, and later operations inside it can be ignored. Conversely, whenever the proof puts aside a solvable region, any portion still present consists of solvable components by the preceding paragraph. Step 1 removes them before the next choice. Between consecutive settled edges the other proof operations only impose pins, split components and put regions aside. Thus the next prefix choice still needed by the decoder agrees with the proof. If an edge that the proof would settle is already in a retired component, omit that step. This gives induction through the prefix. Finally any extra component separated from the last optimized graph can be fixed to its part of $M$, since $M$ is optimal there in signed cost and costs add over components. The remaining optimization hence has the right total regardless of ties. Every count returned by any trial is witnessed.
+
+## 7. Cost
+
+We have $R=O(aL^3)$ and $p q=O(a^3 L^6)$. Thus $K=O(n^{3/4}\log^{9/4}(2n))$. There are at most $n^2$ edges after duplicate removal. Guessing the pins costs $2^{O(n^{3/4}\log^{13/4}(2n))}$ time including the prefix and sign choices. Each trial makes polynomially many ordinary matching calls and at most $n$ calls to the separate method of Section 2. Its time is dominated by the same exponential bound. Multiplying the bounds preserves their order in the exponent.
+
+The procedure needs neither the auxiliary two-exposed matchings nor the intermediate partitions as input. In particular, the proof's test for the existence of a two-exposed matching with large augmenting distance is not an algorithmic subroutine. The bound is asymptotic. For modest graph sizes the stated number of pins can be as large as a whole perfect matching.
+## 8. Checking the implementation
+
+From this directory, with Python 3.10 or newer and NetworkX 3.x, run with assertions enabled.
+
+~~~sh
+python3 -B general_search.py ../cases/square.json
+python3 -B verify_general.py
+python3 -B verify_augment.py
+python3 -B verify_general.py --full
+python3 -B verify_augment.py --full
+~~~
+
+The input uses the [repository format](../oracle.py) with zero-based edge indices. `general_search.py` returns `yes` with a matching or `no`. An optional `--cap` below the bound restricts the **outer** enumeration and can return `unknown`. The internal calls on bipartite graphs can still be expensive. For expanded slots with at most 18 columns the implementation uses a direct subset table. This fixed cutoff has no effect on the bound. It also stops when all integers between the ordinary minimum and maximum have witnesses, or the entire graph splits into separately solved components.
+
+### Internal comparison with enumeration
+
+| Test | Inputs | Distinct counts, summed over inputs |
+| --- | ---: | ---: |
+| Four vertices with each pair absent, red, blue or both | 4,096 | 8,103 |
+| All colorings of the complete graph on six vertices | 32,768 | 114,626 |
+| Seeded general graphs of order 8, 10 and 12 | 3,400 | 12,950 |
+| Seeded order-18 graphs built from rings | 400 | 2,355 |
+
+In the first two groups we compared the full algorithm's count sets and checked every witness against the original edge list. In the last two groups a separate enumerator found the lexicographically first matching of each count. Using small experimental thresholds, the checker constructed a trial and imposed all its pins in advance. All 15,305 such trials recovered the requested count. The checker tries small vertex sets directly to exercise the conversion of a partition into pins. This does not test the asymptotic hypothesis of the separator lemma. In 468 separations the checker verified that the remaining pieces could be retired or met the size bound for the chosen partition.
+
+Two more checks are independent of the table. One tests the conversion to binary slots with two triangles, using both the small subset table and the bipartite search. The other leaves a complete graph on eight vertices as the suffix after an initial choice of cycles. A four-pair exchange is needed to reach the ordinary optimum. Opening one edge at a time and repairing the segments works in both sign conventions. The number of final pins is one in each case.
+
+See [the separator checks](augment-separator.md#6-finite-checks) for the separate path calculations. These are internal experiments. An independent proof review remains necessary.

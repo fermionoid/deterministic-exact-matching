@@ -1,0 +1,549 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=28mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006C64}
+\definecolor{faint}{HTML}{E8F5F1}
+\definecolor{muted}{HTML}{516B77}
+\definecolor{rust}{HTML}{A04429}
+\definecolor{light}{HTML}{BDCDD2}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+ pdftitle={Exact Matching via short exchanges and Tutte barriers}]{hyperref}
+\setlength{\emergencystretch}{1em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{19pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 16 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Exact Matching via short exchanges and Tutte barriers}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[2]{\par{\color{accent}\fontsize{16.5}{19}\selectfont\bfseries #1\enspace #2}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\newcommand{\panel}[1]{\par\begingroup\setlength\fboxsep{9pt}\colorbox{faint}{\parbox{\dimexpr\linewidth-18pt\relax}{#1}}\endgroup\par}
+\newcommand{\repo}{https://github.com/fermionoid/deterministic-exact-matching}
+\newcommand{\pf}{\operatorname{pf}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\cpt}[1]{\par\nobreak{\small\color{muted}#1\par}}
+\newcommand{\ptnode}[2]{\put(#1,#2){\color{white}\circle*{6}}\put(#1,#2){\color{ink}\circle{6}}}
+\newcommand{\dotnode}[2]{\put(#1,#2){\color{accent}\circle*{7}}}
+\newcommand{\ptext}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\DeclareFontFamily{OT1}{LinLibertine(0)}{}
+\DeclareFontShape{OT1}{LinLibertine(0)}{m}{n}{<->ssub*cmr/m/n}{}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13}{13}{8.6}{7.3}
+\DeclareMathSizes{10.5}{10.5}{8}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{13.0}{18.3}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+
+{\fontsize{26}{30}\selectfont\bfseries Exact Matching via short exchanges\\and Tutte barriers\par}
+\vspace{3pt}
+{\color{muted}\large A deterministic subexponential search in general graphs\par}
+\vspace{6pt}
+
+\claim{Question}
+Given a graph with red and blue edges and an integer $t$, does a perfect matching use exactly $t$ red edges? We study this question from
+\href{https://chaoxu.prof/pages/open-problems.html}{Chao Xu's list of open problems} [1].
+An optimum at each end cannot detect all gaps. A square with opposite edges red has perfect matchings of weights zero and two, but none of weight one.
+
+\panel{\claim{Theorem A}
+For a loopless undirected graph on $n\ge2$ vertices the procedure in this draft lists every attainable count with one witness per count in deterministic time
+\[
+2^{O(n^{3/4}\log^{13/4}(2n))}\poly(n+|E|).
+\]
+For a bipartite graph with $n$ vertices on each side the bound is
+\[
+2^{O(n^{3/4}\log^2(2n))}\poly(n+|E|).
+\]}
+
+\claim{Idea}
+Choose the first solution of the desired weight in a fixed order. We will describe it up to its weight by specifying a short list of its edges, one position in the order and one sign. The algorithm enumerates the descriptions. It never consults this unknown solution.
+
+Short alternating cycles separate the part recoverable in order from the part recoverable by ordinary optimization. In the latter part we open one segment of a long cycle, leaving two vertices exposed. A short augmentation controls the change in red count. If no short augmentation exists, we obtain an approximate Tutte barrier and use a few specified edges to separate independent problems.
+
+\claim{Scope}
+The time bound is asymptotic and still superpolynomial. Goel [2] obtains a faster asymptotic bound using permanent lower bounds. The proof here uses ordinary matching theory and a Pfaffian minor identity, with no circuit lower bound. This AI-assisted draft awaits independent review and makes no priority claim. The polynomial-time question remains open.
+
+\cpt{\href{\repo}{Project and contributors} \enspace / \enspace
+\href{\repo/blob/main/research/general-search.md}{Proof notes} \enspace / \enspace
+\href{\repo/blob/main/research/general_search.py}{Reference implementation}}
+
+\newpage
+\sect{1}{Separating two objectives}
+
+Drop duplicate edges of the same color on a pair. Allow different colors on the same pair. Let $w$ be the red indicator. Fix a vertex order and a strict order on incident edges at each vertex. Compare two assignments at the first vertex where they differ. For bipartite graphs put the rows first.
+
+Fix an attainable $t$ and let $M$ be the first perfect matching with $w(M)=t$. A \emph{pin} fixes one edge of $M$ and deletes its endpoints. A cycle alternating between edges of $M$ and other edges has length equal here to its number of matched edges. Its gain is the red-count change when we flip it. A length-one cycle can use parallel edges.
+
+\claim{Lemma 1}
+For any positive integers $p,q$, at most
+\[
+ (2q-1)p+(p-1)q
+\]
+pins suffice to choose a prefix of the order and a sign $\sigma\in\{1,-1\}$ with the following properties in the residual graph.
+\begin{enumerate}
+\setlength\itemsep{1pt}
+\item No alternating cycle of length at most $p$ touching the prefix improves the order.
+\item Every alternating cycle of length at most $q$ entirely in the suffix has nonnegative signed gain, its gain multiplied by $\sigma$.
+\end{enumerate}
+
+\claim{Proof}
+Among $q$ positive integers at most $p$ and $p$ negative integers of magnitude at most $q$, a nonempty subcollection sums to zero. From zero, add an unused positive term at each nonpositive sum and a negative term otherwise. The partial sums stay in $[1-q,p]$. Before a repetition, the sign requests arise from at most $q$ nonpositive and $p$ positive positions. Thus we can continue to a repetition. Take the intervening terms.
+
+Repeatedly take an order-improving cycle of length at most $p$ with earliest possible first vertex. Its gain is nonzero by choice of $M$. Pin all its matched edges. Stop upon taking $q$ cycles of the same sign or exhausting the choices. This takes at most $2q-1$ cycles. In the exhaustion case the whole order is the prefix.
+
+Otherwise let the prefix end at the first vertex of the last cycle chosen. Take the repeated sign as $\sigma$. The chosen first vertices increase strictly, so Property 1 holds. If there were $p$ disjoint suffix cycles of length at most $q$ and negative signed gain, combine their signed gains with those of the $q$ selected cycles of sign $\sigma$. The observation gives disjoint flips of total gain zero. Their first change improves the order, a contradiction. Pin every matched edge of a maximal disjoint family of such suffix cycles. There are fewer than $p$ of them. Further pins cannot destroy either property. \finish
+
+\newpage
+\sect{2}{The bipartite case}
+
+This case will also serve as a subroutine in the general algorithm. Suppose the two shores have $n$ vertices each. Let
+\[
+ L=\lceil\log_2(2n)\rceil,\quad c=\lceil n^{1/4}\rceil,\quad
+ D=2cL,\quad p=D+1,\quad q=D+c^2 .
+\]
+Apply Lemma 1. Refer to each column by its matched row in $M$. An edge $e$ outside $M$ from row $i$ to column $j$ gives a directed arc $i\to j$ of gain $w(e)-w(M_i)$, where $M_i$ is the edge at $i$. Directed simple cycles give exactly the alternating switches. Different perfect matchings correspond to vertex-disjoint collections of such cycles. Pinning a row deletes its directed vertex.
+
+\claim{Small diameter during deletions}
+In any prescribed sequence of deletions, before each deletion and at the end we can make every strongly connected component have directed diameter at most $D$, using at most $nL/c$ additional deletions in total.
+
+Indeed if $u,v$ in a component $S$ have distance greater than $2cL$, the radius-$cL$ balls forward from $u$ and backward from $v$ are disjoint. Use one of size at most $|S|/2$. For its nested balls $B_i$ some layer $1\le i\le cL$ satisfies
+\[
+ |B_i\setminus B_{i-1}|\le |B_{i-1}|/c .
+\]
+Otherwise the final size exceeds $(1+1/c)^{cL}\ge2^L$. Delete the layer. No arc now leaves the inner ball toward the rest of $S$ in the forward case, or enters it in the backward case. No path leaving $S$ could return to $S$. The inner vertices are now in components of at most half the old size. Charge each such vertex at most $1/c$. Each vertex can be charged at most $L$ times, including across all requested deletions.
+
+\claim{First feasible choices}
+Request deletion of the prefix rows in order. Only additional deletions count as pins. Just before a remaining prefix row is requested, any feasible preferred arc would be on a cycle, so the arc has a return path of length at most $D$. Use a shortest path, of length zero for a loop. This gives an order-improving cycle of length at most $p$ since earlier rows are gone. Lemma 1 forbids it.
+
+Thus the prescribed deletion at each row just settles its first feasible choice. Even if all later pins are imposed at the start, $M$ stays feasible and a preferred choice cannot become feasible. Small diameter is only needed at the original time of each request.
+
+\newpage
+\sect{3}{A bound on the suffix cost}
+
+At the end of the deletion process, compare $M$ on the remaining rows with any other assignment. In the disjoint cycles of their difference, those of length at most $q$ have nonnegative signed gain. Divide a longer cycle of length $b$ into $\lceil b/(q-D)\rceil$ segments of length at most $q-D$. Close each segment by a path of length at most $D$ in the same component.
+
+The resulting closed walk splits into simple cycles each of length at most $q$. Hence its signed gain is nonnegative. The return path contributes at most $D$. The original cycle has signed gain at least
+\[
+ -D\left\lceil b/(q-D)\right\rceil\ \ge\ -2Db/(q-D).
+\]
+Summing over disjoint cycles shows that the signed cost of $M$ in the suffix exceeds the minimum by at most $2Dn/(q-D)=4nL/c$.
+
+\claim{Forcing a near-optimal weight}
+We use the argument of El Maalouly, Haslebacher, Taubner and Wulf [3, Theorems 9 and 10]. For a prescribed matching whose integer cost exceeds the minimum by $h$, at most $h$ pins in the bipartite case, or $2h$ in general, make that cost optimal.
+
+Indeed a nonoptimal matching violates an equality holding on the optimal face of the perfect matching polytope. In the bipartite case it uses some edge absent from every optimum, as is also seen from dual slack. In general there is the additional possibility of crossing an optimal tight odd cut three or more times [4]. Pin that edge or two of the crossing edges. Counting the fixed costs, the minimum increases by at least one. Repeat while needed.
+
+\claim{Bipartite decoder}
+In total, at most
+\[
+ (2q-1)p+(p-1)q+5nL/c=O(n^{3/4}L)
+\]
+pins suffice. Enumerate partial matchings up to that size, every prefix length and both signs. With all pins imposed, settle the first feasible edge at each remaining prefix row. Optimize the signed cost on the rest. The final pins preserve the earlier choices by the same feasible-set argument. For the right description every tie gives the desired count. Record the actual count and witness from each feasible trial.
+
+With at most $2n^2$ edges, the trial count is $2^{O(n^{3/4}L^2)}$. Each trial costs polynomial time. This proves the bipartite assertion of Theorem A. The argument that closes a directed walk need not work in a general graph, where a walk can use both orientations of a matched pair.
+\newpage
+\sect{4}{When two exposed vertices are hard to match}
+
+We now work in general graphs. Sections 4--8 prove the main structural lemma. The graph under consideration can be smaller than the original input. Keep an upper bound $n$ on its order. With $a\ge4$ an integer put
+\[
+ L=\lceil\log_2(2n)\rceil,\qquad T=256aL^2,\qquad R=4(L+1)(T+1).
+\]
+Let $H$ have order $m\le n$, a perfect matching and a specified matching $N$ leaving exactly two vertices $r,s$ exposed. Measure an alternating path by its number of edges \emph{outside} $N$. An augmenting path of length $b$ then has $2b-1$ edges. An even alternating path here starts at either exposed root with an edge outside $N$ and ends with an edge of $N$. We allow the length-zero path at a root. All paths are simple.
+
+\panel{\claim{Lemma 2}
+If every $N$-augmenting path has length greater than $R$, there is a partition into $X,F$ and nonempty parts $C_i$ such that every edge leaving a $C_i$ goes to $X$. Let $b$ be the number of odd parts among the $C_i$, and put
+\[
+ \mu=\min\{m/2,\ m-|F|,\ m-\max_i|C_i|\},
+\]
+using zero for the maximum of an empty list. Then
+\[
+ \mu\ge a/6,\qquad 0\le |X|-b\le 12\mu/a-2.
+\]}
+
+The normalization by $\mu$ is essential. A bound measured only against $m$ could charge nearly the whole graph again and again when each step separates just a few vertices. If the remainder $F$ or one part $C_i$ is large, only the size outside it governs the allowance.
+
+\claim{Proof plan}
+Grow the set of vertices exposable by short paths. A thin layer almost separates it from the untouched region. Inside it, an estimate on the lengths of many disjoint augmentations bounds the deficiency error in the Tutte--Berge formula. If one part is too large, add all edges inside it and repeat. We must show that creating these shortcuts cannot destroy the long-distance hypothesis too quickly.
+
+The added edges are used only in this proof. On removing them, a part may become disconnected. Its parity and the restriction on its external neighbors are unchanged.
+
+\newpage
+\sect{5}{How much a new clique can shorten a path}
+
+Let $\lambda$ be the shortest augmenting length in the current graph. Write $d(x)$ for the minimum length of an even alternating path from either root to $x$, with value infinity if there is none. Put $S_t=\{x:d(x)\le t\}$.
+
+\claim{Claim}
+Suppose $\lambda>2t+1$. If $C$ is connected inside $S_t$, completing $C$ to a clique while keeping $N$ fixed leaves the shortest augmenting length at least $\lambda-2t$.
+
+\claim{Proof}
+Adjoin leaves $\alpha,\beta$ adjacent only to $r,s$, respectively. Assign cost zero to edges of $\widehat N=N\cup\{\alpha r,\beta s\}$ and one to all other edges. Form the skew Tutte matrix $A$ using independent variables $x_e z^{w_e}$ in one orientation and their negatives in the other. Add parallel entries. Over the rational function field in the $x_e$ let $\nu$ denote the least exponent of $z$, with $\nu(0)=+\infty$.
+
+The valuation of each principal Pfaffian is the minimum cost on the indicated vertices, since distinct perfect matchings have distinct monomials. In particular $\nu(\pf A)=0$. For $K=A^{-1}$ and any two or four indices $I$,
+\[
+ \pf(K[I])=\pm\pf(A[V\setminus I])/\pf A,
+\]
+where $V$ includes the leaves. This follows by squaring and applying the complementary minor identity for the determinant of an inverse. All entries of $K$ thus have nonnegative valuation. Symmetric difference with $\widehat N$ gives
+\[
+ \nu(K_{\alpha\beta})=\lambda,\qquad
+ \min(\nu(K_{\alpha x}),\nu(K_{\beta x}))=d(x).
+\]
+Deleting the two leaves calls for an augmentation. Deleting $\alpha,x$ instead forces $\beta s$ when feasible and calls for the even path from $r$ to $x$. The other case is symmetric. Extra alternating cycles have nonnegative cost.
+
+Put $v_x=(K_{\alpha x},K_{\beta x})^\top$. For an existing edge $xy$ inside $S_t$, deleting both leaves and $x,y$ costs at least $\lambda-1$, since reinstating $xy$ costs at most one. The four-index Pfaffian is $K_{\alpha\beta}K_{xy}-\det(v_x,v_y)$ in that order. Thus
+\[
+ \nu(\det(v_x,v_y))\ge\lambda-1.
+\]
+Normalize $u_x=z^{-d(x)}v_x$. Both coordinates are power series and at least one is a unit. For adjacent vertices the normalized determinant is divisible by $z^{\lambda-1-2t}$.
+
+\newpage
+\sect{5.1}{Propagation along a connected set}
+Divisibility propagates along any path in $C$ with no further loss in the exponent. For three columns $u,v,w$ use
+\[
+ v\det(u,w)=u\det(v,w)+w\det(u,v).
+\]
+If the determinants on the right are divisible by the indicated power, the unit coordinate of $v$ gives the same for $\det(u,w)$. Undoing the normalization cannot decrease the valuation. Applying the four-index identity again shows that deleting $x,y$ from the current graph costs at least $\lambda-1-2t$ for \emph{every} distinct $x,y\in C$.
+
+In the graph with the clique added, a shortest augmenting path uses at most one new edge. Otherwise replace the subpath from just before its first new edge to just after its last new edge by a single clique edge. This is a nonmatching edge, since the first endpoint is a root or matched to its predecessor. If a single new edge $xy$ is used, flipping the path gives a perfect matching containing $xy$. Removing it leaves a matching on the old graph minus $x,y$ and costs one unit. This gives the claimed lower bound. \finish
+
+\sect{5.2}{A shortcut can really occur}
+Take the path $0,1,\ldots,13$ with $N$ pairing $1$ to $2$, $3$ to $4$, and so on through $11$ to $12$. Add $06$, $02$ and $25$. For $t=1$ the component of $0$ in $S_t$ is $\{0,1,2,5\}$. The shortest augmentation uses six edges outside $N$. Adding the clique supplies $05$ and reduces the length to five.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(408,98)
+\linethickness{.7pt}\put(9,42){\line(1,0){390}}
+{\color{accent}\linethickness{2pt}
+\multiput(39,42)(60,0){6}{\line(1,0){30}}}
+{\color{muted}\linethickness{.8pt}
+\qbezier(9,42)(99,119)(189,42)
+\qbezier(9,42)(39,77)(69,42)
+\qbezier(69,42)(114,91)(159,42)}
+{\color{rust}\linethickness{1.4pt}
+\qbezier(9,42)(84,-12)(159,42)}
+\newcount\letterpos \letterpos=0
+\loop
+\edef\numpos{\the\numexpr 9+30*\letterpos\relax}
+\ptnode{\numpos}{42}
+\ptext{\numpos}{30}{\small\the\letterpos}
+\advance\letterpos by 1
+\ifnum\letterpos<14\repeat
+\dotnode{9}{42}\dotnode{399}{42}
+\ptext{84}{4}{\color{rust}\small new edge}
+\ptext{306}{76}{\small\color{accent}matching $N$}
+\ptext{306}{60}{\small\color{muted}exposed roots $0,13$}
+\end{picture}
+\end{center}
+\cpt{Figure 1. The longer of the two routes to vertex 5 follows $01,12,25$. The new edge goes directly from 0 to 5. The six thick edges are in $N$.}
+
+\newpage
+\sect{6}{Choosing layers relative to a previous clique}
+
+Let $K_0$ be empty at first and later the clique created on the previous pass. Write $W=m-|K_0|$. Throughout the construction we will have $\lambda>2T+1$, so $W>0$ and $T+1\le n$. For indices $0\le t\le T-5$ put
+\[
+ s_t=|S_t|,\qquad m_t=\min(s_t,W),\qquad
+ Y_t=S_{t+5}\setminus S_t .
+\]
+We keep nearly all indices. Exclude those with $s_{t+5}>2s_t$. In each residue class modulo five this eliminates at most $L$ doublings.
+
+For a second exclusion consider arrivals inside $K_0$. At most $2W$ vertices are outside the clique or matched to its outside. Apart from at most one exception, every reached vertex matched inside the clique arrives in two consecutive distance levels.
+
+Indeed, let $j$ be the least finite distance to a vertex of $K_0$. A witnessing path cannot have traversed an internal matched pair earlier, since this would give an earlier even position in the clique. If the last pair is internal, the last vertex is reached at $j$, but its mate can be exceptional. Every other internal pair is reachable in both orientations by level $j+1$, by a clique edge followed by that matching edge. This applies also if $j=0$. If no vertex of the clique is reached there are no such arrivals.
+
+Exclude at most ten indices for which $(t,t+5]$ contains either of these two levels. The remaining set $I$ has size at least $T-4-5L-10\ge T/2$. We have
+\[
+ \sum_{t\in I}\frac{|Y_t|}{m_t}\le 10\ln n+25. \tag{1}
+\]
+For denominator $s_t$ use $(s_{t+5}-s_t)/s_t\le2\ln(s_{t+5}/s_t)$ and telescope in the five residue classes. For denominator $W$ only $2W+3$ vertices can still arrive in these windows, allowing the two roots and the exceptional endpoint. Each belongs to at most five windows, for a total of at most $5(2W+3)/W\le25$.
+
+\claim{Why keep the previous clique?}
+When one part takes up nearly the entire graph, (1) controls the cost of the next boundary in terms of the size outside that part. We need a corresponding control on the number of missing edges in a maximum matching inside the reached set. The next two sections supply it.
+
+\newpage
+\sect{7}{First contact with an internal augmentation}
+
+For $t\in I$ put aside the endpoints $B_t$ of all matching edges meeting $Y_t$. Thus $|B_t|\le2|Y_t|$. No exposed root is put aside. Let $D=S_t\setminus B_t$. Take $A$ to consist of vertices outside $D$ matched to $D$, and put $F=V(H)\setminus(B_t\cup D\cup A)$.
+
+There is no edge between $D$ and $F$. Indeed from any even path of length at most $t$, a matched neighbor of its last vertex lying off the path can be followed by the matching edge to reach its mate by level $t+1$. A neighbor already on the path is at an even position or matched to a vertex at an even position. Both roots are already reached. This proves the assertion after the layer is removed.
+
+All vertices of $A$ have distance greater than $t+5$. The restriction $N[D]$ leaves $|A|+2$ exposed vertices in $D$, consisting of the roots and the inside partners of $A$.
+
+\panel{\claim{Claim}
+For every augmenting path $Q$ of length $b'$ for $N[D]$ in $D$ and \emph{every} vertex $v$ of $Q$, we have $d(v)+b'>t+5$.}
+
+If a root is an endpoint, the path either augments globally or extends by one matching edge to $A$. Thus $b'>t+5$ in this case. Otherwise extend the path at both ends by the two matching edges to $A$, obtaining a chain starting and ending with matching edges.
+
+Take a shortest even alternating path to $v$. At its first encounter with any matched pair of the chain, traverse the pair to the even endpoint as this path already does. Then follow the chain in the direction starting with a nonmatching edge, or stop if already at an end. We reach $A$ within $d(v)+b'$. The prefix before the encountered pair avoids the whole chain. The concatenation is simple, proving the claim. \finish
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(400,77)
+\linethickness{.7pt}\put(20,22){\line(1,0){360}}
+{\color{accent}\linethickness{2pt}\multiput(20,22)(80,0){5}{\line(1,0){40}}}
+{\color{rust}\linethickness{1pt}\qbezier(125,62)(161,62)(180,22)}
+\newcount\pairindex \pairindex=0
+\loop
+\edef\coor{\the\numexpr 20+40*\pairindex\relax}
+\ptnode{\coor}{22}
+\advance\pairindex by 1
+\ifnum\pairindex<10\repeat
+\ptext{20}{6}{\small $A$}\ptext{380}{6}{\small $A$}
+\ptext{85}{62}{\color{rust}\small root path}
+\ptext{200}{6}{\small contact pair}
+\put(225,41){\color{muted}\vector(1,0){149}}
+\ptext{300}{54}{\color{muted}\small continue to $A$}
+\end{picture}
+\end{center}
+\cpt{Figure 2. A first encounter from above enters the left vertex of the middle pair. Its matching edge is compulsory. The path can then continue to the right endpoint.}
+
+\newpage
+\sect{8}{Averaging the deficiency and finishing Lemma 2}
+
+Let $k_t$ be the shortfall of $N[D]$ from maximum size on $D$. Comparison with a maximum matching gives $k_t$ vertex-disjoint augmenting paths. Shorten each within its own vertices until no further shortening is possible there. By Section 7 each resulting path has length $b'\ge6$. Of its $b'-1$ matching edges at most two lie entirely in $K_0$. If there were three, a clique edge from just after the first internal pair to just before the last internal pair would skip at least one pair and shorten the path.
+
+At least $b'-3\ge b'/2$ vertices of the path are therefore outside the clique. Each contributes at least $1/b'$ to the following sum by Section 7. Disjointness gives
+\[
+ k_t\le 2\sum_{v\in S_t\setminus K_0}\frac{1}{1+t-d(v)}.
+\]
+Write $H_j=\sum_{i=1}^j1/i$. Since $m_t$ is nondecreasing, summing first over times for each fixed vertex gives
+\[
+ \sum_{t\in I}\frac{k_t}{m_t}
+ \le 2H_{T+1}\sum_{v\in S_{T-5}\setminus K_0}\frac{1}{m_{d(v)}}
+ \le 2H_n^2\le8L^2. \tag{2}
+\]
+For the second bound, order the vertices in this last sum by nondecreasing distance. The $i$-th has $s_{d(v)}\ge i$ and $W\ge i$. Equations (1) and (2) give an index with
+\[
+ \frac{|B_t|+2k_t}{m_t}\le
+ \frac{20\ln n+50+16L^2}{|I|}\le\frac6a.
+\]
+
+\claim{Partition or larger clique}
+By Tutte--Berge [5], choose $U\subseteq D$ so the number $b$ of odd components of $H[D\setminus U]$ satisfies $b-|U|=|A|+2-2k_t$. Take all components there, including even ones, as $C_i$. Put $X=A\cup U\cup B_t$. Every edge leaving a part goes to $X$. A perfect matching exists, so
+\[
+ 0\le |X|-b=|B_t|+2k_t-2\le6m_t/a-2.
+\]
+If every part has size at most $m-W/2$, we have $\mu\ge m_t/2$ since $m-|F|\ge s_t$. This proves the required inequalities. Otherwise the larger part is connected in $S_t$. Complete it to a clique and repeat with that clique as $K_0$. Now $W$ has more than halved. There can be at most $L$ additions, lowering $\lambda$ by at most $2LT$ in all by Section 5. The original $\lambda>R$ therefore keeps it above $2T+1$. This proves Lemma 2. \finish
+
+\newpage
+\sect{9}{Solving components made of small odd parts}
+
+An \emph{allowed} edge lies in a perfect matching. Test this by deleting its endpoints. On discarding all other edges, perfect matchings combine independently across connected components. Call a component \emph{small} when its order is at most $a$.
+
+Suppose there is a set $Z$ and a partition of the remaining vertices into $|Z|$ odd sets of size at most $a$, with every edge leaving each part going to $Z$. Every perfect matching spends exactly one vertex of $Z$ on each part. For $uv$ from $u\in Z$ to $v\in C$, compute all matching weights inside $C-v$ by the ordinary subset recurrence in $2^{O(a)}\poly(n)$ time. Adding $w(uv)$ gives the assignment options for row $u$ at slot $C$. Retain witnesses for all options.
+
+\claim{Detecting this structure}
+In a connected component $J$ of allowed edges try deleting each vertex $x$. Compute the vertices $D$ exposable by a maximum matching of $J-x$ by testing $J-x-v$ for each $v$. By Gallai--Edmonds [5] the components of $D$ are odd. In every maximum matching the vertices in $A=N_{J-x}(D)\setminus D$ match to different such components, and the rest outside $D\cup A$ match among themselves. There are $|A|+1$ components of $D$ since one vertex is exposed.
+
+Each perfect matching restricts to a maximum matching after deleting $x$. Every neighbor of $x$ is in $D$, as all edges are allowed. Hence the rest outside $D\cup A$ in $J-x$ has no edge to the other vertices of $J$. Connectedness leaves no such vertices. The choice $Z=A\cup\{x\}$ therefore works if the components of $D$ are small.
+
+If a partition exists, take $x$ in its distinguished set. No other member of that set can be exposed after deleting $x$, by counting the odd parts. Thus each component of $D$ lies inside one small odd part. The argument applies also to allowed components of such a region, since any matching with two deletions in a component can be extended on the other components. A component avoiding the distinguished set lies in one small part.
+
+\claim{Persistence}
+Deleting an internal pair of a fixed perfect matching leaves an odd part odd. Pinning its external matching edge removes one slot and one vertex of $Z$. The remaining vertices of that part can only match internally, since the other odd parts still use every remaining slot. Taking allowed components therefore leaves pieces of the same form or small components.
+
+\newpage
+\sect{10}{Encoding the costs and pinning the exceptions}
+
+The largest charge in a slot $C$ is $W_C=(|C|+1)/2$. Give that slot columns $0,\ldots,W_C$. For each $1\le j\le W_C$ add a private row with a red edge to column $j-1$ and a blue edge to column $j$. An original row has a blue edge to position $c$ whenever it has an option of cost $c$. One column per slot goes to an original row. If that position is $c$, the first $c$ private rows go left and the others go right, giving the correct cost. The new bipartite side size $|Z|+\sum_C W_C$ is at most the order of $J$. Use Sections 2--3.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(384,77)%
+{\color{light}\linethickness{.8pt}%
+\qbezier(82,58)(102,38)(122,18)%
+\qbezier(162,58)(182,38)(202,18)%
+\qbezier(202,18)(222,38)(242,58)}%
+{\color{rust}\linethickness{1.8pt}%
+\qbezier(42,18)(62,38)(82,58)%
+\qbezier(122,18)(142,38)(162,58)}%
+{\color{accent}\linethickness{1.8pt}%
+\qbezier(242,58)(262,38)(282,18)%
+\put(202,58){\line(0,-1){40}}}%
+\ptnode{42}{18}\ptnode{122}{18}\ptnode{202}{18}\ptnode{282}{18}%
+\ptnode{82}{58}\ptnode{162}{58}\ptnode{242}{58}\dotnode{202}{58}%
+\ptext{42}{5}{\small 0}\ptext{122}{5}{\small 1}\ptext{202}{5}{\small 2}\ptext{282}{5}{\small 3}%
+\ptext{82}{71}{\small $1$}\ptext{162}{71}{\small $2$}\ptext{202}{71}{\small $u$}\ptext{242}{71}{\small $3$}%
+\ptext{338}{50}{\color{rust}\small two red}%
+\ptext{338}{32}{\color{accent}\small two blue}%
+\end{picture}
+\end{center}
+\cpt{Figure 3. One slot with $W_C=3$. Row $u$ chooses position 2. Private rows 1 and 2 take their left edges. Private row 3 takes its right edge.}
+
+\claim{Lemma 3}
+Let the current component $J$ have order $m$ and designated perfect matching $M$. Suppose either $H=J$ or $H=J-\{u,v\}$ satisfies Lemma 2 for some near-perfect matching $N$. Then at most $32\mu/a$ pins from $M$ suffice to obtain separately solvable regions and other components of order at most $m-\mu$.
+
+Apply Lemma 2 and put $u,v$ back in $X$ if needed. Recompute $\mu$ on $J$ with its order $m$. It cannot decrease. Now $0\le\delta=|X|-b\le12\mu/a$. An odd part is good when it takes a single edge to $X$ in $M$. Each other odd part takes at least three, so at most $\delta/2$ odd parts are not good.
+
+Pin all edges of $M$ incident with $X$ except the single edges to good parts. This costs at most $3\delta/2$ pins. Pin also the single edge to each good part larger than $a$. There are at most $1+2\mu/a$ such large parts. Count their total size, using the size outside $F$ or omitting the largest part when that term defines $\mu$. The stated bound follows since $\mu\ge a/6$.
+
+The remaining good odd parts consume all remaining vertices of $X$. They form a region of Section 9. Every other remaining part and the remainder must match internally. On discarding disallowed edges the latter components have order at most $m-\mu$. \finish
+
+\newpage
+\sect{11}{A short description in a general graph}
+
+Take $n$ to be the original order. Use the parameters of Section 4 with
+\[
+ a=\max\{4,\lceil(n/L^5)^{1/4}\rceil\},\qquad
+ p=R+1,\qquad q=R+a(R+1).
+\]
+Keep the global parameters throughout the proof. Take the first perfect matching $M$ of the desired weight. Apply Lemma 1, fixing at most $(2q-1)p+(p-1)q$ edges of $M$, a prefix and a sign $\sigma$. All remaining matchings used as references below are restrictions of $M$.
+
+\claim{Retiring components}
+At any stage take allowed components. A small component or one of Section 9 can be retired with its whole weight list. For the existence proof, follow the weight of the restriction of $M$ there. We can also use Lemma 3 repeatedly, interleaved with ordinary deletions of matched pairs.
+
+Each time Lemma 3 applies to a component of order $m$, at least $\mu$ vertices are retired, pinned or enter components of size at most $m/2$. Indeed at most one remaining component is larger, and it has order at most $m-\mu$. Charge the pins to the retired, pinned or halved vertices at rate at most $32/a$. Each vertex can be charged at most $L$ times. Thus all applications together cost at most $32nL/a$ pins. Every application makes progress, even if it uses no pins.
+
+\claim{Prefix}
+Take the least remaining prefix vertex $u$. If $M_u$ is the first feasible choice, settle it, deleting its endpoints without specifying an extra pin. Otherwise take a preferred feasible edge $uv$. A parallel choice is impossible by Lemma 1. In the current component $J$, the graph $H=J-\{u,v\}$ has a perfect matching. Remove the two matching edges at $u,v$ from $M$ to obtain two vacancies in $H$.
+
+An augmentation using at most $R$ new edges, together with $uv$, would produce a cycle of length at most $R+1=p$ improving the order at $u$. Thus Lemma 3 applies. Separate the component and reconsider the remaining prefix. Continue until no prefix vertex remains.
+
+\claim{Suffix}
+If any remaining component has a matching with two vacancies and no augmentation within length $R$, use Lemma 3 on the component itself. Repeat until every such matching in each remaining component admits a short augmentation. This existence argument will require no algorithm for testing the universal condition.
+
+\newpage
+\sect{12}{Opening a segment of an alternating cycle}
+
+On a surviving suffix component compare the reference with any perfect matching. Their difference consists of alternating cycles. Each of length at most $q$ has nonnegative signed gain by Lemma 1. On a longer cycle of length $b$ write its matched edges $m_j=a_j b_j$ and its other edges $e_j=b_j a_{j+1}$ cyclically. Put $g_j=\sigma(w(e_j)-w(m_j))$.
+
+Open a segment of $\ell$ successive indices starting at $i$, with $1\le\ell\le q-R$. Remove $m_i,\ldots,m_{i+\ell}$ and insert $e_i,\ldots,e_{i+\ell-1}$. Since $\ell<b$, we have a matching with exactly two vacancies. Its signed change is
+\[
+ \sum_{j=i}^{i+\ell-1}g_j-\sigma w(m_{i+\ell}).
+\]
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(396,80)
+{\color{light}\linethickness{.9pt}
+\put(23,60){\line(1,0){350}}\put(23,17){\line(1,0){350}}}
+{\color{accent}\linethickness{2.2pt}
+\multiput(23,60)(100,0){4}{\line(1,0){50}}}
+{\color{rust}\linethickness{2pt}
+\multiput(73,17)(100,0){3}{\line(1,0){50}}}
+\newcount\segpos \segpos=0
+\loop
+\edef\coor{\the\numexpr 23+50*\segpos\relax}
+\ptnode{\coor}{60}\ptnode{\coor}{17}
+\advance\segpos by 1
+\ifnum\segpos<8\repeat
+\ptext{48}{74}{$m_i$}\ptext{148}{74}{$m_{i+1}$}
+\ptext{248}{74}{$m_{i+2}$}\ptext{348}{74}{$m_{i+3}$}
+\ptext{98}{32}{$e_i$}\ptext{198}{32}{$e_{i+1}$}\ptext{298}{32}{$e_{i+2}$}
+\dotnode{23}{17}\dotnode{373}{17}
+\ptext{23}{4}{$a_i$}\ptext{373}{4}{$b_{i+3}$}
+\end{picture}
+\end{center}
+\cpt{Figure 4. With $\ell=3$ we remove four matched edges (top) and insert three others (bottom). Only the indicated endpoints are exposed. Color distinguishes the two matchings here, independently of the input colors.}
+
+Augment this \emph{new matching} in length at most $R$. This increases signed cost by at most $R$ for either sign, since at most $R$ edges enter and at most $R-1$ leave. At most $\ell+R\le q$ edges of the final matching lie outside $M$. The augmentation may undo part of the segment. Each cycle in the final difference still has length at most $q$, so their combined signed change is nonnegative. Thus
+\[
+ \sum_{j=i}^{i+\ell-1}g_j\ge -(R+1).
+\]
+Use at most $2b/(q-R)$ segments per long cycle. Summing over disjoint cycles, the signed cost on the whole remaining suffix exceeds the minimum by at most
+\[
+ \frac{2n(R+1)}{q-R}=\frac{2n}a.
+\]
+By Section 3, at most $4n/a$ further pins make this weight optimal. These last pins need not preserve any augmentation or diameter guarantee.
+
+\newpage
+\sect{13}{The algorithm and why it decodes}
+
+Enumerate partial matchings of at most
+\[
+ K=\min\left(\lfloor n/2\rfloor,\ (2q-1)p+(p-1)q+
+ \left\lfloor\frac{32nL+4n}a\right\rfloor\right)
+\]
+edges, all prefix lengths and both signs. Impose the pins together and discard trials with no perfect completion.
+
+\begin{enumerate}
+\setlength\itemsep{1pt}
+\item Compute allowed components. Retire small components and those solvable by Section 9, recording all their counts and witnesses.
+\item If a prefix vertex remains, take the first one and choose its first edge admitting a perfect completion of the current graph. Delete the two endpoints and return to Step 1.
+\item On all remaining vertices optimize the signed cost. Add the red counts on the fixed edges. Combine with the lists of Step 1 by ordinary sumset convolution. Keep one matching per resulting total.
+\end{enumerate}
+
+\claim{Imposing all pins at once}
+Consider the trial from Sections 11--12. A pin or settled edge conditions the family of perfect matchings on an edge of $M$. An allowed component is a factor of a Cartesian product. To track the desired count we may imagine taking $M$ in every retired component. It suffices to retain any witness at that count.
+
+All later pins preserve $M$. They cannot add any preferred choice at an earlier settled vertex. Separations persist, since conditioning a product on specified edges just conditions each factor separately. Section 9 shows that the regions retired in the proof still consist of separately solvable pieces after further pins.
+
+Follow the proof with all its pins already imposed. Any extra component retired early by the decoder can be fixed to its part of $M$ without changing any choice outside it. Ignore later operations inside it. Conversely when the proof puts a region aside, whatever remains of it is a union of solvable components. Step 1 removes them before another choice. Between successive settled edges the proof only pins, separates and retires. Induction therefore gives the same next choice whenever it is still needed. This recovers the prefix.
+
+On any extra component retired from the final optimized graph, fixing its part of $M$ also preserves optimality by additivity. Every tie on what remains thus gives the desired total in combination with the indicated lists. Every reported count is witnessed by construction.
+
+\newpage
+\sect{14}{Running time and interpretation}
+
+The decoder needs neither the matching used in the proof nor any of the partitions constructed by the separator lemma. The question whether \emph{every} near-perfect matching has a short augmentation is used solely in proving that a successful description exists.
+
+Since $R=O(aL^3)$ and $pq=O(a^3L^6)$, the number of pins is
+\[
+ K=O(a^3L^6+nL/a)=O(n^{3/4}L^{9/4}).
+\]
+After duplicate removal at most $n^2$ edges remain. The number of descriptions is at most
+\[
+ 2(n+1)\sum_{j=0}^{K}\binom{n^2}{j}
+ =2^{O(n^{3/4}L^{13/4})}.
+\]
+A trial makes polynomially many ordinary matching calls. It also solves at most $n$ bipartite instances of linear size, each in time $2^{O(n^{3/4}L^2)}\poly(n)$. The small subset recurrences and convolution of the resulting lists fit in this bound. Multiplication by the number of trials proves the general assertion of Theorem A. \finish
+
+\claim{Why the algorithm is still expensive}
+The exponent is $o(n)$ as $n$ grows. With the stated constants the cap can nevertheless equal a whole perfect matching at realistic sizes. The proof bounds the number of edges needed for a successful description. It gives no polynomial-size list of descriptions containing a successful one.
+
+\claim{Three points for independent checking}
+First, the proof of clique completion needs a uniform precision along the entire connected set, even when a path through it is very long. Second, the estimate in Section 7 is for every vertex of an internal augmenting path. A bound just for its endpoints would not give (2). Third, the decoder is allowed to retire a component before the point where it appears in the existence proof. This uses independence across allowed components and the persistence in Section 9.
+
+\claim{Data and credit}
+The proof, code and tests are part of the \href{\repo}{Deterministic Exact Matching project}. We credit Chao Xu for the problem page that motivated the project. This is an AI-assisted research draft. The finite checks on the next page are internal and the arguments remain subject to independent review.
+
+\newpage
+\sect{15}{Checks and references}
+
+\claim{Enumeration}
+For each of the six unordered pairs on four vertices allow absence, a blue edge, a red edge or one of each. For the complete graph on six vertices color every edge either red or blue. Comparing the algorithm to direct enumeration on these two groups gives the following totals, counting a weight once per input.
+\[
+\begin{array}{lrr}
+\text{Inputs}&\text{Graphs}&\text{Attainable counts}\\
+\hline
+\text{Four vertices with parallel choices}&4{,}096&8{,}103\\
+\text{Six vertices, complete}&32{,}768&114{,}626
+\end{array}
+\]
+The bipartite procedure was separately checked on 22,819 inputs. On another 3,800 general graphs we exercised the description steps with artificially small thresholds, recovering all 15,305 attainable totals. On a targeted example the remaining component is a complete graph on eight vertices. The witness differs from an optimum by a four-pair cycle. Both cost signs were tested.
+
+\claim{Long augmentations}
+On 21,742 graphs admitting a perfect matching in the exposure experiment, direct alternating path enumeration and minimum costs by vertex pairing agree. We tested 1,612 nontrivial clique additions. The shortest path decreased in 1,303 of them. No decrease exceeded the bound in Section 5. These tests address small instances of the intermediate claims. They do not instantiate the asymptotic separator threshold.
+
+\claim{Reproduction}
+Use Python 3.10 or newer with NetworkX 3.x in the \href{\repo/tree/main/research}{research directory}. Run with assertions enabled. Omit \texttt{-{}-full} for a short sample.
+
+{\fontsize{10.8}{14.5}\selectfont\ttfamily
+python3 -B \href{\repo/blob/main/research/verify_short_cycles.py}{verify\_short\_cycles.py} -{}-full\\
+python3 -B \href{\repo/blob/main/research/verify_augment.py}{verify\_augment.py} -{}-full\\
+python3 -B \href{\repo/blob/main/research/verify_general.py}{verify\_general.py} -{}-full\par}
+
+\sect{}{References}
+{\fontsize{10.5}{13.5}\selectfont
+[1] Chao Xu. \href{https://chaoxu.prof/pages/open-problems.html}{Open Problems, Problem 1. Deterministic Exact Matching}.
+
+[2] Dave Goel. \href{https://arxiv.org/abs/2612.04427}{Deterministic Exact Matching in Subexponential Time}. Preprint, arXiv:2612.04427, 2026.
+
+[3] Nicolas El Maalouly, Sebastian Haslebacher, Adrian Taubner and Lasse Wulf. \href{https://arxiv.org/abs/2506.22619}{On Finding $\ell$-th Smallest Perfect Matchings}. ESA 2025, Theorems 9 and 10.
+
+[4] J.~Vondr\'ak. \href{https://theory.stanford.edu/~jvondrak/CS369P/lec5.pdf}{Polyhedral techniques in combinatorial optimization, Lecture 5}. Stanford. Description of Edmonds' perfect matching polytope.
+
+[5] M.~X.~Goemans. \href{https://math.mit.edu/~goemans/18438F09/lec3.pdf}{Advanced Combinatorial Optimization, Lecture 3}. MIT, 2009. Tutte--Berge formula and Edmonds--Gallai decomposition.\par}
+
+\end{document}
