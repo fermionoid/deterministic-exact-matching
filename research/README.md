@@ -10,6 +10,14 @@
 
 [Problem and small-instance oracle](../README.md) · [Contributors and sources](../reviews/README.md) · [@NickGuAI’s proposal on the three-gain case](https://github.com/fermionoid/deterministic-exact-matching/pull/1)
 
+### Short repairs and degree sums
+
+[Paper](output/pdf/robust.pdf) · [TeX](robust.tex) · [Online argument](robust.md) · [Search](robust_search.py) · [Tests](verify_robust.py)
+
+A bounded degree-sum defect gives a polynomial-time algorithm in general graphs and a corresponding result on balanced bipartite graphs. [The Lean proof](Robust/Theorem.lean) checks the search equivalence under the stated interpolation rules. [Rebuild and replay](verify_density.py) · [Scope and limits](robust.md#11-what-lean-checks).
+
+The [padding construction](degree_padding.py) shows that allowing any fixed positive power of the order as a deficit from half the order would suffice for unrestricted Exact Matching. [Independent enumeration checks](verify_padding.py) compare the whole even spectrum and verify that all edges are allowed. Sections 8 and 9 of the online argument treat random graphs and a promise on vertex deletions.
+
 ### The general decision problem
 
 [What the solver proves](decision.md) · [Solver](decision.py) · [Examples](decision_cases.py) · [Tests](test_decision.py) · [Checks](verify_decision.py)
@@ -229,6 +237,14 @@ tectonic --outdir output/pdf unbounded.tex
 > 这里记录大家和各自的 AI 助手共同推进的数学研究，选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)。这些材料由 AI 辅助整理，未经过同行评审，也未完成优先权核查。一般图上的原问题仍然开放。
 
 [题目与小图验证器](../README.md#中文) · [贡献者与来源](../reviews/README.md#中文) · [@NickGuAI 关于三种改变量的提案](https://github.com/fermionoid/deterministic-exact-matching/pull/1)
+
+### 短增广路与度数和
+
+[英文论文](output/pdf/robust.pdf) · [TeX](robust.tex) · [在线证明](robust.md) · [程序](robust_search.py) · [核验](verify_robust.py)
+
+非邻接点度数和的缺口有常数上界时，草稿给出一般图上的多项式算法，平衡二分图也有对应结论。[Lean 证明](Robust/Theorem.lean)核验了按给定插值规则搜索的充要性。[编译与重放](verify_density.py) · [核验范围](robust.md#11-what-lean-checks)。
+
+[加点归约](degree_padding.py)说明，若最小度与顶点数一半的缺口可以达到顶点数的任意固定正幂，就能处理不受限的原题。[独立枚举](verify_padding.py)核对所有偶数目标并确认每条边都属于某个完美匹配。在线证明第 8、9 节分别处理随机图与删点后仍能完美匹配的情形。
 
 ### 一般图上的原题
 

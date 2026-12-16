@@ -1,0 +1,556 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=28mm,bottom=24mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,xcolor,fancyhdr}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006C64}
+\definecolor{faint}{HTML}{E8F5F1}
+\definecolor{muted}{HTML}{516B77}
+\definecolor{rust}{HTML}{A04429}
+\definecolor{light}{HTML}{BDCDD2}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+ pdftitle={Exact Matching at the half-degree threshold}]{hyperref}
+\setlength{\emergencystretch}{1em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{19pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \enspace / \enspace AWAITING INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 16 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small \itshape Exact Matching at the half-degree threshold}
+\fancyfoot[R]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[2]{\par{\color{accent}\fontsize{16.5}{19}\selectfont\bfseries #1\enspace #2}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{accent} #1}\enspace}
+\newcommand{\finish}{\hfill{\color{accent}\rule{5pt}{5pt}}}
+\newcommand{\panel}[1]{\par\begingroup\setlength\fboxsep{9pt}\colorbox{faint}{\parbox{\dimexpr\linewidth-18pt\relax}{#1}}\endgroup\par}
+\newcommand{\repo}{https://github.com/fermionoid/deterministic-exact-matching}
+\newcommand{\pf}{\operatorname{pf}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\cpt}[1]{\par\nobreak{\small\color{muted}#1\par}}
+\newcommand{\ptnode}[2]{\put(#1,#2){\color{white}\circle*{6}}\put(#1,#2){\color{ink}\circle{6}}}
+\newcommand{\dotnode}[2]{\put(#1,#2){\color{accent}\circle*{7}}}
+\newcommand{\ptext}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\DeclareFontFamily{OT1}{LinLibertine(0)}{}
+
+\DeclareFontShape{OT1}{LinLibertine(0)}{m}{n}{<->ssub*cmr/m/n}{}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13}{13}{8.6}{7.3}
+\DeclareMathSizes{10.5}{10.5}{8}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{9}{9}{7.3}{7.3}
+\begin{document}
+\color{ink}\fontsize{13.0}{18.3}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+
+
+\newcommand{\filelink}[2]{\href{\repo/blob/main/research/#1}{#2}}
+\newcommand{\setnode}[4]{\put(#1,#2){\makebox(0,0){\colorbox{#3}{\strut\enspace #4\enspace}}}}
+\newcommand{\pin}[3]{\ptnode{#1}{#2}\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\dd}{\delta}
+\newcommand{\rr}{\rho}
+\newcommand{\Sym}{\mathbin{\triangle}}
+{\fontsize{27}{31}\selectfont\bfseries Exact Matching at the\\half-degree threshold\par}
+\vspace{4pt}
+{\color{muted}\large Short repairs, two sets of switches and a deterministic search\par}
+\vspace{8pt}
+\claim{The question}
+Can we find a perfect matching with exactly $t$ red edges in deterministic polynomial time? We study \href{https://chaoxu.prof/pages/open-problems.html}{Chao Xu's Problem 1} [1]. Colors are arbitrary. Our output contains a witness for every attainable red count.
+
+\panel{\claim{Theorem A}
+Suppose an $n$-vertex graph satisfies
+\[
+ \deg(x)+\deg(y)\ge n-c
+\]
+for all distinct nonadjacent vertices, where $c\ge0$. Exact Matching can be solved in deterministic time $n^{O(c+1)}\poly(n+|E|)$. This is polynomial for minimum degree at least $n/2-C$ with any fixed $C$.
+
+For a bipartite graph with $m$ vertices per shore, use $m-c$ and test only nonadjacent vertices on opposite shores.}
+
+\claim{How close is the restriction to the original problem?}
+For every fixed $\gamma>0$, a polynomial algorithm for minimum degree at least $n/2-n^\gamma$ would solve unrestricted Exact Matching. Our reduction produces simple connected graphs in which every edge belongs to a perfect matching.
+
+\claim{Theorem B}
+For fixed $\epsilon>0$, a polynomially testable sufficient condition holds with probability tending to one in $G(n,\rho)$ whenever $\rho\ge n^{-1+\epsilon}$. On every qualifying graph the algorithm is deterministic and works for \emph{all} colorings and targets simultaneously.
+
+El Maalouly, Haslebacher and Wulf [2] give a quasipolynomial bound for $G(n,1/2)$ and polynomial algorithms for several dense graph classes. We use short alternating paths that may leave a prescribed cycle.
+
+\cpt{This AI-assisted draft makes no priority claim. The general polynomial-time question remains open. See \filelink{Robust/Theorem.lean}{the Lean statement}, \filelink{robust.md}{the online proof and scope}, and \filelink{robust_search.py}{the reference search}.}
+
+\newpage
+\sect{1}{The search and its guarantee}
+
+Work in a loopless undirected graph. Parallel choices are allowed and degrees count distinct neighbors. Write $w(e)=1$ for red and $0$ for blue. A matching has cost equal to the sum of its edge costs. If there is no perfect matching, the output is empty.
+
+\claim{Independent parts}
+Call an edge allowed if it belongs to some perfect matching. Test this by deleting its endpoints. After discarding disallowed edges, perfect matchings combine independently across connected components. For two independent cost lists take their sumset, retaining one combined witness per cost.
+
+\claim{Algorithm}
+Given a budget $b$ in vertices, try every even set $W$ with $|W|\le b$, including the empty set.
+\begin{enumerate}
+\setlength\itemsep{1pt}
+\item Compute the complete cost list inside $W$. Pair its first vertex with each possible mate and recurse on the remaining subset, storing the lists.
+\item In $G-W$ take allowed components. Form the interpolation list of Section 2 for each. Discard the trial if either side has no perfect matching.
+\item Take the sumset of these lists and the one for $W$. Return the union over trials.
+\end{enumerate}
+
+Each reported cost is witnessed. Each intermediate list has at most $n/2+1$ entries. The remaining operations use ordinary matching and weighted matching. The time bound is
+\[
+ \left(\sum_{i=0}^{\min(n,b)} \binom ni 2^i\right)\poly(n+|E|).
+\]
+
+\panel{\claim{What must be proved}
+Given any perfect matching $M$, some trial recovers its cost. The proof can choose $W$ using $M$. The algorithm knows only the budget. For Theorem A we will use $b=160(c+1280)$, with $c$ rounded up if necessary.}
+
+The constants are large. At modest orders this budget can include the entire vertex set. The significance of the bound is its independence of $n$ when $c$ is fixed.
+
+\newpage
+\sect{2}{Interpolating between ordinary optima}
+
+A repair augments a matching with exactly two exposed vertices, called holes. Its length is the number of edges added. Equivalently, the minimum length is the fewest additions in any perfect completion, allowing existing edges to be removed. Compare such a completion with the partial matching and keep the augmenting path of their symmetric difference.
+
+\claim{Constructing the list}
+Find ordinary minimum and maximum cost perfect matchings. Flip the alternating cycles of their difference one at a time. In one cycle write $m_i=a_i b_i$ for the old edges and $e_i=b_i a_{i+1}$ for the new ones, cyclically from index zero. For each proper nonempty prefix of $l$ new edges, remove $m_0,\ldots,m_l$ and insert $e_0,\ldots,e_{l-1}$. This leaves two holes.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(396,87)%
+{\color{light}\linethickness{1pt}%
+\put(23,63){\line(1,0){350}}\put(23,18){\line(1,0){350}}}%
+{\color{accent}\linethickness{2.2pt}\multiput(23,63)(100,0){4}{\line(1,0){50}}}%
+{\color{rust}\linethickness{2pt}\multiput(73,18)(100,0){3}{\line(1,0){50}}}%
+\newcount\pos \pos=0%
+\loop\edef\coor{\the\numexpr 23+50*\pos\relax}\ptnode{\coor}{63}\ptnode{\coor}{18}%
+\advance\pos by 1\relax\ifnum\pos<8\repeat%
+\ptext{48}{77}{$m_0$}\ptext{148}{77}{$m_1$}\ptext{248}{77}{$m_2$}\ptext{348}{77}{$m_3$}%
+\ptext{98}{35}{$e_0$}\ptext{198}{35}{$e_1$}\ptext{298}{35}{$e_2$}%
+\dotnode{23}{18}\dotnode{373}{18}%
+\ptext{23}{4}{$a_0$}\ptext{373}{4}{$b_3$}%
+\end{picture}
+\end{center}
+\cpt{A prefix of length three. Removing four old edges and adding three new ones leaves the two marked vertices exposed. Diagram colors distinguish roles, independently of input colors.}
+
+Use a perfect matching with maximum overlap with this partial matching. Record its cost and witness. Also record the two ends of each complete cycle flip, including a switch between parallel edges.
+
+\claim{The gap}
+If every two-hole matching here can be repaired within $R$ additions, put $p=2R+1$. Each repair changes the count by at most $R$. Successive proper prefixes differ in cost by at most one. The first jump is at most $R+2$ and the last at most $R+1$. The sorted list therefore has both extrema and no successive gap exceeding $p$.
+
+This also holds after splitting into allowed components. Extend a partial matching by perfect matchings elsewhere. Any repair projects back onto its component with at most the same number of additions. The sumset contains a sequence traversing one component at a time.
+
+\newpage
+\sect{3}{The short-repair principle}
+
+\panel{\claim{Repair property at $(R,F)$}
+After any deletion of at most $F$ vertices, every matching with two holes on the remaining graph admits an augmentation with at most $R$ added edges. In bipartite graphs require this only after deletions preserving the balance of the two shores.}
+
+Fix any perfect matching $M$. Write $\bar x$ for the partner of $x$. A switch flips one $M$-alternating cycle. Its length counts matching edges, and its gain is the resulting change in cost. We will work with the integers and also their quotients.
+
+\claim{Lemma 1}
+Under the repair property at $(R,4R+4)$, if every switch of length at most $p=2R+1$ has zero gain in an abelian group, every perfect matching has the same value as $M$ in that group.
+
+For each edge $xy$ outside $M$ use the arc $x\to\bar y$ of gain $w(xy)-w(y\bar y)$ and also the opposite traversal. A path is valid if its successive vertices occupy distinct matched pairs. Only the final return to the starting vertex is exempt. A valid closed path is a switch. In a bipartite graph use vertices on one shore.
+
+\claim{A short connection with forbidden pairs}
+Take $x,z$ in distinct pairs and forbid at most $2R$ other whole pairs. Delete those pairs and $\bar x,z$. This uses at most $4R+2$ vertices. The matching now exposes precisely $x,\bar z$. Augment it and follow the final matched edge $\bar z z$. This gives a valid path from $x$ to $z$ of length at most $R$ avoiding the forbidden pairs.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(404,86)%
+{\color{accent}\linethickness{1.3pt}\put(22,42){\vector(3,1){102}}\put(124,76){\vector(3,-1){102}}}%
+{\color{rust}\linethickness{1.3pt}\put(22,42){\vector(1,0){204}}}%
+{\color{muted}\linethickness{1.2pt}\put(226,42){\vector(-3,-1){102}}\put(124,8){\vector(-3,1){102}}}%
+\ptnode{22}{42}\ptnode{226}{42}\ptnode{124}{76}\ptnode{124}{8}%
+\ptext{10}{42}{$x$}\ptext{238}{42}{$z$}%
+{\small\color{accent}\ptext{333}{71}{first path $\le R$}}%
+{\small\color{rust}\ptext{333}{42}{second path $\le R+1$}}%
+{\small\color{muted}\ptext{333}{14}{common return $\le R$}}%
+\end{picture}
+\end{center}
+\cpt{Two outward paths can share pairs. Comparing their gains requires a return avoiding the internal pairs of both.}
+
+\newpage
+\sect{4}{Turning local changes into global information}
+
+\claim{Proof of Lemma 1, continued}
+Compare a valid path of length at most $R+1$ from $x$ to $z$ with one of length at most $R$. Their interiors occupy at most $2R-1$ pairs. Choose a common return of length at most $R$ avoiding them as in Section 3. Both closed paths are valid. Both have length at most $p$, so subtracting their gains shows that the two outward paths have the same gain. Denote it by $\pi_x(z)$.
+
+On any switch of length at least two, let $x$ be its starting vertex. The initial arc has gain $\pi_x(z)$ at its end $z$. For an internal arc $y\to z$ take a short path from $x$ to $y$ avoiding the pair of $z$ and append the arc. The comparison shows that this arc has gain $\pi_x(z)-\pi_x(y)$. The last arc $y\to x$ closes a short path directly and has gain $-\pi_x(y)$. Summing gives zero. A one-pair switch is already short. The difference with any perfect matching decomposes into disjoint switches, proving the claim. \finish
+
+\panel{\claim{Theorem C}
+For a fixed integer $R\ge1$, put $p=2R+1$ and
+\[
+ B=\max\{p^2(p-1),4p^2-p\},\qquad F=2B+4R+4.
+\]
+On any graph with the repair property at $(R,F)$, Section 1 with $b=2B$ lists all attainable costs with witnesses. The balanced version holds for bipartite graphs.}
+
+\[
+\begin{array}{c|rrr}
+ R & p & B\ \text{pairs} & F\ \text{vertices}\\ \hline
+ 1 & 3 & 33 & 74\\
+ 2 & 5 & 100 & 212\\
+ 3 & 7 & 294 & 604
+\end{array}
+\]
+
+Fix a target matching $M$. We will put whole pairs of $M$ into $W$. At any time after removing at most $B$ pairs, Lemma 1 applies to the rest. The proof chooses two disjoint collections of switches to adjust the cost of a matching from the interpolation list.
+
+
+\newpage
+\sect{5}{Two collections of switches}
+
+\claim{An interval of multiples}
+Greedily take disjoint nonzero switches of length at most $p$ until there are $p$ switches of the same absolute gain $d$, or no more are available.
+
+In the latter case, if the threshold has not been met, each of the $p$ magnitudes occurs at most $p-1$ times. Put the vertices of all these switches into $W$, at cost at most $p^2(p-1)$ pairs. On the remaining graph every short switch has zero integer gain. By Lemma 1 the entire graph left over has only one weight. Take $M$ on $W$ and we are done.
+
+Otherwise keep only $p$ switches of magnitude $d$. Return all other pairs to the active graph. Put these $p$ switches in $W$, using at most $p^2$ pairs. If $a$ have gain $d$ and $b$ have gain $-d$, their subsets supply all multiples of $d$ in $[-bd,ad]$, where $a+b=p$.
+
+\claim{A set of residues}
+Start with $S=\{0\}$ in $\mathbb Z/d\mathbb Z$. Whenever a short switch on the remaining graph has gain $g$ with $S+g\ne S$, add its vertices to $W$ and replace $S$ by $S\cup(S+g)$. There are at most $d-1$ such switches because each increases the size of the set. They cost at most $(d-1)p$ further pairs. Write $z_-$ for the sum of the negative gains of this second collection and $z_+$ for the sum of its positive gains. Thus
+\[
+ z_-\le0\le z_+,\qquad z_+-z_-\le(d-1)p.
+\]
+
+\claim{The remaining graph}
+The stabilizer $H=\{g:S+g=S\}$ is a subgroup contained in $S$ because $0\in S$. At termination every remaining short switch has gain in $H$ modulo $d$. Apply Lemma 1 in $(\mathbb Z/d\mathbb Z)/H$. Every perfect matching of the remaining graph differs from the restriction of $M$ in cost by an element of $H$ modulo $d$.
+
+Only this conclusion about the subgroup is needed. The proof imposes no restrictions on the order of the switches in the greedy procedures.
+
+\newpage
+\sect{6}{Correcting the cost}
+
+Write $t_0$ for the cost of $M$ on the active graph and $l,h$ for the two extrema there. Suppose first that $t_0-l\le p^2$ or $h-t_0\le p^2$. By [3, Theorem 9], at most $2p^2$ more pairs of $M$ make its remaining cost optimal in the corresponding direction. Put these pairs into $W$. This gives at most $4p^2-p$ pairs. The interpolation list includes the required extremum. Combine it with $M$ on $W$.
+
+Otherwise $[t_0-h,t_0-l]$ contains $[-p^2,p^2]$. In particular it contains
+\[
+ I=[z_+-bd,\ z_-+ad],\qquad |I|_{\rm length}=pd-(z_+-z_-)\ge p.
+\]
+The list of Section 2 contains a matching of cost $t_0-u$ for some $u\in I$. By Section 5, $u\bmod d\in H\subseteq S$. Take a subset of the second collection with actual gain $z\equiv u\pmod d$. We have $z_-\le z\le z_+$, hence
+\[
+ -bd\le u-z\le ad,\qquad d\mid u-z.
+\]
+The first collection supplies $u-z$. The total change is $-u+z+(u-z)=0$. Both collections are inside $W$, so the subset recurrence keeps a witness at precisely the cost needed to offset $-u$. This proves Theorem C. \finish
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(420,105)%
+{\color{light}\linethickness{.8pt}%
+\put(146,81){\line(1,0){238}}\put(146,52){\line(1,0){238}}\put(146,23){\line(1,0){238}}}%
+{\small\ptext{68}{81}{first collection}\ptext{68}{52}{also take $+1$}\ptext{68}{23}{combined}}%
+{\color{accent}\linethickness{1.1pt}%
+\multiput(146,81)(68,0){4}{\circle*{7}}%
+\multiput(146,23)(34,0){8}{\circle*{6}}}%
+{\color{rust}\multiput(180,52)(68,0){4}{\circle*{7}}}%
+\newcount\samplepos \samplepos=0%
+\loop\edef\coor{\the\numexpr146+34*\samplepos\relax}%
+\ptext{\coor}{7}{\small $\the\numexpr\samplepos-2\relax$}%
+\advance\samplepos by 1\relax\ifnum\samplepos<8\repeat%
+{\color{rust}\linethickness{1pt}\put(316,23){\circle{12}}}%
+\end{picture}
+\end{center}
+\cpt{A 64-vertex example has first gains $2,-2,2$ and one later gain $1$. Here $p=3$, $d=2$ and $I=[-1,4]$. A loss of three is offset by one switch of each kind.}
+
+\newpage
+\sect{7}{A failed repair exposes an empty rectangle}
+
+Use $R=3$. If the repair property fails, select a deletion $S$ of at most 604 vertices and a two-hole matching $P$ on $G-S$ with no repair adding at most three edges. Call the holes $x,y$. They are nonadjacent. Put
+\[
+ A=P(N_{G-S}(x)),\qquad B=P(N_{G-S}(y)).
+\]
+These are the mates of the surviving neighbors. Here $B$ denotes a set of vertices.
+
+\panel{\claim{Lemma 2}
+There is no edge between $A$ and $B$, even if they overlap. Their sizes are the residual degrees of $x$ and $y$.}
+
+Indeed if $i\in A$ and $j\in B$ belong to different matched pairs, an edge $ij$ gives an augmentation. If $i=P(j)$ then $x,j,i,y$ already augments. Equal vertices do not form an edge. \finish
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(410,96)%
+{\color{accent}\linethickness{2.1pt}%
+\put(94,63){\line(1,0){74}}\put(242,63){\line(1,0){74}}}%
+{\color{rust}\linethickness{1.4pt}%
+\put(20,63){\line(1,0){74}}\put(168,63){\line(1,0){74}}\put(316,63){\line(1,0){74}}}%
+\dotnode{20}{63}\dotnode{390}{63}%
+\ptnode{94}{63}\ptnode{168}{63}\ptnode{242}{63}\ptnode{316}{63}%
+\ptext{20}{80}{$x$}\ptext{94}{80}{$P(i)$}\ptext{168}{80}{$i$}\ptext{242}{80}{$j$}%
+\ptext{316}{80}{$P(j)$}\ptext{390}{80}{$y$}%
+{\color{accent}\ptext{131}{46}{\small matched}\ptext{279}{46}{\small matched}}%
+{\color{rust}\put(205,14){\vector(0,1){43}}\ptext{205}{5}{\small forbidden cross edge}}%
+\end{picture}
+\end{center}
+\cpt{A missing repair forbids every cross edge. Otherwise the three rust edges could replace the two teal ones.}
+
+\claim{Combining pieces}
+Set aside a union $W_0$ of pairs of the target matching $M$. Split the residual graph into independent parts after dropping disallowed edges. In each part add a successful set from Theorem C, or the entire part when small. We obtain a single set $W$ of pairs of $M$.
+
+Any matching of $G-W$ extends by the original pairs in $W\setminus W_0$ to one of $G-W_0$. Thus no new allowed edge can mix the parts. Within a part the final allowed components are exactly those obtained by removing its own extra set, since every other part has a completion. The sumset trial on $W$ therefore works.
+
+\newpage
+\sect{8}{One dense shore suffices}
+
+\claim{Lemma 3}
+Let $D\ge1280$. In a balanced bipartite graph with $m$ vertices on each side assume each row misses at most $4D$ columns. Given any target matching, at most $64D$ vertices suffice for a successful trial.
+
+If $m\le32D$, set the whole graph aside. Otherwise at most $16D$ columns have degree below $3m/4$, since there are at most $4Dm$ missing pairs. Put those columns and their partners under the target matching aside.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(395,122)%
+{\color{faint}\linethickness{65pt}\put(78,57){\line(1,0){236}}}%
+{\color{accent}\linethickness{1.2pt}%
+\put(78,24){\line(1,0){236}}\put(78,90){\line(1,0){236}}}%
+{\color{light}\linethickness{1.2pt}%
+\put(78,24){\line(0,1){66}}\put(314,24){\line(0,1){66}}}%
+{\color{rust}\linethickness{2pt}%
+\multiput(118,24)(80,0){3}{\line(0,1){66}}}%
+{\small\ptext{195}{111}{columns}\ptext{196}{6}{rows}%
+\setnode{195}{57}{white}{remove the sparse columns}}%
+\end{picture}
+\end{center}
+\cpt{Count missing entries by rows, then remove the few columns with many missing entries together with their partners. The rust marks indicate columns of this kind.}
+
+The remaining size $m'$ is at least $m-16D$. Each remaining row misses at most $4D$ columns, and each remaining column misses at most $m/4$ rows. The degree sum of opposite vertices exceeds $m'$ by at least
+\[
+ m'-4D-m/4\ \ge\ 3m/4-20D>4D .
+\]
+After any further balanced deletion of at most 212 vertices the degree sum still exceeds the current side size. For two nonadjacent holes, their neighbors and the mates of the opposite neighbors therefore overlap. This gives a repair adding at most two edges.
+
+Theorem C with $R=2$ uses at most 200 more vertices. In the large case the total is at most $32D+200\le64D$. Apply the combination argument of Section 7. \finish
+
+\newpage
+\sect{9}{The degree-sum theorem in general graphs}
+
+Suppose $M$ exists. Put $D=c+1280$. If the repair property at $(3,604)$ holds, Theorem C applies. Otherwise take $S,x,y,A,B$ from Section 7. The degree sum at $x,y$ gives
+\[
+ |A|+|B|\ge n-c-2|S|\ge n-D .
+\]
+Write $I=A\cap B$ and $Z=V(G)\setminus(A\cup B)$, so $|Z|\le D+|I|$.
+
+\claim{If $|I|\le1$}
+Set aside $I\cup Z$ and their partners under $M$. This takes at most $2(D+2)$ vertices. The two sides left over have no edges between them. Each vertex misses at most $4D$ others in its own side.
+
+For example, if $B$ is nonempty take $j\in B$. It has degree at most $n-|A|$. For $i\in A\setminus I$, the nonedge $ij$ gives $\deg(i)\ge|A|-c$. All its neighbors lie in $(A\setminus I)\cup Z$, proving the bound even before removing partners. If $B$ is empty, $y$ has neighbors only in $S$, so the nonedge to $y$ gives $\deg(i)\ge n-c-|S|$. The other side is symmetric.
+
+Put any side of size at most $12D$ aside in full. In a larger side, after at most 212 further deletions the order $m$ satisfies $m>8D+2$. Its minimum degree is at least $m-1-4D>m/2$. Two nonadjacent holes have a repair adding at most two edges, by intersecting the neighbors of one with the mates of the neighbors of the other. Theorem C costs at most 200 vertices there.
+
+\claim{If $|I|\ge2$}
+The set $I$ is independent and has neighbors only in $Z$. Two of its vertices give $n-c\le2|Z|\le2D+2|I|$. Write $T=V(G)\setminus I$. At most $|T|-|I|\le3D$ vertices are matched inside $T$. Put them aside. By counting, every remaining perfect matching is bipartite with one shore $I$.
+
+For $i\in I$ use another member of $I$ of degree at most $|T|$ to get $\deg(i)\ge|I|-c$. Thus $i$ misses at most $|T|-|I|+c\le4D$ vertices of $T$. Lemma 3 uses at most $64D$ further vertices. Both cases fit the budget $160D$. This proves the general assertion of Theorem A. \finish
+
+
+\newpage
+\sect{10}{The bipartite degree-sum theorem}
+
+Let the two shores have size $m$. Use $D=c+1280$ again. If the balanced repair property fails at $(3,604)$, let $x$ be the exposed row, $y$ the exposed column and let $A,B$ be the sets in Section 7. Then $A$ consists of rows and $B$ of columns, with $|A|+|B|\ge m-D$.
+
+Every perfect matching must use exactly $m-|A|-|B|$ edges from outside $A$ to outside $B$. Set aside the endpoints of these edges of $M$, costing at most $2D$ vertices. Every remaining column outside $B$ now serves $A$ and every remaining row outside $A$ serves $B$. This gives two independent balanced pieces.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(388,141)%
+{\color{faint}\linethickness{65pt}\put(76,84){\line(1,0){119}}}%
+{\color{faint}\linethickness{42pt}\put(195,30){\line(1,0){106}}}%
+{\color{light}\linethickness{.9pt}%
+\put(76,9){\framebox(225,108){}}%
+\put(195,9){\line(0,1){108}}\put(76,51){\line(1,0){225}}}%
+{\small\ptext{135}{130}{outside $B$}\ptext{248}{130}{$B$}%
+\ptext{34}{84}{$A$}\ptext{34}{30}{outside $A$}%
+\ptext{135}{84}{first piece}\ptext{248}{30}{second piece}%
+{\color{rust}\ptext{248}{84}{empty}\ptext{135}{30}{exceptions}}}%
+\end{picture}
+\end{center}
+\cpt{The empty rectangle fixes the exact number of entries a perfect matching can use in the opposite rectangle. Remove the endpoints of these entries.}
+
+Each row of $A$ misses at most $2D$ columns outside $B$. For $B$ nonempty, each of its members has degree at most $m-|A|$. Thus each row of $A$ has degree at least $|A|-c$, leaving at most $m-|A|-|B|+c\le2D$ missing. For $B$ empty use the nonedge to $y$ as in Section 9. The columns of $B$ satisfy the analogous bound.
+
+Apply Lemma 3 to each part, exchanging shores if needed. The total number of vertices set aside is at most $2D+2\cdot64D\le160D$. Section 7 combines the parts. This proves the bipartite assertion of Theorem A. \finish
+
+\newpage
+\sect{11}{What if the degree gap grows?}
+
+\panel{\claim{Theorem D}
+Fix $\gamma>0$. A deterministic polynomial algorithm for minimum degree at least $N/2-N^\gamma$ would solve Exact Matching on arbitrary graphs in deterministic polynomial time. This holds even when the padded graphs are simple, connected and every edge belongs to a perfect matching. The corresponding implication for bipartite inputs uses $N$ for one shore.}
+
+\claim{Double all counts}
+First reject if the input has no ordinary perfect matching. Replace each edge $uv$ of color bit $w$ by a private path $u,a,b,v$ with bits $w,0,w$. The two possibilities choose both outer edges or the middle one. In the expanded graph $H$ the attainable counts are exactly twice the old ones. Assign potential zero to the original vertices and $w$ to both new vertices. Each edge has color equal to the sum of its endpoint potentials modulo two. The potential sum is even.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(406,90)%
+{\color{light}\linethickness{1pt}%
+\put(126,66){\line(1,0){234}}\put(126,24){\line(1,0){234}}}%
+{\color{rust}\linethickness{2pt}\put(126,66){\line(1,0){78}}\put(282,66){\line(1,0){78}}}%
+{\color{accent}\linethickness{2pt}\put(204,24){\line(1,0){78}}}%
+\ptnode{126}{66}\ptnode{204}{66}\ptnode{282}{66}\ptnode{360}{66}%
+\ptnode{126}{24}\ptnode{204}{24}\ptnode{282}{24}\ptnode{360}{24}%
+{\small\ptext{57}{66}{selected}\ptext{57}{24}{omitted}%
+\ptext{165}{81}{$w$}\ptext{243}{81}{$0$}\ptext{321}{81}{$w$}%
+\ptext{126}{8}{$u$}\ptext{204}{8}{$a$}\ptext{282}{8}{$b$}\ptext{360}{8}{$v$}}%
+\end{picture}
+\end{center}
+
+\claim{General graphs}
+Write $h=|V(H)|$. Add two independent sets $S,T$ of size $m\ge2$, joined by all blue edges. Every $y\in V(H)$ connects to all of $T$ in the color of its potential and to a distinguished vertex $s\in S$ in the opposite color. Give the new vertices potential zero.
+
+The only violations of the potential rule are the edges from $s$ to $H$. At most one can occur. Thus a perfect matching has even cost exactly when it avoids all of them. Then $S$ consumes all of $T$ and $H$ is matched internally. Every matching on $H$ extends by a blue matching. Hence the padded instance has cost $2t$ exactly when the original instance has cost $t$.
+
+\newpage
+\sect{12}{Every added edge can be used}
+
+Fix a perfect matching of $H$. Any blue block edge can be used. To use an edge joining $y\in H$ to the padding, send $y$ and its mate to $s$ and a member of $T$ in the desired order. To use an edge of $H$ outside the fixed matching, take that edge and send the two former mates to those same destinations. Fill the remaining positions inside the blue block.
+
+The resulting graph has $N=2m+h$ vertices. Its minimum degree and vertex connectivity are $m$, since it contains a spanning complete bipartite graph with parts $T$ and $S\cup V(H)$.
+
+\claim{Bipartite graphs}
+Now $h$ counts one shore of $H$. Add sets $U,V$ on the left and $X,Y$ on the right, all of size $m$. Make the complete blocks $U$ to $X$, $V$ to $Y$ and $V$ to $X$ blue. Join every left vertex of $H$ to $X$ and every right vertex to $V$ in the color of its potential. Join one distinguished row of $U$ to every member of $Y$ in red.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(394,114)%
+{\color{light}\linethickness{3pt}%
+\put(45,90){\line(1,0){122}}\put(167,90){\line(1,0){122}}\put(289,90){\line(1,0){69}}}%
+{\color{rust}\linethickness{1.4pt}\qbezier(45,90)(197,-28)(358,90)}%
+{\color{accent}\linethickness{1.2pt}\put(167,90){\line(0,-1){64}}\put(289,90){\line(0,-1){64}}}%
+\setnode{45}{90}{faint}{$U$}\setnode{167}{90}{faint}{$X$}%
+\setnode{289}{90}{faint}{$V$}\setnode{358}{90}{faint}{$Y$}%
+{\small\setnode{167}{19}{white}{$H$ left}\setnode{289}{19}{white}{$H$ right}%
+\setnode{82}{36}{white}{\color{rust}gate}}%
+\end{picture}
+\end{center}
+\cpt{The horizontal links represent complete blue blocks. Only one row of $U$ has the red gate edges. Vertical links use the old endpoint's potential.}
+
+Again even cost forbids the gate. Then $U$ consumes $X$ and $Y$ consumes $V$. Using the gate frees one member of each of $X,V$. They can match together or accept one vertex on each shore of $H$. The previous mate argument proves all edges allowed. Fewer than $m$ deletions leave all four blocks connected and every remaining old vertex attached.
+
+In both constructions put $m=\max(2,h^{\lceil1/\gamma\rceil})$. Then $N=2m+h$ and $N/2-m=h/2\le N^\gamma$. The size is polynomial for fixed $\gamma$. This proves Theorem D. \finish
+
+\newpage
+\sect{13}{A spectral sufficient condition}
+
+Let $G$ be a simple graph of order $n$, minimum degree $\delta$ and average degree $b$. For adjacency matrix $A$ and the all-ones matrix $J$, put
+\[
+ \lambda=\|A-(b/n)J\|_2.
+\]
+Fix $k\ge1$, take $R=2k+1$ and let $F$ be as in Theorem C. We claim that the following conditions imply the repair property there.
+\[
+\begin{gathered}
+ \delta\ge4(F+2)+128\lceil\log_2(4n)\rceil+64(k+1),\\
+ b\le 2\delta,\qquad \lambda\le\delta/(128 n^{1/(2k)}).
+\end{gathered}
+\]
+
+\claim{Two disjoint searches}
+After at most $F$ deletions take any matching with two holes. Divide its matched pairs independently and uniformly between two groups. Some division gives every remaining vertex at least $\delta/8$ neighbors in each group. Indeed it has at least $\delta/2$ neighbors in pairs. Divide each pair's contribution by two to put it in $[0,1]$. The Chernoff bound at half the mean gives failure probability at most $\exp(-\delta/64)$ per vertex and group. The union bound is below one.
+
+From the two holes grow even alternating paths, each using only its own group. At depth $i<k$, let $S$ be the reached set of one search, including its hole. For each $u\in S$ choose a simple witnessing path with at most $2i$ edges. At least $\delta/16$ neighbors in its group are off that path. Following each by its mate cannot cause a repetition because pairs on the path have both ends on it.
+
+Let $T$ be the union of those neighbors before following the matching. The next reached set has size at least $|T|$. For $s=|S|,t=|T|$ the norm gives
+\[
+ \delta s/16\le\sum_{i\in S,j\in T} A_{ij}\le bst/n+\lambda\sqrt{st}.
+\]
+If $t<n/64$ the first term on the right is at most $\delta s/32$, so $t\ge n^{1/k}s$. In at most $k$ steps each reached set has size at least $n/64$. The lower norm inequality gives an edge between them since $b/64>\lambda$. This edge joins disjoint even paths to a repair adding at most $2k+1$ edges. The division was used only for existence. \finish
+
+\newpage
+\sect{14}{Random graphs with arbitrary colors}
+
+\claim{An integer certificate}
+Take $q=4k$ and $B=A-(b/n)J$. Check the degree conditions in Section 13 and the stronger spectral test
+\[
+ 128^{2q}n^{q/k}\operatorname{tr}(B^{2q})\le\delta^{2q}.
+\]
+Clear denominators. For fixed $k$ this is a polynomial calculation on integers. Since $B$ is symmetric, $\lambda^{2q}\le\operatorname{tr}(B^{2q})$, so this suffices.
+
+\claim{Why the certificate succeeds}
+For $G(n,\rho)$ let $d=n\rho\ge n^\epsilon$. Take any fixed integer $k>4/\epsilon$. With probability tending to one all degrees are within $2d^{3/4}$ of $d$ by a Chernoff bound and a union bound. Both degree conditions hold for sufficiently large $n$ and $|b-d|\le2d^{3/4}$.
+
+Let $X=A-\rho(J-I)$. For fixed $q$ we have
+\[
+ \mathbb E\,\operatorname{tr}(X^{2q})\le C_q n d^q.
+\]
+Indeed only closed walks using each unordered edge at least twice contribute. With $u\le q$ distinct edges they visit at most $u+1$ vertices. There are at most $C_q n^{u+1}$ choices. Each product has absolute expectation at most $\rho^u$, by independence and the second-moment bound for a centered edge bit. Sum over $u$.
+
+Markov's inequality gives $\|X\|_2\le n^{1/q}\sqrt d$ with probability at least $1-C_q/n$. Hence
+\[
+ \|B\|_2\le n^{1/q}\sqrt d+2d^{3/4}+\rho=O(d^{3/4})
+\]
+with probability tending to one. Since $\operatorname{tr}(B^{2q})\le n\|B\|_2^{2q}$ and $1/(2k)+1/(2q)<\epsilon/4$, the test succeeds with probability tending to one, uniformly over the stated range of $\rho$.
+
+\panel{The event depends only on the uncolored graph. On that event Theorem C works for every coloring and all targets. No sampling is required in the algorithm. This proves Theorem B.}
+
+
+\newpage
+\sect{15}{A promise on vertex deletions}
+
+Fix $0<\eta<1$. Suppose the graph has even order $n$ and admits a perfect matching after every even deletion of at most $\eta n$ vertices. Theorem C gives polynomial time on this promise class too. We use the \filelink{augment-separator.md}{layer bounds} in [4].
+
+Choose a constant $T\ge6$ so that
+\[
+ (T-4)\eta/2>10+4H_{T+1},\qquad H_i=\sum_{j=1}^{i}1/j .
+\]
+Put $R=2T+1$ and take $F$ from Theorem C. For $n<2(F+2)/\eta$ use the subset recurrence. Otherwise after at most $F$ deletions leaving even order, the remaining graph still admits perfect matchings after all further even deletions of at most $s+2$ vertices, where $s$ is the largest even integer at most $\eta n/2$.
+
+Suppose a matching with two holes requires a repair of length greater than $2T+1$. For $0\le t\le T-5$ the holes are in distinct components of the set $S_t$ reachable by even alternating paths of at most $t$ unmatched edges. Otherwise the clique inequality of [4] would allow a direct edge joining them with loss at most $2t$ in the original minimum length.
+
+In the notation of [4, Sections 6--8], $A\cup B_t$ separates the holes. A disconnecting set must have size greater than $s$. Indeed if deletion leaves an odd component, correct the parity of the deletion if needed by removing one vertex in another component. If all components are even, remove a vertex in each of two of them. A cut of size at most $s$ would thus give an even deletion of size at most $s+2$ leaving no perfect matching.
+
+In the refined partition $X\supseteq A\cup B_t$, so delete $s$ vertices of $X$. The rest of $X$ must suffice for all $b$ odd parts. Hence $|B_t|+2k_t=|X|-b+2\ge s+2$. Each arrival occurs in at most five windows. The internal deficit bound in [4] with no previous clique now gives
+\[
+ (T-4)(s+2)\le\sum_t (|B_t|+2k_t)\le n(10+4H_{T+1}),
+\]
+contradicting the choice of $T$. This proves the repair property. \finish
+
+\newpage
+\sect{16}{What Lean verifies}
+
+\panel{The Lean proof verifies the decision equivalence in Theorems A and C on finite simple graphs. The bound $160(c+1280)$ in Theorem A counts vertices. A red matching edge contributes one to the value \texttt{weight}.}
+
+\claim{The specification}
+The formal \filelink{Robust/Products.lean}{\texttt{Search}} uses the exact mathematical set of costs on $W$. On the complement, \filelink{Robust/Components.lean}{\texttt{combineAtoms}} uses the sum of the lists for the allowed components. A component is characterized as a minimal nonempty set of vertices closed under every perfect matching of the active graph.
+
+A component list has a \filelink{Robust/Snapshots.lean}{\texttt{Tour}} certificate. Every reported number is attained. Both optima occur. For each integer $v$ between them, either $v$ is reported or there is a matching of cost $v$ with two holes using allowed edges and the cost of a closest perfect completion is reported. Section 2 supplies this information, since in the partial and complete states an upward step is at most one. Use the first state reaching each value.
+
+\claim{Proof steps}
+The formal proof derives the interpolation property for products, verifies that the tables exist, and proves the conclusion for every choice of such tables. It derives local generation in \filelink{Robust/Generation.lean}{a two-hole formulation} and proves the two-pins bound directly via \filelink{Recovery/Rounding.lean}{weighted matching inequalities}. Both cases of the empty rectangle and the bipartite degree-sum proof are included.
+
+\claim{Scope}
+This is a mathematical proof in Lean 4.37.0 with only \texttt{Init} and local modules. The implementation, time analysis, parallel-edge treatment, spectral and random graph arguments, deletion promise and padding reduction require separate checking. The result leaves the original question open.
+
+\cpt{Read \filelink{Robust/Theorem.lean}{the main theorem} and \filelink{robust.md}{the verification guide}. The driver rebuilds the proof from source. Use the following command in the research directory for all four proof replays.}
+{\small\filelink{verify_density.py}{\texttt{python3 -B verify\_density.py -{}-full}}\par}
+\cpt{The three reported axioms are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.}
+
+\newpage
+\sect{17}{Internal checks and references}
+
+\claim{Implementation}
+On 38,564 graphs an independent enumerator found 129,022 attainable counts, summed over inputs. The search agreed, including witnesses. These small orders permit the whole-set trial. Interpolation with $W$ empty found 102,828 counts. On orders at most ten, trying sets of two vertices recovered all 25,920 counts missed on those orders. This observation does not establish a two-vertex bound.
+
+\claim{Proof mechanisms}
+In 4,000 long-cycle tests the signed change vector was recovered as an integer sum and difference of 116,276 short changes in total, each involving at most six pairs. This checks the edge identities before coloring. In 40,000 two-hole tests there were 14,861 failed three-edge repairs. Each gave an empty rectangle. The correction step was checked against subset sums on 114,941 requested values.
+
+\claim{Padding}
+Out of 1,385 inputs, 174 had no perfect matching. All 1,211 embeddings of the others had exactly the required even spectrum. Independent enumeration checked that every one of the 78,018 padded edges occurred in a perfect matching.
+
+\claim{Reproduction}
+Use Python 3.10 or newer and NetworkX 3.x in the \href{\repo/tree/main/research}{research directory}. Run with assertions enabled. Omit \texttt{-{}-full} for small samples.
+
+{\fontsize{10.8}{14.5}\selectfont\ttfamily
+python3 -B \filelink{verify_robust.py}{verify\_robust.py} -{}-full\\
+python3 -B \filelink{verify_padding.py}{verify\_padding.py} -{}-full\par}
+
+\sect{}{References}
+{\fontsize{10.5}{13.5}\selectfont
+[1] Chao Xu. \href{https://chaoxu.prof/pages/open-problems.html}{Open Problems, Problem 1. Deterministic Exact Matching}.
+
+[2] Nicolas El Maalouly, Sebastian Haslebacher and Lasse Wulf. \href{https://arxiv.org/abs/2401.03924}{On the Exact Matching Problem in Dense Graphs}. STACS 2024. Includes a quasipolynomial-time result for $G(n,1/2)$.
+
+[3] Nicolas El Maalouly, Sebastian Haslebacher, Adrian Taubner and Lasse Wulf. \href{https://arxiv.org/abs/2506.22619}{On Finding $\ell$-th Smallest Perfect Matchings}. ESA 2025, Theorem 9.
+
+[4] \href{\repo}{Deterministic Exact Matching project}. \filelink{output/pdf/general-search.pdf}{Exact Matching via short exchanges and Tutte barriers}. Research draft, 2026. See the \filelink{augment-separator.md}{separator notes} and \filelink{residue-window.md}{residue argument}.\par}
+\end{document}
