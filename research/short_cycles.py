@@ -9,6 +9,7 @@ from itertools import combinations
 from math import isqrt
 
 from span_flow import assignment
+from residue_window import pin_bound
 
 
 @dataclass(frozen=True)
@@ -103,7 +104,7 @@ def all_totals(n, E, *, cap=None, target=None):
             first.setdefault(tuple(edge), i)
         result = all_totals(n, positions, cap=cap, target=target)
         return {t: tuple(first[positions[i]] for i in M) for t, M in result.items()}
-    bound = parameters(n).budget
+    bound = min(parameters(n).budget, pin_bound(n))
     if cap is not None:
         if cap < 0:
             raise ValueError("negative cap")
@@ -173,7 +174,7 @@ def solve(instance, *, cap=None):
     result = all_totals(len(L), E, cap=cap, target=target)
     if target in result:
         return {"status": "yes", "matching": result[target]}
-    if cap is None or cap >= parameters(len(L)).budget:
+    if cap is None or cap >= min(parameters(len(L)).budget, pin_bound(len(L))):
         return {"status": "no"}
     return {"status": "unknown"}
 

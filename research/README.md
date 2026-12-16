@@ -28,6 +28,8 @@ The general argument bounds the number of matching edges that have to be guessed
 
 [General search](general_search.py) · [Checks](verify_general.py) · [Path comparisons](verify_augment.py) · [Bipartite search](short_cycles.py) · [Bipartite checks](verify_short_cycles.py)
 
+[After the paper](residue-window.md) · [Pin count and arithmetic](residue_window.py) · [Checks](verify_window.py). Two sets of disjoint alternating cycles give a stronger bipartite bound of $2^{O(n^{2/3}\log^{8/3}(2n))}$ on $n$ rows. One set supplies an interval of multiples and the other corrects the residue. The paper records the earlier bound.
+
 ### Algorithms and special cases
 
 | Notes | Claim and scope | How to check |
@@ -239,6 +241,8 @@ tectonic --outdir output/pdf unbounded.tex
 在一般图上，证明给出了一个数量上界，说明猜中多少条匹配边就足以恢复每个可达红边数的一组解。最短增广路很长时，可以把图拆开，其中奇数个顶点的部分几乎用尽了可用的外部邻点。剩下的枚举仍然需要超多项式时间。
 
 [一般图程序](general_search.py) · [复核](verify_general.py) · [路径对照](verify_augment.py) · [二分图程序](short_cycles.py) · [二分图核验](verify_short_cycles.py)
+
+[论文之后的改进](residue-window.md) · [边数上界和算术构造](residue_window.py) · [核验](verify_window.py)。二分图里，一组不交的交替环提供一段连续倍数，另一组负责调整余数。对 $n$ 行的图，候选时间界改进到 $2^{O(n^{2/3}\log^{8/3}(2n))}$。论文记录的是较早的时间界。
 
 ### 算法与特殊情形
 

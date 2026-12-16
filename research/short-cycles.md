@@ -6,6 +6,8 @@
 
 [Algorithm](short_cycles.py) · [Tests of the proof steps](verify_short_cycles.py) · [Assignment routine](span_flow.py)
 
+A [later argument](residue-window.md) reduces the exponent on the number of rows to two thirds. The implementation takes the smaller of the two caps.
+
 ## 1. Claim
 
 **Theorem.** On a red and blue bipartite graph with $n$ vertices on each side, one can deterministically list all attainable red counts and give a perfect matching for each, in time
