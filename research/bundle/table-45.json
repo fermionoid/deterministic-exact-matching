@@ -1,0 +1,163 @@
+{
+  "description": "Shared numerical test for the fourteen nonconstant colourings in test_transfer.complete(mask, 9). Positions are zero-based physical edge IDs. Results use the row-by-column determinant sign.",
+  "old_table": [
+    -1,
+    1,
+    1,
+    1
+  ],
+  "q": 9,
+  "vertices": 6772,
+  "edges": 6998,
+  "target": 933,
+  "default": 1,
+  "value": 2,
+  "positions": [
+    6074,
+    6082,
+    6091,
+    6100,
+    6109,
+    6118,
+    6127,
+    6136,
+    6145,
+    6162,
+    6171,
+    6180,
+    6189,
+    6198,
+    6207,
+    6216,
+    6225,
+    6234,
+    6251,
+    6260,
+    6269,
+    6278,
+    6287,
+    6296,
+    6305,
+    6314,
+    6323,
+    6340,
+    6349,
+    6358,
+    6367,
+    6376,
+    6385,
+    6394,
+    6403,
+    6412,
+    6429,
+    6438,
+    6447,
+    6456,
+    6465,
+    6474,
+    6483,
+    6492,
+    6501
+  ],
+  "prime": 1000003,
+  "results": [
+    {
+      "colours": "0001",
+      "old_target_count": 1,
+      "residue": 556101,
+      "nodes": 2988,
+      "edits": 45
+    },
+    {
+      "colours": "0010",
+      "old_target_count": 1,
+      "residue": 556101,
+      "nodes": 2988,
+      "edits": 45
+    },
+    {
+      "colours": "0011",
+      "old_target_count": 2,
+      "residue": 112199,
+      "nodes": 3003,
+      "edits": 45
+    },
+    {
+      "colours": "0100",
+      "old_target_count": 1,
+      "residue": 556101,
+      "nodes": 2988,
+      "edits": 45
+    },
+    {
+      "colours": "0101",
+      "old_target_count": 2,
+      "residue": 112199,
+      "nodes": 3003,
+      "edits": 45
+    },
+    {
+      "colours": "0110",
+      "old_target_count": 0,
+      "residue": 0,
+      "nodes": 3003,
+      "edits": 45
+    },
+    {
+      "colours": "0111",
+      "old_target_count": 1,
+      "residue": 556101,
+      "nodes": 3018,
+      "edits": 45
+    },
+    {
+      "colours": "1000",
+      "old_target_count": 1,
+      "residue": 556101,
+      "nodes": 2988,
+      "edits": 45
+    },
+    {
+      "colours": "1001",
+      "old_target_count": 0,
+      "residue": 0,
+      "nodes": 3003,
+      "edits": 45
+    },
+    {
+      "colours": "1010",
+      "old_target_count": 2,
+      "residue": 112199,
+      "nodes": 3003,
+      "edits": 45
+    },
+    {
+      "colours": "1011",
+      "old_target_count": 1,
+      "residue": 556101,
+      "nodes": 3018,
+      "edits": 45
+    },
+    {
+      "colours": "1100",
+      "old_target_count": 2,
+      "residue": 112199,
+      "nodes": 3003,
+      "edits": 45
+    },
+    {
+      "colours": "1101",
+      "old_target_count": 1,
+      "residue": 556101,
+      "nodes": 3018,
+      "edits": 45
+    },
+    {
+      "colours": "1110",
+      "old_target_count": 1,
+      "residue": 556101,
+      "nodes": 3018,
+      "edits": 45
+    }
+  ]
+}

@@ -49,7 +49,7 @@ The key step is to leave two vertices exposed. A short augmenting path repairs t
 
 ### Testing the original question
 
-**Same graph, different colours.** Three [6,772-vertex examples](research/bundle/serial.md) share the same edge positions and target 933. Two have solutions and one has none. Changing at most eight edge multipliers in the same way on each instance gives identical signed polynomials. This limits local tests starting from all ones. The [construction](research/bundle/template.md) leaves open what a solver can do by reading the colours directly.
+**Same graph, different colours.** Three [6,772-vertex examples](research/bundle/serial.md) share the same edge positions and target 933. Two have solutions and one has none. Changing at most eight edge multipliers in the same way on each instance gives identical signed polynomials. Yet doubling the same [45 entries](research/bundle/transfer.md) gives the right answer on all fourteen example colourings. This is a sharp threshold for one test on this family.
 
 **What can be fixed before seeing the graph?** A [new draft](research/bundle/palette.md) bounds how many distinct edge weights a universal list of Pfaffian tests needs. The upper bound proves such lists exist. Our [deterministic construction](research/bundle/explicit.md) still needs a bound on the number of elementary exchanges. [Lean](research/lean-audit.md) checks the local arithmetic.
 
@@ -142,7 +142,7 @@ Lean 已核验部分引理，完整归约仍待独立复核。
 
 ### 直接检验原题
 
-**同一张图，三种配色。** [三组 6,772 顶点的例子](research/bundle/serial.md)具有相同的边位置，目标都是 933。两组有解，一组无解。从全 1 赋权出发，对三组做同样的改权，每次最多改 8 条边，得到的带符号多项式却完全相同。[这项限制](research/bundle/template.md)只针对这种局部测试，直接利用边颜色的算法仍有更多信息可用。
+**同一张图，三种配色。** [三组 6,772 顶点的例子](research/bundle/serial.md)具有相同的边位置，目标都是 933。两组有解，一组无解。从全 1 赋权出发，对三组做同样的改权，每次最多改 8 条边，得到的带符号多项式却完全相同。但把固定的 [45 条边](research/bundle/transfer.md)的权值同时从 1 改为 2，就能判对这一组的全部 14 种非单色配色。对覆盖这 14 种输入的一次测试而言，45 已经最少。
 
 **看图之前能先定好哪些测试？** [新稿](research/bundle/palette.md)给出了通用 Pfaffian 测试所需的边权种数。一般图上已证明这组测试存在，[确定性构造](research/bundle/explicit.md)仍要求不可再拆的换边方式只有多项式种。[Lean](research/lean-audit.md)核验了局部算术引理。
 

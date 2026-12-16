@@ -6,6 +6,8 @@
 
 ## 1. A concrete comparison
 
+**Positive control.** One [fixed table of 45 edits](transfer.md) using just 1 and 2 distinguishes the correct answers across all fourteen nonconstant colourings. For a single table covering them all, 45 is optimal.
+
 Take the complete two-by-two board with target one. In row-major edge order, use one of the colour strings in this table. Zero is blue. Apply the construction below with $q=9$.
 
 | Colours of the small board | Original target matchings | New target matchings | New answer |

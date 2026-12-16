@@ -6,9 +6,9 @@
 
 ### Identical local tests, opposite answers
 
-[Side-by-side examples](serial.md) · [Two neighboring coefficients](adjacent.md) · [Uniform encoding](template.md) · [Constructor](serial.py) · [Finite checks](test_serial.py)
+[Side-by-side examples](serial.md) · [One common test](transfer.md) · [Two neighboring coefficients](adjacent.md) · [Uniform encoding](template.md) · [Constructor](serial.py) · [Finite checks](test_serial.py)
 
-Three graphs on the same 6,772 labelled vertices have the same 6,998 edge positions and target 933. Their answers are no, yes and yes. Every common change to at most eight multipliers gives identical signed generating polynomials. The lower bound is about this observation rule. An algorithm that can read the colours has more information.
+Three graphs on the same 6,772 labelled vertices have the same 6,998 edge positions and target 933. Their answers are no, yes and yes. Every common change to at most eight multipliers gives identical signed generating polynomials. By doubling the same [45 positions](table-45.json) we recover every feasible answer in the fourteen-colouring example. The lower bound applies to tests near the unit table.
 
 ### What does full rank tell us about a specific red count?
 
@@ -85,9 +85,9 @@ Counts include repeated targets and ties. The third test uses the original integ
 
 ### 局部测试完全相同，答案却相反
 
-[三图对照](serial.md) · [相邻两项](adjacent.md) · [统一编码](template.md) · [构图程序](serial.py) · [复核程序](test_serial.py)
+[三图对照](serial.md) · [通用改权](transfer.md) · [相邻两项](adjacent.md) · [统一编码](template.md) · [构图程序](serial.py) · [复核程序](test_serial.py)
 
-三张图的 6,772 个顶点、6,998 个边位置和目标 933 都相同，答案分别是无解、有解、有解。对三张图做同样的改权，只要每次改动不超过 8 条边，整条带符号多项式就完全相同。这个下界只约束这类观测，直接读取边颜色的算法仍有更多信息可用。
+三张图的 6,772 个顶点、6,998 个边位置和目标 933 都相同，答案分别是无解、有解、有解。对三张图做同样的改权，只要每次改动不超过 8 条边，整条带符号多项式就完全相同。把固定的 [45 个位置](table-45.json)同时从 1 改为 2，可以判对这个例子的全部 14 种非单色配色。这个下界只约束从全 1 出发的局部测试。
 
 ### 矩阵已经满秩，为什么还看不到指定红边数？
 

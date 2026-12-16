@@ -12,7 +12,7 @@
 
 ### Recent drafts on the integer and modular questions
 
-* [Identical local Pfaffian data can hide opposite answers](bundle/serial.md). The [uniform template](bundle/template.md) encodes arbitrary inputs under the same observation restriction. The [determinant variant](bundle/adjacent.md) has only the two adjacent coefficients visible.
+* [Identical local Pfaffian data can hide opposite answers](bundle/serial.md). A [single table](bundle/transfer.md) works on all fourteen example colourings. The [uniform template](bundle/template.md) encodes arbitrary inputs under the same observation restriction. The [determinant variant](bundle/adjacent.md) has only the two adjacent coefficients visible.
 
 * [Full rank can hide any exact target](bundle/fullrank.md). The [fixed-order counterexample](bundle/order-trap.md) defeats a specific family of assignments. An [algorithm for minimum matrix edits](bundle/minrepair.md) recovers every target in one example, with no such guarantee in general.
 
@@ -271,7 +271,7 @@ tectonic --outdir output/pdf unbounded.tex
 
 ### 精确整数目标与模素数问题的新稿
 
-* [同样的局部测试，答案相反](bundle/serial.md)。[统一构造](bundle/template.md)把任意原题编码进这种观测限制中。[相邻项版本](bundle/adjacent.md)只有目标两侧的系数非零。
+* [同样的局部测试，答案相反](bundle/serial.md)。[同一组改动](bundle/transfer.md)能检出示例中 14 种配色的全部可行情况。[统一构造](bundle/template.md)把任意原题编码进这种观测限制中。[相邻项版本](bundle/adjacent.md)只有目标两侧的系数非零。
 
 * [满秩矩阵仍可藏住任意精确目标](bundle/fullrank.md)。[固定顺序的反例](bundle/order-trap.md)排除了一类赋权。[最少改动算法](bundle/minrepair.md)在一个例子中找回了所有可达值，但一般情形仍然开放。
 
