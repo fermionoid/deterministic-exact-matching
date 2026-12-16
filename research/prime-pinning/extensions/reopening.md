@@ -21,7 +21,7 @@ A square with two matching costs $0$ and $p$ is constant modulo $p$, yet those c
 
 We use the degree-demand states of [holes.md, §§2–5][holes]. At a node, each ordinary vertex has demand zero or one. A marker can have any nonnegative integral demand. Required edges form a set $F$ and all edges to be used at demands above one must be prescribed exactly. Each edge may be used at most once. Keep tables of full-group totals, with
 $$
-D_0=\sum_v |d_v-1|,\quad U=\#\{uv\in F:d_u=d_v=1\},\quad P=D_0+U\le t .
+D_0=\sum_v |d_v-1|,\quad U=\sum_{uv\in F:\ d_u=d_v=1} 1,\quad P=D_0+U\le t .
 $$
 Reject impossible incidences or odd total demand. At the root the given deleted vertices have demand zero, all others one and $F$ is empty. At $D_0=0$, force $F$ and solve the remaining ordinary matching problem by the easy oracle. Every feasible completion extends to a complete matching of the node by the same $F$, so its quotient total is fixed.
 

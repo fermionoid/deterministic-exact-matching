@@ -147,14 +147,14 @@ Here $\pi,\sigma$ are independent uniform permutations without conditioning. Eac
 Use the ordered fixed-point branching rule with $n-b$ common positions. It gives
 
 $$\sum_{\lambda}f^{\lambda/(b)}Y^\xi_\lambda
-=\mathbb E_{I,J}\left|\frac{\mathrm{per}\, Z(\xi)_{I,J}}{b!}\right|^2.$$
+=\mathbb E_{I,J}\left|\frac{\mathrm{per}\ Z(\xi)_{I,J}}{b!}\right|^2.$$
 
 Here $I,J$ are independent uniform $b$-element sets of rows and columns. The phases on the fixed positions cancel. As in (3) of the basic note, the order of the fixed positions and their common image bijection contribute $((n-b)!)^2$. For $\lambda=(b,\mu)$ the multiplicity is $f^\mu$ and $f^\lambda\le\binom nb f^\mu$, so
 
 $$\Pi^\xi\{\lambda_1=b\}\le\binom nb\max_{I,J}
-\left|\frac{\mathrm{per}\, Z(\xi)_{I,J}}{b!}\right|^2.\tag{8}$$
+\left|\frac{\mathrm{per}\ Z(\xi)_{I,J}}{b!}\right|^2.\tag{8}$$
 
-For a $b$-by-$b$ matrix $T$, we have $|\mathrm{per}\, T|\le\|T\|_{\rm op}^b$. The vector $(b!)^{-1/2}\sum_{\pi\in S_b} e_{\pi(1)}\otimes\cdots\otimes e_{\pi(b)}$ has norm one and its matrix element under $T^{\otimes b}$ is the permanent.
+For a $b$-by-$b$ matrix $T$, we have $|\mathrm{per}\ T|\le\|T\|_{\rm op}^b$. The vector $(b!)^{-1/2}\sum_{\pi\in S_b} e_{\pi(1)}\otimes\cdots\otimes e_{\pi(b)}$ has norm one and its matrix element under $T^{\otimes b}$ is the permanent.
 
 When $\|Z\|_{\rm op}<n/32$ and $b\ge n/3$, (8) gives the bound $2^n(3e/32)^{2n/3}<0.82^n$. On the exceptional event use total mass one for $\Pi^\xi$. Average over $\xi$ and use (7) to get
 

@@ -6,9 +6,7 @@
 
 **An experiment in collaborative mathematics with AI agents.** We started with [Problem 1 on Chao Xu’s (许超) Open Problems page](https://chaoxu.prof/pages/open-problems.html). We each work with our own AI agents to explore proofs and look for counterexamples, then compare arguments and rerun each other’s experiments.
 
-**The general problem remains open.** Given a finite undirected graph $G=(V,E)$, a set of red edges $R$ and an integer $r$, is there a deterministic polynomial-time algorithm to decide whether a perfect matching $M$ exists with
-
-$$|M\cap R|=r\,?$$
+**The general problem remains open.** Given a finite undirected graph $G=(V,E)$, a set of red edges $R$ and an integer $r$, is there a deterministic polynomial-time algorithm to decide whether some perfect matching $M$ satisfies $|M\cap R|=r$?
 
 Even a square shows why the exact count matters. Color its two horizontal edges red and the vertical ones blue. The minimum is 0 and the maximum is 2, but 1 is impossible.
 
@@ -97,9 +95,7 @@ The [small-graph oracle](oracle.py) reports counts 0 and 2 for the [square](case
 
 **这是一次人与 AI 协作的数学研究实验。** 选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)，也就是确定性精确匹配。大家带着各自的 AI 助手，从不同方向尝试证明、寻找反例，再把推导和可复现的实验放到一起交叉验证。
 
-**一般图上的原题仍然开放。** 给定有限无向图 $G=(V,E)$、红边集 $R$ 和整数 $r$，能否用确定性多项式时间算法，判断是否存在一个完美匹配 $M$，满足
-
-$$|M\cap R|=r\,?$$
+**一般图上的原题仍然开放。** 给定有限无向图 $G=(V,E)$、红边集 $R$ 和整数 $r$，能否用确定性多项式时间算法，判断是否存在满足 $|M\cap R|=r$ 的完美匹配 $M$？
 
 一个正方形就能说明“恰好”的难处。两条横边涂红，两条竖边涂蓝。最少能选 0 条红边，最多能选 2 条，却无法恰好选 1 条。
 
@@ -122,7 +118,7 @@ Lean 已核验部分引理，完整归约仍待独立复核。
 
 [18 页英文证明稿](research/output/pdf/robust.pdf) · [在线证明](research/robust.md) · [Lean 定理](research/Robust/Theorem.lean) · [代码](research/robust_search.py)
 
-对任意固定常数 $c$，若每对不相邻顶点的度数和至少为 $n-c$，草稿给出了适用于任意涂色的确定性多项式算法。特别地，最小度至少为 $n/2-C$ 就够，$C$ 可以是任意固定常数。算法能列出所有可达红边数和对应匹配，但多项式的次数很高。[Lean 核验了组合命题](research/robust.md#11-what-lean-checks)，包括需要单独处理的顶点数上界。耗时分析和代码另行检查。
+对任意固定常数 $c$，若每对不相邻顶点的度数和至少为 $n-c$，草稿给出了适用于任意涂色的确定性多项式算法。特别地，只要最小度至少为 $n/2-C$ 就够了，其中 $C$ 可以是任意固定常数。算法能列出所有可达红边数和对应匹配，但多项式的次数很高。[Lean 核验了组合命题](research/robust.md#11-what-lean-checks)，包括需要单独处理的顶点数上界。耗时分析和代码另行检查。
 
 **这个门槛为什么重要。** 如果能把最小度条件放宽到 $n/2-n^\gamma$，哪怕只对一个固定的 $\gamma>0$ 成立，就能解决原题。[归约证明](research/robust.md#10-how-far-can-the-degree-threshold-be-relaxed)还保证构造图的每一条边都属于某个完美匹配。
 

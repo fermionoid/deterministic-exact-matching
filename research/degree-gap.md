@@ -272,13 +272,13 @@ The default command outputs one equivalent instance. The `--solve` option uses e
 
 The code may try verified XOR labels directly, which also works in small blocks. A small type with all ordinary pairs already present needs no missing-edge repairs. It can be kept. In the case of several components a bipartition found by the code can flip some components. Assuming a perfect matching, each component is balanced. If the original defect was $c$ and the component shore sizes are $m_i$, then $m_i+m_j\ge m-c$ for distinct components. Each vertex in component $i$ has degree at least $m_i-c$ by using a nonedge to another component. Thus the defect increases to at most $3c$ under such flips. Connected graphs only allow a global flip.
 
-There is one further saving for special classes. The total number of second-shore vertices not on ordinary edges is
+There is one further saving for special classes. Let $q$ count matching edges from $P$ to the first shores. The total number of second-shore vertices not on ordinary edges is
 
 $$
-\sum_i(|B_i|-|A_i|)+\#\{\text{edges from }P\text{ to first shores}\}.
+\sum_i(|B_i|-|A_i|)+q.
 $$
 
-Bound the last term by the number of vertices in $P$ with a first-shore neighbor, and call the resulting bound $z\le s$. When placing the next special request, at most $z-2$ second-shore positions are already occupied. Therefore a saved matching of $\max(0,z-1)$ edges is sufficient per class. When $z<2$ all special edges can be discarded. The implementation uses this test in both the cleanup and restriction steps.
+Bound $q$ by the number of vertices in $P$ with a first-shore neighbor, and call the resulting bound $z\le s$. When placing the next special request, at most $z-2$ second-shore positions are already occupied. Therefore a saved matching of $\max(0,z-1)$ edges is sufficient per class. When $z<2$ all special edges can be discarded. The implementation uses this test in both the cleanup and restriction steps.
 
 
 ### 10.1 Finite checks

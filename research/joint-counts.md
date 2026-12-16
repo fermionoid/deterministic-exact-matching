@@ -26,7 +26,7 @@ $$
 
 The test passes when there exists a $j\in\mathbb Z^d$ such that
 
-$$(t,j)\in\mathrm{conv}\,S\ \cap\ \mathrm{aff}_{\mathbb Z}S. \tag{1}$$
+$$(t,j)\in\mathrm{conv}\ S\ \cap\ \mathrm{aff}_{\mathbb Z}S. \tag{1}$$
 
 This grants the test both sets for free. In particular it gives at least as much information for this test as the interval and lattice computations in [Section 7](decision.md#7-joint-integer-projections-and-pinned-edges).
 

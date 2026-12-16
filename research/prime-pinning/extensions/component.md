@@ -4,7 +4,7 @@
 
 ## 1. A source detects a varying allowed component
 
-Let $J$ be a connected component of the union of edges occurring in perfect matchings. Keep only allowed edges in it. Use one variable per physical edge, an odd prime field, a signed skew Tutte matrix $K_J$ and $F=\mathrm{Pf}\,K_J$. For an additive weight $w$ in $\mathbb F_p$ write $\delta=\sum_e w_e z_e\partial_e$. Normalize the edges of a reference matching $M$ to zero.
+Let $J$ be a connected component of the union of edges occurring in perfect matchings. Keep only allowed edges in it. Use one variable per physical edge, an odd prime field, a signed skew Tutte matrix $K_J$ and $F=\mathrm{Pf}\ K_J$. For an additive weight $w$ in $\mathbb F_p$ write $\delta=\sum_e w_e z_e\partial_e$. Normalize the edges of a reference matching $M$ to zero.
 
 **Lemma.** For every reference edge $o$ of $J$, the following are equivalent.
 

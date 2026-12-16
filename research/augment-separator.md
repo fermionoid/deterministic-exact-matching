@@ -75,7 +75,7 @@ For an existing edge $xy$, reinstating it shows $c_{xy}\ge\lambda-1$, so $b(x,y)
 
 Adjoin leaves $\alpha,\beta$ adjacent just to $r,s$, respectively. Give the resulting perfect matching $\widehat N=N\cup\{\alpha r,\beta s\}$ weight zero on each of its edges, and all other edges weight one. Make a skew-symmetric Tutte matrix $A$ by putting $x_e z^{w_e}$ in one orientation and its negative in the reverse, summing over parallel edges. Use independent edge variables and the field of rational functions in them over the rationals. Write $\nu$ for the least power of $z$ in a Laurent series, with $\nu(0)=+\infty$.
 
-For a principal submatrix the Pfaffian valuation is the minimum matching weight on its vertices. Distinct matchings have distinct monomials. In particular $\nu(\mathrm{pf}\, A)=0$, so $K=A^{-1}$ exists and its entries have nonnegative valuations. For any even index set $I$ of size two or four,
+For a principal submatrix the Pfaffian valuation is the minimum matching weight on its vertices. Distinct matchings have distinct monomials. In particular $\nu(\mathrm{pf}\ A)=0$, so $K=A^{-1}$ exists and its entries have nonnegative valuations. For any even index set $I$ of size two or four,
 
 $$
 \mathrm{pf}(K[I])=\pm\frac{\mathrm{pf}(A[V\setminus I])}{\mathrm{pf}(A)}.

@@ -14,7 +14,7 @@ The input vectors $c_0,c_e$ may be rational. Only the resulting matching values 
 
 More precisely, there is an integer $L$ depending only on $k,D$ such that, with congruences interpreted coordinatewise,
 
-$$F_b=\{W(M):W(M)\equiv b\pmod L\},\qquad P_b=\mathrm{conv}\,F_b,$$
+$$F_b=\{W(M):W(M)\equiv b\pmod L\},\qquad P_b=\mathrm{conv}\ F_b,$$
 
 we have
 

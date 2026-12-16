@@ -158,7 +158,7 @@ $$b=K[:,T]d,\qquad z=b[S]=\gamma_T d,\qquad a_v=\lambda L\gamma_v.$$
 
 Since $T$ extends $Y$, its columns are independent modulo the span of $\gamma_{H_0}$. In particular
 
-$$z\notin \mathrm{span}\,\gamma_{H_0}. \tag{4}$$
+$$z\notin \mathrm{span}\ \gamma_{H_0}. \tag{4}$$
 
 We show that all these $\lambda$ belong to the union of at most $3^{r+t}$ proper hyperplanes of the form $\lambda L\gamma_v=0$ for fixed $v\notin H_0$. The selected hyperplanes may depend on $L$ but are common to all failures under consideration.
 
@@ -190,7 +190,7 @@ Embed the rational function field in $\mathbb C$ by assigning algebraically inde
 
 Consider a component on which none of the linear forms $a_v$ for $v\notin H_0$ vanishes identically. On a dense open subset all these forms are nonzero at once. For each vertex $u$ with some incoming arc $e:v\to u$ from outside $H_0$, set $\widetilde b_u=G_e/a_v$. This is well-defined by the first equation. All vertices outside $H_0$ have such an arc by their distinguished loops. For vertices with no such arc set $\widetilde b_s=z_s$ at sources and zero elsewhere.
 
-The second equation gives $\widetilde b[S]=z$ in every case. For $v\notin H_0$ divide the last equation by $a_v$ to obtain $((I-A)\widetilde b)_v=0$. It follows that $\widetilde b$ is a combination of the columns of $K$ indexed by $H_0$, hence $z\in\mathrm{span}\,\gamma_{H_0}$. This last linear condition is closed and holds on the entire component. At points defined over the original field the same span membership holds there, since extending the field does not change matrix ranks. Such a component cannot contain a point satisfying (4).
+The second equation gives $\widetilde b[S]=z$ in every case. For $v\notin H_0$ divide the last equation by $a_v$ to obtain $((I-A)\widetilde b)_v=0$. It follows that $\widetilde b$ is a combination of the columns of $K$ indexed by $H_0$, hence $z\in\mathrm{span}\ \gamma_{H_0}$. This last linear condition is closed and holds on the entire component. At points defined over the original field the same span membership holds there, since extending the field does not change matrix ranks. Such a component cannot contain a point satisfying (4).
 
 Every remaining component lies in $a_v=0$ for some $v\notin H_0$. Choose one such vertex per component. Each corresponding hyperplane in $\lambda$ is proper and defined over the original field. There are at most $3^{r+t}$ of them. This establishes the bound and proves Theorem C.
 
