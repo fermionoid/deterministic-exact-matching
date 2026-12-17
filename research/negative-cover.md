@@ -2,7 +2,7 @@
 
 **Research draft for independent review.** Developed with Codex for @fermionoid while working on [Chao Xu's Exact Matching question](https://chaoxu.prof/pages/open-problems.html). The square-root bound below is for a covering linear program. It is neither a lower bound for Exact Matching nor a deterministic polynomial algorithm for the original problem. No priority claim is made.
 
-[Directed algorithm](median_cover.py) · [Fractional cover and examples](negative_cover.py) · [Graph checks](verify_negative_cover.py) · [Median checks](verify_median_cover.py) · [Results](negative-cover-checks.json)
+[Joint paper](output/pdf/negative-cycles.pdf) · [Deleting alternatives](arc-cover.md) · [Prior work](cycle-prior-art.md) · [Directed algorithm](median_cover.py) · [Fractional cover and examples](negative_cover.py) · [Graph checks](verify_negative_cover.py) · [Median checks](verify_median_cover.py) · [Results](negative-cover-checks.json)
 
 ## 1. Three ways of measuring the obstruction
 
@@ -26,7 +26,7 @@ In a general graph the index $i$ is an edge of $M$ and a cycle uses its referenc
 * For directed graphs with unit-range costs, a deterministic polynomial algorithm gives a cover of size $O(\sqrt{n\kappa}\log(2+\kappa))$. Thus the worst-case integrality gap on at most $n$ vertices is $\Theta(\sqrt n)$, also on bipartite matching inputs. Indeed $\log(2+x)/\sqrt x$ is bounded for $x\ge1$. This describes a particular relaxation. It gives no hardness of approximation for other algorithms.
 * For general red-blue matching inputs the [separator argument](general-search.md) gives the related bound $O(\sqrt{n\kappa}\log^{3/2}(2n))$. Section 7 explains the odd parts that arise outside the bipartite case. The [constructive version](general-cover.md) uses light improving cycles without assuming a polynomial separation oracle for that fractional program.
 
-The lower-bound device is closely related to the long and short route construction in [Baier et al., Length-Bounded Cuts and Flows, Theorem 1 and Figure 1](https://page.math.tu-berlin.de/~skutella/ICALP06-final.pdf#page=5). Here it is a directed ring with gains realized by red and blue matching edges. The constraints are on signed cycles. For a related **arc** deletion problem with rational costs see [PACS 2024, Question 2](https://pacs2024.github.io/pacs2024-open-problems.pdf#page=2). The present upper bound concerns **vertices** and uses both integrality and bounded magnitude of the arc costs.
+The lower-bound device is closely related to the long and short route construction in [Baier et al., Length-Bounded Cuts and Flows, Theorem 1 and Figure 1](https://page.math.tu-berlin.de/~skutella/ICALP06-final.pdf#page=5). Here it is a directed ring with gains realized by red and blue matching edges. The constraints are on signed cycles. For a related **arc** deletion problem with rational costs see [PACS 2024, Question 2](https://pacs2024.github.io/pacs2024-open-problems.pdf#page=1). The present upper bound concerns **vertices** and uses both integrality and bounded magnitude of the arc costs.
 
 ## 2. A ring of choices
 
@@ -97,6 +97,12 @@ Given nonnegative integer masses $z_i$, find a negative directed cycle of minimu
 Start with all masses one. On each of $T=2n(1+\lfloor\log_2 n\rfloor)$ rounds take a minimum-mass negative cycle of mass $m_t$ and double the masses on its vertices. Before doubling, $z/m_t$ is a feasible cover. Keep the lightest candidate. Write $Z_t$ for total mass before the step.
 
 For an optimal fractional cover, the sum of its masses over all the chosen cycles, with multiplicity, is at least $T$. Some vertex was therefore visited at least $T/\kappa$ times. The final total mass is at least $2^{T/\kappa}$. On the other hand it is at most $n\exp(\sum_t m_t/Z_t)$. As $\kappa\le n$, some round has $m_t/Z_t\ge(\ln2)/(2\kappa)$. This bounds the best candidate by $2\kappa/\ln2$. The bit lengths are polynomial. Truncating coordinates at one preserves feasibility. The [implementation](median_cover.py) uses the round count $2n\cdot\mathrm{bitlength}(n)$ and also compares the final cover with the result of the direct dual test on the original graph.
+
+### A sharper dependence on the fractional value
+
+The [joint paper, Sections 3 and 8.3](output/pdf/negative-cycles.pdf), gives the stronger upper bound $O(\sqrt{n\kappa L_\kappa J_\kappa})$ in the directed case, with $L_\kappa=\log_2(2+\kappa)$ and $J_\kappa=\log_2(2+L_\kappa)$. In a component of size $m$ grow the smaller median ball. At current size $s$ the minimum required growth is scaled by $\lfloor\log_2(m/s)\rfloor$. The charge per vertex telescopes while the radius is bounded by the sum of reciprocal scale indices. The original version above is still available. Use the keyword argument `adaptive=True` in [median_cover.py](median_cover.py) for the new rule.
+
+A high-girth substitution forces $\Omega(\sqrt{n\kappa L_\kappa})$ even on red-blue boards. It shows why the growing-parameter version cannot simply drop every logarithm. The stretching step has a direct precedent in [Even, Naor, Schieber and Sudan, Section 3](https://people.csail.mit.edu/madhu/papers/1995/fes-conf.pdf#page=6). For integer arc weights bounded above by one, cap any very negative cost at $-n$ in the minimum-mass dynamic program. This preserves negativity of simple cycles. The code now accepts this larger cost domain.
 
 ## 6. What the ring rules out
 

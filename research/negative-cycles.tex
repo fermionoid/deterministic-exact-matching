@@ -1,0 +1,377 @@
+\documentclass[10pt]{article}
+\usepackage[margin=25mm,top=27mm,bottom=25mm,a4paper]{geometry}
+\usepackage{amsmath,amsfonts,xcolor,fancyhdr,graphicx}
+\DeclareFontShape{TU}{lmr}{bx}{n}{<-> "[lmroman9-bold.otf]:mapping=tex-text;"}{}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\definecolor{ink}{HTML}{172F40}
+\definecolor{jade}{HTML}{00695F}
+\definecolor{muted}{HTML}{4E6677}
+\definecolor{tint}{HTML}{E9F4F0}
+\definecolor{rulegray}{HTML}{BDD0D1}
+\usepackage[colorlinks=true,linkcolor=jade,urlcolor=jade,citecolor=jade,
+pdftitle={Sharp integrality gaps for covering negative directed cycles},
+pdfsubject={Vertex and arc deletion with unit deletion costs}]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parskip}{5.4pt}
+\setlength{\parindent}{0pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{18pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small RESEARCH DRAFT \quad / \quad FOR INDEPENDENT REVIEW}
+\fancyhead[R]{\color{muted}\small 17 DECEMBER 2026}
+\fancyfoot[L]{\color{muted}\small\itshape Covering negative directed cycles}
+\fancyfoot[R]{\color{muted}\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\sect}[2]{\par{\color{jade}\fontsize{17.6}{20}\selectfont\bfseries #1\enspace #2}\par\nobreak}
+\newcommand{\claim}[1]{{\bfseries\color{jade}#1.}\enspace}
+\newcommand{\done}{\hfill{\color{jade}\rule{4pt}{4pt}}}
+\newcommand{\boxnote}[1]{\par\begingroup\setlength\fboxsep{9pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-18pt\relax}{#1}}\endgroup\par}
+\newcommand{\pic}[3]{\par\begingroup\centering\includegraphics[width=#2\linewidth]{tmp/pdfs/#1.pdf}\par\endgroup\nobreak{\color{muted}\fontsize{10.3}{12.3}\selectfont #3\par}}
+\newcommand{\repo}{https://github.com/fermionoid/deterministic-exact-matching}
+\newcommand{\sref}[2]{\href{\repo/blob/main/research/#1}{#2}}
+\newcommand{\kat}{\kappa_{\!A}}
+\newcommand{\kvt}{\kappa_V}
+\newcommand{\tat}{\tau_{\!A}}
+\newcommand{\tvt}{\tau_V}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\ce}[1]{\lceil #1\rceil}
+\DeclareFontFamily{OT1}{LinLibertine(0)}{}
+\DeclareFontShape{OT1}{LinLibertine(0)}{m}{n}{<->ssub*cmr/m/n}{}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-9.5>cmr9<9.5->cmr10}{}
+\DeclareMathSizes{13}{13}{8.6}{7.3}
+\DeclareMathSizes{12}{12}{8}{7.3}
+\DeclareMathSizes{11.5}{11.5}{8}{7.3}
+\DeclareMathSizes{11}{10.95}{8}{7.3}
+\DeclareMathSizes{10.95}{10.95}{8}{7.3}
+\DeclareMathSizes{10}{10}{7.3}{6}
+\DeclareMathSizes{9}{9}{7.3}{6}
+\raggedbottom
+\begin{document}
+\color{ink}\fontsize{12}{16.2}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+
+{\fontsize{25.4}{29.8}\selectfont\bfseries Sharp integrality gaps for covering\\negative directed cycles\par}
+\vspace{3pt}
+{\color{muted}\fontsize{13}{16}\selectfont Vertex and arc deletion with unit deletion costs\par}
+\vspace{7pt}
+
+\claim{Abstract}
+In a digraph with integer arc weights at most one, a cycle is negative if its weights sum to less than zero. We study the linear program that requires one unit of mass on each negative cycle. We prove sharp worst-case ratios between the integral and fractional optima. For deletion of vertices the ratio is of order $\sqrt n$. For deletion of arcs in simple digraphs it is of order $n^{2/3}$. Both bounds admit deterministic polynomial-time rounding. Both lower bounds occur on a single family of red-blue assignment instances, with the reference matching held fixed.
+
+\boxnote{\claim{Theorem 1}
+Write $n$ for the number of vertices, $m$ for the number of arcs, $\kappa$ for the fractional optimum and $\tau$ for the integral optimum for the specified operation. Let $\mu$ be the maximum number of parallel arcs with the same ordered endpoints, or one for the empty digraph. For $\kappa\ge 1$ put $L_\kappa=\log_2(2+\kappa)$ and $J_\kappa=\log_2(2+L_\kappa)$. Then
+\[
+\begin{aligned}
+ \tvt & = O\big(\sqrt{n\kvt L_{\kvt}J_{\kvt}}\big),\\
+ \tat & = O\big(\mu^{1/3}(n\kat)^{2/3}\big).
+\end{aligned}
+\]
+Together with the examples below, these bounds give worst-case ratios of orders $\sqrt n$ and $n^{2/3}$ on simple graphs. The arc bound is attained up to constants for $\mu=1$ even when $\kat$ grows. Theorem 6 gives a vertex lower bound within $O(\sqrt{J_{\kvt}})$ of the first. The worst ratio for arcs in terms of $m$ alone is $\Theta(\sqrt m)$.}
+
+\claim{Two different arguments}
+For vertices, we compare cumulative costs at medians of successive intervals of a cycle. This produces two \emph{large} sets between which every return is long. For arcs, we bound the cost of recursively reducing directed distances. A moving interval on a circle then gives one system of potential inequalities valid for all remaining cycles.
+
+\claim{Scope}
+We study how to exclude cheaper alternatives to a prescribed matching, motivated by \href{https://chaoxu.prof/pages/open-problems.html}{Chao Xu's Problem 1}. The results concern optimality of a given matching. They do not find a matching with a prescribed number of red edges. The exponents have precedents in length-bounded cuts [1]. Section 2 compares the models.
+
+\claim{One board, two operations}
+The example in Section 8.2 with 8,739 rows has fractional optima below four for both operations. To make the same assignment optimal one must either fix 27 of its entries or forbid 108 competing entries, depending on which operation is allowed.
+
+\vfill
+{\small\color{muted}Project manuscript \quad \href{\repo}{Deterministic Exact Matching} \quad / \quad AI-assisted draft\par}
+
+\newpage
+\sect{1}{Definitions and computational model}
+
+Fix a finite directed multigraph $G=(V,A)$ with $|V|=n$ and $|A|=m$. Parallel arcs have separate indices. We allow loops. For each arc $e$ take an integer $w_e\le1$ in binary. In particular, the lower bounds use only $-1,0,1$. Throughout, a cycle is vertex-simple unless otherwise specified. Let $\mathcal C$ consist of the cycles of strictly negative total weight. Use $U=V$ or $U=A$ as the deletion universe and write $C_U$ for the corresponding positions on $C$. We study
+\[
+  \kappa_U=\min\left\{\sum_{i\in U}x_i : x\ge0,\quad
+          \sum_{i\in C_U} x_i\ge1\quad (C\in\mathcal C)\right\}.
+\]
+Requiring binary $x$ defines $\tau_U$. We may cap all fractional coordinates at one. If $\mathcal C$ is empty both optima are zero. Otherwise $\kappa_U\ge1$. Deletion always has unit cost. All logarithms used for counting levels are to base two.
+
+\claim{Obtaining fractional solutions}
+A feasible cover of mass $O(\kappa_U)$ suffices. For completeness, put $z_i=1$ at each of the $p=|U|$ positions. At each step minimize $z(C_U)$ over negative cycles. For this calculation replace any weight below $-n$ by $-n$. This preserves the negativity test on every simple cycle, since at most $n-1$ other arcs can each cost at most one.
+
+Try every start and use dynamic programming on the current vertex, the number of steps up to $n$, and the capped total weight in $[-n^2,n]$. Minimize mass at each state, charging the arc or its tail as appropriate. A minimum-mass negative closed walk of shortest length is simple. Otherwise its decomposition has a shorter negative constituent of no greater mass. This detects the empty case as well. It also gives a polynomial separation oracle for the displayed program.
+
+If the current minimum mass is $b>0$, retain $z/b$ as a candidate and double $z_i$ on the minimizing cycle. Repeat for $T=2p(1+\fl{\log_2 p})$ steps in the nonempty case. Some position occurs at least $T/\kappa_U$ times, by summing the constraints of an optimal fractional solution over all chosen cycles. With $Z_j$ the total mass before step $j$ and $b_j$ its minimum cycle mass,
+\[
+ 2^{T/\kappa_U}\le Z_{T+1}
+   =p\prod_{j=1}^T(1+b_j/Z_j)
+   \le p\,\exp\left(\sum_{j=1}^T b_j/Z_j\right).
+\]
+Since $\kappa_U\le p$, some $Z_j/b_j$ is at most $2\kappa_U/\ln 2$. Bit lengths stay polynomial. Keep the lightest candidate.
+
+\claim{Context}
+Khachiyan et al.\ [2] studied interdiction of negative cycles. Oei [3] considered deleting arcs in temporal networks. Göke [4] distinguished the vertex and arc problems, and Bérczi et al.\ [5] studied parameterized complexity and feasibility blockers for difference constraints. The present bounds concern the specific covering program above. They do not answer the separate constant-factor parameterized approximation question in [6].
+
+\newpage
+\sect{2}{Comparison with length-bounded cuts}
+
+Baier et al.\ [1, Theorems 3.1 and 3.4] obtained the same two worst-case exponents for hitting length-bounded paths between two specified terminals. Their layered examples and distance-versus-cut argument are important precedents. In particular, a square-root lower bound in isolation would be weak evidence for priority. The reduction of [5, Theorem 15] closes short paths using multiple return arcs. It does not by itself round a cover in a digraph with negative cycles anywhere. Our proof needs to control the loss on every surviving cycle simultaneously.
+
+The growth estimates below adapt size-dependent directed ball growth [7]. The LP constraints are also related to the negative-cycle inequalities used in difference systems [11]. The assignment interpretation in Section 8 uses the classical correspondence of alternating cycles with directed cycles. For ordinary forcing and anti-forcing one must hit every alternating cycle [8]. Here ties are retained. Only strictly improving cycles have to be hit.
+
+\sect{3.1}{Vertex deletion via long negative cycles}
+
+\claim{Stretching}
+We adapt the equalization in the directed feedback-set literature [9,10]. Let $x$ be a feasible vertex cover of mass $X\ge1$. Replace vertex $v$ by a directed chain on $\max(1,\ce{nx_v/X})$ vertices, with incoming arcs at its first vertex, outgoing arcs at its last vertex and zero internal costs. The new graph has $N\le2n$ vertices. Every negative cycle has at least $q=\ce{n/X}$ vertices. Project any deleted chain positions to their owners to obtain a cover of no greater size.
+
+\claim{Lemma 2}
+Suppose all negative cycles of a digraph of order $N$ have at least $q$ vertices, $1\le q\le N$. For $b=\fl{q/8}\ge1$ put
+\[
+ L=\ce{\log_2(2N/b)},\qquad J=1+\fl{\log_2 L}.
+\]
+There is a deterministic polynomial algorithm deleting $O(N\sqrt{L(J+1)/q})$ vertices to eliminate all negative cycles. For $q<8$ delete all vertices.
+
+\claim{Proof}
+Take $c=\max\{L,\fl{\sqrt{bL/(2(J+1))}}\}$ and
+\[
+ R=\sum_{j=1}^L\ce{c/j}\le c(J+1),\qquad D=2R.
+\]
+The inequality uses $\sum_{j=1}^L1/j\le J$, by grouping into powers of two. If $D+4b>q$, then $q=O(L(J+1))$ by these choices and deleting everything suffices. We may also use this trivial bound whenever $b\le 8L(J+1)$.
+
+Work on one strongly connected component of size $p$ at a time. Ignore components smaller than $q$. Solve a minimum-cost assignment on two copies of its vertices, with one position per arc and an extra zero-cost loop at each vertex. Its optimum is $-g\le0$. This permutation is a family of vertex-disjoint cycles with total gain $-g$.
+
+\newpage
+\sect{3.2}{The median step and the charging argument}
+
+If $g\le pD/b$, take an integral optimal assignment dual $u,v$ satisfying $u_i+v_j\le w_{ij}$, including $u_i+v_i\le0$ on the added loops. Delete positions with $u_i+v_i<0$. Their number is at most $g$ since their integer slacks sum to $g$. Every remaining cycle has nonnegative cost by summing the dual inequalities. Retire the component.
+
+Otherwise the optimal permutation has a negative cycle of length $l$ and cost $-G$ with $G>lD/b$. List its vertices in order in $\fl{l/b}$ blocks of size $b$, placing any remainder in the last block. Write at each vertex the cumulative cost of the preceding arcs. Take a median in each block. After the last block, use the first median minus $G$ to continue into the next lap. The consecutive drops sum to $G$, so one exceeds $D$.
+
+\pic{nc-medians}{.91}{\textbf{Figure 1.} Filled points indicate the high half of one block and the low half of the next. Every forward interval between these sets loses at least five in the illustration.}
+
+Let $U$ be the vertices at or above the earlier median and $V'$ those at or below the later one. They each have at least $b/2$ vertices. Every forward interval from $U$ to $V'$ has fewer than $4b$ arcs and cost below $-D$. A return walk of at most $D$ arcs would produce a negative closed walk of length below $q$. One simple constituent is then negative, a contradiction.
+
+The forward ball of radius $R$ from $V'$ and the backward one from $U$ are disjoint. Grow the smaller from its initial set. At current size $z\le p/2$ put $j=\fl{\log_2(p/z)}$. Some next layer has size less than $zj/c$. Otherwise at a fixed level $j$ the ball grows by a factor of at least $1+j/c$ per step, leaving that level within $\ce{c/j}$ steps. It cannot remain at most half the component for all $R$ steps.
+
+Delete the first such layer. The preceding ball now meets only components contained in itself. Charge each of its vertices at most $\log_2(p/z)/c$. As component orders decrease from at most $N$ to at least $b/2$ at the last charge, the logarithms telescope to at most $L$. Retired components are disjoint. This bounds all deletions by
+\[
+ NL/c+ND/b=O\big(N\sqrt{L(J+1)/q}\big)
+\]
+in the nontrivial range. This proves Lemma 2. Substituting $N\le2n$ and $q\ge n/X$ gives the vertex bound of Theorem 1. \done
+
+\newpage
+\sect{4}{Removing long directed distances}
+
+We turn to arcs. The following distance bound uses simplicity only to bound the number of arcs between consecutive layers. The costs play no role here.
+
+\boxnote{\claim{Lemma 3}
+For every positive integer $r$, at most $2\mu n^2/r^2$ arc deletions suffice to give every remaining strong component hop diameter at most $2r$. One can find such arcs deterministically in polynomial time.}
+
+\claim{Proof}
+In a strong component of order $p$, find vertices $u,v$ at directed distance more than $2r$ if any exist. The forward ball of radius $r$ from $u$ and backward ball of radius $r$ from $v$ are disjoint. Choose the one with at most $p/2$ vertices. Denote its layer sizes by $a_0,\ldots,a_r$ and put $s_i=\sum_{j=0}^i a_j$, with $s_{-1}=0$.
+
+For every $0\le i<r$,
+\[
+ \sqrt{\frac{a_i a_{i+1}}{s_i}}\le \sqrt{s_{i+1}}-\sqrt{s_{i-1}} .
+\]
+Both sides are nonnegative. The square of the right side minus the square of the left is
+\[
+ \frac{(\sqrt{s_{i-1}s_{i+1}}-s_i)^2}{s_i}.
+\]
+On summing the inequality, only the two end layers of the telescoping difference can contribute positively. Thus
+\[
+ \sum_{i=0}^{r-1}\sqrt{\frac{a_i a_{i+1}}{s_i}}
+ \le 2\sqrt{s_r}\le\sqrt{2p}.
+\]
+Choose $i$ with $a_i a_{i+1}\le 2p s_i/r^2$. In a forward search remove all arcs leaving the first $i+1$ layers. In a backward search remove those entering them. In the relevant direction every boundary arc joins layer $i$ and layer $i+1$, so the number removed is at most $2\mu p s_i/r^2$.
+
+No strong component crosses this boundary after the cut. The sum of squared component orders drops by at least
+\[
+  p^2-s_i^2-(p-s_i)^2=2s_i(p-s_i)\ge p s_i .
+\]
+Recompute components and continue. The initial sum is at most $n^2$, proving the total charge. Each cut increases the number of components. All steps are graph searches. \done
+
+\claim{Why this is useful}
+The lemma pays for all splits with one potential, rather than once per recursion level. Its conclusion alone gives no bound on the number of surviving negative cycles. They may overlap, with arbitrary costs below zero. The next step makes a single fractional assignment pay for them all.
+
+\newpage
+\sect{5}{A common potential for all remaining cycles}
+
+\boxnote{\claim{Lemma 4}
+From a feasible fractional arc cover of mass $X$, a deterministic polynomial algorithm obtains an integral cover of size at most
+\[
+ (4r+2)X+2\mu n^2/r^2
+\]
+for every positive integer $r$.}
+
+\claim{Proof}
+Remove every arc with $x_e\ge 1/(4r+2)$ and apply Lemma 3. Consider any remaining negative cycle $C$. Give it a circular coordinate of circumference $S=x(C)\ge1$ by putting the start of each arc at the sum of all preceding masses modulo $S$. Zero-mass arcs may have coincident starts.
+
+Take the run of arcs whose starts fall in a moving half-open interval of length $1/2$. If nonempty it has total mass less than $1/2+1/(4r+2)$, since only the last arc can extend beyond that interval. All tied starts enter together, even at the seam of the circle.
+
+\pic{nc-window}{.94}{\textbf{Figure 2.} Mass is scaled by 24 in this example with $r=1$. The highlighted starts form a consecutive run. The last arc contributes its entire mass, including the overhang.}
+
+Close the run by a path of at most $2r$ arcs in the remaining component. The total mass is strictly less than
+\[
+ \frac12+\frac{1}{4r+2}+\frac{2r}{4r+2}=1.
+\]
+The closed walk cannot be negative, since otherwise a negative simple cycle within it would have mass below one. The run therefore costs at least $-2r$. Integrating over all starts counts each arc for a length exactly $1/2$, giving $w(C)/2\ge-2rS$. Thus the adjusted weights $w_e+4r x_e$ have no negative cycle.
+
+Take shortest-path potentials $p$ for these adjusted weights, by adding a zero-cost source. Then $p_v-p_u\le w_e+4r x_e$ for $e=uv$. Use a common uniform $h\in[0,1)$ and put $\ell_v=\fl{p_v+h}$. The rounded difference takes the two integers bracketing the unrounded difference, with the original mean. Since $w_e$ is integral, the probability of $\ell_v-\ell_u>w_e$ is at most $4r x_e$. Delete these violations. One may ignore arcs between components since no cycle contains one.
+
+Enumerate zero and all breakpoints $(-p_v)\bmod 1$ to achieve the average or better. Initial heavy arcs and final violations charge disjoint coordinates. Their cost is at most $(4r+2)X$ in total. Adding the cuts proves the lemma. \done
+
+\newpage
+\sect{6}{Consequences and a family of examples}
+
+For $0<X\le m$ use $r=\ce{(\mu n^2/X)^{1/3}}$ in Lemma 4. This gives $O(\mu^{1/3}(nX)^{2/3})$. With Section 1, this proves the arc bound of Theorem 1. For a bound in terms of $m$ alone, form the directed line graph, giving each transition the weight of its tail arc. A negative cycle there projects to a negative closed walk containing an original negative cycle. Conversely each original negative cycle lifts. Both cover optima are preserved, so the vertex bound gives an $O(\sqrt m)$ ratio. In both applications $\log(2+x)\log(2+\log(2+x))/x$ is bounded for $x\ge1$.
+
+\claim{Construction}
+Use $k$ stages of three layers $A_i,B_i,C_i$, each of width $b$. Join consecutive layers completely in the forward direction, including the wrap from $C_k$ to $A_1$. Mark an arbitrary set of pairs in $A_i\times B_i$ for each $i$. Marked arcs have weight $-1$. The arcs from $B_i$ to $C_i$ in $d$ chosen stages have weight $+1$, where $0\le d<k$. All remaining arcs have weight zero. Write $p=k-d$.
+
+\pic{nc-stage}{.92}{\textbf{Figure 3.} A stage and its buffers. Both arrays have two marks. Here rank means maximum matching size among the marks. The arc formula uses the number of marks, while the vertex formula uses the maximum matching size.}
+
+For arcs put $c=b^2$ and let $h_i$ count marked pairs at stage $i$. For vertices put $c=b$ and take $h_i$ to be the maximum size of a matching of marked pairs at that stage. Sort these costs separately for each operation and write $H_j$ for the sum of the $j$ smallest. The order around the ring is unchanged.
+
+\boxnote{\claim{Theorem 5}
+For either deletion universe the exact optima are
+\[
+ \tau=\min(c,H_p),\qquad
+ \kappa=\min\left(c,\min_{p\le j\le k}\frac{H_j}{j-p+1}\right).
+\]
+These values are computable by ordinary bipartite matching and sorting.}
+
+\newpage
+\sect{7.1}{Proof of the four formulas}
+
+A lap visits each stage once. Every directed cycle makes an integral number of laps, possibly several. A negative cycle making $l$ laps uses more than $ld$ marked arcs. Its visits in some lap include at least $d+1$ different marked stages, where a lap is a segment between successive visits to the same layer. The two endpoint vertices of the segment can differ.
+
+\claim{Upper bounds}
+Removing one full layer of vertices or one full transition of arcs costs $c$. Alternatively, disabling all marks in $p$ stages suffices. In the vertex version choose a minimum vertex cover of the marked bipartite graph, of size $h_i$ by König's theorem. This proves the integral upper bound.
+
+For any $j\ge p$ choose the $j$ cheapest stages and assign mass $1/(j-p+1)$ to each position in those local covers. Any negative cycle uses marks in at least
+\[
+ (d+1)-(k-j)=j-p+1
+\]
+of these stages. The covers in different stages are disjoint, giving the stated fractional upper bound.
+
+\claim{Integral lower bound for vertices}
+If fewer than $\min(c,H_p)$ vertices are deleted, every layer survives and fewer than $p$ stages lose all their marked pairs. Choose a surviving marked pair wherever possible, any surviving pair elsewhere, and a surviving vertex in each buffer $C_i$. This gives a negative one-lap cycle.
+
+\claim{Integral lower bound for arcs}
+Suppose that $f<\min(c,H_p)$ arcs are deleted. Choose one vertex of each buffer independently and uniformly. A pair in $A_i\times B_i$ is blocked if one of the three arcs connecting the chosen preceding buffer through this pair to the next buffer has been deleted. A deleted middle arc blocks one pair. Each deleted connector is relevant with probability $1/b$, and then blocks at most $b$ pairs. Therefore
+\[
+ \mathbb E\left[\text{total number of blocked pairs}\right]\le f .
+\]
+Some buffer choices block at most $f$ pairs. Each stage still has an available pair because $f<b^2$. At most $p-1$ stages can lose all their marked pairs since $f<H_p$. Selecting an available mark whenever possible gives a negative lap.
+
+\claim{Fractional lower bound}
+Let $\lambda$ be the stated fractional value. We may assume $\lambda>0$. We construct a distribution on negative laps visiting every individual position with probability at most $1/\lambda$. The expectation of any feasible cover's mass on such a lap is at least one, proving that its total mass is at least $\lambda$.
+
+\newpage
+\sect{7.2}{Selecting the marked stages}
+
+There exist probabilities $u_i\in[0,1]$ with
+\[
+ u_i\le h_i/\lambda,\qquad \sum_i u_i=d+1 .
+\]
+Indeed, let $I=\{i:h_i<\lambda\}$ and $j=|I|$. If $j<p$, there are at least $d+1$ indices outside $I$. Otherwise
+\[
+ \sum_i\min(1,h_i/\lambda)=k-j+H_j/\lambda
+      \ \ge\ k-j+(j-p+1)=d+1.
+\]
+Decrease coordinates until the sum is exact. This vector is a convex combination of indicators of $(d+1)$-subsets. To see this, perturb two fractional coordinates in opposite directions until one reaches a boundary, using both possible directions to express the original point as a mixture. An integral sum rules out just one fractional coordinate.
+
+Draw such a subset. Every designated stage must take a mark. Other stages may take any pair, including an additional mark. Choose the buffer vertices independently and uniformly.
+
+\claim{Arcs}
+At a designated stage take a uniform marked pair. The unconditional mass already assigned to a marked pair is $u_i/h_i\le1/\lambda$ if $h_i>0$. A stage with $h_i=0$ is never designated. Allocate the remaining mass $1-u_i$ over all $b^2$ pairs within the residual capacities of $1/\lambda$ each. This is possible since $\lambda\le b^2$. For an undesignated stage we sample using its residual allocation divided by $1-u_i$ when this is positive. Each connector has probability at most $1/\lambda$ by summing at most $b$ middle-pair probabilities and multiplying by $1/b$.
+
+\claim{Vertices}
+At a designated stage choose a uniform edge of a maximum matching of marks. Its covered endpoints each have probability $u_i/h_i\le1/\lambda$. Allocate the remaining mass on each shore separately, subject to these same capacities, which is feasible since $\lambda\le b$. Conditional on the stage being undesignated, couple the normalized marginals by their product. Completeness permits all pairs. Each buffer vertex has probability $1/b\le1/\lambda$.
+
+Every lap produced is negative. This completes the proof of Theorem 5. \done
+
+\sect{8.1}{Consequences for assignments}
+
+Take one row and one column per vertex and choose the diagonal as the reference matching. Colour its entry red precisely when that vertex has a negative outgoing arc. At position $uv$ corresponding to an arc put the diagonal bit of row $u$ plus $w_{uv}$. This is always zero or one because no vertex has outgoing weights of both signs. Thus the digraph is realized by a simple red-blue board. Every alternative lies on some permutation cycle.
+
+\newpage
+\sect{8.2}{Both gaps on one connected board}
+
+Fixing the assignment first makes the comparison precise. The difference from the reference decomposes into disjoint directed cycles. To prevent a cheaper assignment one must and need only meet every negative cycle. Fixing a diagonal deletes a vertex. Forbidding a competing entry deletes an arc. In both cases equally cheap alternatives are permitted.
+
+\claim{Sharp exponents}
+Set $k=2s$, $d=s$, $s\ge2$, and take $t\ge1$ marked entries at every stage. For $b=\ce{\sqrt{st}}$ the arc optima are
+\[
+ n=6sb,\quad m=6sb^2,\quad \tat=st,\quad \kat=\frac{2st}{s+1}.
+\]
+In particular $\tat=\Theta((n\kat)^{2/3})=\Theta(\sqrt{m\kat})$. This tests both parameters even for growing $\kat$. Taking $t=1$ proves the lower bounds for both worst-case arc ratios.
+
+For the vertex construction take $b=st$ and mark a matching of size $t$ in every stage. Then $n=6s^2t$, $\tvt=st$ and $\kvt=2st/(s+1)$. This gives $\tvt=\Theta(\sqrt{n\kvt})$, leaving only logarithms in the dependence on $\kvt$. Taking $t=1$ proves the vertex ratio lower bound. With one mark per stage all negative cycles make just one lap, and any two share a marked arc.
+
+\claim{Simultaneous example}
+For an integer $z\ge2$ take the vertex construction with $s=z^3$, $t=1$ and the arc construction with $s=z^4$, $t=1$. Identify all $z^2$ vertices of one buffer of the latter with distinct vertices of a single buffer of the former. This is a simple strongly connected digraph on
+\[
+ n=12z^6-z^2
+\]
+vertices. The shared vertices have only zero outgoing costs. The same board construction therefore applies, with the same reference and colours for both operations.
+
+The two original rings have disjoint arc sets. Hence at least $z^3+z^4$ arc deletions are necessary. Deleting the marks of the first $s$ stages in each ring suffices. Any cycle changing rings is a concatenation of complete laps from buffer to buffer. The laps need not return to the same vertex, but a negative cycle must contain at least one lap with more than $s$ marks in its ring. This also proves that assigning each mark mass $1/(s+1)$ using its own ring's parameter is a fractional cover of total mass below four.
+
+For vertices at least $z^3$ deletions are necessary by restriction to the first ring. Deleting all $z^3$ vertices of its chosen buffer breaks both rings. Charging the tails of the marked arcs as above gives fractional mass below four. Thus on the very same board the vertex ratio is $\Theta(\sqrt n)$ and the arc ratio is $\Theta(n^{2/3})$. \done
+
+\newpage
+\sect{8.3}{What happens when the LP value grows?}
+
+The preceding homogeneous examples do not explain the factor $L_{\kvt}$ in Theorem 1. High directed girth is a classical source of feedback-set gaps [9,10]. A substitution gives the following dependence even when the order is increased arbitrarily at essentially fixed fractional cost.
+
+\boxnote{\claim{Theorem 6}
+For all sufficiently large $a$ and every integer $s\ge2$, there is a simple digraph arising from a red-blue board with
+\[
+ n=\Theta(as^2),\qquad \kvt=\Theta(a/\log a),\qquad
+ \tvt=\Theta(as)=\Theta\big(\sqrt{n\kvt L_{\kvt}}\big).
+\]
+Thus the upper bound in Theorem 1 is within a factor $O(\sqrt{J_{\kvt}})$ on these scales.}
+
+\claim{A base digraph}
+Let $g=\fl{\log_{65}(a)/4}$. Plant $\fl{a/g}$ disjoint directed cycles of length $g$ on $a$ vertices. Add each other ordered pair of distinct vertices independently with probability $64/a$. With probability tending to one, every two disjoint sets of size $\ce{a/4}$ have an arc from the first to the second. The failure probability is at most $3^a\exp(-4a)$.
+
+For $j<g$, a directed $j$-cycle needs at least one random arc. For a specified choice of $r\ge1$ random steps, the $r$ vertices just after these steps determine the whole cycle, since each vertex has at most one planted successor. The expected number of such cycles, including all choices of steps, is at most
+\[
+ \sum_{r=1}^{j}\binom jr a^r(64/a)^r<65^j .
+\]
+Thus the expected number of short cycles is $O(a^{1/4})$. Choose a realization with the stated set property and at most $\sqrt a$ short cycles. Delete one vertex from each short cycle. The remaining digraph $H$ still contains $\Omega(a/g)$ disjoint planted cycles. Every acyclic set has fewer than $2\ce{a/4}$ vertices by taking its first and last $\ce{a/4}$ vertices in a topological order. Hence its ordinary feedback vertex number $f(H)$ is $\Theta(a)$.
+
+\claim{The substitution}
+Replace each vertex of $H$ by $2s$ consecutive layers of $s$ vertices each. Join consecutive layers completely in the forward direction. For each original arc join the last layer of its source to the first layer of its destination completely. One special vertex per layer has outgoing cost $-1$. All other tails have outgoing cost $+1$.
+
+In fact $\tvt=s f(H)$. Delete a whole layer at each vertex of a minimum feedback set. Conversely a block with fewer than $s$ deletions still has every layer nonempty and more than $s$ special vertices. If these blocks contain a base cycle, take a surviving special whenever possible to obtain a negative cycle. Thus the other blocks meet every base cycle.
+
+Every cycle projects to a closed walk of at least $g$ steps. A negative cycle uses at least $sg+1$ specials, so placing $1/(sg+1)$ on each suffices. The intact planted cycles give disjoint negative lifts. This proves both fractional bounds. The outgoing costs have consistent sign at every vertex, as required in Section 8.1. \done
+
+\newpage
+\sect{9}{Verification and limits}
+
+\claim{Reproducibility}
+The \sref{arc-cover.md}{arc calculation} uses integral potentials as output certificates. On all 4,096 loopless three-vertex instances with arcs absent or of cost $-1,0,1$ and 1,500 further seeded instances, every cover was valid. The raw output was minimum in 3,679 cases. Greedily restoring redundant deletions gave a minimum in 5,595 cases. The \sref{stage-cover-checks.json}{six-vertex exception} needs three arcs and the code returned four. This procedure is an approximation algorithm.
+
+The \sref{verify_stage_covers.py}{stage tests} checked 300 seeded boards and 40 additional cases chosen to exhibit fractional gaps. Across both operations, 75 of 680 comparisons had a strict gap. On nonempty instances the numerical LP solver proposed 576 packings. Their values and loads were checked with exact rational arithmetic. All upper certificates were tested on the physical graph including multiple laps. In the joined example with $z=3$, a board with 8,739 rows admitted covers of 27 vertices and 108 arcs, matching the formulas.
+
+\claim{Limits}
+These are finite internal checks. The proofs have not been independently refereed or formalized in Lean. The assignment interpretation assumes a supplied matching and does not bound the work needed to find an unknown one at an exact target. A \sref{general-cover.md}{separate draft} considers pinning outside the bipartite setting. The remaining $O(\sqrt{J_{\kvt}})$ factor in the dependence on a growing vertex optimum merits further investigation.
+
+\sect{}{References}
+{\fontsize{10.3}{12.8}\selectfont
+\newcommand{\entry}[2]{\par\hangindent=19pt\hangafter=1\makebox[19pt][l]{[#1]}#2\par}
+\entry{1}{G. Baier, T. Erlebach, A. Hall, E. Köhler, P. Kolman, O. Pangrác, H. Schilling and M. Skutella. \href{https://doi.org/10.1145/1868237.1868241}{Length-bounded cuts and flows}. \emph{ACM Transactions on Algorithms} 7(1), Article 4, 2010. See \href{https://page.math.tu-berlin.de/~skutella/TALG2010-final.pdf}{Theorems 3.1 and 3.4}.}
+\entry{2}{L. Khachiyan et al. \href{https://doi.org/10.1007/s00224-007-9025-6}{On short paths interdiction problems}. \emph{Theory of Computing Systems} 43, 204-233, 2008. See Section 1.3.}
+\entry{3}{L. I. Oei. \href{https://resolver.tudelft.nl/uuid:1baa5d42-e81d-42f3-89a0-63b73178c77c}{Resolving Disruptions in Simple Temporal Problems}. Delft University of Technology, 2009. Section 2.4.}
+\entry{4}{A. Göke. \href{https://d-nb.info/1261357108/34}{Vertex Deletion Problems}. Dissertation, University of Bonn, Chapter 6.}
+\entry{5}{K. Bérczi, A. Göke, L. M. Mendoza-Cadena and M. Mnich. \href{https://arxiv.org/abs/2209.02017}{Resolving Infeasibility of Linear Systems}. 2022. See Theorems 1 and 15 in the preprint.}
+\entry{6}{G. Osipov. Approximating Negative Directed Feedback Arc Set. \href{https://pacs2024.github.io/pacs2024-open-problems.pdf}{PACS 2024 open problems}, Question 2.}
+\entry{7}{K. Bringmann, N. Fischer, B. Haeupler and R. Latypov. \href{https://arxiv.org/abs/2502.05687}{Near-Optimal Directed Low-Diameter Decompositions}. 2025.}
+\entry{8}{H. Lü, K. Deng and T. Wu. \href{https://arxiv.org/abs/2612.13418}{On the Complexity of Forcing and Anti-Forcing Parameters of Graphs}. 2026. See Lemma 2.1 and the references there.}
+\entry{9}{P. D. Seymour. \href{https://doi.org/10.1007/BF01200760}{Packing directed circuits fractionally}. \emph{Combinatorica} 15, 281-288, 1995.}
+\entry{10}{G. Even, J. Naor, B. Schieber and M. Sudan. \href{https://people.csail.mit.edu/madhu/papers/1995/fes-journ.pdf}{Approximating minimum feedback sets and multicuts in directed graphs}. \emph{Algorithmica} 20, 151-174, 1998. See also \href{https://people.csail.mit.edu/madhu/papers/1995/fes-conf.pdf\#page=6}{Lemma 2 of the conference version}.}
+\entry{11}{F. D'Andreagiovanni, C. Mannino and A. Sassano. \href{https://arxiv.org/abs/1704.04656}{Negative Cycle Separation in Wireless Network Design}. See the cycle constraints in Section 2, formulation (8).}
+}
+\vfill
+{\small\color{muted}Prepared with Codex for \href{https://github.com/fermionoid}{@fermionoid}. \sref{cycle-prior-art.md}{Related work and scope of the literature search}. No priority claim is made.\par}
+\end{document}

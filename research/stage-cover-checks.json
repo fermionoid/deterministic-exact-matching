@@ -1,0 +1,18 @@
+{
+  "verify_stage_covers.py": [
+    {"it":{"kind":"boards","x":9407,"y":75},"result":{"laps":31207,"boards":75,"checked_packings":120,"arc_ip":186,"proper_gap":0,"vertex_ip":105,"highs":"1.12.0"}},
+    {"it":{"kind":"boards","x":9408,"y":75},"result":{"laps":40518,"checked_packings":134,"arc_ip":211,"proper_gap":1,"vertex_ip":125,"boards":75,"highs":"1.12.0"}},
+    {"it":{"kind":"boards","x":9409,"y":75},"result":{"laps":51134,"checked_packings":126,"arc_ip":221,"proper_gap":1,"vertex_ip":120,"boards":75,"highs":"1.12.0"}},
+    {"it":{"kind":"boards","x":9410,"y":75},"result":{"laps":21033,"checked_packings":116,"arc_ip":197,"proper_gap":2,"vertex_ip":111,"boards":75,"highs":"1.12.0"}},
+    {"it":{"kind":"join","x":2},"result":{"n":764,"m":4608,"vertex":8,"arc":24}},
+    {"it":{"kind":"join","x":3},"result":{"n":8739,"m":157464,"vertex":27,"arc":108}},
+    {"it":{"kind":"adaptive","x":1536,"y":1},"result":{"cuts":1,"dual":0,"cap":1002,"radius":20,"width":192,"scale":9,"charges":[[96,1,192,0]]}},
+    {"it":{"kind":"adaptive","x":1024,"y":2},"result":{"cuts":2,"dual":0,"cap":1888,"radius":19,"width":128,"scale":8,"charges":[[129,2,128,0]]}},
+    {"it":{"kind":"compare","x":764590,"y":550},"result":{"graphs":550,"negatives":847}},
+    {"it":{"kind":"failure","x":12387,"y":805},"result":{"index":359,"n":6,"arcs":[[0,3,-1],[1,4,1],[1,5,1],[2,1,1],[2,2,-1],[2,4,-1],[3,1,-1],[3,2,-1],[3,5,1],[4,0,0],[4,2,1],[4,5,-1],[5,0,0],[5,1,0],[5,2,-1]],"minimum":3,"returned":[4,5,6,11]}},
+    {"it":{"kind":"focus","x":19351,"y":10},"result":{"laps":8800,"subset_checks":4,"checked_packings":20,"arc_ip":30,"proper_gap":16,"vertex_ip":20,"boards":10}},
+    {"it":{"kind":"focus","x":19352,"y":10},"result":{"laps":8800,"subset_checks":4,"checked_packings":20,"arc_ip":30,"proper_gap":18,"vertex_ip":20,"boards":10}},
+    {"it":{"kind":"focus","x":19353,"y":10},"result":{"laps":8800,"subset_checks":4,"checked_packings":20,"arc_ip":30,"proper_gap":19,"vertex_ip":20,"boards":10}},
+    {"it":{"kind":"focus","x":19354,"y":10},"result":{"laps":8800,"subset_checks":4,"checked_packings":20,"arc_ip":30,"proper_gap":18,"vertex_ip":20,"boards":10}}
+  ]
+}

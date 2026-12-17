@@ -1,4 +1,4 @@
-"""Negative directed cycle vertex covers for costs -1, 0 and 1.
+"""Negative directed cycle vertex covers for integer arc costs at most one.
 
 See negative-cover.md. Only the standard library and span_flow.py are used.
 Input arcs are (tail, head, cost), with physical indices. A fractional
@@ -11,9 +11,9 @@ from span_flow import assignment
 
 
 def _check(n, arcs):
-    if n < 0 or any(not (0 <= u < n and 0 <= v < n and c in (-1, 0, 1))
+    if n < 0 or any(not (0 <= u < n and 0 <= v < n and type(c) is int and c <= 1)
                     for u, v, c in arcs):
-        raise ValueError('expected vertices in range and unit integer costs')
+        raise ValueError('expected vertices in range and integral costs bounded above by one')
 
 
 def least_mass(n, arcs, weight):
@@ -28,7 +28,8 @@ def least_mass(n, arcs, weight):
         raise ValueError('nonnegative vertex weights required')
     adj = [[] for _ in range(n)]
     for i, (u, v, c) in enumerate(arcs):
-        adj[u].append((v, c, i))
+        # Capping a very negative arc preserves the sign test on simple cycles.
+        adj[u].append((v, max(-n,c), i))
     best = None
     for start in range(n):
         state = {(start, 0): (0, ())}

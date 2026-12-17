@@ -60,11 +60,17 @@ The polynomial probe can stop with `unknown`. The full decision procedure may ne
 
 [Two vacant vertices](vacancies.md) · [Search](vacancies.py) · [Checks](verify_vacancies.py). Even retaining all fixed-degree edge products as a linear basis can lose the sole witness in this search. On a 110-vertex example the degree-zero search misses only the solution with seven red edges.
 
-### A proposed subexponential algorithm
+### Negative cycles and the cost of preserving an assignment
+
+[Joint paper](output/pdf/negative-cycles.pdf) · [TeX](negative-cycles.tex) · [Prior work](cycle-prior-art.md) · [Search record](cycle-search.json)
+
+The same family of boards exhibits both sharp integrality gaps. [Deleting alternatives](arc-cover.md) gives order $n^{2/3}$ on simple boards. The [stage formulas](stage-covers.md) compute both optima for both operations. [Arc algorithm](arc_cover.py) · [Formulas](stage_covers.py) · [Stage checks](stage-cover-checks.json)
 
 [The cost of stopping all improvements](negative-cover.md) · [Directed rounding](median_cover.py) · [Reproduction](negative-cover-checks.json)
 
 For bipartite matchings the natural fractional cover of cost-decreasing cycles can underestimate the number of required pins by a factor of order $\sqrt n$. A matching upper bound follows by comparing medians of cumulative costs. The [general-graph algorithm](general-cover.md) has a logarithmic loss and needs no fractional oracle. [Code](general_cover.py) · [Checks](general-cover-checks.json) This concerns making one specified matching optimal.
+
+### A proposed subexponential algorithm
 
 [Paper](output/pdf/general-search.pdf) · [TeX](general-search.tex) · [General graphs](general-search.md) · [Long augmentations](augment-separator.md) · [Bipartite graphs](short-cycles.md)
 
@@ -245,6 +251,7 @@ python3 draw_profiles.py
 python3 draw_span.py
 python3 draw_gammoid.py
 python3 draw_cut_covers.py
+python3 draw_cycle_covers.py
 python3 draw_holes.py
 python3 draw_bvn3.py
 tectonic --outdir output/pdf bvn3.tex
@@ -261,6 +268,7 @@ tectonic --outdir output/pdf profiles.tex
 tectonic --outdir output/pdf span.tex
 tectonic --outdir output/pdf gammoid.tex
 tectonic --outdir output/pdf cut-covers.tex
+tectonic --outdir output/pdf negative-cycles.tex
 tectonic --outdir output/pdf fixed-group.tex
 tectonic --outdir output/pdf mod3.tex
 tectonic --outdir output/pdf mod4.tex
@@ -328,11 +336,17 @@ python3 -B verify_kernel_lean.py
 
 [两个空位的搜索](vacancies.md) · [程序](vacancies.py) · [核验](verify_vacancies.py)。即使保留固定阶以内所有边组合的线性基，这套搜索也可能漏掉唯一解。零阶版本在一张 110 个顶点的图上唯独漏掉了恰好 7 条红边的解。
 
-### 候选次指数算法
+### 负环和维持给定匹配最优的代价
+
+[英文论文](output/pdf/negative-cycles.pdf) · [TeX](negative-cycles.tex) · [文献对照](cycle-prior-art.md) · [检索记录](cycle-search.json)
+
+同一族棋盘可以同时达到两种最坏比值。在简单二分图上，[禁用竞争边](arc-cover.md)对应的量级为 $n^{2/3}$。[分层构造](stage-covers.md)给出了两种操作各自的整数与分数最优值。[删边算法](arc_cover.py) · [计算公式](stage_covers.py) · [核验](stage-cover-checks.json)
 
 [挡住所有改进需要固定多少条边](negative-cover.md) · [有向图取整程序](median_cover.py) · [复算记录](negative-cover-checks.json)
 
 在二分图上，覆盖所有降成本交替环的分数解最多能把所需的固定边数低估到相差 $\sqrt n$ 量级。累计费用中位数的论证给出了同阶上界。[一般图算法](general-cover.md)的上界还差对数因子，但不需要先算出分数最优解。[代码](general_cover.py) · [实验记录](general-cover-checks.json)。这个结果只针对把给定匹配变成最优匹配的步骤。
+
+### 候选次指数算法
 
 [英文论文](output/pdf/general-search.pdf) · [TeX](general-search.tex) · [一般图证明](general-search.md) · [长增广路](augment-separator.md) · [二分图证明](short-cycles.md)
 
@@ -513,6 +527,7 @@ python3 draw_profiles.py
 python3 draw_span.py
 python3 draw_gammoid.py
 python3 draw_cut_covers.py
+python3 draw_cycle_covers.py
 python3 draw_holes.py
 python3 draw_bvn3.py
 tectonic --outdir output/pdf bvn3.tex
@@ -529,6 +544,7 @@ tectonic --outdir output/pdf profiles.tex
 tectonic --outdir output/pdf span.tex
 tectonic --outdir output/pdf gammoid.tex
 tectonic --outdir output/pdf cut-covers.tex
+tectonic --outdir output/pdf negative-cycles.tex
 tectonic --outdir output/pdf fixed-group.tex
 tectonic --outdir output/pdf mod3.tex
 tectonic --outdir output/pdf mod4.tex

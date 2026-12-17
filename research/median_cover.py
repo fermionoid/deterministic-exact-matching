@@ -56,7 +56,7 @@ def _ball(roots, part, out, radius):
     return reached, layers
 
 
-def _boundary(part, src, dst, out, back, scale, radius):
+def _boundary(part, src, dst, out, back, scale, radius, adaptive):
     x, a = _ball(src, part, out, radius)
     y, b = _ball(dst, part, back, radius)
     if x & y:
@@ -64,7 +64,8 @@ def _boundary(part, src, dst, out, back, scale, radius):
     layers = a if len(x)<=len(y) else b
     size = len(layers[0])
     for layer in layers[1:]:
-        if scale*len(layer) < size:
+        factor = (len(part)//size).bit_length()-1 if adaptive else 1
+        if scale*len(layer) < size*factor:
             return layer, size
         size += len(layer)
     raise ArithmeticError('exhausted a small ball in a strong component')
@@ -106,7 +107,7 @@ def _separate(vs, edges, width, distance):
     raise ArithmeticError('missing improving cycle')
 
 
-def round_girth(n, arcs, girth, *, scale=None):
+def round_girth(n, arcs, girth, *, scale=None, adaptive=False):
     """Cover assuming all negative cycles have at least girth vertices.
 
     Only use this interface when the girth promise is established. Use solve
@@ -121,8 +122,15 @@ def round_girth(n, arcs, girth, *, scale=None):
             return dict(vertices=[], cuts=0, dual=0, cap=0)
         return dict(vertices=sorted(_dual_cover(n, arcs)), cuts=0, cap=n)
     levels = ((2*n+width-1)//width-1).bit_length()
-    scale = scale or max(1,isqrt(width//2))
-    radius = scale*levels
+    if adaptive:
+        # Dyadic growth, starting from at least width/2 vertices.
+        scale = scale or max(levels, isqrt(width*levels//(2*(levels.bit_length()+1))))
+        if scale < levels:
+            raise ValueError('adaptive scale must cover all growth levels')
+        radius = sum((scale+j-1)//j for j in range(1, levels+1))
+    else:
+        scale = scale or max(1,isqrt(width//2))
+        radius = scale*levels
     distance = 2*radius
     if distance+4*width>girth:
         return dict(vertices=sorted(_dual_cover(n, arcs)), cuts=0, cap=n)
@@ -145,7 +153,7 @@ def round_girth(n, arcs, girth, *, scale=None):
             final.update(pins)
         else:
             src, dst, drop, wrapped = bad
-            cut, size = _boundary(part, src, dst, out, back, scale, radius)
+            cut, size = _boundary(part, src, dst, out, back, scale, radius, adaptive)
             cuts.update(cut)
             sizes.append((size,len(cut),drop,int(wrapped)))
             todo.extend(_components(part-cut, out, back))
@@ -156,8 +164,12 @@ def round_girth(n, arcs, girth, *, scale=None):
                 cap=cap, radius=radius, width=width, scale=scale, charges=sizes)
 
 
-def solve(n, arcs, cover=None):
-    """Return a certified set of vertices meeting every negative directed cycle."""
+def solve(n, arcs, cover=None, *, adaptive=False):
+    """Return a certified set meeting every negative directed cycle.
+
+    Use adaptive=True for the size-dependent growth rule in the joint
+    paper. The original fixed growth rule remains the default for replays.
+    """
     arcs = list(arcs)
     _check(n, arcs)
     if cover is None:
@@ -175,7 +187,7 @@ def solve(n, arcs, cover=None):
     if not sum(x):
         return dict(vertices=[], cap=0, mass='0')
     owners, graph, q = stretch(n,arcs,x,d)
-    trial = round_girth(len(owners),graph,q)
+    trial = round_girth(len(owners),graph,q,adaptive=adaptive)
     cut = {owners[i] for i in trial['vertices']}
     smaller = _dual_cover(n,arcs)
     if len(smaller)<len(cut):

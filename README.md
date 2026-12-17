@@ -47,7 +47,11 @@ The key step is to leave two vertices exposed. A short augmenting path repairs t
 
 **Where the search gets stuck.** Even on a connected bipartite graph, [two target counts can require different choices](research/order-boundary.md). With one fixed order, at least one of the targets can require $\Omega(\sqrt n)$ pins. This lower bound concerns this specific decoder.
 
-**How many pins stop every improvement?** A [ring of choices](research/negative-cover.md) has pairwise intersecting improving cycles. A fractional cover costs less than two, but forcing a given matching to be optimal can require $\Theta(\sqrt n)$ pins. A [median argument](research/negative-cover.md#4-directed-rounding-using-medians-on-a-cycle) gives the matching worst-case ratio on bipartite graphs.
+### Two ways to keep an assignment optimal
+
+[12-page paper](research/output/pdf/negative-cycles.pdf) · [Proof for vertices](research/negative-cover.md) · [Proof for arcs](research/arc-cover.md) · [Related work](research/cycle-prior-art.md)
+
+On a single red-blue board with 8,739 rows, making the same assignment optimal requires fixing 27 assigned positions or forbidding 108 alternatives. Both fractional costs are below four. The draft proves sharp worst-case gaps of order $\sqrt n$ and $n^{2/3}$ for these two covering programs on simple boards. The assignment is supplied in advance.
 
 ### Testing the original question
 
@@ -146,7 +150,11 @@ Lean 已核验部分引理，完整归约仍待独立复核。
 
 **枚举卡在哪里。** 即使在连通二分图上，[两个目标红边数也可能需要不同的选择](research/order-boundary.md)。固定一套顺序时，至少有一个目标可能要指定 $\Omega(\sqrt n)$ 条边。这个下界只针对这套解码规则。
 
-**挡住所有改进要固定多少条边？** 在[一族环形例子](research/negative-cover.md)里，能降低费用的交替环两两相交。分数解的代价不到 2，但要让指定匹配成为最优，实际可能得固定 $\Theta(\sqrt n)$ 条边。[中位数论证](research/negative-cover.md#4-directed-rounding-using-medians-on-a-cycle)给出了二分图上同阶的最坏比值上界。
+### 怎样让给定的匹配成为最优？
+
+[12 页英文稿](research/output/pdf/negative-cycles.pdf) · [固定匹配边](research/negative-cover.md) · [禁用竞争边](research/arc-cover.md) · [文献对照](research/cycle-prior-art.md)
+
+在同一张 8,739 行的红蓝棋盘上，要让给定的匹配成为最优，最少需要固定 27 个已选位置，或禁用 108 个竞争位置。两种分数解的代价都不到 4。草稿证明，在简单二分图上，两种线性规划的最坏整数与分数比值分别为 $\Theta(\sqrt n)$ 和 $\Theta(n^{2/3})$。这里的参考匹配已给定。
 
 ### 直接检验原题
 
