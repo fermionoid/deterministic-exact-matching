@@ -1,0 +1,32 @@
+{
+  "verify_negative_cover.py": [
+    {"it": {"kind": "all", "x": 0, "y": 1024}, "result": {"graphs": 1024, "cyclic": 409, "negatives": 544, "optimal": 888}},
+    {"it": {"kind": "all", "x": 1024, "y": 1024}, "result": {"graphs": 1024, "cyclic": 772, "negatives": 1440, "optimal": 673}},
+    {"it": {"kind": "all", "x": 2048, "y": 1024}, "result": {"graphs": 1024, "cyclic": 585, "negatives": 992, "optimal": 857}},
+    {"it": {"kind": "all", "x": 3072, "y": 1024}, "result": {"graphs": 1024, "cyclic": 425, "negatives": 608, "optimal": 888}},
+    {"it": {"kind": "random", "x": 87211, "y": 420}, "result": {"graphs": 420, "cyclic": 216, "negatives": 700, "optimal": 370}},
+    {"it": {"kind": "ring", "x": 3}, "result": {"k": 3, "n": 15, "girth": 7, "fractional": "3/2", "pins": 2, "samples": 121}},
+    {"it": {"kind": "ring", "x": 5}, "result": {"k": 5, "n": 40, "girth": 17, "fractional": "5/3", "pins": 3, "samples": 41}},
+    {"it": {"kind": "ring", "x": 7}, "result": {"k": 7, "n": 77, "girth": 31, "fractional": "7/4", "pins": 4, "samples": 0}},
+    {"it": {"kind": "ring", "x": 9}, "result": {"k": 9, "n": 126, "girth": 49, "fractional": "9/5", "pins": 5, "samples": 0}},
+    {"it": {"kind": "ring", "x": 11}, "result": {"k": 11, "n": 187, "girth": 71, "fractional": "11/6", "pins": 6, "samples": 0}},
+    {"it": {"kind": "ball", "x": 1024}, "result": {"n": 1024, "cuts": 1, "dual": 0, "cap": 792}},
+    {"it": {"kind": "ball", "x": 2048}, "result": {"n": 2048, "cuts": 1, "dual": 0, "cap": 1296}}
+  ],
+  "verify_median_cover.py": [
+    {"it": {"kind": "all", "x": 0, "y": 1024}, "result": {"graphs": 1024, "cyclic": 409, "optimal": 888}},
+    {"it": {"kind": "all", "x": 1024, "y": 1024}, "result": {"graphs": 1024, "cyclic": 772, "optimal": 673}},
+    {"it": {"kind": "all", "x": 2048, "y": 1024}, "result": {"graphs": 1024, "cyclic": 585, "optimal": 857}},
+    {"it": {"kind": "all", "x": 3072, "y": 1024}, "result": {"graphs": 1024, "cyclic": 425, "optimal": 888}},
+    {"it": {"kind": "random", "x": 87211, "y": 420}, "result": {"graphs": 420, "cyclic": 233, "optimal": 364}},
+    {"it": {"kind": "words", "x": 8, "y": 1}, "result": {"inputs": 6561, "drops": 6305, "wraps": 128, "pairs": 6305}},
+    {"it": {"kind": "words", "x": 9, "y": 2}, "result": {"inputs": 19683, "drops": 22033, "wraps": 1606, "pairs": 57111}},
+    {"it": {"kind": "words", "x": 10, "y": 3}, "result": {"inputs": 59049, "drops": 64335, "wraps": 19752, "pairs": 381747}},
+    {"it": {"kind": "varied", "x": 3639, "y": 3600}, "result": {"inputs": 3600, "drops": 10082, "wraps": 115, "pairs": 297977}},
+    {"it": {"kind": "long", "x": 1024, "y": 0}, "result": {"n": 1024, "kind": 0, "cuts": 1, "dual": 0, "cap": 1024, "radius": 32, "width": 128, "scale": 8, "charges": [[64, 1, 128, 0]]}},
+    {"it": {"kind": "long", "x": 1024, "y": 1}, "result": {"n": 1024, "kind": 1, "cuts": 0, "dual": 1, "cap": 1024, "radius": 32, "width": 128, "scale": 8, "charges": []}},
+    {"it": {"kind": "long", "x": 1024, "y": 2}, "result": {"n": 2048, "kind": 2, "cuts": 2, "dual": 0, "cap": 2048, "radius": 40, "width": 128, "scale": 8, "charges": [[129, 2, 128, 0]]}},
+    {"it": {"kind": "long", "x": 1024, "y": 3}, "result": {"n": 1024, "kind": 3, "cuts": 1, "dual": 0, "cap": 1024, "radius": 32, "width": 128, "scale": 8, "charges": [[64, 1, 65, 1]]}},
+    {"it": {"kind": "long", "x": 2048, "y": 0}, "result": {"n": 2048, "kind": 0, "cuts": 1, "dual": 0, "cap": 1448, "radius": 44, "width": 256, "scale": 11, "charges": [[128, 1, 256, 0]]}}
+  ]
+}

@@ -47,6 +47,8 @@ The key step is to leave two vertices exposed. A short augmenting path repairs t
 
 **Where the search gets stuck.** Even on a connected bipartite graph, [two target counts can require different choices](research/order-boundary.md). With one fixed order, at least one of the targets can require $\Omega(\sqrt n)$ pins. This lower bound concerns this specific decoder.
 
+**How many pins stop every improvement?** A [ring of choices](research/negative-cover.md) has pairwise intersecting improving cycles. A fractional cover costs less than two, but forcing a given matching to be optimal can require $\Theta(\sqrt n)$ pins. A [median argument](research/negative-cover.md#4-directed-rounding-using-medians-on-a-cycle) gives the matching worst-case ratio on bipartite graphs.
+
 ### Testing the original question
 
 **What if a single split could remove all cancellation?** Our [equal-split reduction](research/bundle/halves.md) turns any instance into a graph where, on a yes input, some division into equal halves leaves exactly one perfect matching after all crossing edges are removed. Repeatedly matching a degree-one vertex to its neighbor recovers it. Finding the split still contains the original problem. [Split sizes](research/bundle/partitions.md) · [Lean scope](research/lean-audit.md)
@@ -143,6 +145,8 @@ Lean 已核验部分引理，完整归约仍待独立复核。
 **Lean 核验了什么。** [搜索定理](research/Recovery/Theorem.lean)证明，在简单图上，每个可达红边数都能在给定的固定边预算内找回，返回的每个数也都有匹配。证明使用了[按规模计费的分解引理](research/Separator/Adaptive.lean)，前提是单独求解的部分能给出完整的局部计数表。[核验说明](research/recovery.md)列出适用范围和复算方式。程序实现和运行时间还在形式化证明之外。
 
 **枚举卡在哪里。** 即使在连通二分图上，[两个目标红边数也可能需要不同的选择](research/order-boundary.md)。固定一套顺序时，至少有一个目标可能要指定 $\Omega(\sqrt n)$ 条边。这个下界只针对这套解码规则。
+
+**挡住所有改进要固定多少条边？** 在[一族环形例子](research/negative-cover.md)里，能降低费用的交替环两两相交。分数解的代价不到 2，但要让指定匹配成为最优，实际可能得固定 $\Theta(\sqrt n)$ 条边。[中位数论证](research/negative-cover.md#4-directed-rounding-using-medians-on-a-cycle)给出了二分图上同阶的最坏比值上界。
 
 ### 直接检验原题
 

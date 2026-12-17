@@ -62,6 +62,10 @@ The polynomial probe can stop with `unknown`. The full decision procedure may ne
 
 ### A proposed subexponential algorithm
 
+[The cost of stopping all improvements](negative-cover.md) · [Directed rounding](median_cover.py) · [Reproduction](negative-cover-checks.json)
+
+For bipartite matchings the natural fractional cover of cost-decreasing cycles can underestimate the number of required pins by a factor of order $\sqrt n$. A matching upper bound follows by comparing medians of cumulative costs. The general-graph extension has a logarithmic loss. This concerns making one specified matching optimal.
+
 [Paper](output/pdf/general-search.pdf) · [TeX](general-search.tex) · [General graphs](general-search.md) · [Long augmentations](augment-separator.md) · [Bipartite graphs](short-cycles.md)
 
 The general argument bounds the number of matching edges that have to be guessed to recover one witness per attainable count. A long shortest augmenting path leads to a partition whose odd parts nearly use up their neighbors. The remaining search is still superpolynomial.
@@ -325,6 +329,10 @@ python3 -B verify_kernel_lean.py
 [两个空位的搜索](vacancies.md) · [程序](vacancies.py) · [核验](verify_vacancies.py)。即使保留固定阶以内所有边组合的线性基，这套搜索也可能漏掉唯一解。零阶版本在一张 110 个顶点的图上唯独漏掉了恰好 7 条红边的解。
 
 ### 候选次指数算法
+
+[挡住所有改进需要固定多少条边](negative-cover.md) · [有向图取整程序](median_cover.py) · [复算记录](negative-cover-checks.json)
+
+在二分图上，覆盖所有降成本交替环的分数解最多能把所需的固定边数低估到相差 $\sqrt n$ 量级。累计费用中位数的论证给出了同阶上界。一般图的上界还差对数因子。这个结果只针对把给定匹配变成最优匹配的步骤。
 
 [英文论文](output/pdf/general-search.pdf) · [TeX](general-search.tex) · [一般图证明](general-search.md) · [长增广路](augment-separator.md) · [二分图证明](short-cycles.md)
 
