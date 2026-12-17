@@ -12,6 +12,8 @@
 
 ### Recent drafts on the integer and modular questions
 
+* [From Exact Matching to strictly Δ-modular IP](strict-delta/README.md) proposes a deterministic feasibility algorithm for every fixed Δ using bounded directed-cycle deletion. The transfer and a repair to the wall argument await independent review. [Proof](strict-delta/tu-feasibility.md) · [PDF](strict-delta/transfer.pdf) · [Checks](strict-delta/verification.md) · [Issue #3](https://github.com/fermionoid/deterministic-exact-matching/issues/3)
+
 * [Testing without the underlying graph](bundle/hidden.md) handles exponentially many physical exchanges if the smaller representation has polynomially many exchange directions. A [cross-check](bundle/hidden-checks.json) compares the raw graph with a separate sum over the hidden choices.
 
 * [An equal split that leaves only one matching](bundle/halves.md) reduces arbitrary Exact Matching to finding two equal groups. After crossing edges are deleted, a planted split can be checked by leaf removal. [Signed split sizes](bundle/partitions.md) · [Lean scope](lean-audit.md)
@@ -287,6 +289,8 @@ tectonic --outdir output/pdf unbounded.tex
 [题目与小图验证器](../README.md#中文) · [贡献者与来源](../reviews/README.md#中文) · [@NickGuAI 关于三种改变量的提案](https://github.com/fermionoid/deterministic-exact-matching/pull/1)
 
 ### 精确整数目标与模素数问题的新稿
+
+* [从精确匹配到严格 Δ 模整数规划](strict-delta/README.md)提出一条利用有向环删点定理处理任意固定 Δ 可行性的路线。归约和墙内接路的修补均待独立复核。[证明](strict-delta/tu-feasibility.md) · [PDF](strict-delta/transfer.pdf) · [核查](strict-delta/verification.md) · [Issue #3](https://github.com/fermionoid/deterministic-exact-matching/issues/3)
 
 * [看不到底层小图时怎样选权重](bundle/hidden.md)。只要求小图的换边方向有多项式种，展开后的图可以有指数种。另有[两种计算的对照记录](bundle/hidden-checks.json)。
 
