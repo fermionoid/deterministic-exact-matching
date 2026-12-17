@@ -1,0 +1,34 @@
+{
+  "test_hidden.py": [
+    {"it": {"kind": "field"}, "result": {"exponent": 61, "lucas_lehmer": 0}},
+    {"it": {"kind": "sums"}, "result": {"n": 130, "m": 109, "trials": 36, "residue": 571309, "calls": 1, "answer": "yes"}},
+    {"it": {"kind": "crt", "x": 4}, "result": {"n": 4, "tests": 6, "max_bits": 6799}},
+    {"it": {"kind": "crt", "x": 8}, "result": {"n": 8, "tests": 420, "max_bits": 749538}},
+    {"it": {"kind": "block", "x": 4, "y": 926614, "z": 2}, "result": {"n": 568, "m": 732, "core": 24, "log2_per_core": 76, "residue": 948798, "calls": 5, "answer": "yes"}},
+    {"it": {"kind": "block", "x": 8, "y": 926618, "z": 2}, "result": {"n": 2352, "m": 3032, "core": 1792, "log2_per_core": 312, "residue": 47427, "calls": 9, "answer": "yes"}},
+    {"it": {"kind": "block", "x": 16, "y": 926626, "z": 2}, "result": {"n": 9568, "m": 12336, "core": 1966080, "log2_per_core": 1264, "residue": 329035, "calls": 17, "answer": "yes"}},
+    {"it": {"kind": "block", "x": 32, "y": 926642, "z": 2}, "result": {"n": 38592, "m": 49760, "core": 532575944704, "log2_per_core": 5088, "residue": 285189, "calls": 33, "answer": "yes"}},
+    {"it": {"kind": "block", "x": 48, "y": 926658, "z": 2}, "result": {"n": 87072, "m": 112272, "core": 79375943432404992, "log2_per_core": 11472, "residue": 153746, "calls": 49, "answer": "yes"}},
+    {"it": {"kind": "block", "x": 64, "y": 926674, "z": 2}, "result": {"n": 155008, "m": 199872, "core": 9297159013149614014464, "log2_per_core": 20416, "residue": 966708, "calls": 65, "answer": "yes"}},
+    {"it": {"kind": "block", "x": 4, "y": 926614, "z": 1}, "result": {"n": 568, "m": 732, "core": 0, "log2_per_core": 76, "residue": 0, "calls": 5, "answer": "unknown"}},
+    {"it": {"kind": "block", "x": 16, "y": 926626, "z": 1}, "result": {"n": 9568, "m": 12336, "core": 0, "log2_per_core": 1264, "residue": 0, "calls": 17, "answer": "unknown"}},
+    {"it": {"kind": "block", "x": 32, "y": 926642, "z": 1}, "result": {"n": 38592, "m": 49760, "core": 0, "log2_per_core": 5088, "residue": 0, "calls": 33, "answer": "unknown"}}
+  ],
+  "test_triangles.py": [
+    {"it": {"x": 4, "y": 65066, "z": 2}, "result": {"n": 2628, "m": 3375, "r": 2, "rank_lower": 10, "residue": 637741, "calls": 5, "answer": "yes"}},
+    {"it": {"x": 5, "y": 65067, "z": 2}, "result": {"n": 4038, "m": 5166, "r": 2, "rank_lower": 12, "residue": 11613, "calls": 6, "answer": "yes"}},
+    {"it": {"x": 8, "y": 65070, "z": 4}, "result": {"n": 10068, "m": 12807, "r": 4, "rank_lower": 18, "residue": 727506, "calls": 9, "answer": "yes"}},
+    {"it": {"x": 12, "y": 65074, "z": 6}, "result": {"n": 22308, "m": 28287, "r": 6, "rank_lower": 26, "residue": 242810, "calls": 13, "answer": "yes"}},
+    {"it": {"x": 16, "y": 65078, "z": 8}, "result": {"n": 39348, "m": 49815, "r": 8, "rank_lower": 34, "residue": 550205, "calls": 17, "answer": "yes"}},
+    {"it": {"x": 24, "y": 65086, "z": 12}, "result": {"n": 87828, "m": 111015, "r": 12, "rank_lower": 50, "residue": 208288, "calls": 25, "answer": "yes"}},
+    {"it": {"x": 32, "y": 65094, "z": 16}, "result": {"n": 155508, "m": 196407, "r": 16, "rank_lower": 66, "residue": 819729, "calls": 33, "answer": "yes"}},
+    {"it": {"x": 7, "y": 7741, "z": 0}, "result": {"n": 7758, "m": 9882, "r": 0, "rank_lower": 16, "residue": 807880, "calls": 1, "answer": "yes"}},
+    {"it": {"x": 7, "y": 7741, "z": 1}, "result": {"n": 7758, "m": 9882, "r": 1, "rank_lower": 16, "residue": 199750, "calls": 8, "answer": "yes"}},
+    {"it": {"x": 7, "y": 7741, "z": 2}, "result": {"n": 7758, "m": 9882, "r": 2, "rank_lower": 16, "residue": 741609, "calls": 8, "answer": "yes"}},
+    {"it": {"x": 7, "y": 7741, "z": 3}, "result": {"n": 7758, "m": 9882, "r": 3, "rank_lower": 16, "residue": 764646, "calls": 8, "answer": "yes"}},
+    {"it": {"x": 7, "y": 7741, "z": 4}, "result": {"n": 7758, "m": 9882, "r": 4, "rank_lower": 16, "residue": 785294, "calls": 8, "answer": "yes"}},
+    {"it": {"x": 7, "y": 7741, "z": 5}, "result": {"n": 7758, "m": 9882, "r": 5, "rank_lower": 16, "residue": 300038, "calls": 8, "answer": "yes"}},
+    {"it": {"x": 7, "y": 7741, "z": 6}, "result": {"n": 7758, "m": 9882, "r": 6, "rank_lower": 16, "residue": 76126, "calls": 8, "answer": "yes"}},
+    {"it": {"x": 7, "y": 7741, "z": 7}, "result": {"n": 7758, "m": 9882, "r": 7, "rank_lower": 16, "residue": 210707, "calls": 8, "answer": "yes"}}
+  ]
+}

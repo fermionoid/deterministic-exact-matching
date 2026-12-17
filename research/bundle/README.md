@@ -12,6 +12,10 @@ Every instance reduces in linear size to a graph where a suitable equal split le
 
 ### Which weights work without the construction?
 
+[Hidden switches](hidden.md) · [Assignment generator](hidden.py) · [Checks](hidden-checks.json)
+
+A deterministic rank-two test works even if no old solution has a private edge. It requires polynomially many exchange directions in the smaller graph, which need not be provided. On a 155,508-vertex example a single modular probe and a separate calculation using the construction gave the same nonzero residue at 16 red edges.
+
 [One prime per vertex](blind.md) · [Sharp rank thresholds](rank-table.md) · [Independent cross-check](eliminate.py)
 
 A single rank-two table works for every permutation of the fourteen examples below. It changes all positions. On a different family the least successful rank is exactly one more than the internal parameter in each cell. These are ranks of the multipliers before the graph and colours are applied.
@@ -102,6 +106,10 @@ Counts include repeated targets and ties. The third test uses the original integ
 任意输入都能用线性规模的构造变成一道等分题。原题有解时，存在一种等分，删去两组之间的边后，一边只剩互不相交的蓝边，另一边只剩若干条四顶点路径。反复取出度数为 1 的顶点就能核验唯一的完美匹配。找到这种等分仍和原题一样难。
 
 ### 不知道构图方式时，哪些赋权管用？
+
+[隐藏的开关结构](hidden.md) · [赋权程序](hidden.py) · [复算结果](hidden-checks.json)
+
+即使每个解都没有独占边，仍有一种确定性的秩 2 测试。条件是底层小图中的换边方向只有多项式种，算法无需拿到这张小图。在一个 155,508 顶点的样例上，单次模素数测试和按结构求和在目标 16 条红边处给出了相同的非零结果。
 
 [每个顶点一个素数](blind.md) · [赋权矩阵的精确秩门槛](rank-table.md) · [独立交叉核验](eliminate.py)
 

@@ -53,6 +53,8 @@ The key step is to leave two vertices exposed. A short augmenting path repairs t
 
 **Same graph, different colours.** Three [6,772-vertex examples](research/bundle/serial.md) share the same edge positions and target 933. Two have solutions and one has none. Changing at most eight edge multipliers in the same way on each instance gives identical signed polynomials. With the layout known, doubling the same [45 entries](research/bundle/transfer.md) gives the right answer on all fourteen example colourings. After arbitrary relabelling, a [rank-two table](research/bundle/blind.md) still works on this family by changing all entries. [Which rank is needed?](research/bundle/rank-table.md)
 
+**A test that needs no layout.** When a smaller graph has polynomially many exchange directions, a [rank-two test on its expanded graph](research/bundle/hidden.md) can work without knowing that smaller graph. The [growing-target example](research/bundle/hidden.md#6-a-growing-target-with-both-a-rank-obstruction-and-many-physical-trades) permits exponentially many physical exchanges.
+
 **What can be fixed before seeing the graph?** A [new draft](research/bundle/palette.md) bounds how many distinct edge weights a universal list of Pfaffian tests needs. The upper bound proves such lists exist. Our [deterministic construction](research/bundle/explicit.md) still needs a bound on the number of elementary exchanges. [Lean](research/lean-audit.md) checks the local arithmetic.
 
 The [general-graph solver](research/decision.py) takes a graph and one target. Its deterministic polynomial-time checks can return a matching, rule the target out, or stop with `unknown`. The default mode resolves any remaining uncertainty by branching. **We have no polynomial bound for that last step.**
@@ -147,6 +149,8 @@ Lean 已核验部分引理，完整归约仍待独立复核。
 **能否一次消掉所有抵消？** [等分归约](research/bundle/halves.md)能把任意输入变成一张新图。原题有解时，存在一种等分，删掉两边之间的边后，全图只剩一个完美匹配。反复把度数为 1 的顶点和它的邻居配对，就能读出答案。找到这种等分仍然和原题一样难。[划分大小](research/bundle/partitions.md) · [Lean 核验范围](research/lean-audit.md)
 
 **同一张图，三种配色。** [三组 6,772 顶点的例子](research/bundle/serial.md)具有相同的边位置，目标都是 933。两组有解，一组无解。从全 1 赋权出发，对三组做同样的改权，每次最多改 8 条边，得到的带符号多项式却完全相同。已知原编号时，把固定的 [45 条边](research/bundle/transfer.md)的权值同时从 1 改为 2，就能判对这一组的全部 14 种非单色配色。即使顶点任意重排，[秩为 2 的表](research/bundle/blind.md)也能判对这组例子，代价是全部改权。[最低需要多高的秩？](research/bundle/rank-table.md)
+
+**不告诉程序原图长什么样，能找到合适的权重吗？** 对[一类展开图](research/bundle/hidden.md)，只要底层小图的换边方向有多项式种，就能直接在展开图上使用秩 2 测试。即使[展开后的换边方式有指数种](research/bundle/hidden.md#6-a-growing-target-with-both-a-rank-obstruction-and-many-physical-trades)，结论仍成立。
 
 **看图之前能先定好哪些测试？** [新稿](research/bundle/palette.md)给出了通用 Pfaffian 测试所需的边权种数。一般图上已证明这组测试存在，[确定性构造](research/bundle/explicit.md)仍要求不可再拆的换边方式只有多项式种。[Lean](research/lean-audit.md)核验了局部算术引理。
 

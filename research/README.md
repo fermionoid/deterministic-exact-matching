@@ -12,6 +12,8 @@
 
 ### Recent drafts on the integer and modular questions
 
+* [Testing without the underlying graph](bundle/hidden.md) handles exponentially many physical exchanges if the smaller representation has polynomially many exchange directions. A [cross-check](bundle/hidden-checks.json) compares the raw graph with a separate sum over the hidden choices.
+
 * [An equal split that leaves only one matching](bundle/halves.md) reduces arbitrary Exact Matching to finding two equal groups. After crossing edges are deleted, a planted split can be checked by leaf removal. [Signed split sizes](bundle/partitions.md) · [Lean scope](lean-audit.md)
 * [A table using one prime per vertex](bundle/blind.md) works without the layout in the fourteen examples below. A [rank threshold](bundle/rank-table.md) holds for a second family. The table changes all entries.
 
@@ -273,6 +275,8 @@ tectonic --outdir output/pdf unbounded.tex
 [题目与小图验证器](../README.md#中文) · [贡献者与来源](../reviews/README.md#中文) · [@NickGuAI 关于三种改变量的提案](https://github.com/fermionoid/deterministic-exact-matching/pull/1)
 
 ### 精确整数目标与模素数问题的新稿
+
+* [看不到底层小图时怎样选权重](bundle/hidden.md)。只要求小图的换边方向有多项式种，展开后的图可以有指数种。另有[两种计算的对照记录](bundle/hidden-checks.json)。
 
 * [等分后只剩一个完美匹配](bundle/halves.md)。任意原题都能归约到寻找两个等大的组。删去跨组边后，构造给出的等分只需反复取出度数为 1 的顶点即可核验。[带符号的划分大小](bundle/partitions.md) · [Lean 核验范围](lean-audit.md)
 * [每个顶点一个素数](bundle/blind.md)给出的赋权无需知道下面 14 个例子的构造编号，但会改变所有边权。另一族图有[精确的赋权秩门槛](bundle/rank-table.md)。
