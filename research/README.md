@@ -92,6 +92,7 @@ The general argument bounds the number of matching edges that have to be guessed
 
 | Notes | Claim and scope | How to check |
 | --- | --- | --- |
+| [Counting red blocks and endpoints](counts/README.md) · [Proof](counts/theory.md) · [Papers](counts/routes.md) | A proposed algorithm parameterized by the dimension after signed balances. The [EM-04](../tasks/EM-04.md) family tests recombination of pinned extrema. | [Line search](counts/block_counts.py) · [Counterexamples](counts/stress.md) · [Checks](counts/verify_solver.py) |
 | [Fixed finite abelian groups](fixed-group.md) · [English PDF](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) | Proposed deterministic algorithm for all attainable sums and witnesses in bipartite graphs. The exponent can depend on the group. Check [terminals](../tasks/EM-09.md), [wall closure](../tasks/EM-10.md) or [adaptive search](../tasks/EM-11.md). | [Code](fixed_group.py) · [Tests](test_fixed_group.py) · [Matching](verify_groups.py) · [Minors](verify_transfer.py) · [Wall](verify_wall.py) |
 | [Red endpoint counts](profiles.md) · [English PDF](output/pdf/profiles.pdf) · [TeX](profiles.tex) | Following [NickGuAI’s proposal](https://github.com/fermionoid/deterministic-exact-matching/pull/1), recover the full affine hull and use its target-slice dimension as the parameter. | [Solver](profiles.py) · [Integer search](integer_sections.py) · [Tests](test_profiles.py) · [Checks](verify_profiles.py) · [Figures](draw_profiles.py) |
 | [Few distinct totals](span.md) · [English PDF](output/pdf/span.pdf) · [TeX](span.tex) | Proposed fixed-parameter algorithms for bipartite graphs by the span or number of attainable weights. The target alone may be small while both parameters grow. | [Solver](span_matching.py) · [Flow](span_flow.py) · [Compression](few_totals.py) · [Tests](test_span.py) · [Checks](verify_span.py) · [Figures](draw_span.py) |
@@ -370,6 +371,7 @@ python3 -B verify_kernel_lean.py
 
 | 材料 | 草稿中的结论及限制 | 复核入口 |
 | --- | --- | --- |
+| [红块与端点计数](counts/README.md) · [证明](counts/theory.md) · [论文选读](counts/routes.md) | 以平衡方程消元后的维数为参数。用 [EM-04](../tasks/EM-04.md#中文) 的三种改变量检验极值匹配拼接。 | [算法](counts/block_counts.py) · [构造](counts/stress.md) · [核验](counts/verify_solver.py) |
 | [固定有限阿贝尔群](fixed-group.md) · [English PDF](output/pdf/fixed-group.pdf) · [TeX](fixed-group.tex) | 在二分图上确定性地构造每个可达和的匹配。多项式次数可以依赖群。复核[端点引理](../tasks/EM-09.md#中文)、[墙内接路](../tasks/EM-10.md#中文)或[自适应搜索](../tasks/EM-11.md#中文)。 | [程序](fixed_group.py) · [测试](test_fixed_group.py) · [匹配](verify_groups.py) · [子式](verify_transfer.py) · [墙](verify_wall.py) |
 | [红端点计数](profiles.md) · [English PDF](output/pdf/profiles.pdf) · [TeX](profiles.tex) | 沿用 [NickGuAI 的提案](https://github.com/fermionoid/deterministic-exact-matching/pull/1)，求出完整仿射包，用加上目标等式后的维数作参数。 | [算法](profiles.py) · [整数搜索](integer_sections.py) · [测试](test_profiles.py) · [核验](verify_profiles.py) · [插图](draw_profiles.py) |
 | [不同总权值](span.md) · [English PDF](output/pdf/span.pdf) · [TeX](span.tex) | 二分图上按可达权值的跨度或种数参数化的算法草稿。即使目标很小，这两个参数仍可能很大。 | [算法](span_matching.py) · [流](span_flow.py) · [压缩](few_totals.py) · [测试](test_span.py) · [核验](verify_span.py) · [插图](draw_span.py) |
