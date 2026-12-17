@@ -62,7 +62,7 @@ The polynomial probe can stop with `unknown`. The full decision procedure may ne
 
 ### Negative cycles and the cost of preserving an assignment
 
-[Joint paper](output/pdf/negative-cycles.pdf) · [Lean proof of the arc bound](arc-formal.md) · [TeX](negative-cycles.tex) · [Prior work](cycle-prior-art.md) · [Search record](cycle-search.json)
+[Joint paper](output/pdf/negative-cycles.pdf) · [Lean upper bound and lower examples](arc-formal.md) · [TeX](negative-cycles.tex) · [Prior work](cycle-prior-art.md) · [Search record](cycle-search.json)
 
 The same family of boards exhibits both sharp integrality gaps. [Deleting alternatives](arc-cover.md) gives order $n^{2/3}$ on simple boards. The [stage formulas](stage-covers.md) compute both optima for both operations. [Arc algorithm](arc_cover.py) · [Formulas](stage_covers.py) · [Stage checks](stage-cover-checks.json)
 
@@ -218,7 +218,7 @@ The fallback algorithms can be exponential. In particular, `cycle_step.exact` ma
 
 ### Replay the Lean modules
 
-Run `python3 -B verify_all_lean.py` in this directory with Lean 4.37.0 on PATH. The [audit](lean-audit.md) describes 92 source files and 205 axiom reports, including the local exchange, four-port and alphabet proofs. Compilation covers the formal statements and their explicit hypotheses.
+Run `python3 -B verify_all_lean.py` in this directory with Lean 4.37.0 on PATH. The [audit](lean-audit.md) describes 93 source files and 223 axiom reports, including the local exchange, four-port and alphabet proofs. Compilation covers the formal statements and their explicit hypotheses.
 
 ### Check the finite certificate in Lean
 
@@ -338,7 +338,7 @@ python3 -B verify_kernel_lean.py
 
 ### 负环和维持给定匹配最优的代价
 
-[英文论文](output/pdf/negative-cycles.pdf) · [删边上界的 Lean 证明](arc-formal.md) · [TeX](negative-cycles.tex) · [文献对照](cycle-prior-art.md) · [检索记录](cycle-search.json)
+[英文论文](output/pdf/negative-cycles.pdf) · [删边上界和两族下界的 Lean 证明](arc-formal.md) · [TeX](negative-cycles.tex) · [文献对照](cycle-prior-art.md) · [检索记录](cycle-search.json)
 
 同一族棋盘可以同时达到两种最坏比值。在简单二分图上，[禁用竞争边](arc-cover.md)对应的量级为 $n^{2/3}$。[分层构造](stage-covers.md)给出了两种操作各自的整数与分数最优值。[删边算法](arc_cover.py) · [计算公式](stage_covers.py) · [核验](stage-cover-checks.json)
 
@@ -494,7 +494,7 @@ python3 verify_holes.py
 
 ### 复核 Lean 文件
 
-使用 Lean 4.37.0，在本目录运行 `python3 -B verify_all_lean.py`。[核验记录](lean-audit.md)涵盖 92 份源码、205 份公理依赖报告，包含局部换边、四接口和赋权的证明。结论以各个形式化命题的前提为准。
+使用 Lean 4.37.0，在本目录运行 `python3 -B verify_all_lean.py`。[核验记录](lean-audit.md)涵盖 93 份源码、223 份公理依赖报告，包含局部换边、四接口和赋权的证明。结论以各个形式化命题的前提为准。
 
 ### 用 Lean 检查有限判据
 

@@ -71,7 +71,7 @@ Write $n$ for the number of vertices, $m$ for the number of arcs, $\kappa$ for t
 Together with the examples below, these bounds give worst-case ratios of orders $\sqrt n$ and $n^{2/3}$ on simple graphs. The arc bound is attained up to constants for $\mu=1$ even when $\kat$ grows. Theorem 6 gives a vertex lower bound within $O(\sqrt{J_{\kvt}})$ of the first. The worst ratio for arcs in terms of $m$ alone is $\Theta(\sqrt m)$.}
 
 \claim{Two different arguments}
-For vertices, we compare cumulative costs at medians of successive intervals of a cycle. This produces two \emph{large} sets between which every return is long. For arcs, we bound the cost of recursively reducing directed distances. A rotation at the last maximum then gives a feasible potential for all remaining cycles. The arc upper bound is also checked in Lean, as detailed in Section 9.
+For vertices, we compare cumulative costs at medians of successive intervals of a cycle. This produces two \emph{large} sets between which every return is long. For arcs, we bound the cost of recursively reducing directed distances. A rotation at the last maximum then gives a feasible potential for all remaining cycles. Lean checks the arc upper bound and both basic lower-bound families. See Section 9.
 
 \claim{Scope}
 We study how to exclude cheaper alternatives to a prescribed matching, motivated by \href{https://chaoxu.prof/pages/open-problems.html}{Chao Xu's Problem 1}. The results concern optimality of a given matching. They do not find a matching with a prescribed number of red edges. The exponents have precedents in length-bounded cuts [1]. Section 2 compares the models.
@@ -347,9 +347,9 @@ In fact $\tvt=s f(H)$. Delete a whole layer at each vertex of a minimum feedback
 Every cycle projects to a closed walk of at least $g$ steps. A negative cycle uses at least $sg+1$ specials, so placing $1/(sg+1)$ on each suffices. The intact planted cycles give disjoint negative lifts. This proves both fractional bounds. The outgoing costs have consistent sign at every vertex, as required in Section 8.1. \done
 
 \newpage
-\sect{9}{Formal statement for the arc bound}
+\sect{9}{What the Lean proofs establish}
 
-The proof of the arc upper bound is checked in Lean 4.37.0 using the core library. These statements concern a mathematical existence bound for finite input lists. They do not assume a given diameter decomposition or a feasible potential.
+Lean 4.37.0 checks the following finite statements using the core library. The arc bound assumes neither a diameter decomposition nor a feasible potential.
 
 \claim{Input convention}
 List the vertices and physically indexed arcs of the digraph. Use a positive common denominator $Q$ and write $p_e=Qx_e$ for the nonnegative integral mass numerator. Every negative simple cycle must have total numerator at least $Q$. The number of appearances of any ordered pair in the arc list is at most $\mu$. Each cost is integral and at most one.
@@ -371,7 +371,12 @@ For $0<P\le\mu n^2Q$ take the least $r$ with $r^3P\ge\mu n^2 Q$. Then $r^3 P\le8
 \[
  t^3 Q^2\le 14^3\mu n^2 P^2.
 \]
-The zero optimum needs no deletions. The \sref{lean-audit.md}{replay instructions} include the exact compiler version and checked source digest. The lower bounds, vertex theorem, implementation and running time are outside the formal scope.
+The zero optimum needs no deletions.
+
+\claim{Lower families}
+\sref{CycleRing.lean}{\texttt{CycleRing}} takes one mark per stage, $k=2s$ and alternating tolls. The displayed cover has mass $2s/(s+1)$. At $s=b^2$ the graph has $6b^3$ vertices and $6b^4$ arcs, and exactly $b^2$ arc deletions are necessary and sufficient. At $s=b$ it has $6b^2$ vertices and needs exactly $b$ vertex deletions. The $b^2$ ordered pairs of column indices give arc-disjoint fallback laps by alternation. Fewer than $b^2$ deletions miss one such lap. Switching each untouched stage to its mark then produces a surviving negative lap.
+
+The \sref{arc-formal.md}{formal guide} distinguishes the exhibited fractional solution from a proof of fractional optimality. The general vertex upper bound, Theorems 5 and 6 in full, the simultaneous example, algorithms and running times are outside this verification.
 
 \newpage
 \sect{10}{Verification and limits}

@@ -2,7 +2,7 @@
 
 **Research draft for independent review, 17 December 2026.** Developed with Codex for @fermionoid in work on [Chao Xu's Exact Matching question](https://chaoxu.prof/pages/open-problems.html). We make no priority claim. The [literature comparison](cycle-prior-art.md) distinguishes the results below from the classical length-bounded cut bounds.
 
-[Joint paper](output/pdf/negative-cycles.pdf) · [Lean upper bound](arc-formal.md) · [Source](negative-cycles.tex) · [Algorithm](arc_cover.py) · [Independent checks](verify_arc_cover.py) · [Recorded results](arc-cover-checks.json) · [Forcing reference edges](negative-cover.md)
+[Joint paper](output/pdf/negative-cycles.pdf) · [Lean proof scope](arc-formal.md) · [Source](negative-cycles.tex) · [Algorithm](arc_cover.py) · [Independent checks](verify_arc_cover.py) · [Recorded results](arc-cover-checks.json) · [Forcing reference edges](negative-cover.md)
 
 ## 1. Two different ways to preserve an assignment
 
@@ -83,6 +83,8 @@ $$
 **Fractional optimum.** Assign mass $1/(s+1)$ to every marked arc. For the reverse inequality choose $s+1$ stages uniformly. At each chosen stage take a uniform marked pair, at the others a uniform unmarked pair. Choose the buffers independently and uniformly. Each sample is a negative lap. Each marked arc has probability $p=(s+1)/(2st)$ of use. Each unmarked middle arc has probability $(s-1)/(2s(b^2-t))\le p$. Any connector has probability at most $p$ by averaging over the uniform buffer. Taking expectations of any feasible fractional cover gives the claimed lower bound. This dual certificate works for arbitrary locations of the marks.
 
 With $b=\lceil\sqrt{st}\rceil$, the integral optimum is of order $(n\kappa)^{2/3}$ and also of order $\sqrt{m\kappa}$. Fixing $t=1$ gives the sharp worst-case exponents. Allowing $t$ to grow tests the dependence on $\kappa$ itself. At $t=1$ all negative cycles are one-lap cycles and any two share a marked arc. The idea of using dense transitions and rare shortcuts is close to [Baier et al., Theorem 3.1](https://page.math.tu-berlin.de/~skutella/TALG2010-final.pdf#page=7). The buffered cyclic form gives the exact two-parameter values above.
+
+The [Lean lower families](arc-formal.md#lower-bound-families) cover one mark per stage with two choices of width. They use a deterministic family of disjoint laps and do not need the full fractional formula.
 
 ## 6. Internal checks
 

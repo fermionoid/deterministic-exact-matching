@@ -152,7 +152,7 @@ Lean 已核验部分引理，完整归约仍待独立复核。
 
 ### 怎样让给定的匹配成为最优？
 
-[13 页英文稿](research/output/pdf/negative-cycles.pdf) · [删边上界的 Lean 核验范围](research/arc-formal.md) · [固定匹配边](research/negative-cover.md) · [禁用竞争边](research/arc-cover.md) · [文献对照](research/cycle-prior-art.md)
+[13 页英文稿](research/output/pdf/negative-cycles.pdf) · [上下界的 Lean 核验范围](research/arc-formal.md) · [固定匹配边](research/negative-cover.md) · [禁用竞争边](research/arc-cover.md) · [文献对照](research/cycle-prior-art.md)
 
 在同一张 8,739 行的红蓝棋盘上，要让给定的匹配成为最优，最少需要固定 27 个已选位置，或禁用 108 个竞争位置。两种分数解的代价都不到 4。草稿证明，在简单二分图上，两种线性规划的最坏整数与分数比值分别为 $\Theta(\sqrt n)$ 和 $\Theta(n^{2/3})$。这里的参考匹配已给定。
 
