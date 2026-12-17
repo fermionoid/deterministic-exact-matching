@@ -192,11 +192,11 @@ def rounded(n, arcs, x, d, *, radius=None, verify=True):
     if X<d:
         raise ValueError('insufficient total mass')
     def bound(r):
-        return ((4*r+2)*X)//d+2*mu*n*n//(r*r)
+        return ((4*r+1)*X)//d+2*mu*n*n//(r*r)
     r = radius if radius is not None else min(range(1,n+1),key=bound)
     if not isinstance(r,int) or r<=0:
         raise ValueError('positive integer radius required')
-    heavy = {i for i,t in enumerate(x) if (4*r+2)*t>=d}
+    heavy = {i for i,t in enumerate(x) if (4*r+1)*t>d}
     cuts,log = separate(n,edges,heavy,r)
     if len(cuts)*r*r>2*mu*n*n:
         raise ArithmeticError('total separator charge')
@@ -213,7 +213,7 @@ def rounded(n, arcs, x, d, *, radius=None, verify=True):
     internal = {i for i,(u,v,_) in enumerate(edges)
                 if i not in removed and part[u]==part[v]}
     skip = set(range(len(edges)))-internal
-    p = _potential(n,edges,[d*w+4*r*t for w,t in zip(weights,x)],skip)
+    p = _potential(n,edges,[d*w+(4*r+1)*t for w,t in zip(weights,x)],skip)
     if p is None:
         raise ArithmeticError('negative adjusted cycle')
     # Only the fractional parts of the potentials determine breakpoints.
@@ -225,7 +225,7 @@ def rounded(n, arcs, x, d, *, radius=None, verify=True):
         if best is None or len(fail)<len(best[0]):
             best = fail,labels,h
     fail,labels,h = best
-    if len(fail)*d>4*r*sum(x[i] for i in internal):
+    if len(fail)*d>(4*r+1)*sum(x[i] for i in internal):
         raise ArithmeticError('rounding charge')
     labels = _potential(n,edges,weights,removed | fail)
     if labels is None:

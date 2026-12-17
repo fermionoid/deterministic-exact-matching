@@ -71,7 +71,7 @@ Write $n$ for the number of vertices, $m$ for the number of arcs, $\kappa$ for t
 Together with the examples below, these bounds give worst-case ratios of orders $\sqrt n$ and $n^{2/3}$ on simple graphs. The arc bound is attained up to constants for $\mu=1$ even when $\kat$ grows. Theorem 6 gives a vertex lower bound within $O(\sqrt{J_{\kvt}})$ of the first. The worst ratio for arcs in terms of $m$ alone is $\Theta(\sqrt m)$.}
 
 \claim{Two different arguments}
-For vertices, we compare cumulative costs at medians of successive intervals of a cycle. This produces two \emph{large} sets between which every return is long. For arcs, we bound the cost of recursively reducing directed distances. A moving interval on a circle then gives one system of potential inequalities valid for all remaining cycles.
+For vertices, we compare cumulative costs at medians of successive intervals of a cycle. This produces two \emph{large} sets between which every return is long. For arcs, we bound the cost of recursively reducing directed distances. A rotation at the last maximum then gives a feasible potential for all remaining cycles. The arc upper bound is also checked in Lean, as detailed in Section 9.
 
 \claim{Scope}
 We study how to exclude cheaper alternatives to a prescribed matching, motivated by \href{https://chaoxu.prof/pages/open-problems.html}{Chao Xu's Problem 1}. The results concern optimality of a given matching. They do not find a matching with a prescribed number of red edges. The exponents have precedents in length-bounded cuts [1]. Section 2 compares the models.
@@ -196,26 +196,26 @@ The lemma pays for all splits with one potential, rather than once per recursion
 \boxnote{\claim{Lemma 4}
 From a feasible fractional arc cover of mass $X$, a deterministic polynomial algorithm obtains an integral cover of size at most
 \[
- (4r+2)X+2\mu n^2/r^2
+ (4r+1)X+2\mu n^2/r^2
 \]
 for every positive integer $r$.}
 
 \claim{Proof}
-Remove every arc with $x_e\ge 1/(4r+2)$ and apply Lemma 3. Consider any remaining negative cycle $C$. Give it a circular coordinate of circumference $S=x(C)\ge1$ by putting the start of each arc at the sum of all preceding masses modulo $S$. Zero-mass arcs may have coincident starts.
+Remove all arcs with $x_e>1/(4r+1)$ and apply Lemma 3. Put $D=2r$ and $y_e=(2D+1)x_e$ on the remaining arcs. Each penalty $y_e$ is at most one. Every negative closed walk pays at least $2D+1$, since it contains a negative simple cycle and the penalties are nonnegative.
 
-Take the run of arcs whose starts fall in a moving half-open interval of length $1/2$. If nonempty it has total mass less than $1/2+1/(4r+2)$, since only the last arc can extend beyond that interval. All tied starts enter together, even at the seam of the circle.
+Suppose a cycle has negative total adjusted cost $w+y$. Its original cost is also negative. Start just after the last maximum of the cumulative adjusted costs, including the empty prefix. Every nonempty prefix in this rotation has strictly negative adjusted cost. Before wrapping, this follows from the last maximum rule. After wrapping, the cost of a full lap is strictly negative.
 
-\pic{nc-window}{.94}{\textbf{Figure 2.} Mass is scaled by 24 in this example with $r=1$. The highlighted starts form a consecutive run. The last arc contributes its entire mass, including the overhang.}
+\pic{nc-rotation}{.91}{\textbf{Figure 2.} Cumulative values after rotation with $D=2$. At step four the penalty first reaches the threshold. The adjusted prefix cost is still negative.}
 
-Close the run by a path of at most $2r$ arcs in the remaining component. The total mass is strictly less than
+Take the first prefix $P$ whose penalty reaches $D$. The prefix exists and satisfies
 \[
- \frac12+\frac{1}{4r+2}+\frac{2r}{4r+2}=1.
+   D\le y(P)<D+1,\qquad w(P)<-y(P)\le-D .
 \]
-The closed walk cannot be negative, since otherwise a negative simple cycle within it would have mass below one. The run therefore costs at least $-2r$. Integrating over all starts counts each arc for a length exactly $1/2$, giving $w(C)/2\ge-2rS$. Thus the adjusted weights $w_e+4r x_e$ have no negative cycle.
+Close it by a return path of at most $D$ hops. The return costs at most $D$ and pays at most $D$ in penalties. The resulting negative closed walk would pay strictly less than $2D+1$, a contradiction. Thus the adjusted costs have no negative cycle.
 
-Take shortest-path potentials $p$ for these adjusted weights, by adding a zero-cost source. Then $p_v-p_u\le w_e+4r x_e$ for $e=uv$. Use a common uniform $h\in[0,1)$ and put $\ell_v=\fl{p_v+h}$. The rounded difference takes the two integers bracketing the unrounded difference, with the original mean. Since $w_e$ is integral, the probability of $\ell_v-\ell_u>w_e$ is at most $4r x_e$. Delete these violations. One may ignore arcs between components since no cycle contains one.
+Take shortest-path potentials $p$ for the adjusted costs by adding a zero-cost source. Then $p_v-p_u\le w_e+y_e$ for $e=uv$. Use a common uniform $h\in[0,1)$ and put $\ell_v=\fl{p_v+h}$. The rounded difference takes the integers bracketing the unrounded difference, with the original mean. Since $w_e$ is integral, the probability of $\ell_v-\ell_u>w_e$ is at most $y_e$. Delete these violations.
 
-Enumerate zero and all breakpoints $(-p_v)\bmod 1$ to achieve the average or better. Initial heavy arcs and final violations charge disjoint coordinates. Their cost is at most $(4r+2)X$ in total. Adding the cuts proves the lemma. \done
+Enumerate zero and all breakpoints $(-p_v)\bmod 1$ to achieve the average or better. Initial heavy arcs and final violations charge disjoint coordinates. Their cost is at most $(4r+1)X$ in total. Adding the cuts proves the lemma. \done
 
 \newpage
 \sect{6}{Consequences and a family of examples}
@@ -347,7 +347,34 @@ In fact $\tvt=s f(H)$. Delete a whole layer at each vertex of a minimum feedback
 Every cycle projects to a closed walk of at least $g$ steps. A negative cycle uses at least $sg+1$ specials, so placing $1/(sg+1)$ on each suffices. The intact planted cycles give disjoint negative lifts. This proves both fractional bounds. The outgoing costs have consistent sign at every vertex, as required in Section 8.1. \done
 
 \newpage
-\sect{9}{Verification and limits}
+\sect{9}{Formal statement for the arc bound}
+
+The proof of the arc upper bound is checked in Lean 4.37.0 using the core library. These statements concern a mathematical existence bound for finite input lists. They do not assume a given diameter decomposition or a feasible potential.
+
+\claim{Input convention}
+List the vertices and physically indexed arcs of the digraph. Use a positive common denominator $Q$ and write $p_e=Qx_e$ for the nonnegative integral mass numerator. Every negative simple cycle must have total numerator at least $Q$. The number of appearances of any ordered pair in the arc list is at most $\mu$. Each cost is integral and at most one.
+
+\claim{Fixed radius}
+For every positive integer $r$, \sref{CycleArc.lean}{\texttt{CycleCore.Net.arcRounding}} produces an existence proof for integer labels. Write $t$ for the number of violated inequalities on the input list and $P=\sum_e p_e$. Every negative closed walk uses a violated arc, and
+\[
+  r^2 Q t\le r^2(4r+1)P + 2\mu Q n^2.
+\]
+Thus division by $Qr^2$ gives the bound of Lemma 4. All penalties and costs in the formal proof are integral after scaling.
+
+\claim{How the pieces fit}
+\sref{CycleCore.lean}{\texttt{CycleCore}} proves the rotation, first crossing, closed-walk reduction and bounded-return argument. It constructs a minimum walk value at each vertex and proves the integer-offset count by a telescoping sum. \sref{CycleLayer.lean}{\texttt{CycleLayer}} proves the layer estimate using an integer growth inequality in place of the square roots of Lemma 3. If every boundary were too expensive, the squared lower bound on the last ball would contradict its size.
+
+\sref{CycleArc.lean}{\texttt{CycleArc}} splits recursively. After a cut all cross arcs in one direction are charged. Adding a common offset to one side's labels protects the opposite direction without affecting either internal set. Heavy arcs can always be paid for individually.
+
+\claim{Choosing a radius}
+For $0<P\le\mu n^2Q$ take the least $r$ with $r^3P\ge\mu n^2 Q$. Then $r^3 P\le8\mu n^2 Q$ and $Qt\le7rP$. With coordinates bounded by one, \sref{CycleBound.lean}{\texttt{CycleCore.Net.arcCube}} proves directly that
+\[
+ t^3 Q^2\le 14^3\mu n^2 P^2.
+\]
+The zero optimum needs no deletions. The \sref{lean-audit.md}{replay instructions} include the exact compiler version and checked source digest. The lower bounds, vertex theorem, implementation and running time are outside the formal scope.
+
+\newpage
+\sect{10}{Verification and limits}
 
 \claim{Reproducibility}
 The \sref{arc-cover.md}{arc calculation} uses integral potentials as output certificates. On all 4,096 loopless three-vertex instances with arcs absent or of cost $-1,0,1$ and 1,500 further seeded instances, every cover was valid. The raw output was minimum in 3,679 cases. Greedily restoring redundant deletions gave a minimum in 5,595 cases. The \sref{stage-cover-checks.json}{six-vertex exception} needs three arcs and the code returned four. This procedure is an approximation algorithm.
@@ -355,7 +382,7 @@ The \sref{arc-cover.md}{arc calculation} uses integral potentials as output cert
 The \sref{verify_stage_covers.py}{stage tests} checked 300 seeded boards and 40 additional cases chosen to exhibit fractional gaps. Across both operations, 75 of 680 comparisons had a strict gap. On nonempty instances the numerical LP solver proposed 576 packings. Their values and loads were checked with exact rational arithmetic. All upper certificates were tested on the physical graph including multiple laps. In the joined example with $z=3$, a board with 8,739 rows admitted covers of 27 vertices and 108 arcs, matching the formulas.
 
 \claim{Limits}
-These are finite internal checks. The proofs have not been independently refereed or formalized in Lean. The assignment interpretation assumes a supplied matching and does not bound the work needed to find an unknown one at an exact target. A \sref{general-cover.md}{separate draft} considers pinning outside the bipartite setting. The remaining $O(\sqrt{J_{\kvt}})$ factor in the dependence on a growing vertex optimum merits further investigation.
+These are finite internal checks. The full paper has not been independently refereed. Section 9 specifies what Lean verifies. The assignment interpretation assumes a supplied matching and does not bound the work needed to find an unknown one at an exact target. A \sref{general-cover.md}{separate draft} considers pinning outside the bipartite setting. The remaining $O(\sqrt{J_{\kvt}})$ factor in the dependence on a growing vertex optimum merits further investigation.
 
 \sect{}{References}
 {\fontsize{10.3}{12.8}\selectfont

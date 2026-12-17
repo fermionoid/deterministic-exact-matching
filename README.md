@@ -49,7 +49,7 @@ The key step is to leave two vertices exposed. A short augmenting path repairs t
 
 ### Two ways to keep an assignment optimal
 
-[12-page paper](research/output/pdf/negative-cycles.pdf) · [Proof for vertices](research/negative-cover.md) · [Proof for arcs](research/arc-cover.md) · [Related work](research/cycle-prior-art.md)
+[13-page paper](research/output/pdf/negative-cycles.pdf) · [Lean scope](research/arc-formal.md) · [Proof for vertices](research/negative-cover.md) · [Proof for arcs](research/arc-cover.md) · [Related work](research/cycle-prior-art.md)
 
 On a single red-blue board with 8,739 rows, making the same assignment optimal requires fixing 27 assigned positions or forbidding 108 alternatives. Both fractional costs are below four. The draft proves sharp worst-case gaps of order $\sqrt n$ and $n^{2/3}$ for these two covering programs on simple boards. The assignment is supplied in advance.
 
@@ -152,7 +152,7 @@ Lean 已核验部分引理，完整归约仍待独立复核。
 
 ### 怎样让给定的匹配成为最优？
 
-[12 页英文稿](research/output/pdf/negative-cycles.pdf) · [固定匹配边](research/negative-cover.md) · [禁用竞争边](research/arc-cover.md) · [文献对照](research/cycle-prior-art.md)
+[13 页英文稿](research/output/pdf/negative-cycles.pdf) · [删边上界的 Lean 核验范围](research/arc-formal.md) · [固定匹配边](research/negative-cover.md) · [禁用竞争边](research/arc-cover.md) · [文献对照](research/cycle-prior-art.md)
 
 在同一张 8,739 行的红蓝棋盘上，要让给定的匹配成为最优，最少需要固定 27 个已选位置，或禁用 108 个竞争位置。两种分数解的代价都不到 4。草稿证明，在简单二分图上，两种线性规划的最坏整数与分数比值分别为 $\Theta(\sqrt n)$ 和 $\Theta(n^{2/3})$。这里的参考匹配已给定。
 

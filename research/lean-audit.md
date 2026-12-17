@@ -8,14 +8,14 @@ Use Python 3.11 or newer and [Lean 4.37.0](https://github.com/leanprover/lean4/r
 
 ~~~sh
 python3 -B verify_all_lean.py
-python3 -B verify_all_lean.py FourPorts PairClosure SectionPairing Palette Response OrderTrap FullRank Adjacent Serial Blind Halves
+python3 -B verify_all_lean.py FourPorts PairClosure SectionPairing Palette Response OrderTrap FullRank Adjacent Serial Blind Halves CycleBound
 ~~~
 
-The first command compiles every checked-in Lean module in this snapshot. The second focuses on the thirteen recent modules including imported files. You can specify an absolute executable with `--lean` and request a detailed local record with `--output` or `--log`. The runner works from a fresh temporary object directory, discovers this repository's imports and treats warnings as errors. Every explicit `#print axioms` in the source must have a matching report. It accepts only the standard axioms `propext`, `Classical.choice` and `Quot.sound`, or a subset. See [Lean's guide to validating proofs](https://lean-lang.org/doc/reference/latest/ValidatingProofs/).
+The first command compiles every checked-in Lean module in this snapshot. The second focuses on the seventeen recent modules including imported files. You can specify an absolute executable with `--lean` and request a detailed local record with `--output` or `--log`. The runner works from a fresh temporary object directory, discovers this repository's imports and treats warnings as errors. Every explicit `#print axioms` in the source must have a matching report. It accepts only the standard axioms `propext`, `Classical.choice` and `Quot.sound`, or a subset. See [Lean's guide to validating proofs](https://lean-lang.org/doc/reference/latest/ValidatingProofs/).
 
 ## Snapshot
 
-The latest Windows CPU replay compiled the entire snapshot from an empty object directory in one process with CPython 3.13.17 and Lean 4.37.0, compiler commit `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`. It took about 51 seconds on the test machine. The table groups files by topic and counts each imported module once. All 172 reported declaration names were distinct. No mathlib dependency is needed.
+The latest Windows CPU replay compiled the entire snapshot from an empty object directory in one process with CPython 3.13.17 and Lean 4.37.0, compiler commit `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`. It took about 64 seconds on the test machine. The table groups files by topic and counts each imported module once. All 205 reported declaration names were distinct. No mathlib dependency is needed.
 
 | Root of a compilation group | Files including imports | Explicit axiom reports | Scope |
 | --- | ---: | ---: | --- |
@@ -33,7 +33,8 @@ The latest Windows CPU replay compiled the entire snapshot from an empty object 
 | [Serial](Serial.lean) | 1 | 8 | [Local cancellation](bundle/serial.md), the product bound, and the extra missing-slot digit in the [uniform template](bundle/template.md) |
 | [Blind](Blind.lean) | 1 | 9 | Square determinant, nondivisibility and the [vertex-prime criterion](bundle/blind.md) under the explicit expansion hypotheses, plus the path identity |
 | [Halves](Halves.lean) | 1 | 10 | [Three-edge replacement](bundle/halves.md) with labelled slots, equal sides at the specified density, uniqueness and the normalization arithmetic |
-| **Total** | **88** | **172** | **All modules passed** |
+| [CycleBound](CycleBound.lean) | 4 | 33 | [Arc rounding](arc-formal.md) on physical digraphs, including the directed layers, rotation, common offset, recursive charge and explicit cubic inequality |
+| **Total** | **92** | **205** | **All modules passed** |
 
 These totals count files and requested dependency reports. There are many intermediate definitions and lemmas with no separate report. None of the reports used `sorryAx`. A statement with assumptions remains conditional on those assumptions. The checks do not identify the Python programs with the mathematical specifications. They do not prove a polynomial running time on general graphs, the algebraic geometry in the fixed-prime proof, the global plane drawing argument, the [trade and cover lower bounds](bundle/trade-barrier.md), or the probabilistic induction and [explicit list construction](bundle/explicit.md).
 
@@ -41,7 +42,7 @@ The [hidden-factor argument](bundle/response-alphabet.md) and the [high-degree s
 
 ## Identifying the checked sources
 
-The snapshot combines the 86 files in [c859db5](https://github.com/fermionoid/deterministic-exact-matching/tree/c859db5402e5ad37daa8e4b5e0aff887ff08daad/research) with Blind.lean and Halves.lean. Its source digest is `2888a2065f0c49f41788e6a848e0995843c027ac0b1502549a3c83387abb815d`. To reproduce the digest with the original LF line endings, run the following from the research directory.
+The snapshot combines the 88 files in [ea02727](https://github.com/fermionoid/deterministic-exact-matching/tree/ea0272764a3c1b64b8418df0372b3b4593e12e1d/research) with CycleCore.lean, CycleLayer.lean, CycleArc.lean and CycleBound.lean. Its source digest is `85e8887b58f10198218f28472635f66bd2c618ee9d615a1938487b5510d7107b`. To reproduce the digest with the original LF line endings, run the following from the research directory.
 
 ~~~python
 from hashlib import sha256

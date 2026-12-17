@@ -75,31 +75,36 @@ def medians():
     c.save()
 
 
-def sweep():
-    c=scene('nc-window',93)
-    X=lambda a: 18+18*a
-    lo,hi=4,16
-    c.setFillColor(HexColor('#E2F2EE'))
-    c.rect(X(lo),16,X(hi)-X(lo),54,stroke=0,fill=1)
-    for i in range(25):
-        line(c,(X(i),23),(X(i),26 if i%4 else 30),GRAY,.5)
-        if not i%4:word(c,X(i),4,str(i),9.2,GRAY)
-    line(c,(X(0),23),(X(24),23),GRAY,.7)
-    for j,k in [(lo,1),(hi,-1)]:
-        line(c,(X(j),20),(X(j),70),JADE,1)
-        line(c,(X(j),70),(X(j)+5*k,70),JADE,1)
-    word(c,X(10),80,'Interval of length 12',10,JADE,'Helvetica-Bold')
-    marks=[0,3,6,6,8,11,12,15,18,21]
-    line(c,(X(0),45),(X(24),45),WIRE,2)
-    line(c,(X(6),45),(X(16),45),JADE,2)
-    line(c,(X(16),45),(X(18),45),RUST,2)
-    for j,x in enumerate(marks):
-        col=JADE if lo<=x<hi else GRAY
-        y=45 if x!=6 else 41+8*(j-2)
-        dot(c,X(x),y,3,col,col if col==JADE else white)
-    line(c,(X(17),50),(X(17.8),68),RUST)
-    word(c,X(18.2),68,'Overhang',9.4,RUST,'Helvetica','left')
-    word(c,X(6)+7,56,'Two starts',8.8,JADE,'Helvetica','left')
+def rotation():
+    c=scene('nc-rotation',104)
+    scaled=[.5,1,0,.75,.75,1,.25,.75]
+    original=[-1,-1,-1,-1,-1,-1,0,0]
+    penalty,adjusted=[0],[0]
+    for y,w in zip(scaled,original):
+        penalty.append(penalty[-1]+y)
+        adjusted.append(adjusted[-1]+y+w)
+    assert all(x<0 for x in adjusted[1:]) and penalty[3]<2<=penalty[4]<3
+    X=lambda i: 37+36*i
+    Y=lambda v: 36+11*v
+    c.setFillColor(HexColor('#E3F2EF'))
+    c.rect(X(4)-8,8,16,85,stroke=0,fill=1)
+    for v in [0,2]:
+        c.setDash(3,2)
+        line(c,(X(0),Y(v)),(X(8)+10,Y(v)),GRAY,.7)
+        c.setDash()
+        word(c,23,Y(v)-3,str(v),9,GRAY)
+    for key,series,col in [('Penalty',penalty,JADE),('Adjusted cost',adjusted,RUST)]:
+        for i in range(8):
+            line(c,(X(i),Y(series[i])),(X(i+1),Y(series[i+1])),col,1.3)
+        for i,y in enumerate(series):
+            dot(c,X(i),Y(y),2.5,col,col)
+    word(c,343,87,'Penalty paid',10,JADE,'Helvetica-Bold','left')
+    word(c,343,55,'Threshold = 2',9,GRAY,'Helvetica','left')
+    word(c,343,22,'Adjusted cost',10,RUST,'Helvetica-Bold','left')
+    for i in range(9):
+        word(c,X(i),1,str(i),9,JADE if i==4 else GRAY,
+             'Helvetica-Bold' if i==4 else 'Helvetica')
+    word(c,X(4),95,'First crossing',9,JADE,'Helvetica-Bold')
     c.save()
 
 
@@ -134,5 +139,5 @@ def stages():
 
 if __name__=='__main__':
     medians()
-    sweep()
+    rotation()
     stages()

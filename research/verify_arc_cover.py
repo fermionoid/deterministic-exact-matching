@@ -199,11 +199,50 @@ def prefixes(seed,count):
     return dict(stats)
 
 
+
+def rotations(seed,count):
+    """Check the last-maximum rotation and first crossing in scaled units."""
+    rng=Random(seed)
+    stats=Counter()
+    for j in range(count):
+        D=1+rng.randrange(8)
+        Q=1+rng.randrange(13)
+        k=2*D+1
+        n=rng.randrange(3*k,6*k)
+        y=[rng.randrange(Q+1) for _ in range(n)]
+        w=[rng.choice((-3,-2,-1,0,1,1)) for _ in range(n)]
+        a=[c*Q+x for c,x in zip(w,y)]
+        if sum(y)<k*Q or sum(a)>=0:
+            continue
+        prefix=[0]
+        for c in a:prefix.append(prefix[-1]+c)
+        first=max(range(n+1),key=lambda i:(prefix[i],i))
+        assert first<n
+        run=cost=pen=0
+        hit=False
+        for i in range(first,first+n):
+            t=i%n
+            run+=a[t]
+            cost+=w[t]
+            pen+=y[t]
+            assert run<0
+            if not hit and pen>=D*Q:
+                assert pen<(D+1)*Q and cost < -D
+                hit=True
+                stats['wraps']+=int(i>=n)
+        assert hit
+        stats['eligible']+=1
+        stats['at_cap']+=int(Q in y)
+        stats['zero_steps']+=int(0 in y)
+    return dict(stats)
+
+
 def run(kind,x=0,y=0,z=0):
     if kind=='tiny':return tiny(x,y)
     if kind=='random':return randoms(x,y)
     if kind=='example':return example(x,y,z)
     if kind=='cut':return cutting(x,y)
+    if kind=='rotate':return rotations(x,y)
     if kind=='sweep':return prefixes(x,y)
     raise ValueError(kind)
 

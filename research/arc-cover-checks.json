@@ -1,19 +1,20 @@
 {
   "verify_arc_cover.py": [
-    {"it": {"kind": "tiny", "x": 0, "y": 1024}, "result": {"graphs": 1024, "negative": 409, "cycles": 544, "raw_opt": 693, "pruned_opt": 1024}},
-    {"it": {"kind": "tiny", "x": 1024, "y": 1024}, "result": {"graphs": 1024, "negative": 772, "cycles": 1440, "raw_opt": 481, "pruned_opt": 1024}},
-    {"it": {"kind": "tiny", "x": 2048, "y": 1024}, "result": {"graphs": 1024, "negative": 585, "cycles": 992, "raw_opt": 596, "pruned_opt": 1024}},
-    {"it": {"kind": "tiny", "x": 3072, "y": 1024}, "result": {"graphs": 1024, "negative": 425, "cycles": 608, "raw_opt": 705, "pruned_opt": 1024}},
-    {"it": {"kind": "random", "x": 12387, "y": 805}, "result": {"graphs": 805, "negative": 412, "cycles": 820, "raw_opt": 643, "pruned_opt": 804}},
-    {"it": {"kind": "example", "x": 2, "y": 1, "z": 2}, "result": {"n": 24, "m": 48, "cycles": 208, "dual_support": 192, "opt": 2, "lp": "4/3", "pruned_size": 2}},
-    {"it": {"kind": "example", "x": 2, "y": 2, "z": 2}, "result": {"n": 24, "m": 48, "cycles": 1280, "dual_support": 1024, "opt": 4, "lp": "8/3", "pruned_size": 4}},
-    {"it": {"kind": "example", "x": 3, "y": 1, "z": 2}, "result": {"n": 36, "m": 72, "cycles": 9856, "dual_support": 8640, "opt": 3, "lp": "3/2", "pruned_size": 3}},
-    {"it": {"kind": "cut", "x": 240, "y": 0}, "result": {"radius": 30, "volume": "1", "cap": 240, "heavy": 0, "layers": 1, "rounding": 0, "splits": 1, "shift": 0}},
-    {"it": {"kind": "cut", "x": 32, "y": 1}, "result": {"radius": 1, "volume": "1", "cap": 992, "heavy": 0, "layers": 0, "rounding": 1, "splits": 0, "shift": 0}},
-    {"it": {"kind": "cut", "x": 328, "y": 2}, "result": {"radius": 41, "volume": "3", "cap": 882, "heavy": 0, "layers": 3, "rounding": 0, "splits": 1, "shift": 0}},
-    {"it": {"kind": "sweep", "x": 3911, "y": 3500}, "result": {"windows": 350780, "wrap": 69006, "cases": 3432}},
-    {"it": {"kind": "cut", "x": 1024, "y": 3}, "result": {"radius": 99, "volume": "1", "cap": 611, "heavy": 0, "layers": 1, "rounding": 0, "splits": 1, "shift": 0}},
-    {"it": {"kind": "random", "x": 650372, "y": 695}, "result": {"graphs": 695, "negative": 351, "cycles": 757, "raw_opt": 561, "pruned_opt": 695}},
-    {"it": {"kind": "sweep", "x": 2813, "y": 6500}, "result": {"windows": 634757, "wrap": 126187, "cases": 6369}}
+    {"it":{"kind":"tiny","x":0,"y":1024},"result":{"graphs":1024,"negative":409,"cycles":544,"raw_opt":693,"pruned_opt":1024}},
+    {"it":{"kind":"tiny","x":1024,"y":1024},"result":{"graphs":1024,"negative":772,"cycles":1440,"raw_opt":481,"pruned_opt":1024}},
+    {"it":{"kind":"tiny","x":2048,"y":1024},"result":{"graphs":1024,"negative":585,"cycles":992,"raw_opt":596,"pruned_opt":1024}},
+    {"it":{"kind":"tiny","x":3072,"y":1024},"result":{"graphs":1024,"negative":425,"cycles":608,"raw_opt":705,"pruned_opt":1024}},
+    {"it":{"kind":"random","x":12387,"y":805},"result":{"graphs":805,"negative":412,"cycles":820,"raw_opt":643,"pruned_opt":804}},
+    {"it":{"kind":"example","x":2,"y":1,"z":2},"result":{"n":24,"m":48,"cycles":208,"dual_support":192,"opt":2,"lp":"4/3","pruned_size":2}},
+    {"it":{"kind":"example","x":2,"y":2,"z":2},"result":{"n":24,"m":48,"cycles":1280,"dual_support":1024,"opt":4,"lp":"8/3","pruned_size":4}},
+    {"it":{"kind":"example","x":3,"y":1,"z":2},"result":{"n":36,"m":72,"cycles":9856,"dual_support":8640,"opt":3,"lp":"3/2","pruned_size":3}},
+    {"it":{"kind":"cut","x":240,"y":0},"result":{"radius":30,"volume":"1","cap":240,"heavy":0,"layers":1,"rounding":0,"splits":1,"shift":0}},
+    {"it":{"kind":"cut","x":32,"y":1},"result":{"radius":1,"volume":"1","cap":992,"heavy":0,"layers":0,"rounding":1,"splits":0,"shift":0}},
+    {"it":{"kind":"cut","x":328,"y":2},"result":{"radius":41,"volume":"3","cap":879,"heavy":0,"layers":3,"rounding":0,"splits":1,"shift":0}},
+    {"it":{"kind":"sweep","x":3911,"y":3500},"result":{"windows":350780,"wrap":69006,"cases":3432}},
+    {"it":{"kind":"cut","x":1024,"y":3},"result":{"radius":99,"volume":"1","cap":610,"heavy":0,"layers":1,"rounding":0,"splits":1,"shift":0}},
+    {"it":{"kind":"random","x":650372,"y":695},"result":{"graphs":695,"negative":351,"cycles":757,"raw_opt":561,"pruned_opt":695}},
+    {"it":{"kind":"sweep","x":2813,"y":6500},"result":{"windows":634757,"wrap":126187,"cases":6369}},
+    {"it":{"kind":"rotate","x":731,"y":12001},"result":{"wraps":312,"eligible":8944,"at_cap":8599,"zero_steps":8616}}
   ]
 }

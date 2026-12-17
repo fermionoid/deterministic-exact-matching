@@ -2,7 +2,7 @@
 
 **Research draft for independent review, 17 December 2026.** Developed with Codex for @fermionoid in work on [Chao Xu's Exact Matching question](https://chaoxu.prof/pages/open-problems.html). We make no priority claim. The [literature comparison](cycle-prior-art.md) distinguishes the results below from the classical length-bounded cut bounds.
 
-[Joint paper](output/pdf/negative-cycles.pdf) · [Source](negative-cycles.tex) · [Algorithm](arc_cover.py) · [Independent checks](verify_arc_cover.py) · [Recorded results](arc-cover-checks.json) · [Forcing reference edges](negative-cover.md)
+[Joint paper](output/pdf/negative-cycles.pdf) · [Lean upper bound](arc-formal.md) · [Source](negative-cycles.tex) · [Algorithm](arc_cover.py) · [Independent checks](verify_arc_cover.py) · [Recorded results](arc-cover-checks.json) · [Forcing reference edges](negative-cover.md)
 
 ## 1. Two different ways to preserve an assignment
 
@@ -13,7 +13,7 @@ For $n$ vertices and $m$ indexed arcs, put a variable $x_e\ge0$ on each arc. Req
 **Theorem.** Let $\mu$ be the maximum number of arcs with any given ordered endpoint pair, or one if there are no arcs. For any feasible cover of mass $X$ and positive integer $r$, one can deterministically delete at most
 
 $$
-(4r+2)X+\frac{2\mu n^2}{r^2}
+(4r+1)X+\frac{2\mu n^2}{r^2}
 $$
 
 arcs in polynomial time and destroy all negative cycles. Consequently
@@ -40,25 +40,27 @@ In a forward search delete the outgoing boundary of the first $i+1$ layers. In a
 
 ## 3. Why every residual cycle is affordable
 
-Delete every arc with $x_e\ge1/(4r+2)$. Also perform the distance cuts in §2. Consider a remaining negative cycle $C$. Set $S=x(C)\ge1$. Arrange its arcs in order around a circle of circumference $S$, placing the start of each at the cumulative mass of all earlier arcs, modulo $S$. Repeated starts, including those created by zero masses at the wrap, are allowed.
+Delete arcs with $x_e>1/(4r+1)$ and perform the distance cuts of §2. Put $D=2r$ and $y_e=(2D+1)x_e$. A remaining arc has penalty at most one. Any negative closed walk pays at least $2D+1$, because it contains a negative simple cycle and all penalties are nonnegative.
 
-Take the consecutive run whose **starts** are in a rotating half-open interval of length $1/2$. All ties are included together. The run may be empty. Its mass is strictly less than $1/2+1/(4r+2)$ since only its last arc can extend beyond the interval. Close it with any return path of at most $2r$ hops in its component. The entire closed walk has mass strictly below one. Were it negative, some simple cycle in its decomposition would be negative and of mass below one. Thus the run has cost at least $-2r$ because each return arc costs at most one.
+Suppose the adjusted weights $w_e+y_e$ have a negative cycle. Its original weight is negative too. Rotate the arc list to begin just after the last maximum of cumulative adjusted costs, counting the empty prefix. Before the wrap every nonempty prefix has negative adjusted cost by the last maximum rule. After wrapping this still holds because we add the negative total of one lap.
 
-Integrating over all starting points of the interval counts each arc for a length exactly $1/2$. Hence
+Choose the first prefix $P$ with $y(P)\ge D$. It exists by the coverage inequality. Its last step adds at most one and the preceding sum is strictly below $D$, so
 
 $$
-\tfrac12 w(C)\ge-2r S .
+D\le y(P) < D+1,\qquad w(P)<-y(P)\le-D.
 $$
 
-This argument also works as a finite sum over the intervals between breakpoints. Every residual cycle therefore has nonnegative cost under $w_e+4r x_e$. The conclusion holds simultaneously over all positions and all cycle lengths.
+Close it by a path of at most $D$ hops inside its strong component. The return has cost at most $D$ and penalty at most $D$. This gives a negative closed walk of penalty strictly below $2D+1$, a contradiction. One adjusted system therefore works simultaneously on all remaining cycles.
+
+[The previous version](https://github.com/fermionoid/deterministic-exact-matching/blob/ea0272764a3c1b64b8418df0372b3b4593e12e1d/research/arc-cover.md#3-why-every-residual-cycle-is-affordable) used a moving half-unit interval and coefficient $4r+2$. The rotation argument improves the coefficient to $4r+1$ and has an [integer formalization](CycleCore.lean).
 
 ## 4. Paying for the remaining violations
 
-Take shortest-path potentials $p$ for the adjusted costs by adjoining a zero-cost source. Then $p_v-p_u\le w_e+4r x_e$ on every remaining arc $e=uv$. Take one common offset $h$ in $[0,1)$ and assign $\ell_v=\lfloor p_v+h\rfloor$. Delete internal arcs with $\ell_v-\ell_u>w_e$.
+Take shortest-path potentials $p$ for the adjusted costs by adjoining a zero-cost source. Then $p_v-p_u\le w_e+(4r+1)x_e$ on every remaining arc $e=uv$. Take one common offset $h$ in $[0,1)$ and assign $\ell_v=\lfloor p_v+h\rfloor$. Delete internal arcs with $\ell_v-\ell_u>w_e$.
 
-Under uniform $h$, the rounded difference is one of the two nearest integers bracketing $p_v-p_u$ and has that difference as expectation. Since $w_e$ is an integer, the violation probability is at most $4r x_e$. The same offset works for the sum by averaging. Try all breakpoints $(-p_v)\bmod 1$ and zero. Components already separated have no cycles between them. The code restores all intercomponent inequalities by computing one final potential on the surviving graph. An integer potential satisfying the original inequalities on the retained arcs is a directly checkable certificate.
+Under uniform $h$, the rounded difference is one of the two nearest integers bracketing $p_v-p_u$ and has that difference as expectation. Since $w_e$ is an integer, the violation probability is at most $(4r+1)x_e$. The same offset works for the sum by averaging. Try all breakpoints $(-p_v)\bmod 1$ and zero. Components already separated have no cycles between them. The code restores all intercomponent inequalities by computing one final potential on the surviving graph. An integer potential satisfying the original inequalities on the retained arcs is a directly checkable certificate.
 
-Each heavy arc costs at most $(4r+2)x_e$. Rounding uses only the remaining mass, at most $4r$ times that mass. Adding the layer cost proves the first bound. Truncate any fractional coordinates above one. For $X>0$ put $r=\lceil(\mu n^2/X)^{1/3}\rceil$ to obtain the second bound. The code minimizes the integer bound over $1\le r\le n$ for simple graphs. For high multiplicity one may cap the search at $n$ as well, since the graph already has diameter below $2n$ and no layer cuts are then necessary.
+Each heavy arc costs at most $(4r+1)x_e$. Rounding uses only the remaining mass, at most $4r+1$ times that mass. Adding the layer cost proves the first bound. The [Lean proof](CycleArc.lean) checks the fixed-radius bound up to this point for integer numerators. Truncate any fractional coordinates above one. For $X>0$ put $r=\lceil(\mu n^2/X)^{1/3}\rceil$ to obtain the second bound. The code minimizes the integer bound over $1\le r\le n$ for simple graphs. For high multiplicity one may cap the search at $n$ as well, since the graph already has diameter below $2n$ and no layer cuts are then necessary.
 
 **Producing a fractional cover.** Use the [doubling argument](negative-cover.md#5-getting-the-cover-without-an-lp-solver) on the $m$ arcs. Nonnegative masses are charged on traversing arcs. Find a negative closed walk with minimum mass in at most $n$ steps, breaking ties by length. It must be simple. Very negative costs can be capped at $-n$ for this computation, since a simple cycle with such an arc remains negative. The dynamic program has polynomially many states even with binary-encoded negative costs. The routine returns $X\le(2/\ln2)\kappa$. This gives a constructive bound. If there is no negative cycle, return the empty set.
 
@@ -92,9 +94,10 @@ python3 -B verify_arc_cover.py random 650372 695
 python3 -B verify_arc_cover.py example 2 2 2
 python3 -B verify_arc_cover.py example 3 1 2
 python3 -B verify_arc_cover.py cut 1024 3
+python3 -B verify_arc_cover.py rotate 731 12001
 python3 -B verify_arc_cover.py sweep 2813 6500
 ~~~
 
 Across all 4,096 simple loopless three-vertex digraphs with arcs absent or of cost $-1,0,1$ and 1,500 further seeded inputs, every returned set met every negative cycle. The additional inputs include loops, parallel arcs and costs as low as $-10^{25}$. The raw set was optimal in 3,679 cases. After optional redundancy removal it was optimal in 5,595 of 5,596. These counts do not imply an exact algorithm. The pruning order can affect the result.
 
-The integral comparison for the layered examples enumerated covers of the one-lap family. This suffices for a lower bound, since the explicit upper bound holds for every lap count. The dual comparison enumerated the corresponding probability space. The three $(s,t,b)$ triples $(2,1,2),(2,2,2),(3,1,2)$ gave integral optima $2,4,3$ and fractional optima $4/3,8/3,3/2$. Separately the sweep tests checked 985,537 discrete intervals on 9,801 eligible inputs, including 195,193 intervals spanning the wrap. An early implementation unnecessarily removed edges between components after the distance cuts. The final version omits those charges. A 1,024-vertex directed cycle then required one deletion.
+The integral comparison for the layered examples enumerated covers of the one-lap family. This suffices for a lower bound, since the explicit upper bound holds for every lap count. The dual comparison enumerated the corresponding probability space. The three $(s,t,b)$ triples $(2,1,2),(2,2,2),(3,1,2)$ gave integral optima $2,4,3$ and fractional optima $4/3,8/3,3/2$. The new first-crossing check tested 8,944 eligible rotated words, including 312 crossing the original seam. The earlier sweep tests checked 985,537 discrete intervals on 9,801 eligible inputs, including 195,193 intervals spanning the wrap. An early implementation unnecessarily removed edges between components after the distance cuts. The final version omits those charges. A 1,024-vertex directed cycle then required one deletion.
