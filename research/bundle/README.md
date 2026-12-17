@@ -4,11 +4,23 @@
 
 ## English
 
+### Which half of the vertices should stay together?
+
+[Unique matching after an equal split](halves.md) · [Split sizes](partitions.md) · [Code](halves.py) · [Checks](test_halves.py) · [Lean](../Halves.lean)
+
+Every instance reduces in linear size to a graph where a suitable equal split leaves just one perfect matching whenever the old target is feasible. One side consists of blue edges and the other of four-vertex paths. Verification is by leaf removal. Finding the split is still as hard as the original decision problem.
+
+### Which weights work without the construction?
+
+[One prime per vertex](blind.md) · [Sharp rank thresholds](rank-table.md) · [Independent cross-check](eliminate.py)
+
+A single rank-two table works for every permutation of the fourteen examples below. It changes all positions. On a different family the least successful rank is exactly one more than the internal parameter in each cell. These are ranks of the multipliers before the graph and colours are applied.
+
 ### Identical local tests, opposite answers
 
 [Side-by-side examples](serial.md) · [One common test](transfer.md) · [Two neighboring coefficients](adjacent.md) · [Uniform encoding](template.md) · [Constructor](serial.py) · [Finite checks](test_serial.py)
 
-Three graphs on the same 6,772 labelled vertices have the same 6,998 edge positions and target 933. Their answers are no, yes and yes. Every common change to at most eight multipliers gives identical signed generating polynomials. By doubling the same [45 positions](table-45.json) we recover every feasible answer in the fourteen-colouring example. The lower bound applies to tests near the unit table.
+Three graphs on the same 6,772 labelled vertices have the same 6,998 edge positions and target 933. Their answers are no, yes and yes. Every common change to at most eight multipliers gives identical signed generating polynomials. With the layout known, doubling the same [45 positions](table-45.json) recovers every feasible answer in the fourteen-colouring example. The lower bound applies to tests near the unit table.
 
 ### What does full rank tell us about a specific red count?
 
@@ -83,11 +95,23 @@ Counts include repeated targets and ties. The third test uses the original integ
 
 ## 中文
 
+### 该把哪一半顶点放在一起？
+
+[等分后只剩一个匹配](halves.md) · [可行的划分大小](partitions.md) · [代码](halves.py) · [核验](test_halves.py) · [Lean](../Halves.lean)
+
+任意输入都能用线性规模的构造变成一道等分题。原题有解时，存在一种等分，删去两组之间的边后，一边只剩互不相交的蓝边，另一边只剩若干条四顶点路径。反复取出度数为 1 的顶点就能核验唯一的完美匹配。找到这种等分仍和原题一样难。
+
+### 不知道构图方式时，哪些赋权管用？
+
+[每个顶点一个素数](blind.md) · [赋权矩阵的精确秩门槛](rank-table.md) · [独立交叉核验](eliminate.py)
+
+下文的 14 组例子任意重排后，仍可用同一张秩为 2 的表判定，代价是所有位置都改权。另一族图的最低有效秩恰好比每个区块的内部参数大 1。这里计算的是还没套用图的边集和颜色时，赋权表本身的秩。
+
 ### 局部测试完全相同，答案却相反
 
 [三图对照](serial.md) · [通用改权](transfer.md) · [相邻两项](adjacent.md) · [统一编码](template.md) · [构图程序](serial.py) · [复核程序](test_serial.py)
 
-三张图的 6,772 个顶点、6,998 个边位置和目标 933 都相同，答案分别是无解、有解、有解。对三张图做同样的改权，只要每次改动不超过 8 条边，整条带符号多项式就完全相同。把固定的 [45 个位置](table-45.json)同时从 1 改为 2，可以判对这个例子的全部 14 种非单色配色。这个下界只约束从全 1 出发的局部测试。
+三张图的 6,772 个顶点、6,998 个边位置和目标 933 都相同，答案分别是无解、有解、有解。对三张图做同样的改权，只要每次改动不超过 8 条边，整条带符号多项式就完全相同。已知原编号时，把固定的 [45 个位置](table-45.json)同时从 1 改为 2，可以判对这个例子的全部 14 种非单色配色。这个下界只约束从全 1 出发的局部测试。
 
 ### 矩阵已经满秩，为什么还看不到指定红边数？
 

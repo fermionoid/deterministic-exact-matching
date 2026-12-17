@@ -1,0 +1,16 @@
+{
+  "test_halves.py": [
+    {"it": {"kind": "four", "x": 0, "y": 243}, "result": {"excluded": 11, "built": 232, "targets": 696, "feasible": 198, "witnesses": 216}},
+    {"it": {"kind": "four", "x": 243, "y": 243}, "result": {"excluded": 1, "built": 242, "targets": 726, "feasible": 311, "witnesses": 378}},
+    {"it": {"kind": "four", "x": 486, "y": 243}, "result": {"excluded": 1, "built": 242, "targets": 726, "feasible": 311, "witnesses": 378}},
+    {"it": {"kind": "local", "x": 4}, "result": {"t": 4, "forced": 196, "tested": 6435, "visible": 1296, "min_ports": 3, "max_ports": 5}},
+    {"it": {"kind": "local", "x": 5}, "result": {"t": 5, "forced": 405}},
+    {"it": {"kind": "local", "x": 8}, "result": {"t": 8, "forced": 1800}},
+    {"it": {"kind": "local", "x": 12}, "result": {"t": 12, "forced": 6348}},
+    {"it": {"kind": "cases", "x": 9713, "y": 72}, "result": {"trials": 72, "largest": 8096, "most_edges": 80256, "shuffled": 9}},
+    {"it": {"kind": "wide", "x": 0}, "result": {"n": 168, "m": 189, "selected": 84, "red": 1, "mindegree": 2, "kept": 105}},
+    {"it": {"kind": "wide", "x": 4}, "result": {"n": 2520, "m": 16800, "selected": 1260, "red": 1, "mindegree": 4, "kept": 7224}},
+    {"it": {"kind": "wide", "x": 8}, "result": {"n": 5208, "m": 68544, "selected": 2604, "red": 1, "mindegree": 8, "kept": 26712}},
+    {"it": {"kind": "wide", "x": 16}, "result": {"n": 10584, "m": 276864, "selected": 5292, "red": 1, "mindegree": 16, "kept": 101976}}
+  ]
+}

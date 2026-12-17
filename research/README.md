@@ -12,6 +12,9 @@
 
 ### Recent drafts on the integer and modular questions
 
+* [An equal split that leaves only one matching](bundle/halves.md) reduces arbitrary Exact Matching to finding two equal groups. After crossing edges are deleted, a planted split can be checked by leaf removal. [Signed split sizes](bundle/partitions.md) · [Lean scope](lean-audit.md)
+* [A table using one prime per vertex](bundle/blind.md) works without the layout in the fourteen examples below. A [rank threshold](bundle/rank-table.md) holds for a second family. The table changes all entries.
+
 * [Identical local Pfaffian data can hide opposite answers](bundle/serial.md). A [single table](bundle/transfer.md) works on all fourteen example colourings. The [uniform template](bundle/template.md) encodes arbitrary inputs under the same observation restriction. The [determinant variant](bundle/adjacent.md) has only the two adjacent coefficients visible.
 
 * [Full rank can hide any exact target](bundle/fullrank.md). The [fixed-order counterexample](bundle/order-trap.md) defeats a specific family of assignments. An [algorithm for minimum matrix edits](bundle/minrepair.md) recovers every target in one example, with no such guarantee in general.
@@ -203,7 +206,7 @@ The fallback algorithms can be exponential. In particular, `cycle_step.exact` ma
 
 ### Replay the Lean modules
 
-Run `python3 -B verify_all_lean.py` in this directory with Lean 4.37.0 on PATH. The [audit](lean-audit.md) describes 86 source files and 153 axiom reports, including the local exchange, four-port and alphabet proofs. Compilation covers the formal statements and their explicit hypotheses.
+Run `python3 -B verify_all_lean.py` in this directory with Lean 4.37.0 on PATH. The [audit](lean-audit.md) describes 88 source files and 172 axiom reports, including the local exchange, four-port and alphabet proofs. Compilation covers the formal statements and their explicit hypotheses.
 
 ### Check the finite certificate in Lean
 
@@ -270,6 +273,9 @@ tectonic --outdir output/pdf unbounded.tex
 [题目与小图验证器](../README.md#中文) · [贡献者与来源](../reviews/README.md#中文) · [@NickGuAI 关于三种改变量的提案](https://github.com/fermionoid/deterministic-exact-matching/pull/1)
 
 ### 精确整数目标与模素数问题的新稿
+
+* [等分后只剩一个完美匹配](bundle/halves.md)。任意原题都能归约到寻找两个等大的组。删去跨组边后，构造给出的等分只需反复取出度数为 1 的顶点即可核验。[带符号的划分大小](bundle/partitions.md) · [Lean 核验范围](lean-audit.md)
+* [每个顶点一个素数](bundle/blind.md)给出的赋权无需知道下面 14 个例子的构造编号，但会改变所有边权。另一族图有[精确的赋权秩门槛](bundle/rank-table.md)。
 
 * [同样的局部测试，答案相反](bundle/serial.md)。[同一组改动](bundle/transfer.md)能检出示例中 14 种配色的全部可行情况。[统一构造](bundle/template.md)把任意原题编码进这种观测限制中。[相邻项版本](bundle/adjacent.md)只有目标两侧的系数非零。
 
@@ -462,7 +468,7 @@ python3 verify_holes.py
 
 ### 复核 Lean 文件
 
-使用 Lean 4.37.0，在本目录运行 `python3 -B verify_all_lean.py`。[核验记录](lean-audit.md)涵盖 86 份源码、153 份公理依赖报告，包含局部换边、四接口和赋权的证明。结论以各个形式化命题的前提为准。
+使用 Lean 4.37.0，在本目录运行 `python3 -B verify_all_lean.py`。[核验记录](lean-audit.md)涵盖 88 份源码、172 份公理依赖报告，包含局部换边、四接口和赋权的证明。结论以各个形式化命题的前提为准。
 
 ### 用 Lean 检查有限判据
 

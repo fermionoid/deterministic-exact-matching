@@ -1,0 +1,15 @@
+{
+  "test_partitions.py": [
+    {"it": {"kind": "all4"}, "result": {"targets": 2187, "feasible": 820, "cancelled": 88, "dense": 442}},
+    {"it": {"kind": "twins"}, "result": {"graphs": 731, "terms": 54912}},
+    {"it": {"kind": "boards", "x": 0, "y": 6561}, "result": {"graphs": 6561, "terms": 417792, "nonempty": 4448}},
+    {"it": {"kind": "boards", "x": 6561, "y": 6561}, "result": {"graphs": 6561, "terms": 654624, "nonempty": 5585}},
+    {"it": {"kind": "boards", "x": 13122, "y": 6561}, "result": {"graphs": 6561, "terms": 654624, "nonempty": 5585}},
+    {"it": {"kind": "arbitrary", "x": 923702, "y": 288}, "result": {"trials": 288, "nonzero": 261, "largest": 184}},
+    {"it": {"kind": "roundtrips", "x": 7412, "y": 80}, "result": {"physical": 10, "trials": 80, "different": 23, "largest": 1100}},
+    {"it": {"kind": "half"}, "result": {"n": 48, "m": 78, "selected": 24, "r": 1, "residue": 1000002}},
+    {"it": {"kind": "prime", "x": 2, "y": 2}, "result": {"n": 24, "m": 80, "feasible": 9, "hits": 9, "centre": 956429}},
+    {"it": {"kind": "prime", "x": 6, "y": 6}, "result": {"n": 168, "m": 2256, "feasible": 73, "hits": 73, "centre": 341034}},
+    {"it": {"kind": "prime", "x": 8, "y": 8}, "result": {"n": 288, "m": 6176, "feasible": 129, "hits": 129, "centre": 176736}}
+  ]
+}
