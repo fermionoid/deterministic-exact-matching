@@ -64,7 +64,7 @@ The polynomial probe can stop with `unknown`. The full decision procedure may ne
 
 [The cost of stopping all improvements](negative-cover.md) · [Directed rounding](median_cover.py) · [Reproduction](negative-cover-checks.json)
 
-For bipartite matchings the natural fractional cover of cost-decreasing cycles can underestimate the number of required pins by a factor of order $\sqrt n$. A matching upper bound follows by comparing medians of cumulative costs. The general-graph extension has a logarithmic loss. This concerns making one specified matching optimal.
+For bipartite matchings the natural fractional cover of cost-decreasing cycles can underestimate the number of required pins by a factor of order $\sqrt n$. A matching upper bound follows by comparing medians of cumulative costs. The [general-graph algorithm](general-cover.md) has a logarithmic loss and needs no fractional oracle. [Code](general_cover.py) · [Checks](general-cover-checks.json) This concerns making one specified matching optimal.
 
 [Paper](output/pdf/general-search.pdf) · [TeX](general-search.tex) · [General graphs](general-search.md) · [Long augmentations](augment-separator.md) · [Bipartite graphs](short-cycles.md)
 
@@ -332,7 +332,7 @@ python3 -B verify_kernel_lean.py
 
 [挡住所有改进需要固定多少条边](negative-cover.md) · [有向图取整程序](median_cover.py) · [复算记录](negative-cover-checks.json)
 
-在二分图上，覆盖所有降成本交替环的分数解最多能把所需的固定边数低估到相差 $\sqrt n$ 量级。累计费用中位数的论证给出了同阶上界。一般图的上界还差对数因子。这个结果只针对把给定匹配变成最优匹配的步骤。
+在二分图上，覆盖所有降成本交替环的分数解最多能把所需的固定边数低估到相差 $\sqrt n$ 量级。累计费用中位数的论证给出了同阶上界。[一般图算法](general-cover.md)的上界还差对数因子，但不需要先算出分数最优解。[代码](general_cover.py) · [实验记录](general-cover-checks.json)。这个结果只针对把给定匹配变成最优匹配的步骤。
 
 [英文论文](output/pdf/general-search.pdf) · [TeX](general-search.tex) · [一般图证明](general-search.md) · [长增广路](augment-separator.md) · [二分图证明](short-cycles.md)
 

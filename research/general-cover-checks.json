@@ -1,0 +1,19 @@
+{
+  "verify_general_cover.py": [
+    {"it": {"kind": "small", "x": 0, "y": 243}, "result": {"inputs": 216, "improvable": 30, "cheaper": 30, "tight": 216, "matching_terms": 312, "covers": 402, "light": 30}},
+    {"it": {"kind": "small", "x": 243, "y": 243}, "result": {"inputs": 378, "improvable": 103, "cheaper": 120, "tight": 378, "matching_terms": 762, "covers": 653, "light": 103}},
+    {"it": {"kind": "small", "x": 486, "y": 243}, "result": {"inputs": 378, "improvable": 104, "cheaper": 120, "tight": 378, "matching_terms": 762, "covers": 652, "light": 104}},
+    {"it": {"kind": "random", "x": 179619, "y": 380}, "result": {"inputs": 380, "improvable": 177, "cheaper": 904, "tight": 372, "matching_terms": 3256, "covers": 559, "light": 201}},
+    {"it": {"kind": "region", "x": 914577, "y": 270}, "result": {"queries": 540, "regions": 540, "slot_pins": 26, "cover": 128, "enumerated": 180, "light": 412}},
+    {"it": {"kind": "wrap", "x": 20}, "result": {"pins": [0], "cap": 20, "guess": 1, "trace": {"light": 2, "diagnostic": 3, "dual_pins": 1, "removed": 0}}},
+    {"it": {"kind": "wrap", "x": 40}, "result": {"pins": [0], "cap": 40, "guess": 1, "trace": {"light": 3, "diagnostic": 4, "dual_pins": 1, "removed": 0}}},
+    {"it": {"kind": "wrap", "x": 80}, "result": {"pins": [0], "cap": 80, "guess": 1, "trace": {"light": 4, "diagnostic": 5, "dual_pins": 1, "removed": 0}}},
+    {"it": {"kind": "window", "x": 24, "y": 0}, "result": {"windows": 1, "scale_misses": 1, "result": "cover", "pins": 1, "after_prune": 1}},
+    {"it": {"kind": "window", "x": 40, "y": 0}, "result": {"windows": 1, "separators": 1, "regions": 1, "slot_pins": 0, "result": "cover", "pins": 20, "after_prune": 1}},
+    {"it": {"kind": "window", "x": 60, "y": 0}, "result": {"windows": 1, "separators": 1, "regions": 1, "slot_pins": 0, "result": "cover", "pins": 20, "after_prune": 1}},
+    {"it": {"kind": "window", "x": 12, "y": 1}, "result": {"windows": 1, "result": "light", "length": 5}},
+    {"it": {"kind": "window", "x": 20, "y": 1}, "result": {"windows": 1, "result": "light", "length": 9}},
+    {"it": {"kind": "random", "x": 128112, "y": 510}, "result": {"inputs": 510, "improvable": 255, "cheaper": 1386, "tight": 498, "matching_terms": 4149, "covers": 744, "light": 276}},
+    {"it": {"kind": "region", "x": 3265, "y": 170}, "result": {"queries": 340, "regions": 340, "slot_pins": 12, "cover": 93, "enumerated": 114, "light": 247}}
+  ]
+}

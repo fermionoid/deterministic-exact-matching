@@ -24,7 +24,7 @@ In a general graph the index $i$ is an edge of $M$ and a cycle uses its referenc
 
 * Already on simple bipartite graphs, $\nu=1$ and $\kappa<2$ are compatible with $\tau=\Omega(\sqrt n)$. Every negative cycle in the example uses a constant fraction of all the matched edges.
 * For directed graphs with unit-range costs, a deterministic polynomial algorithm gives a cover of size $O(\sqrt{n\kappa}\log(2+\kappa))$. Thus the worst-case integrality gap on at most $n$ vertices is $\Theta(\sqrt n)$, also on bipartite matching inputs. Indeed $\log(2+x)/\sqrt x$ is bounded for $x\ge1$. This describes a particular relaxation. It gives no hardness of approximation for other algorithms.
-* For general red-blue matching inputs the [separator argument](general-search.md) gives the related existential bound $O(\sqrt{n\kappa}\log^{3/2}(2n))$. Section 7 explains the odd parts that arise outside the bipartite case. We do not assume a polynomial separation oracle for that fractional program.
+* For general red-blue matching inputs the [separator argument](general-search.md) gives the related bound $O(\sqrt{n\kappa}\log^{3/2}(2n))$. Section 7 explains the odd parts that arise outside the bipartite case. The [constructive version](general-cover.md) uses light improving cycles without assuming a polynomial separation oracle for that fractional program.
 
 The lower-bound device is closely related to the long and short route construction in [Baier et al., Length-Bounded Cuts and Flows, Theorem 1 and Figure 1](https://page.math.tu-berlin.de/~skutella/ICALP06-final.pdf#page=5). Here it is a directed ring with gains realized by red and blue matching edges. The constraints are on signed cycles. For a related **arc** deletion problem with rational costs see [PACS 2024, Question 2](https://pacs2024.github.io/pacs2024-open-problems.pdf#page=2). The present upper bound concerns **vertices** and uses both integrality and bounded magnitude of the arc costs.
 
@@ -94,7 +94,7 @@ For the integrality-gap statement take $X=\kappa$ in §3. Then $N\le2n$, $q\ge n
 
 Given nonnegative integer masses $z_i$, find a negative directed cycle of minimum mass by dynamic programming over a start vertex, an endpoint, at most $n$ steps and the integer arc sum between $-n$ and $n$. Charge a mass on leaving each vertex. Retain a minimum mass for each state, breaking final ties between negative closed walks by length. A minimum of shortest such length is simple, since otherwise a negative component of the walk has no greater mass and shorter length. This also detects the absence of any negative cycle.
 
-Start with all masses one. On each of $T=2n\lceil\log_2(2n)\rceil$ rounds take a minimum-mass negative cycle of mass $m_t$ and double the masses on its vertices. Before doubling, $z/m_t$ is a feasible cover. Keep the lightest candidate. Write $Z_t$ for total mass before the step.
+Start with all masses one. On each of $T=2n(1+\lfloor\log_2 n\rfloor)$ rounds take a minimum-mass negative cycle of mass $m_t$ and double the masses on its vertices. Before doubling, $z/m_t$ is a feasible cover. Keep the lightest candidate. Write $Z_t$ for total mass before the step.
 
 For an optimal fractional cover, the sum of its masses over all the chosen cycles, with multiplicity, is at least $T$. Some vertex was therefore visited at least $T/\kappa$ times. The final total mass is at least $2^{T/\kappa}$. On the other hand it is at most $n\exp(\sum_t m_t/Z_t)$. As $\kappa\le n$, some round has $m_t/Z_t\ge(\ln2)/(2\kappa)$. This bounds the best candidate by $2\kappa/\ln2$. The bit lengths are polynomial. Truncating coordinates at one preserves feasibility. The [implementation](median_cover.py) uses the round count $2n\cdot\mathrm{bitlength}(n)$ and also compares the final cover with the result of the direct dual test on the original graph.
 
@@ -112,7 +112,7 @@ $$
 \tau=O\left(\frac{N\log^{3/2}(2N)}{\sqrt q}\right).
 $$
 
-The directed closed-walk argument of §4 cannot simply be applied to the two orientations of a matched pair. We use it only within genuine assignment problems. This section is an existence argument.
+The directed closed-walk argument of §4 cannot simply be applied to the two orientations of a matched pair. We use it only within genuine assignment problems. This section gives the existence argument. A [separate algorithm](general-cover.md#2-the-alternative-on-an-unweighted-set-of-reference-positions) finds either the cover or a short improving cycle.
 
 Take $L=\lceil\log_2(4N)\rceil$ and $a=\lfloor\sqrt{q/(L+1)}\rfloor$. Assume $q$ exceeds a sufficiently large absolute constant times $(L+1)^3$, since otherwise pinning all pairs obeys the bound. In particular $a\ge4(L+1)$ and $R=512a(L+1)^2$ is less than $q/4$.
 
