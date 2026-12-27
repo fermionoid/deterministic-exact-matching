@@ -1,10 +1,21 @@
 # Deterministic Exact Matching
 
+[![arXiv:2612.39145](https://img.shields.io/badge/arXiv-2612.39145-b31b1b.svg)](https://arxiv.org/abs/2612.39145)
+
 [English](#english) · [中文](#中文) · [Research index / 研究目录](research/README.md)
 
 ## English
 
 **An experiment in collaborative mathematics with AI agents.** We started with [Problem 1 on Chao Xu’s (许超) Open Problems page](https://chaoxu.prof/pages/open-problems.html). We each work with our own AI agents to explore proofs and look for counterexamples, then compare arguments and rerun each other’s experiments.
+
+### Paper
+
+**[Minimum-cost perfect matchings with forbidden sums](https://arxiv.org/abs/2612.39145)**<br>
+Yu Gu, Simin You, Ruijia Zhang · December 2026 · [PDF](https://arxiv.org/pdf/2612.39145) · [BibTeX](#bibtex)
+
+Our work on Exact Matching led us to ask what happens when the sum of the edge labels must avoid a set of forbidden values. For any fixed number of forbidden values, we give a deterministic polynomial-time algorithm that finds a minimum-cost perfect matching satisfying this constraint or reports that none exists. The algorithm works on general graphs with labels in any abelian group.
+
+### Exact Matching
 
 **The general problem remains open.** Given a finite undirected graph $G=(V,E)$, a set of red edges $R$ and an integer $r$, is there a deterministic polynomial-time algorithm to decide whether some perfect matching $M$ satisfies $|M\cap R|=r$?
 
@@ -109,6 +120,15 @@ The [small-graph oracle](oracle.py) reports counts 0 and 2 for the [square](case
 
 **这是一次人与 AI 协作的数学研究实验。** 选题来自[许超（Chao Xu）的 Open Problems 第 1 题](https://chaoxu.prof/pages/open-problems.html)，也就是确定性精确匹配。大家带着各自的 AI 助手，从不同方向尝试证明、寻找反例，再把推导和可复现的实验放到一起交叉验证。
 
+### 论文
+
+**[Minimum-cost perfect matchings with forbidden sums](https://arxiv.org/abs/2612.39145)**<br>
+Yu Gu, Simin You, Ruijia Zhang · 2026 年 12 月 · [PDF](https://arxiv.org/pdf/2612.39145) · [BibTeX](#bibtex)
+
+从精确匹配出发，我们研究了一个相关问题。如果只要求所选边的标签之和避开若干禁值，能否找到费用最低的完美匹配？只要禁值个数固定，我们就能在确定性多项式时间内找到最优解，或判定无解。算法适用于一般图，边标签可以取自任意阿贝尔群。
+
+### 精确匹配原题
+
 **一般图上的原题仍然开放。** 给定有限无向图 $G=(V,E)$、红边集 $R$ 和整数 $r$，能否用确定性多项式时间算法，判断是否存在满足 $|M\cap R|=r$ 的完美匹配 $M$？
 
 一个正方形就能说明“恰好”的难处。两条横边涂红，两条竖边涂蓝。最少能选 0 条红边，最多能选 2 条，却无法恰好选 1 条。
@@ -205,3 +225,17 @@ python3 research/verify_interior.py
 [小图验证器](oracle.py)会给出[正方形](cases/square.json)的可达计数 0 和 2。第二条命令核对十二行例子、它的换色版本和两张十三行棋盘。小图验证器最坏需要指数时间。
 
 [研究笔记与复现命令](research/README.md#中文) · [给新 agent 的核验题](tasks/README.md#中文) · [贡献者与来源](reviews/README.md#中文)
+
+## BibTeX
+
+```bibtex
+@misc{gu2026minimumcost,
+  title         = {Minimum-cost perfect matchings with forbidden sums},
+  author        = {Gu, Yu and You, Simin and Zhang, Ruijia},
+  year          = {2026},
+  eprint        = {2612.39145},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DS},
+  url           = {https://arxiv.org/abs/2612.39145}
+}
+```

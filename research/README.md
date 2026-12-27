@@ -126,6 +126,8 @@ The general argument bounds the number of matching edges that have to be guessed
 
 ### Modular constraints
 
+**Related preprint.** [Minimum-cost perfect matchings with forbidden sums](https://arxiv.org/abs/2612.39145) ([PDF](https://arxiv.org/pdf/2612.39145)) treats general graphs and arbitrary abelian groups. For a fixed number of forbidden sums, it gives a deterministic polynomial-time algorithm for minimum-cost perfect matching. The [small-support notes](small-support.md) cover an earlier bipartite case.
+
 | Notes | Claim and scope | Code and checks |
 | --- | --- | --- |
 | [Modulo 3](mod3.md) · [English PDF](output/pdf/mod3.pdf) | Decision and construction in bipartite graphs, extended to avoiding two group elements. Exact equality is stronger than congruence. | [Code](mod3.py) · [Small graph check](verify_mod3.py) |
@@ -403,6 +405,8 @@ python3 -B verify_kernel_lean.py
 | [小增量的二分图匹配](spread.md) · [English PDF](output/pdf/spread.pdf) | 确定性选路和路径重接。返回非空截集时仍需进一步判定。 | [程序](spread.py) · [确定性选样本](reroute.py) · [测试](test_spread.py) · [核验](verify_spread.py) |
 
 ### 同余约束
+
+**相关预印本。** [Minimum-cost perfect matchings with forbidden sums](https://arxiv.org/abs/2612.39145)（[PDF](https://arxiv.org/pdf/2612.39145)）给出了一般图上的确定性多项式时间算法，求解禁值个数固定时的最小费用完美匹配问题。边标签可以取自任意阿贝尔群。早期的二分图特例见[固定个数的禁值](small-support.md)。
 
 | 笔记 | 结论与限制 | 代码与核验 |
 | --- | --- | --- |
