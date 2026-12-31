@@ -1,0 +1,4 @@
+FOUND 10377 9 -7 0 6 -8 0 5 2 -1 0 0 0 -1 0 0
+physical 23 2 AB:.. bCD:... dbC:... ac:.. 
+FOUND 22089 10 -7 0 6 -9 0 0 6 2 -1 0 0 0 -1 0 0
+physical 36 6 AB:.. bCAD:.... dbC:... ac:.. 
